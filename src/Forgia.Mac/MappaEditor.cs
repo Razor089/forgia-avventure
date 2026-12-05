@@ -50,10 +50,14 @@ public sealed class MappaEditor : Control
     //  Impaginazione (coordinate del mondo)
     // ==================================================================
 
-    private static FormattedText Testo(string s, double dim, IBrush colore, bool grassetto = false, FontFamily? font = null, double maxL = double.PositiveInfinity) =>
-        new(s, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+    private static FormattedText Testo(string s, double dim, IBrush colore, bool grassetto = false, FontFamily? font = null, double maxL = double.PositiveInfinity)
+    {
+        var ft = new FormattedText(s, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
             new Typeface(font ?? Tema.Testo, FontStyle.Normal, grassetto ? FontWeight.Bold : FontWeight.Normal), dim, colore)
-        { MaxTextWidth = maxL, Trimming = TextTrimming.CharacterEllipsis, MaxLineCount = double.IsInfinity(maxL) ? 0 : 1 };
+        { MaxTextWidth = maxL, Trimming = TextTrimming.CharacterEllipsis };
+        if (!double.IsInfinity(maxL)) ft.MaxLineCount = 1;
+        return ft;
+    }
 
     private void Impagina()
     {
