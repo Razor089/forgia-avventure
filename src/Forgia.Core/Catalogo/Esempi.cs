@@ -49,8 +49,9 @@ public static class Esempi
         Collega(a, corridoio, Direzione.Nord, tombe);
         var portaRe = Collega(a, tombe, Direzione.Est, camera);
 
-        var capo = Catalogo.CreaMostro("bandito");
-        capo.Nome = "capo dei banditi"; capo.Comportamento = Comportamento.Guardingo; capo.Sinonimi = "capo bandito banditi";
+        var capo = Catalogo.CreaMostro("bandit");
+        capo.Nome = "capo dei banditi";
+        capo.Descrizione = "Un tagliagole dalla barba incolta, con una scimitarra e una balestra leggera."; capo.Comportamento = Comportamento.Guardingo; capo.Sinonimi = "capo bandito banditi";
         capo.Saluto = "Un uomo con una cicatrice sul mento si alza in piedi, la mano sull'elsa: \"Fermo dove sei! Questa cripta è nostra.\"";
         capo.Ira = "\"Basta parlare!\" Il capo dei banditi sguaina la scimitarra.";
         capo.Informazioni = "\"D'accordo, d'accordo. Noi qui ci dormiamo e basta: là sotto ci sono i morti, e non scendiamo più da giorni. " +
@@ -61,7 +62,8 @@ public static class Esempi
         capo.Bottino.Add(borsa);
         ingresso.Contenuto.Add(capo);
 
-        var ratto = Catalogo.CreaMostro("ratto_gigante");
+        var ratto = Catalogo.CreaMostro("giant_rat");
+        ratto.Descrizione = "Un ratto grosso come un cane, con denti gialli e pelo arruffato.";
         magazzino.Contenuto.Add(ratto);
         var forziere = Catalogo.CreaOggetto(TipoOggetto.Forziere);
         var chiave = Catalogo.CreaOggetto(TipoOggetto.Chiave);
@@ -77,8 +79,9 @@ public static class Esempi
 
         for (int i = 0; i < 2; i++)
         {
-            var sch = Catalogo.CreaMostro("scheletro");
+            var sch = Catalogo.CreaMostro("skeleton");
             sch.Comportamento = Comportamento.Dormiente;
+            sch.Descrizione = "Uno scheletro con una spada corta arrugginita e un arco corto.";
             if (i == 1) { sch.Nome = "scheletro con l'elmo"; sch.Sinonimi = "elmo"; }
             tombe.Contenuto.Add(sch);
         }
@@ -86,6 +89,7 @@ public static class Esempi
         tombe.Contenuto.Add(acqua);
 
         var ghoul = Catalogo.CreaMostro("ghoul");
+        ghoul.Descrizione = "Una creatura scheletrica dalla pelle grigia, con lunghe dita ad artiglio e denti aguzzi.";
         ghoul.TestoMorte = "Il ghoul crolla con un rantolo e non si muove più.";
         camera.Contenuto.Add(ghoul);
         var corona = new Oggetto

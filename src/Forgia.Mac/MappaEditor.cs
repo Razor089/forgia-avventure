@@ -46,6 +46,9 @@ public sealed class MappaEditor : Control
 
     public void Aggiorna() => InvalidateVisual();
 
+    /// <summary>Un mostro è stato copiato nel bestiario personale.</summary>
+    public event Action<Mostro>? MostroSalvato;
+
     // ==================================================================
     //  Impaginazione (coordinate del mondo)
     // ==================================================================
@@ -452,6 +455,7 @@ public sealed class MappaEditor : Control
             menu.Items.Add(dentro);
         }
         menu.Items.Add(Voce("⧉  Duplica", () => _azioni.Duplica(e)));
+        if (e is Mostro mo) menu.Items.Add(Voce("★  Salva nel bestiario personale", () => { Operazioni.SalvaNelBestiario(mo); MostroSalvato?.Invoke(mo); }));
         menu.Items.Add(new Separator());
         menu.Items.Add(Voce("✖  Elimina", () => _azioni.Elimina(e)));
         return menu;
@@ -491,10 +495,22 @@ public sealed class AzioniMac : Operazioni
         if (stanza)
         {
             var mostri = Voce("☠  Mostro");
-            foreach (var m in Catalogo.Mostri)
+            var personali = Personale?.Modelli().ToList() ?? new();
+            if (personali.Count > 0)
             {
-                var k = m.Chiave;
-                mostri.Items.Add(Voce($"{Maiuscola(m.Nome)}  (GS {m.GradoSfidaTesto})", () => Aggiungi(contenitore, Catalogo.CreaMostro(k))));
+                var miei = Voce("★  I miei mostri");
+                foreach (var m in personali) { var mm = m; miei.Items.Add(Voce(Maiuscola(mm.Nome), () => Aggiungi(contenitore, Catalogo.CreaMostro(mm)))); }
+                mostri.Items.Add(miei);
+            }
+            foreach (var (titolo, min, max) in Bestiario.Fasce)
+            {
+                var fascia = Voce(titolo);
+                foreach (var m in Catalogo.Mostri.Where(m => m.GradoSfida >= min && m.GradoSfida <= max))
+                {
+                    var mm = m;
+                    fascia.Items.Add(Voce($"{Maiuscola(mm.Nome)}  (GS {mm.GradoSfidaTesto})", () => Aggiungi(contenitore, Catalogo.CreaMostro(mm))));
+                }
+                mostri.Items.Add(fascia);
             }
             yield return mostri;
         }

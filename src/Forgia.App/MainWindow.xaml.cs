@@ -32,6 +32,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Operazioni.Personale = BestiarioPersonale.Carica(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Forgia", "bestiario.json"));
         _doc = new Documento(Esempi.NuovaVuota());
         _azioni = new Azioni(_doc);
         _mappa = new MappaEditor(_doc, _azioni);
@@ -200,7 +202,7 @@ public partial class MainWindow : Window
     private void CostruisciStrumenti()
     {
         Gruppo("Struttura", true, ("▢", "Stanza", "stanza"));
-        Gruppo("Mostri", true, Catalogo.Mostri.Select(m => ("☠", $"{Azioni.Maiuscola(m.Nome)}  ·  GS {m.GradoSfidaTesto}", "mostro:" + m.Chiave)).ToArray());
+        SezioneMostri();
         Gruppo("Oggetti", true,
             new[] { TipoOggetto.Generico, TipoOggetto.Pozione, TipoOggetto.Chiave, TipoOggetto.Monete, TipoOggetto.Forziere,
                     TipoOggetto.AcquaSanta, TipoOggetto.FuocoAlchimista, TipoOggetto.Scenario }
@@ -212,38 +214,97 @@ public partial class MainWindow : Window
     private void Gruppo(string titolo, bool aperto, params (string Icona, string Nome, string Codice)[] voci)
     {
         var sp = new StackPanel();
-        foreach (var (icona, nome, codice) in voci)
-        {
-            var voce = new Border
-            {
-                Style = (Style)FindResource("VoceStrumenti"),
-                Child = MappaEditor.ConSimbolo($"{icona}   {nome}", (Brush)FindResource("Inchiostro"), 13),
-                ToolTip = codice == "stanza" ? "Trascina sulla mappa per creare una stanza" : "Trascina su una stanza, o clicca per aggiungerlo alla stanza selezionata",
-            };
-            Point? inizio = null;
-            voce.MouseLeftButtonDown += (_, e) => { inizio = e.GetPosition(voce); };
-            voce.MouseMove += (_, e) =>
-            {
-                if (inizio == null || e.LeftButton != MouseButtonState.Pressed) return;
-                var d = e.GetPosition(voce) - inizio.Value;
-                if (Math.Abs(d.X) + Math.Abs(d.Y) < 5) return;
-                inizio = null;
-                DragDrop.DoDragDrop(voce, new DataObject(MappaEditor.FormatoTrascinamento, codice), DragDropEffects.Copy);
-            };
-            voce.MouseLeftButtonUp += (_, _) =>
-            {
-                if (inizio == null) return;
-                inizio = null;
-                ClicStrumento(codice);
-            };
-            sp.Children.Add(voce);
-        }
+        foreach (var (icona, nome, codice) in voci) sp.Children.Add(VoceStrumento(icona, nome, codice));
+        AggiungiGruppo(titolo, aperto, sp);
+    }
+
+    private void AggiungiGruppo(string titolo, bool aperto, UIElement contenuto) =>
         PannelloStrumenti.Children.Add(new Expander
         {
             Header = new TextBlock { Text = titolo, FontFamily = (FontFamily)FindResource("FontTitoli"), FontWeight = FontWeights.Bold, Foreground = (Brush)FindResource("Rosso") },
-            IsExpanded = aperto, Content = sp, Margin = new Thickness(4, 4, 4, 0),
+            IsExpanded = aperto, Content = contenuto, Margin = new Thickness(4, 4, 4, 0),
         });
+
+    /// <summary>Voce della casella strumenti: si trascina sulla mappa o si clicca per aggiungerla alla stanza selezionata.</summary>
+    private Border VoceStrumento(string icona, string nome, string codice, string? tooltip = null)
+    {
+        var voce = new Border
+        {
+            Style = (Style)FindResource("VoceStrumenti"),
+            Child = MappaEditor.ConSimbolo($"{icona}   {nome}", (Brush)FindResource("Inchiostro"), 13),
+            ToolTip = tooltip ?? (codice == "stanza" ? "Trascina sulla mappa per creare una stanza" : "Trascina su una stanza, o clicca per aggiungerlo alla stanza selezionata"),
+        };
+        Point? inizio = null;
+        voce.MouseLeftButtonDown += (_, e) => { inizio = e.GetPosition(voce); };
+        voce.MouseMove += (_, e) =>
+        {
+            if (inizio == null || e.LeftButton != MouseButtonState.Pressed) return;
+            var d = e.GetPosition(voce) - inizio.Value;
+            if (Math.Abs(d.X) + Math.Abs(d.Y) < 5) return;
+            inizio = null;
+            DragDrop.DoDragDrop(voce, new DataObject(MappaEditor.FormatoTrascinamento, codice), DragDropEffects.Copy);
+        };
+        voce.MouseLeftButtonUp += (_, _) =>
+        {
+            if (inizio == null) return;
+            inizio = null;
+            ClicStrumento(codice);
+        };
+        return voce;
     }
+
+    // ------------------------------------------------------------------
+    //  Mostri: ricerca nel bestiario (SRD + personali)
+    // ------------------------------------------------------------------
+    private TextBox? _cercaMostri;
+    private StackPanel? _risultatiMostri;
+
+    private void SezioneMostri()
+    {
+        var sp = new StackPanel();
+        _cercaMostri = new TextBox { Margin = new Thickness(4, 2, 4, 2), ToolTip = "Nome italiano o inglese, tipo (non morto, drago…) oppure «gs 3»" };
+        var segnaposto = new TextBlock { Text = "🔍  Cerca un mostro…", Foreground = Brushes.Gray, Margin = new Thickness(10, 4, 0, 0), IsHitTestVisible = false };
+        var griglia = new Grid();
+        griglia.Children.Add(_cercaMostri);
+        griglia.Children.Add(segnaposto);
+        _cercaMostri.TextChanged += (_, _) => { segnaposto.Visibility = string.IsNullOrEmpty(_cercaMostri.Text) ? Visibility.Visible : Visibility.Collapsed; AggiornaRisultatiMostri(); };
+        sp.Children.Add(griglia);
+        var nuovo = new Button { Content = "✚  Crea un mostro personalizzato…", Style = (Style)FindResource("PulsanteBarra"), HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(4, 0, 4, 2) };
+        nuovo.Click += (_, _) => ApriBestiario(nuovoMostro: true);
+        sp.Children.Add(nuovo);
+        _risultatiMostri = new StackPanel();
+        sp.Children.Add(_risultatiMostri);
+        AggiungiGruppo("Mostri", true, sp);
+        AggiornaRisultatiMostri();
+    }
+
+    private void AggiornaRisultatiMostri()
+    {
+        if (_risultatiMostri == null || _cercaMostri == null) return;
+        _risultatiMostri.Children.Clear();
+        const int massimo = 60;
+        var trovati = Operazioni.CercaMostri(_cercaMostri.Text).ToList();
+        foreach (var m in trovati.Take(massimo))
+        {
+            bool personale = m.Chiave.StartsWith("personale:");
+            _risultatiMostri.Children.Add(VoceStrumento(personale ? "★" : "☠", $"{Azioni.Maiuscola(m.Nome)}  ·  GS {m.GradoSfidaTesto}", "mostro:" + m.Chiave,
+                personale ? "Mostro del tuo bestiario personale" : $"{m.NomeInglese} · {m.Tipo}, taglia {m.Taglia}"));
+        }
+        var nota = trovati.Count == 0 ? "Nessun mostro trovato."
+                 : trovati.Count > massimo ? $"… e altri {trovati.Count - massimo}: affina la ricerca."
+                 : $"{trovati.Count} mostri.";
+        _risultatiMostri.Children.Add(new TextBlock { Text = nota, FontStyle = FontStyles.Italic, Foreground = Brushes.Gray, Margin = new Thickness(8, 2, 4, 4), TextWrapping = TextWrapping.Wrap });
+    }
+
+    private void ApriBestiario(bool nuovoMostro = false)
+    {
+        var w = new FinestraBestiario(Operazioni.Personale!) { Owner = this };
+        if (nuovoMostro) w.Loaded += (_, _) => w.NuovoMostro();
+        w.ShowDialog();
+        AggiornaRisultatiMostri();
+    }
+
+    private void Bestiario_Click(object sender, RoutedEventArgs e) => ApriBestiario();
 
     private void ClicStrumento(string codice)
     {

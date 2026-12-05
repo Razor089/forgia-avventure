@@ -9,6 +9,14 @@ using Forgia.Mac;
 var uscita = args.Length > 0 ? args[0] : "schermate";
 Directory.CreateDirectory(uscita);
 
+// bestiario personale di prova, in una cartella temporanea
+var bestiario = Forgia.Core.Catalogo.BestiarioPersonale.Carica(Path.Combine(Path.GetTempPath(), "forgia-prova", "bestiario.json"));
+var mio = Forgia.Core.Catalogo.BestiarioPersonale.NuovoMostro();
+mio.Nome = "drago di carta";
+bestiario.Mostri.Clear();
+bestiario.Mostri.Add(mio);
+Forgia.Core.Editor.Operazioni.Personale = bestiario;
+
 AppBuilder.Configure<App>()
     .UseSkia()
     .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
@@ -32,4 +40,11 @@ w.Documento.Selezione = esempio.Collegamenti.First(c => c.Porta != null);
 Scatta("05_uscita");
 w.Documento.Selezione = null;
 Scatta("06_avventura");
+w.CercaMostro("drago");
+Scatta("07_cerca_drago");
+var b = new FinestraBestiario(bestiario) { Width = 1100, Height = 800 };
+b.Show();
+for (int i = 0; i < 5; i++) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); }
+b.CaptureRenderedFrame()?.Save(Path.Combine(uscita, "08_bestiario.png"));
+Console.WriteLine("schermata 08_bestiario");
 Console.WriteLine("ok");

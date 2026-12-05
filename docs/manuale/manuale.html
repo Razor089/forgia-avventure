@@ -244,19 +244,34 @@ nome, genere, descrizione, se è <b>chiusa a chiave</b> e <b>quale chiave</b> la
 
 <!-- ================================================================= -->
 <h2 id="mostri">7. Mostri e personaggi</h2>
-<p>Trascina un mostro dalla casella strumenti su una stanza, oppure <b>tasto destro sulla stanza → Aggiungi → Mostro</b>.
-Il catalogo contiene creature del System Reference Document 5.2.1 con statistiche già pronte:</p>
-<table>
-  <tr><th>Mostro</th><th>GS</th><th>Note</th><th>Mostro</th><th>GS</th><th>Note</th></tr>
-  <tr><td>Goblin</td><td>1/4</td><td>Fuga agile, arco</td><td>Scheletro</td><td>1/4</td><td>Non morto, vulnerabile ai contundenti</td></tr>
-  <tr><td>Capo dei goblin</td><td>1</td><td>Due attacchi</td><td>Zombi</td><td>1/4</td><td>Tempra non morta</td></tr>
-  <tr><td>Coboldo</td><td>1/8</td><td></td><td>Ghoul</td><td>1</td><td>Non morto, due attacchi</td></tr>
-  <tr><td>Bandito</td><td>1/8</td><td>Balestra</td><td>Ratto gigante</td><td>1/8</td><td></td></tr>
-  <tr><td>Cultista</td><td>1/8</td><td></td><td>Lupo</td><td>1/4</td><td>Veloce</td></tr>
-  <tr><td>Guardia</td><td>1/8</td><td>Lancia</td><td>Ragno gigante</td><td>1</td><td></td></tr>
-  <tr><td>Popolano</td><td>0</td><td>Pacifico</td><td>Ogre</td><td>2</td><td>Un «capo»: molto pericoloso al 1° livello</td></tr>
-</table>
-<p>Tutte le statistiche si possono cambiare: rinominare un bandito in «capo dei banditi» e alzargli i punti ferita crea un nuovo avversario.</p>
+<p>Trascina un mostro dalla casella strumenti su una stanza (su Mac: selezionala e clicca il mostro), oppure
+<b>tasto destro sulla stanza → Aggiungi → Mostro</b>, dove i mostri sono divisi per grado sfida.</p>
+<p>Il bestiario contiene <b>tutti i 331 mostri del System Reference Document 5.2.1</b>, la parte delle regole 2024 che Wizards of the Coast
+ha reso libera: dai goblin ai draghi antichi, con i nomi in italiano. Le statistiche sono quelle ufficiali, adattate al motore (vedi sotto).</p>
+<h3>Cercare un mostro</h3>
+<p>In cima alla sezione <b>Mostri</b> della casella strumenti c'è la casella di ricerca. Si può scrivere:</p>
+<ul>
+  <li>il nome italiano o inglese, anche in parte: <i>drago rosso</i>, <i>owlbear</i>, <i>schel</i>;</li>
+  <li>il tipo di creatura: <i>non morto</i>, <i>immondo</i>, <i>bestia</i>, <i>drago</i>…;</li>
+  <li>il grado sfida: <i>gs 1/4</i>, <i>gs 5</i>.</li>
+</ul>
+<p>Le parole si combinano: <i>drago giovane</i> trova i draghi giovani di tutti i colori. Passando il mouse su un mostro si vedono nome inglese, tipo e taglia.</p>
+<h3>Come vengono adattati</h3>
+<p>Il motore di gioco gestisce per ogni mostro un attacco in mischia (anche ripetuto, per gli attacchi multipli) e uno a distanza.
+Forgia prende l'attacco più forte di ciascun tipo e somma al bonus ai danni i danni aggiuntivi (veleno, fuoco…), così il mostro resta pericoloso
+quanto l'originale. Capacità speciali, incantesimi, soffi e azioni leggendarie non sono riprodotti: per un mostro importante conviene
+rivedere le statistiche, o crearne una versione personalizzata.</p>
+<h3>Mostri personalizzati</h3>
+<p>Il pulsante <b>Crea un mostro personalizzato</b> nella sezione Mostri (o <b>Strumenti → Bestiario personale</b>) apre il tuo bestiario:</p>
+<ul>
+  <li><b>Nuovo mostro vuoto</b> crea un mostro da zero; <b>Crea una copia da modificare</b> parte da un mostro del manuale (scegli quale dall'elenco, anche cercandolo).</li>
+  <li>A destra si modificano nome, descrizione, comportamento, statistiche, attacchi, tratti e resistenze, come per i mostri sulla mappa.</li>
+  <li>I mostri personalizzati si salvano da soli alla chiusura della finestra e compaiono <b>in cima ai risultati</b> della ricerca, con la stella ★,
+      in tutte le avventure. Sono anche nel menu <b>Aggiungi → Mostro → I miei mostri</b>.</li>
+  <li>Un mostro già messo in una stanza e modificato si può conservare con <b>tasto destro → Salva nel bestiario personale</b>.</li>
+</ul>
+<p>Così puoi ricreare per uso personale anche i mostri del tuo Manuale dei Mostri che non fanno parte dell'SRD. Le avventure contengono
+una copia completa delle statistiche, quindi si aprono anche su un computer che non ha il tuo bestiario.</p>
 
 <h3>Comportamento</h3>
 <table>
@@ -442,6 +457,7 @@ Su Mac si usa <kbd>Cmd</kbd> al posto di <kbd>Ctrl</kbd>; Ripeti è anche <kbd>C
 <ul>
   <li>Forgia e il motore D&amp;D: Nemo (Davide). Sorgenti: <a href="https://github.com/Razor089/forgia-avventure">github.com/Razor089/forgia-avventure</a>.</li>
   <li>Compilatore Inform 6 di Graham Nelson e David Kinder (Artistic License 2.0); Inform Library 6/11 © Graham Nelson; INFIT 2.5 © Giovanni Riccardi.</li>
+  <li>Statistiche dei mostri dall'SRD 5.2.1 in formato strutturato grazie al progetto Open5e.</li>
   <li>This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at
       https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License,
       available at https://creativecommons.org/licenses/by/4.0/legalcode.</li>

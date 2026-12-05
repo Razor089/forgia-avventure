@@ -567,6 +567,12 @@ public sealed class MappaEditor : Grid
             menu.Items.Add(dentro);
         }
         menu.Items.Add(Azioni.Voce("⧉  Duplica", () => _azioni.Duplica(e)));
+        if (e is Mostro mo)
+            menu.Items.Add(Azioni.Voce("★  Salva nel bestiario personale", () =>
+            {
+                Operazioni.SalvaNelBestiario(mo);
+                MessageBox.Show($"«{mo.Nome}» è nel tuo bestiario personale: lo trovi cercando nella sezione Mostri.", "Forgia");
+            }));
         menu.Items.Add(new Separator());
         menu.Items.Add(Azioni.Voce("✖  Elimina", () => _azioni.Elimina(e)));
         return menu;
@@ -594,19 +600,7 @@ public sealed class MappaEditor : Grid
     // ==================================================================
 
     /// <summary>Crea l'elemento corrispondente a un codice della casella strumenti ("mostro:goblin", "pozione"...).</summary>
-    public static Entita? CreaDaCodice(string codice)
-    {
-        var parti = codice.Split(':', 2);
-        return parti[0] switch
-        {
-            "mostro" => Catalogo.CreaMostro(parti[1]),
-            "arma" => Catalogo.CreaArma(parti[1]),
-            "armatura" => Catalogo.CreaArmatura(parti[1]),
-            "trappola" => Catalogo.CreaTrappola(),
-            "oggetto" => Catalogo.CreaOggetto(Enum.Parse<TipoOggetto>(parti[1])),
-            _ => null
-        };
-    }
+    public static Entita? CreaDaCodice(string codice) => Operazioni.CreaDaCodice(codice);
 
     private void RilascioSu(object contenitore, DragEventArgs e)
     {

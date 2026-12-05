@@ -22,10 +22,22 @@ public sealed class Azioni : Operazioni
         if (stanza)
         {
             var mostri = Voce("☠  Mostro", null);
-            foreach (var m in Catalogo.Mostri)
+            var personali = Personale?.Modelli().ToList() ?? new();
+            if (personali.Count > 0)
             {
-                var chiave = m.Chiave;
-                mostri.Items.Add(Voce($"{Maiuscola(m.Nome)}  (GS {m.GradoSfidaTesto})", () => Aggiungi(contenitore, Catalogo.CreaMostro(chiave))));
+                var miei = Voce("★  I miei mostri", null);
+                foreach (var m in personali) { var mm = m; miei.Items.Add(Voce(Maiuscola(mm.Nome), () => Aggiungi(contenitore, Catalogo.CreaMostro(mm)))); }
+                mostri.Items.Add(miei);
+            }
+            foreach (var (titolo, min, max) in Bestiario.Fasce)
+            {
+                var fascia = Voce(titolo, null);
+                foreach (var m in Catalogo.Mostri.Where(m => m.GradoSfida >= min && m.GradoSfida <= max))
+                {
+                    var mm = m;
+                    fascia.Items.Add(Voce($"{Maiuscola(mm.Nome)}  (GS {mm.GradoSfidaTesto})", () => Aggiungi(contenitore, Catalogo.CreaMostro(mm))));
+                }
+                mostri.Items.Add(fascia);
             }
             yield return mostri;
         }

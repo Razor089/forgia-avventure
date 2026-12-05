@@ -5,7 +5,7 @@ public enum Direzione { Nord, Sud, Est, Ovest, NordEst, NordOvest, SudEst, SudOv
 public enum Genere { Maschile, Femminile }
 
 /// <summary>Tipi di danno nell'ordine delle costanti DT_* del motore (DT_TAGLIENTE = 1).</summary>
-public enum TipoDanno { Tagliente = 1, Perforante, Contundente, Fuoco, Freddo, Radiante, Necrotico, Forza, Veleno, Tuono, Acido, Fulmine }
+public enum TipoDanno { Tagliente = 1, Perforante, Contundente, Fuoco, Freddo, Radiante, Necrotico, Forza, Veleno, Tuono, Acido, Fulmine, Psichico }
 
 /// <summary>Caratteristiche nell'ordine delle costanti del motore (FOR = 0).</summary>
 public enum Caratteristica { Forza, Destrezza, Costituzione, Intelligenza, Saggezza, Carisma }

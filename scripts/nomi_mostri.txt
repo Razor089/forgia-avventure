@@ -1,0 +1,292 @@
+# Nome inglese SRD | nome italiano | genere (m/f)
+Aboleth|aboleth|m
+Air Elemental|elementale dell'aria|m
+Allosaurus|allosauro|m
+Animated Armor|armatura animata|f
+Animated Flying Sword|spada volante animata|f
+Animated Rug of Smothering|tappeto soffocante animato|m
+Ankheg|ankheg|m
+Ankylosaurus|anchilosauro|m
+Ape|scimmia|f
+Archelon|archelon|m
+Archmage|arcimago|m
+Assassin|assassino|m
+Awakened Shrub|arbusto risvegliato|m
+Awakened Tree|albero risvegliato|m
+Axe Beak|beccascia|m
+Azer Sentinel|sentinella azer|f
+Baboon|babbuino|m
+Badger|tasso|m
+Balor|balor|m
+Bandit|bandito|m
+Bandit Captain|capitano dei banditi|m
+Barbed Devil|diavolo uncinato|m
+Basilisk|basilisco|m
+Bat|pipistrello|m
+Bearded Devil|diavolo barbuto|m
+Behir|behir|m
+Berserker|berserker|m
+Black Bear|orso nero|m
+Black Pudding|budino nero|m
+Blink Dog|cane intermittente|m
+Blood Hawk|falco sanguinario|m
+Boar|cinghiale|m
+Bone Devil|diavolo delle ossa|m
+Brown Bear|orso bruno|m
+Bugbear Stalker|bugbear predatore|m
+Bugbear Warrior|bugbear guerriero|m
+Bulette|bulette|m
+Camel|cammello|m
+Cat|gatto|m
+Centaur Trooper|centauro soldato|m
+Chain Devil|diavolo delle catene|m
+Chimera|chimera|f
+Chuul|chuul|m
+Clay Golem|golem d'argilla|m
+Cloaker|mantello vivente|m
+Cloud Giant|gigante delle nuvole|m
+Cockatrice|cockatrice|f
+Commoner|popolano|m
+Constrictor Snake|serpente costrittore|m
+Couatl|couatl|m
+Crab|granchio|m
+Crocodile|coccodrillo|m
+Cultist|cultista|m
+Cultist Fanatic|cultista fanatico|m
+Darkmantle|mantotenebroso|m
+Death Dog|cane della morte|m
+Deer|cervo|m
+Deva|deva|m
+Dire Wolf|lupo crudele|m
+Djinni|djinni|m
+Doppelganger|doppelganger|m
+Draft Horse|cavallo da tiro|m
+Dragon Turtle|tartaruga dragona|f
+Dretch|dretch|m
+Drider|drider|m
+Druid|druido|m
+Dryad|driade|f
+Dust Mephit|mephit della polvere|m
+Eagle|aquila|f
+Earth Elemental|elementale della terra|m
+Efreeti|efreeti|m
+Elephant|elefante|m
+Elk|alce|m
+Erinyes|erinni|f
+Ettercap|ettercap|m
+Ettin|ettin|m
+Fire Elemental|elementale del fuoco|m
+Fire Giant|gigante del fuoco|m
+Flesh Golem|golem di carne|m
+Flying Snake|serpente volante|m
+Frog|rana|f
+Frost Giant|gigante del gelo|m
+Gargoyle|gargoyle|m
+Gelatinous Cube|cubo gelatinoso|m
+Ghast|ghast|m
+Ghost|fantasma|m
+Ghoul|ghoul|m
+Giant Ape|scimmia gigante|f
+Giant Badger|tasso gigante|m
+Giant Bat|pipistrello gigante|m
+Giant Boar|cinghiale gigante|m
+Giant Centipede|centopiedi gigante|m
+Giant Constrictor Snake|serpente costrittore gigante|m
+Giant Crab|granchio gigante|m
+Giant Crocodile|coccodrillo gigante|m
+Giant Eagle|aquila gigante|f
+Giant Elk|alce gigante|m
+Giant Fire Beetle|scarabeo di fuoco gigante|m
+Giant Fly|mosca gigante|f
+Giant Frog|rana gigante|f
+Giant Goat|capra gigante|f
+Giant Hyena|iena gigante|f
+Giant Lizard|lucertola gigante|f
+Giant Octopus|piovra gigante|f
+Giant Owl|gufo gigante|m
+Giant Rat|ratto gigante|m
+Giant Scorpion|scorpione gigante|m
+Giant Seahorse|cavalluccio marino gigante|m
+Giant Shark|squalo gigante|m
+Giant Spider|ragno gigante|m
+Giant Toad|rospo gigante|m
+Giant Venomous Snake|serpente velenoso gigante|m
+Giant Vulture|avvoltoio gigante|m
+Giant Wasp|vespa gigante|f
+Giant Weasel|donnola gigante|f
+Giant Wolf Spider|ragno lupo gigante|m
+Gibbering Mouther|bocca farfugliante|f
+Glabrezu|glabrezu|m
+Gladiator|gladiatore|m
+Gnoll Warrior|gnoll guerriero|m
+Goat|capra|f
+Goblin Boss|capo dei goblin|m
+Goblin Minion|goblin gregario|m
+Goblin Warrior|goblin guerriero|m
+Gorgon|gorgone|f
+Gray Ooze|melma grigia|f
+Green Hag|megera verde|f
+Grick|grick|m
+Griffon|grifone|m
+Grimlock|grimlock|m
+Guard|guardia|f
+Guard Captain|capitano delle guardie|m
+Guardian Naga|naga guardiana|f
+Half-Dragon|mezzodrago|m
+Harpy|arpia|f
+Hawk|falco|m
+Hell Hound|segugio infernale|m
+Hezrou|hezrou|m
+Hill Giant|gigante delle colline|m
+Hippogriff|ippogrifo|m
+Hippopotamus|ippopotamo|m
+Hobgoblin Captain|capitano hobgoblin|m
+Hobgoblin Warrior|hobgoblin guerriero|m
+Homunculus|homunculus|m
+Horned Devil|diavolo cornuto|m
+Hunter Shark|squalo cacciatore|m
+Hydra|idra|f
+Hyena|iena|f
+Ice Devil|diavolo del ghiaccio|m
+Ice Mephit|mephit del ghiaccio|m
+Imp|imp|m
+Incubus|incubus|m
+Invisible Stalker|predatore invisibile|m
+Iron Golem|golem di ferro|m
+Jackal|sciacallo|m
+Killer Whale|orca|f
+Knight|cavaliere|m
+Kobold Warrior|coboldo guerriero|m
+Kraken|kraken|m
+Lamia|lamia|f
+Lemure|lemure|m
+Lich|lich|m
+Lion|leone|m
+Lizard|lucertola|f
+Mage|mago|m
+Magma Mephit|mephit del magma|m
+Magmin|magmin|m
+Mammoth|mammut|m
+Manticore|manticora|f
+Marilith|marilith|f
+Mastiff|mastino|m
+Medusa|medusa|f
+Merfolk Skirmisher|tritone schermagliatore|m
+Merrow|merrow|m
+Mimic|mimic|m
+Minotaur Skeleton|scheletro di minotauro|m
+Minotaur of Baphomet|minotauro di Baphomet|m
+Mule|mulo|m
+Mummy|mummia|f
+Mummy Lord|signore delle mummie|m
+Nalfeshnee|nalfeshnee|m
+Night Hag|megera della notte|f
+Nightmare|incubo infernale|m
+Noble|nobile|m
+Ochre Jelly|gelatina ocra|f
+Octopus|polpo|m
+Ogre|ogre|m
+Ogre Zombie|zombi ogre|m
+Oni|oni|m
+Otyugh|otyugh|m
+Owl|gufo|m
+Owlbear|orsogufo|m
+Panther|pantera|f
+Pegasus|pegaso|m
+Phase Spider|ragno fase|m
+Piranha|piranha|m
+Pirate|pirata|m
+Pirate Captain|capitano pirata|m
+Pit Fiend|signore della fossa|m
+Planetar|planetar|m
+Plesiosaurus|plesiosauro|m
+Polar Bear|orso polare|m
+Pony|pony|m
+Priest|sacerdote|m
+Priest Acolyte|accolito|m
+Pseudodragon|pseudodrago|m
+Pteranodon|pteranodonte|m
+Purple Worm|verme purpureo|m
+Quasit|quasit|m
+Rakshasa|rakshasa|m
+Rat|ratto|m
+Raven|corvo|m
+Reef Shark|squalo della barriera|m
+Remorhaz|remorhaz|m
+Rhinoceros|rinoceronte|m
+Riding Horse|cavallo da sella|m
+Roc|roc|m
+Roper|roper|m
+Rust Monster|mostro della ruggine|m
+Saber-Toothed Tiger|tigre dai denti a sciabola|f
+Sahuagin Warrior|sahuagin guerriero|m
+Salamander|salamandra|f
+Satyr|satiro|m
+Scorpion|scorpione|m
+Scout|esploratore|m
+Sea Hag|megera marina|f
+Seahorse|cavalluccio marino|m
+Shadow|ombra|f
+Shambling Mound|cumulo strisciante|m
+Shield Guardian|guardiano protettore|m
+Shrieker Fungus|fungo stridente|m
+Skeleton|scheletro|m
+Solar|solar|m
+Specter|spettro|m
+Sphinx of Lore|sfinge del sapere|f
+Sphinx of Valor|sfinge del valore|f
+Sphinx of Wonder|sfinge della meraviglia|f
+Spider|ragno|m
+Spirit Naga|naga spirituale|f
+Sprite|folletto|m
+Spy|spia|f
+Steam Mephit|mephit del vapore|m
+Stirge|stirge|m
+Stone Giant|gigante delle pietre|m
+Stone Golem|golem di pietra|m
+Storm Giant|gigante delle tempeste|m
+Succubus|succubus|f
+Swarm of Bats|sciame di pipistrelli|m
+Swarm of Crawling Claws|sciame di mani striscianti|m
+Swarm of Insects|sciame di insetti|m
+Swarm of Piranhas|sciame di piranha|m
+Swarm of Rats|sciame di ratti|m
+Swarm of Ravens|sciame di corvi|m
+Swarm of Venomous Snakes|sciame di serpenti velenosi|m
+Tarrasque|tarrasque|f
+Tiger|tigre|f
+Tough|bruto|m
+Tough Boss|capo dei bruti|m
+Treant|treant|m
+Triceratops|triceratopo|m
+Troll|troll|m
+Troll Limb|arto di troll|m
+Tyrannosaurus Rex|tirannosauro|m
+Unicorn|unicorno|m
+Vampire|vampiro|m
+Vampire Familiar|famiglio del vampiro|m
+Vampire Spawn|progenie vampirica|f
+Venomous Snake|serpente velenoso|m
+Violet Fungus|fungo violetto|m
+Vrock|vrock|m
+Vulture|avvoltoio|m
+Warhorse|cavallo da guerra|m
+Warhorse Skeleton|scheletro di cavallo da guerra|m
+Warrior Infantry|fante|m
+Warrior Veteran|veterano|m
+Water Elemental|elementale dell'acqua|m
+Weasel|donnola|f
+Werebear|orso mannaro|m
+Wereboar|cinghiale mannaro|m
+Wererat|ratto mannaro|m
+Weretiger|tigre mannara|f
+Werewolf|lupo mannaro|m
+Wight|wight|m
+Will-o'-Wisp|fuoco fatuo|m
+Winter Wolf|lupo invernale|m
+Wolf|lupo|m
+Worg|worg|m
+Wraith|wraith|m
+Wyvern|viverna|f
+Xorn|xorn|m
+Zombie|zombi|m

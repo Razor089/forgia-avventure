@@ -6,15 +6,15 @@
   "Introduzione": "Da settimane i boscaioli di Valfonda non tornano dal bosco. Si parla di banditi, di morti che camminano, e della vecchia cripta del Re dei Boschi, la cui corona d'argento non è mai stata trovata.\n\nIl capo villaggio ti ha chiesto di scoprire che cosa succede.",
   "TestoInizio": "All'alba ti incammini tra gli alberi...",
   "Epilogo": "Torni a Valfonda con la corona d'argento del Re dei Boschi. Quella sera, per la prima volta da settimane, nel villaggio si canta.",
-  "StanzaInizialeId": "st-82333bb3d8",
+  "StanzaInizialeId": "st-5f4acbfb8c",
   "MostraUscite": true,
   "Vittoria": {
     "Tipo": "PrendereOggetto",
-    "BersaglioId": "en-9197da0309"
+    "BersaglioId": "en-22b17ecf0b"
   },
   "Stanze": [
     {
-      "Id": "st-82333bb3d8",
+      "Id": "st-5f4acbfb8c",
       "Nome": "Radura",
       "Descrizione": "Una radura silenziosa tra querce secolari. Il sentiero prosegue a nord verso una collinetta di pietra.",
       "TestoPrimoIngresso": "Il vento porta odore di fumo: qualcuno è accampato qui vicino.",
@@ -23,10 +23,14 @@
       "Sicura": true,
       "Buia": false,
       "Espansa": false,
-      "Contenuto": []
+      "Contenuto": [],
+      "LarghezzaMappa": 0,
+      "AltezzaMappa": 0,
+      "Ambiente": "Automatico",
+      "Arredi": []
     },
     {
-      "Id": "st-fb18d7f880",
+      "Id": "st-633198af10",
       "Nome": "Ingresso della cripta",
       "Descrizione": "Un arco di pietra coperto di muschio si apre nel fianco della collina. Qualcuno ha acceso un fuoco qui davanti, e ci sono coperte sparse a terra.",
       "TestoPrimoIngresso": "",
@@ -38,7 +42,7 @@
       "Contenuto": [
         {
           "$tipo": "mostro",
-          "Modello": "bandito",
+          "Modello": "bandit",
           "Comportamento": "Guardingo",
           "PuntiFerita": 11,
           "ClasseArmatura": 12,
@@ -60,7 +64,7 @@
           "BonusDanni": 1,
           "TipoDanno": "Tagliente",
           "NumeroAttacchi": 1,
-          "NomeAttaccoDistanza": "la balestra",
+          "NomeAttaccoDistanza": "la balestra leggera",
           "BonusDistanza": 3,
           "DanniDistanzaN": 1,
           "DanniDistanzaD": 8,
@@ -69,7 +73,7 @@
           "NonMorto": false,
           "Umanoide": true,
           "FugaAgile": false,
-          "Morale": true,
+          "Morale": false,
           "TempraNonMorta": false,
           "Resistenze": 0,
           "Vulnerabilita": 0,
@@ -103,7 +107,7 @@
               "CaDesMax": -1,
               "CaTipo": 1,
               "Contenuto": [],
-              "Id": "en-652f1aa7fc",
+              "Id": "en-c3c1604d02",
               "Nome": "borsa di monete",
               "Genere": "Femminile",
               "Plurale": false,
@@ -112,7 +116,7 @@
               "Sinonimi": ""
             }
           ],
-          "Id": "en-57f3120e26",
+          "Id": "en-751b75c6c4",
           "Nome": "capo dei banditi",
           "Genere": "Maschile",
           "Plurale": false,
@@ -120,10 +124,14 @@
           "Descrizione": "Un tagliagole dalla barba incolta, con una scimitarra e una balestra leggera.",
           "Sinonimi": "capo bandito banditi"
         }
-      ]
+      ],
+      "LarghezzaMappa": 0,
+      "AltezzaMappa": 0,
+      "Ambiente": "Automatico",
+      "Arredi": []
     },
     {
-      "Id": "st-d087d75ef6",
+      "Id": "st-780dad3026",
       "Nome": "Magazzino dei banditi",
       "Descrizione": "Casse sfondate e sacchi di grano rubato. Puzza di topo.",
       "TestoPrimoIngresso": "",
@@ -135,27 +143,27 @@
       "Contenuto": [
         {
           "$tipo": "mostro",
-          "Modello": "ratto_gigante",
+          "Modello": "giant_rat",
           "Comportamento": "Ostile",
           "PuntiFerita": 7,
           "ClasseArmatura": 13,
           "Velocita": 30,
           "Distanza": 30,
-          "PercezionePassiva": 10,
+          "PercezionePassiva": 12,
           "Iniziativa": 3,
           "GradoSfida": 0,
           "TsForza": -2,
-          "TsDestrezza": 3,
+          "TsDestrezza": 5,
           "TsCostituzione": 0,
           "TsIntelligenza": -4,
           "TsSaggezza": 0,
           "TsCarisma": -3,
-          "NomeAttacco": "un morso",
-          "BonusAttacco": 5,
+          "NomeAttacco": "un colpo",
+          "BonusAttacco": 0,
           "DanniN": 1,
           "DanniD": 4,
-          "BonusDanni": 3,
-          "TipoDanno": "Perforante",
+          "BonusDanni": 0,
+          "TipoDanno": "Contundente",
           "NumeroAttacchi": 1,
           "NomeAttaccoDistanza": "",
           "BonusDistanza": 0,
@@ -183,7 +191,7 @@
           "CdIngannare": 13,
           "Prezzo": 0,
           "Bottino": [],
-          "Id": "en-7428854bb9",
+          "Id": "en-90a888761e",
           "Nome": "ratto gigante",
           "Genere": "Maschile",
           "Plurale": false,
@@ -226,7 +234,7 @@
               "CaDesMax": -1,
               "CaTipo": 1,
               "Contenuto": [],
-              "Id": "en-50c762a0db",
+              "Id": "en-fa2a7da45a",
               "Nome": "chiave di bronzo",
               "Genere": "Femminile",
               "Plurale": false,
@@ -251,7 +259,7 @@
               "CaDesMax": -1,
               "CaTipo": 1,
               "Contenuto": [],
-              "Id": "en-0915316269",
+              "Id": "en-e5d4e93c2c",
               "Nome": "pozione di guarigione",
               "Genere": "Femminile",
               "Plurale": false,
@@ -260,7 +268,7 @@
               "Sinonimi": "fiala rossa"
             }
           ],
-          "Id": "en-2dc2baf9b6",
+          "Id": "en-db3f6c7bf6",
           "Nome": "forziere",
           "Genere": "Maschile",
           "Plurale": false,
@@ -268,10 +276,14 @@
           "Descrizione": "Un pesante forziere di legno rinforzato con bande di ferro.",
           "Sinonimi": "baule cassa"
         }
-      ]
+      ],
+      "LarghezzaMappa": 0,
+      "AltezzaMappa": 0,
+      "Ambiente": "Automatico",
+      "Arredi": []
     },
     {
-      "Id": "st-e0bba58ce6",
+      "Id": "st-a2378f080f",
       "Nome": "Corridoio buio",
       "Descrizione": "Un corridoio stretto scende nella collina. Le pietre del pavimento sono lisce e regolari.",
       "TestoPrimoIngresso": "",
@@ -294,7 +306,7 @@
           "CdVeleno": 11,
           "TestoTrovata": "Ti fermi di colpo: una lastra del pavimento è leggermente sollevata. Una trappola!",
           "TestoScatto": "Senti un clic sotto i piedi: dai fori nelle pareti schizzano dardi!",
-          "Id": "en-567457db9a",
+          "Id": "en-fc9befb29c",
           "Nome": "piastra a pressione",
           "Genere": "Femminile",
           "Plurale": false,
@@ -302,10 +314,14 @@
           "Descrizione": "",
           "Sinonimi": "trappola lastra meccanismo"
         }
-      ]
+      ],
+      "LarghezzaMappa": 0,
+      "AltezzaMappa": 0,
+      "Ambiente": "Automatico",
+      "Arredi": []
     },
     {
-      "Id": "st-ad42fa163d",
+      "Id": "st-071e287556",
       "Nome": "Sala delle tombe",
       "Descrizione": "Una sala bassa con nicchie scavate nelle pareti. In ogni nicchia giace uno scheletro con un'arma arrugginita sul petto.",
       "TestoPrimoIngresso": "",
@@ -317,7 +333,7 @@
       "Contenuto": [
         {
           "$tipo": "mostro",
-          "Modello": "scheletro",
+          "Modello": "skeleton",
           "Comportamento": "Dormiente",
           "PuntiFerita": 13,
           "ClasseArmatura": 14,
@@ -351,10 +367,10 @@
           "Morale": false,
           "TempraNonMorta": false,
           "Resistenze": 0,
-          "Vulnerabilita": 8,
+          "Vulnerabilita": 0,
           "Immunita": 512,
-          "TestoMorte": "Lo scheletro si sfascia in un mucchio di ossa e polvere.",
-          "Resti": "è ridotto a un mucchio di ossa",
+          "TestoMorte": "",
+          "Resti": "è ridotto a un mucchio di resti immobili",
           "Saluto": "",
           "Ira": "",
           "Informazioni": "",
@@ -365,7 +381,7 @@
           "CdIngannare": 13,
           "Prezzo": 0,
           "Bottino": [],
-          "Id": "en-b959b3dc39",
+          "Id": "en-c6bd18c480",
           "Nome": "scheletro",
           "Genere": "Maschile",
           "Plurale": false,
@@ -375,7 +391,7 @@
         },
         {
           "$tipo": "mostro",
-          "Modello": "scheletro",
+          "Modello": "skeleton",
           "Comportamento": "Dormiente",
           "PuntiFerita": 13,
           "ClasseArmatura": 14,
@@ -409,10 +425,10 @@
           "Morale": false,
           "TempraNonMorta": false,
           "Resistenze": 0,
-          "Vulnerabilita": 8,
+          "Vulnerabilita": 0,
           "Immunita": 512,
-          "TestoMorte": "Lo scheletro si sfascia in un mucchio di ossa e polvere.",
-          "Resti": "è ridotto a un mucchio di ossa",
+          "TestoMorte": "",
+          "Resti": "è ridotto a un mucchio di resti immobili",
           "Saluto": "",
           "Ira": "",
           "Informazioni": "",
@@ -423,7 +439,7 @@
           "CdIngannare": 13,
           "Prezzo": 0,
           "Bottino": [],
-          "Id": "en-43abddb757",
+          "Id": "en-aec4724fd8",
           "Nome": "scheletro con l'elmo",
           "Genere": "Maschile",
           "Plurale": false,
@@ -449,7 +465,7 @@
           "CaDesMax": -1,
           "CaTipo": 1,
           "Contenuto": [],
-          "Id": "en-bfe1caad27",
+          "Id": "en-0db072ccf0",
           "Nome": "fiala di acqua santa",
           "Genere": "Femminile",
           "Plurale": false,
@@ -457,10 +473,14 @@
           "Descrizione": "",
           "Sinonimi": ""
         }
-      ]
+      ],
+      "LarghezzaMappa": 0,
+      "AltezzaMappa": 0,
+      "Ambiente": "Automatico",
+      "Arredi": []
     },
     {
-      "Id": "st-4def6b936c",
+      "Id": "st-d31a1c3efc",
       "Nome": "Camera del Re",
       "Descrizione": "Al centro della camera c'è un sarcofago di pietra con il coperchio spostato. Sulle pareti, affreschi di cacciatori e cervi.",
       "TestoPrimoIngresso": "",
@@ -487,12 +507,12 @@
           "TsIntelligenza": -2,
           "TsSaggezza": 0,
           "TsCarisma": -2,
-          "NomeAttacco": "gli artigli",
+          "NomeAttacco": "un morso",
           "BonusAttacco": 4,
           "DanniN": 1,
           "DanniD": 6,
           "BonusDanni": 2,
-          "TipoDanno": "Tagliente",
+          "TipoDanno": "Perforante",
           "NumeroAttacchi": 2,
           "NomeAttaccoDistanza": "",
           "BonusDistanza": 0,
@@ -509,7 +529,7 @@
           "Vulnerabilita": 0,
           "Immunita": 512,
           "TestoMorte": "Il ghoul crolla con un rantolo e non si muove più.",
-          "Resti": "",
+          "Resti": "è ridotto a un mucchio di resti immobili",
           "Saluto": "",
           "Ira": "",
           "Informazioni": "",
@@ -520,7 +540,7 @@
           "CdIngannare": 13,
           "Prezzo": 0,
           "Bottino": [],
-          "Id": "en-5cceefdb46",
+          "Id": "en-154483e4f5",
           "Nome": "ghoul",
           "Genere": "Maschile",
           "Plurale": false,
@@ -546,7 +566,7 @@
           "CaDesMax": -1,
           "CaTipo": 1,
           "Contenuto": [],
-          "Id": "en-9197da0309",
+          "Id": "en-22b17ecf0b",
           "Nome": "corona d'argento",
           "Genere": "Femminile",
           "Plurale": false,
@@ -554,25 +574,29 @@
           "Descrizione": "Una corona d'argento lavorata a foglie di quercia.",
           "Sinonimi": "corona argento re"
         }
-      ]
+      ],
+      "LarghezzaMappa": 0,
+      "AltezzaMappa": 0,
+      "Ambiente": "Automatico",
+      "Arredi": []
     }
   ],
   "Collegamenti": [
     {
-      "Id": "co-08e7313034",
-      "DaStanzaId": "st-82333bb3d8",
-      "AStanzaId": "st-fb18d7f880",
+      "Id": "co-1959961360",
+      "DaStanzaId": "st-5f4acbfb8c",
+      "AStanzaId": "st-633198af10",
       "Direzione": "Nord",
       "SoloAndata": false
     },
     {
-      "Id": "co-efa020791b",
-      "DaStanzaId": "st-fb18d7f880",
-      "AStanzaId": "st-d087d75ef6",
+      "Id": "co-33b66b5fa3",
+      "DaStanzaId": "st-633198af10",
+      "AStanzaId": "st-780dad3026",
       "Direzione": "Est",
       "SoloAndata": false,
       "Porta": {
-        "Id": "po-50c25b526a",
+        "Id": "po-57fdfb7351",
         "Nome": "porta del magazzino",
         "Genere": "Femminile",
         "Descrizione": "Una porta di assi sconnesse.",
@@ -582,32 +606,32 @@
       }
     },
     {
-      "Id": "co-463d4094ee",
-      "DaStanzaId": "st-fb18d7f880",
-      "AStanzaId": "st-e0bba58ce6",
+      "Id": "co-446d99fcbc",
+      "DaStanzaId": "st-633198af10",
+      "AStanzaId": "st-a2378f080f",
       "Direzione": "Giu",
       "SoloAndata": false
     },
     {
-      "Id": "co-746dc15e67",
-      "DaStanzaId": "st-e0bba58ce6",
-      "AStanzaId": "st-ad42fa163d",
+      "Id": "co-2551f2901f",
+      "DaStanzaId": "st-a2378f080f",
+      "AStanzaId": "st-071e287556",
       "Direzione": "Nord",
       "SoloAndata": false
     },
     {
-      "Id": "co-4aa1f70ee3",
-      "DaStanzaId": "st-ad42fa163d",
-      "AStanzaId": "st-4def6b936c",
+      "Id": "co-c31b54d244",
+      "DaStanzaId": "st-071e287556",
+      "AStanzaId": "st-d31a1c3efc",
       "Direzione": "Est",
       "SoloAndata": false,
       "Porta": {
-        "Id": "po-d80e08537f",
+        "Id": "po-6aa18b2d63",
         "Nome": "porta di bronzo",
         "Genere": "Femminile",
         "Descrizione": "Una porta di bronzo decorata con un cervo.",
         "ChiusaAChiave": true,
-        "ChiaveId": "en-50c762a0db",
+        "ChiaveId": "en-fa2a7da45a",
         "CdScasso": 15,
         "CdSfondare": 17
       }

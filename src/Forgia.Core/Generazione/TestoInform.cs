@@ -41,6 +41,8 @@ public static class TestoInform
         return sb.ToString();
     }
 
+    public static string Maiuscola(string s) => s.Length == 0 ? s : char.ToUpper(s[0]) + s[1..];
+
     public static string Virgolettata(string? testo) => "\"" + Stringa(testo) + "\"";
 
     /// <summary>Parole del nome (e dei sinonimi) con cui il giocatore può indicare l'oggetto.</summary>

@@ -49,6 +49,7 @@
                 <MenuItem Header="_Mappe da tavolo (PDF)…" Click="MappeTavolo_Click" />
             </MenuItem>
             <MenuItem Header="_Strumenti">
+                <MenuItem Header="_Bestiario personale (mostri personalizzati)…" Click="Bestiario_Click" />
                 <MenuItem Header="Scegli l'_interprete per giocare…" Click="Interprete_Click" />
             </MenuItem>
             <MenuItem Header="_?">

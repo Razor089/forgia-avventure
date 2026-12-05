@@ -94,6 +94,17 @@ if (args.Length >= 3)
     if (!r.Riuscita) Console.WriteLine(r.Output);
 
     // Un'avventura con tutto il catalogo, per verificare ogni modello
+    Verifica(Catalogo.Mostri.Count > 300, $"bestiario SRD caricato ({Catalogo.Mostri.Count} mostri)");
+    Verifica(Catalogo.Mostri.Where(m => m.Corrisponde("drago rosso")).Count() == 4, "ricerca «drago rosso»");
+    Verifica(Catalogo.Mostri.Any(m => m.Corrisponde("owlbear")), "ricerca per nome inglese");
+    var percorsoB = Path.Combine(args[2], "bestiario_prova.json");
+    var best = BestiarioPersonale.Carica(percorsoB);
+    best.Mostri.Clear();
+    var mio = BestiarioPersonale.NuovoMostro(); mio.Nome = "bestia di prova";
+    best.Mostri.Add(mio); best.Salva();
+    Forgia.Core.Editor.Operazioni.Personale = BestiarioPersonale.Carica(percorsoB);
+    Verifica(Forgia.Core.Editor.Operazioni.CercaMostri("bestia di prova").Count() == 1, "bestiario personale salvato e cercato");
+    Verifica(Forgia.Core.Editor.Operazioni.CreaDaCodice("mostro:" + Forgia.Core.Editor.Operazioni.CercaMostri("bestia di prova").First().Chiave) is Mostro { Nome: "bestia di prova" }, "mostro personale aggiunto da codice");
     var cat = Esempi.NuovaVuota();
     cat.Titolo = "Catalogo";
     var st = cat.Stanze[0];

@@ -272,7 +272,8 @@ public sealed class GeneratoreInform
     private void ScriviMostro(Mostro m, string genitore)
     {
         var p = new List<string>();
-        if (!string.IsNullOrWhiteSpace(m.Descrizione)) p.Add($"description {Virgolettata(m.Descrizione)}");
+        // il motore chiede sempre una descrizione quando si esamina un mostro
+        p.Add($"description {Virgolettata(string.IsNullOrWhiteSpace(m.Descrizione) ? TestoInform.Maiuscola(m.Nome) + "." : m.Descrizione)}");
         p.Add($"mhp {m.PuntiFerita}, mmaxhp {m.PuntiFerita}, mac {m.ClasseArmatura}, mspeed {m.Velocita}, mdist {m.Distanza}, mpp {m.PercezionePassiva}, minit ({m.Iniziativa}), mcr {m.GradoSfida}");
         p.Add($"msaves ({m.TsForza}) ({m.TsDestrezza}) ({m.TsCostituzione}) ({m.TsIntelligenza}) ({m.TsSaggezza}) ({m.TsCarisma})");
         if (m.Resistenze != 0 || m.Vulnerabilita != 0 || m.Immunita != 0) p.Add($"mres {m.Resistenze}, mvul {m.Vulnerabilita}, mimm {m.Immunita}");
@@ -354,7 +355,7 @@ public sealed class GeneratoreInform
         TipoDanno.Tagliente => "DT_TAGLIENTE", TipoDanno.Perforante => "DT_PERFORANTE", TipoDanno.Contundente => "DT_CONTUNDENTE",
         TipoDanno.Fuoco => "DT_FUOCO", TipoDanno.Freddo => "DT_FREDDO", TipoDanno.Radiante => "DT_RADIANTE",
         TipoDanno.Necrotico => "DT_NECROTICO", TipoDanno.Forza => "DT_FORZA", TipoDanno.Veleno => "DT_VELENO",
-        TipoDanno.Tuono => "DT_TUONO", TipoDanno.Acido => "DT_ACIDO", _ => "DT_FULMINE"
+        TipoDanno.Tuono => "DT_TUONO", TipoDanno.Acido => "DT_ACIDO", TipoDanno.Fulmine => "DT_FULMINE", _ => "DT_PSICHICO"
     };
 
     private static string CarInform(Caratteristica c) => c switch

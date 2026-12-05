@@ -58,6 +58,7 @@ Constant DT_TAGLIENTE = 1; Constant DT_PERFORANTE = 2; Constant DT_CONTUNDENTE =
 Constant DT_FUOCO = 4; Constant DT_FREDDO = 5; Constant DT_RADIANTE = 6;
 Constant DT_NECROTICO = 7; Constant DT_FORZA = 8; Constant DT_VELENO = 9;
 Constant DT_TUONO = 10; Constant DT_ACIDO = 11; Constant DT_FULMINE = 12;
+Constant DT_PSICHICO = 13;
 
 ! --- Condizioni / stati del personaggio (bit in p_cond) ------------------
 Constant PC_PRONO = 1;        Constant PC_AVVELENATO = 2;  Constant PC_PRIVOSENSI = 4;
@@ -210,6 +211,7 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
       DT_NECROTICO: print "necrotici"; DT_FORZA: print "da forza";
       DT_VELENO: print "da veleno"; DT_TUONO: print "da tuono";
       DT_ACIDO: print "da acido"; DT_FULMINE: print "da fulmine";
+      DT_PSICHICO: print "psichici";
     }
 ];
 

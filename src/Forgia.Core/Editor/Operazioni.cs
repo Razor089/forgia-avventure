@@ -142,7 +142,7 @@ public class Operazioni
         var parti = codice.Split(':', 2);
         return parti[0] switch
         {
-            "mostro" => Catalogo.Catalogo.CreaMostro(parti[1]),
+            "mostro" => CreaMostro(parti[1]),
             "arma" => Catalogo.Catalogo.CreaArma(parti[1]),
             "armatura" => Catalogo.Catalogo.CreaArmatura(parti[1]),
             "trappola" => Catalogo.Catalogo.CreaTrappola(),
@@ -151,11 +151,35 @@ public class Operazioni
         };
     }
 
-    /// <summary>Voci della casella strumenti: (simbolo, nome, codice) raggruppate.</summary>
+    /// <summary>Il bestiario personale dell'utente (impostato dall'interfaccia all'avvio).</summary>
+    public static Catalogo.BestiarioPersonale? Personale { get; set; }
+
+    /// <summary>Tutti i modelli di mostro: prima quelli personali, poi l'SRD.</summary>
+    public static IEnumerable<Catalogo.ModelloMostro> TuttiIMostri() =>
+        (Personale?.Modelli() ?? Enumerable.Empty<Catalogo.ModelloMostro>()).Concat(Catalogo.Catalogo.Mostri);
+
+    public static IEnumerable<Catalogo.ModelloMostro> CercaMostri(string testo) => TuttiIMostri().Where(m => m.Corrisponde(testo));
+
+    public static Mostro? CreaMostro(string chiave)
+    {
+        var mod = TuttiIMostri().FirstOrDefault(m => m.Chiave == chiave);
+        return mod == null ? null : Catalogo.Catalogo.CreaMostro(mod);
+    }
+
+    /// <summary>Copia un mostro dell'avventura nel bestiario personale.</summary>
+    public static void SalvaNelBestiario(Mostro m)
+    {
+        if (Personale == null) return;
+        var c = Catalogo.BestiarioPersonale.Copia(m);
+        c.Bottino.Clear();
+        Personale.Mostri.Add(c);
+        Personale.Salva();
+    }
+
+    /// <summary>Voci della casella strumenti: (simbolo, nome, codice) raggruppate. I mostri hanno una sezione con la ricerca.</summary>
     public static IReadOnlyList<(string Gruppo, bool Aperto, (string Icona, string Nome, string Codice)[] Voci)> CasellaStrumenti() => new[]
     {
         ("Struttura", true, new[] { ("▢", "Stanza", "stanza") }),
-        ("Mostri", true, Catalogo.Catalogo.Mostri.Select(m => ("☠", $"{Maiuscola(m.Nome)}  ·  GS {m.GradoSfidaTesto}", "mostro:" + m.Chiave)).ToArray()),
         ("Oggetti", true, new[] { TipoOggetto.Generico, TipoOggetto.Pozione, TipoOggetto.Chiave, TipoOggetto.Monete, TipoOggetto.Forziere,
                                   TipoOggetto.AcquaSanta, TipoOggetto.FuocoAlchimista, TipoOggetto.Scenario }
             .Select(t => (Simboli.Simbolo(t), Simboli.NomeTipo(t), "oggetto:" + t)).Append(("⚠", "Trappola", "trappola")).ToArray()),

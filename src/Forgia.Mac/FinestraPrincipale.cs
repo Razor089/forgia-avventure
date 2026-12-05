@@ -36,13 +36,16 @@ public sealed class FinestraPrincipale : Window
     /// <summary>Per le verifiche automatiche (schermate senza schermo).</summary>
     public Documento Documento => _doc;
     public MappaEditor Mappa => _mappa;
+    public void CercaMostro(string testo) => _cercaMostri.Text = testo;
 
     public FinestraPrincipale(string[] args)
     {
+        Operazioni.Personale ??= BestiarioPersonale.Carica(Path.Combine(Impostazioni.Cartella, "bestiario.json"));
         _azioni = new AzioniMac(_doc);
         _mappa = new MappaEditor(_doc, _azioni);
         _proprieta = new PannelloProprieta(_doc, _azioni, this);
         _proprieta.MappeRichieste += s => _ = EsportaMappe(s);
+        _mappa.MostroSalvato += m => { AggiornaRisultatiMostri(); Stato($"«{m.Nome}» salvato nel bestiario personale."); };
 
         Width = 1400; Height = 860; MinWidth = 900; MinHeight = 560;
         Background = Tema.Fondo;
@@ -123,7 +126,8 @@ public sealed class FinestraPrincipale : Window
             ("Controlla", "F7", Controlla), ("Compila", "F6", () => _ = Compila()), ("Gioca", "F5", () => _ = Gioca()),
             ("Mostra il codice Inform", "", () => { _codice.Text = GeneratoreInform.Genera(_doc.Avventura).Testo; _schede.SelectedItem = _schedaCodice; }),
             ("-", "", null), ("Mappe da tavolo (PDF)…", "", () => _ = EsportaMappe(null))));
-        menu.Items.Add(MenuVoci("_Strumenti", ("Scegli l'interprete per giocare…", "", () => _ = ScegliInterprete())));
+        menu.Items.Add(MenuVoci("_Strumenti", ("Bestiario personale (mostri personalizzati)…", "", () => _ = ApriBestiario(false)),
+            ("Scegli l'interprete per giocare…", "", () => _ = ScegliInterprete())));
         menu.Items.Add(MenuVoci("_?", ("Manuale (PDF)", "", ApriManuale), ("Guida rapida", "F1", () => _ = Guida()), ("Informazioni su Forgia", "", () => _ = Informazioni())));
         DockPanel.SetDock(menu, Dock.Top);
         radice.Children.Add(menu);
@@ -218,6 +222,56 @@ public sealed class FinestraPrincipale : Window
         return b;
     }
 
+    private readonly TextBox _cercaMostri = new() { Watermark = "🔍  Cerca un mostro (nome, tipo o «gs 3»)…", Margin = new Thickness(4, 2) };
+    private readonly StackPanel _risultatiMostri = new();
+
+    private Control SezioneMostri()
+    {
+        var sp = new StackPanel();
+        _cercaMostri.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) AggiornaRisultatiMostri(); };
+        sp.Children.Add(_cercaMostri);
+        var nuovo = new Button { Content = "✚  Crea un mostro personalizzato…", HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(4, 2), Background = Brushes.Transparent };
+        nuovo.Click += (_, _) => _ = ApriBestiario(true);
+        sp.Children.Add(nuovo);
+        sp.Children.Add(_risultatiMostri);
+        AggiornaRisultatiMostri();
+        return new Expander
+        {
+            Header = new TextBlock { Text = "Mostri", FontFamily = Tema.Titoli, FontWeight = FontWeight.Bold, Foreground = Tema.Rosso },
+            IsExpanded = true, Content = sp, Margin = new Thickness(4, 4, 4, 0), HorizontalAlignment = HorizontalAlignment.Stretch,
+        };
+    }
+
+    private void AggiornaRisultatiMostri()
+    {
+        _risultatiMostri.Children.Clear();
+        const int massimo = 60;
+        var trovati = Operazioni.CercaMostri(_cercaMostri.Text ?? "").ToList();
+        foreach (var m in trovati.Take(massimo))
+        {
+            bool personale = m.Chiave.StartsWith("personale:");
+            var b = new Button
+            {
+                Content = $"{(personale ? "★" : "☠")}   {Operazioni.Maiuscola(m.Nome)}  ·  GS {m.GradoSfidaTesto}", HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Left, Background = Tema.PergamenaScura, Foreground = Tema.Inchiostro, Margin = new Thickness(4, 2), FontSize = 13,
+            };
+            ToolTip.SetTip(b, personale ? "Mostro del tuo bestiario personale" : $"{m.NomeInglese} · {m.Tipo}, taglia {m.Taglia}");
+            var codice = "mostro:" + m.Chiave;
+            b.Click += (_, _) => ClicStrumento(codice);
+            _risultatiMostri.Children.Add(b);
+        }
+        var nota = trovati.Count == 0 ? "Nessun mostro trovato." : trovati.Count > massimo ? $"… e altri {trovati.Count - massimo}: affina la ricerca." : $"{trovati.Count} mostri.";
+        _risultatiMostri.Children.Add(new TextBlock { Text = nota, FontStyle = FontStyle.Italic, Foreground = Brushes.Gray, Margin = new Thickness(8, 2, 4, 4), TextWrapping = TextWrapping.Wrap });
+    }
+
+    private async Task ApriBestiario(bool nuovo)
+    {
+        var w = new FinestraBestiario(Operazioni.Personale!);
+        if (nuovo) w.Opened += (_, _) => w.NuovoMostro();
+        await w.ShowDialog(this);
+        AggiornaRisultatiMostri();
+    }
+
     private Control CasellaStrumenti()
     {
         var sp = new StackPanel();
@@ -240,6 +294,7 @@ public sealed class FinestraPrincipale : Window
                 Header = new TextBlock { Text = gruppo, FontFamily = Tema.Titoli, FontWeight = FontWeight.Bold, Foreground = Tema.Rosso },
                 IsExpanded = aperto, Content = interno, Margin = new Thickness(4, 4, 4, 0), HorizontalAlignment = HorizontalAlignment.Stretch,
             });
+            if (gruppo == "Struttura") sp.Children.Add(SezioneMostri());
         }
         return sp;
     }
