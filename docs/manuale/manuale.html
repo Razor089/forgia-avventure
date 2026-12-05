@@ -83,7 +83,8 @@ interprete come Gargoyle. Il motore di regole è lo stesso di <i>Le Segrete di R
 
 <h3>Cosa serve</h3>
 <ul>
-  <li>Windows 10 o 11 a 64 bit. Non serve installare .NET né Inform: tutto è nella cartella di Forgia.</li>
+  <li><b>Windows</b> 10 o 11 a 64 bit, oppure <b>macOS</b> 11 o successivo (Mac con chip Apple o Intel).
+      Non serve installare .NET né Inform: tutto è già dentro Forgia.</li>
   <li>Per <i>giocare</i> le avventure, un interprete Glulx: consigliato <b>Gargoyle</b>, gratuito
       (<a href="https://github.com/garglk/garglk/releases">github.com/garglk/garglk/releases</a>).</li>
 </ul>
@@ -99,7 +100,19 @@ interprete come Gargoyle. Il motore di regole è lo stesso di <i>Le Segrete di R
   <li>Installa Gargoyle se vuoi provare le avventure con il tasto <b>Gioca</b>.</li>
 </ol>
 
-<h3>Contenuto della cartella</h3>
+<h3>Su Mac</h3>
+<ol class="passi">
+  <li>Scarica <code>Forgia-…-mac-arm64.zip</code> (Mac con chip Apple M1, M2, M3, M4…) oppure <code>Forgia-…-mac-x64.zip</code> (Mac Intel).</li>
+  <li>Scompatta lo zip e trascina <b>Forgia.app</b> in <b>Applicazioni</b>.</li>
+  <li>Forgia non è firmata con un certificato Apple a pagamento, quindi macOS la blocca al primo avvio. Per sbloccarla, una sola volta,
+      apri il Terminale e scrivi <code>xattr -dr com.apple.quarantine /Applications/Forgia.app</code>, oppure prova ad aprirla e poi
+      vai in <i>Impostazioni di Sistema → Privacy e sicurezza → Apri comunque</i>.</li>
+  <li>Per giocare installa Gargoyle per Mac: Forgia lo trova da solo nelle Applicazioni.</li>
+</ol>
+<p>Le scorciatoie usano <kbd>Cmd</kbd> al posto di <kbd>Ctrl</kbd>. Gli elementi della casella degli strumenti si aggiungono
+con un clic alla stanza selezionata invece di trascinarli. I file <code>.forgia</code> sono identici: un'avventura creata su Windows si apre su Mac e viceversa.</p>
+
+<h3>Contenuto della cartella (Windows)</h3>
 <table>
   <tr><th>Elemento</th><th>A cosa serve</th></tr>
   <tr><td><code>Forgia.exe</code></td><td>L'editor.</td></tr>
@@ -407,7 +420,8 @@ background e abilità. Poi si scrivono comandi in italiano; <span class="cmd">ai
   <tr><td><kbd>Canc</kbd></td><td>Elimina l'elemento selezionato</td><td><kbd>Ctrl</kbd>+<kbd>0</kbd></td><td>Inquadra tutta la mappa</td></tr>
   <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>Duplica</td><td><kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>Ctrl</kbd>+<kbd>-</kbd></td><td>Zoom</td></tr>
 </table>
-<p>Mentre si scrive in un campo di testo, <kbd>Ctrl</kbd>+<kbd>Z</kbd> e <kbd>Canc</kbd> agiscono sul testo e non sulla mappa.</p>
+<p>Mentre si scrive in un campo di testo, <kbd>Ctrl</kbd>+<kbd>Z</kbd> e <kbd>Canc</kbd> agiscono sul testo e non sulla mappa.
+Su Mac si usa <kbd>Cmd</kbd> al posto di <kbd>Ctrl</kbd>; Ripeti è anche <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>.</p>
 
 <!-- ================================================================= -->
 <h2 id="problemi">15. Problemi frequenti</h2>
@@ -419,6 +433,7 @@ background e abilità. Poi si scrivono comandi in italiano; <span class="cmd">ai
   <tr><td>Una stanza è irraggiungibile</td><td>Manca un'uscita, oppure le uscite sono «solo andata» nel verso sbagliato (<b>Inverti il verso</b>).</td></tr>
   <tr><td>La mappa da tavolo non ha un arredo citato</td><td>La parola non è nel dizionario o non c'era spazio: aggiungilo a mano dall'anteprima.</td></tr>
   <tr><td>Il PDF in scala reale non combacia</td><td>È stato stampato con «Adatta alla pagina». Ristampa al 100%.</td></tr>
+  <tr><td>Mac: «Forgia è danneggiata» o «non può essere aperta»</td><td>È il blocco di macOS per le app non firmate: vedi «Su Mac» nel capitolo 2 (comando <code>xattr</code>).</td></tr>
   <tr><td>Ho rovinato qualcosa</td><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> annulla fino a 200 modifiche. Il file <code>.forgia</code> è testo (JSON) leggibile.</td></tr>
 </table>
 

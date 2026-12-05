@@ -49,9 +49,9 @@ public sealed class FinestraPrincipale : Window
         FontFamily = Tema.Testo;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
-        _schedaProblemi = new TabItem { Header = "Elenco errori", Content = _problemi };
-        _schedaOutput = new TabItem { Header = "Output", Content = _output };
-        _schedaCodice = new TabItem { Header = "Codice Inform", Content = _codice };
+        _schedaProblemi = new TabItem { Header = "Elenco errori", Content = _problemi, FontSize = 14 };
+        _schedaOutput = new TabItem { Header = "Output", Content = _output, FontSize = 14 };
+        _schedaCodice = new TabItem { Header = "Codice Inform", Content = _codice, FontSize = 14 };
         _schede.Items.Add(_schedaProblemi); _schede.Items.Add(_schedaOutput); _schede.Items.Add(_schedaCodice);
         _schede.SelectionChanged += (_, _) => { if (_schede.SelectedItem == _schedaCodice) _codice.Text = GeneratoreInform.Genera(_doc.Avventura).Testo; };
 
@@ -132,7 +132,7 @@ public sealed class FinestraPrincipale : Window
         var barraSx = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 };
         foreach (var (t, tip, az) in new (string, string, Action)[]
         {
-            ("🗋  Nuova", "Nuova avventura", () => _ = Nuovo(false)), ("📂  Apri", "Apri un'avventura", () => _ = Apri()), ("💾  Salva", "Salva", () => _ = Salva(false)),
+            ("✚  Nuova", "Nuova avventura", () => _ = Nuovo(false)), ("📂  Apri", "Apri un'avventura", () => _ = Apri()), ("💾  Salva", "Salva", () => _ = Salva(false)),
             ("↶", "Annulla", () => _doc.Annulla()), ("↷", "Ripeti", () => _doc.Ripeti()), ("▢  Nuova stanza", "Aggiunge una stanza", NuovaStanza),
             ("⌖  Inquadra", "Inquadra tutta la mappa", () => _mappa.Centra()), ("🖨  Mappe da tavolo", "Esporta le mappe delle stanze in PDF", () => _ = EsportaMappe(null)),
         }) barraSx.Children.Add(PulsanteBarra(t, tip, az));

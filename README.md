@@ -6,7 +6,7 @@ Disegni la mappa a blocchi (una stanza per blocco, le uscite sono le linee tra i
 
 ## Scaricare e usare
 
-Scarica `Forgia-…-windows.zip` dall'ultima [release](https://github.com/Razor089/forgia-avventure/releases), scompattalo e avvia `Forgia.exe`. Non serve installare .NET né Inform: compilatore e motore sono nella cartella. Per giocare serve un interprete Glulx, per esempio [Gargoyle](https://github.com/garglk/garglk/releases).
+Scarica dall'ultima [release](https://github.com/Razor089/forgia-avventure/releases) lo zip per il tuo sistema: `Forgia-…-windows.zip` (avvia `Forgia.exe`), `Forgia-…-mac-arm64.zip` per i Mac con chip Apple o `Forgia-…-mac-x64.zip` per i Mac Intel (trascina `Forgia.app` in Applicazioni; vedi `LEGGIMI.txt` per sbloccarla al primo avvio). Non serve installare .NET né Inform: compilatore e motore sono nella cartella. Per giocare serve un interprete Glulx, per esempio [Gargoyle](https://github.com/garglk/garglk/releases).
 
 Il manuale d'uso (`Manuale.pdf`) è nello zip e tra i file di ogni release; si genera da [`docs/manuale/manuale.html`](docs/manuale/manuale.html) con `scripts/manuale.sh`, quindi va aggiornato insieme alle nuove funzioni.
 
@@ -31,9 +31,10 @@ I mostri hanno quattro comportamenti: **ostile** (attacca), **guardingo** (si pu
 ```
 src/Forgia.Core      modello, catalogo SRD, salvataggio .forgia (JSON), validazione,
                      generatore Inform 6, compilatore (net8.0, nessuna dipendenza)
-src/Forgia.App       editor WPF (net8.0-windows): mappa, esploratore, casella strumenti,
-                     proprietà, elenco errori, codice generato
+src/Forgia.App       editor per Windows in WPF (net8.0-windows)
+src/Forgia.Mac       editor per macOS in Avalonia 11 (stessa interfaccia, stessa logica)
 tests/Forgia.Verifiche  verifiche automatiche: genera, compila e controlla le avventure di prova
+tests/Forgia.Mac.Anteprima  apre l'editor Mac senza schermo e salva schermate (CI)
 motore/              il motore D&D in Inform 6 (dnd_motore.h + librerie 6/11 e INFIT 2.5)
 esempi/              avventure di esempio
 ```

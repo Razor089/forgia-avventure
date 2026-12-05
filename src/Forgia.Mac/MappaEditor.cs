@@ -53,7 +53,7 @@ public sealed class MappaEditor : Control
     private static FormattedText Testo(string s, double dim, IBrush colore, bool grassetto = false, FontFamily? font = null, double maxL = double.PositiveInfinity) =>
         new(s, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
             new Typeface(font ?? Tema.Testo, FontStyle.Normal, grassetto ? FontWeight.Bold : FontWeight.Normal), dim, colore)
-        { MaxTextWidth = maxL, Trimming = TextTrimming.CharacterEllipsis };
+        { MaxTextWidth = maxL, Trimming = TextTrimming.CharacterEllipsis, MaxLineCount = double.IsInfinity(maxL) ? 0 : 1 };
 
     private void Impagina()
     {
@@ -122,6 +122,7 @@ public sealed class MappaEditor : Control
         {
             foreach (var l in _linee) DisegnaLinea(dc, l, ReferenceEquals(sel, l.Coll));
             foreach (var b in _blocchi) DisegnaBlocco(dc, b, sel);
+            foreach (var l in _linee) DisegnaEtichette(dc, l);   // sopra i blocchi, sempre leggibili
             if (_collegaDa != null)
             {
                 var b = _blocchi.First(x => x.Stanza == _collegaDa);
@@ -138,6 +139,11 @@ public sealed class MappaEditor : Control
         var c = l.Coll;
         var pen = new Pen(scelta ? Tema.Rosso : Tema.Oro, scelta ? 4 : 2.5, c.SoloAndata ? new DashStyle(new double[] { 4, 3 }, 0) : null);
         dc.DrawLine(pen, l.A, l.B);
+    }
+
+    private void DisegnaEtichette(DrawingContext dc, Linea l)
+    {
+        var c = l.Coll;
         Etichetta(dc, l, Lungo(l.A, l.B, 0.22), c.Direzione.Nome(), false);
         if (!c.SoloAndata) Etichetta(dc, l, Lungo(l.A, l.B, 0.78), c.Direzione.Opposta().Nome(), false);
         else Etichetta(dc, l, Lungo(l.A, l.B, 0.85), "▶", false);
@@ -181,6 +187,7 @@ public sealed class MappaEditor : Control
             if (!string.IsNullOrWhiteSpace(s.Descrizione))
             {
                 var d = Testo(s.Descrizione, 11.5, Tema.Inchiostro, maxL: Larghezza - 16);
+                d.MaxLineCount = 3;
                 d.MaxTextHeight = 42;
                 d.Trimming = TextTrimming.WordEllipsis;
                 dc.DrawText(d, new Point(b.Area.X + 8, y));

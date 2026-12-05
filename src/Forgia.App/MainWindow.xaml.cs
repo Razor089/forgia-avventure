@@ -217,7 +217,7 @@ public partial class MainWindow : Window
             var voce = new Border
             {
                 Style = (Style)FindResource("VoceStrumenti"),
-                Child = new TextBlock { Text = $"{icona}   {nome}", Foreground = (Brush)FindResource("Inchiostro"), FontSize = 13 },
+                Child = MappaEditor.ConSimbolo($"{icona}   {nome}", (Brush)FindResource("Inchiostro"), 13),
                 ToolTip = codice == "stanza" ? "Trascina sulla mappa per creare una stanza" : "Trascina su una stanza, o clicca per aggiungerlo alla stanza selezionata",
             };
             Point? inizio = null;

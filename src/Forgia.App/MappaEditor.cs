@@ -213,7 +213,7 @@ public sealed class MappaEditor : Grid
         {
             Background = Icone.Colore(e), CornerRadius = new CornerRadius(3), Padding = new Thickness(6, 2, 6, 2),
             Margin = new Thickness(livello * 14, 2, 0, 0), Cursor = Cursors.Hand, Tag = e, BorderThickness = new Thickness(1.5),
-            Child = new TextBlock { Text = testo, Foreground = Brushes.White, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis },
+            Child = ConSimbolo(testo, Brushes.White, 12),
         };
         gettone.MouseLeftButtonDown += (_, ev) => { _doc.Selezione = e; ev.Handled = true; };
         gettone.MouseRightButtonUp += (_, ev) => { _doc.Selezione = e; MenuEntita(e).IsOpen = true; ev.Handled = true; };
@@ -224,6 +224,20 @@ public sealed class MappaEditor : Grid
         }
         pannello.Children.Add(gettone);
         foreach (var f in e.Figli()) AggiungiGettone(pannello, f, livello + 1);
+    }
+
+    /// <summary>Testo il cui primo carattere è un simbolo (☠ ⚔ …): il simbolo usa Segoe UI Symbol, il resto il font del tema.</summary>
+    public static TextBlock ConSimbolo(string testo, Brush colore, double dimensione)
+    {
+        var tb = new TextBlock { Foreground = colore, FontSize = dimensione, TextTrimming = TextTrimming.CharacterEllipsis };
+        int i = testo.IndexOf(' ');
+        if (i > 0 && i <= 2)
+        {
+            tb.Inlines.Add(new System.Windows.Documents.Run(testo[..i]) { FontFamily = new FontFamily("Segoe UI Symbol") });
+            tb.Inlines.Add(new System.Windows.Documents.Run(testo[i..]));
+        }
+        else tb.Text = testo;
+        return tb;
     }
 
     private void DisegnaCollegamento(Collegamento c)
@@ -251,7 +265,7 @@ public sealed class MappaEditor : Grid
         if (c.Porta != null)
             elementi.Add(Etichetta(c, Punto(p1, p2, 0.5), (c.Porta.ChiusaAChiave ? "🔒 " : "🚪 ") + c.Porta.Nome, porta: true));
 
-        foreach (var el in elementi) { Panel.SetZIndex(el, el is Linea ? 1 : 2); _mondo.Children.Add(el); }
+        foreach (var el in elementi) { Panel.SetZIndex(el, el is Linea ? 1 : 20); _mondo.Children.Add(el); }
         _linee[c.Id] = elementi;
     }
 
