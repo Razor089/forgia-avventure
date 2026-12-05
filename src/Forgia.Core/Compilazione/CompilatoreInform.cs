@@ -46,6 +46,23 @@ public sealed partial class CompilatoreInform
         return n.Length == 0 ? "avventura" : n;
     }
 
+    /// <summary>Copia (appiattiti) i file del motore e delle librerie nella cartella indicata, se cambiati.</summary>
+    private void CopiaMotore(string destinazione)
+    {
+        Directory.CreateDirectory(destinazione);
+        foreach (var f in Directory.EnumerateFiles(CartellaMotore, "*.h", SearchOption.AllDirectories))
+        {
+            var d = Path.Combine(destinazione, Path.GetFileName(f));
+            var fi = new FileInfo(f);
+            var di = new FileInfo(d);
+            if (!di.Exists || di.Length != fi.Length || di.LastWriteTimeUtc != fi.LastWriteTimeUtc)
+            {
+                File.Copy(f, d, true);
+                File.SetLastWriteTimeUtc(d, fi.LastWriteTimeUtc);
+            }
+        }
+    }
+
     public async Task<RisultatoCompilazione> CompilaAsync(Avventura a, string cartellaUscita, CancellationToken ct = default)
     {
         var problemi = Validatore.Controlla(a);
@@ -61,7 +78,10 @@ public sealed partial class CompilatoreInform
         await File.WriteAllTextAsync(inf, codice.Testo, new UTF8Encoding(false), ct);
         if (File.Exists(ulx)) File.Delete(ulx);
 
-        string Dir(string d) => Path.GetFullPath(d).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        // Inform 6 accetta percorsi di al massimo 127 caratteri (anche l'intero include_path):
+        // il motore viene copiato in una sottocartella breve e si usano solo percorsi relativi.
+        CopiaMotore(Path.Combine(cartellaUscita, "m"));
+        var sep = Path.DirectorySeparatorChar;
         var psi = new ProcessStartInfo(PercorsoInform6)
         {
             RedirectStandardOutput = true,
@@ -74,9 +94,7 @@ public sealed partial class CompilatoreInform
         foreach (var arg in new[]
         {
             "-G", "-E0", "-Cu", "$DICT_WORD_SIZE=12", "+language_name=italian",
-            "+include_path=" + string.Join(',', Dir(cartellaUscita), Dir(CartellaMotore),
-                Dir(Path.Combine(CartellaMotore, "inform611")), Dir(Path.Combine(CartellaMotore, "infit25"))),
-            inf, ulx
+            $"+include_path=.{sep},m{sep}", nome + ".inf", nome + ".ulx"
         }) psi.ArgumentList.Add(arg);
 
         string output;
