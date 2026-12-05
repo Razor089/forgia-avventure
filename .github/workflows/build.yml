@@ -108,6 +108,14 @@ jobs:
       - name: Verifiche con il compilatore macOS
         run: dotnet run --project tests/Forgia.Verifiche -c Release -- strumenti-mac/inform6 motore out
 
+      - name: Schermate dell'editor (Avalonia senza schermo)
+        run: dotnet run --project tests/Forgia.Mac.Anteprima -c Release -- schermate
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: schermate-mac
+          path: schermate/*.png
+
       - name: Pubblica Forgia per macOS
         run: |
           for rid in osx-arm64 osx-x64; do

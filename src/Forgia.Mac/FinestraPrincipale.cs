@@ -33,6 +33,10 @@ public sealed class FinestraPrincipale : Window
     private readonly TextBlock _titoloMappa = new();
     private bool _sincronizza, _aggiornamento, _compilazione, _chiusuraConfermata;
 
+    /// <summary>Per le verifiche automatiche (schermate senza schermo).</summary>
+    public Documento Documento => _doc;
+    public MappaEditor Mappa => _mappa;
+
     public FinestraPrincipale(string[] args)
     {
         _azioni = new AzioniMac(_doc);
