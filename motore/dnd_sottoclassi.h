@@ -498,29 +498,40 @@ Default AVANZAMENTO 0;
     return 0;
 ];
 
-Global t_manovra = 0;
-! Danni extra della sottoclasse quando un attacco con arma colpisce
-[ DanniExtraSub tgt crit melee ab base  n b;
-    t_manovra = 0;
+Global t_manovra = 0; Global v_manovra = 0; Global v_psi = 0;
+! Scelte della sottoclasse dopo un colpo, prima di mostrare i danni
+[ PromptiDanniSub tgt crit base;
+    t_manovra = 0; v_manovra = 0; v_psi = 0;
+    ! Guerriero psionico: Colpo psionico
+    if (p_class == CL_GUERRIERO && p_sub == 4 && sub_dice > 0 && t_psi == 0 && tgt.mhp > base) {
+        print "[Usi un dado psionico per un Colpo psionico (+1d6 + Intelligenza danni da forza)? (sì/no)] ";
+        if (YesOrNo()) { sub_dice--; t_psi = 1; v_psi = TiraDadi(1 + crit, 6, 0, 24); }
+    }
+    ! Maestro di battaglia: manovre
+    if (p_class == CL_GUERRIERO && p_sub == 2 && sub_dice > 0 && tgt.mhp > base) {
+        print "[Manovra con un dado di superiorità? 0) nessuna 1) Sgambetto (prono) 2) Minaccia (svantaggio) 3) Spinta (via di 4,5 m)] ";
+        t_manovra = ReadNumber(0, 3);
+        if (t_manovra) { sub_dice--; v_manovra = TiraDadi(1 + crit, 8, 0, 28); }
+    }
+];
+
+! Danni extra della sottoclasse: li stampa come parte del calcolo e restituisce il totale
+[ DanniExtraSub tgt crit  n b;
     ! Zelota: Furia divina
     if (p_class == CL_BARBARO && p_sub == 4 && (p_cond & PC_IRA) && t_fury == 0) {
-        t_fury = 1; b = Roll(1 + crit, 6) + p_level / 2; n = n + b; print "(Furia divina +", b, " radianti) ";
+        t_fury = 1; b = TiraDadi(1 + crit, 6, 0, 24); print " + "; MostraDadi(1 + crit, 6, 24);
+        print " +", p_level / 2, " Furia divina"; n = n + b + p_level / 2;
     }
     ! Assassino: danni extra nel primo round
     if (p_class == CL_LADRO && p_sub == 2 && combat_round <= 1 && t_assassin == 0) {
-        t_assassin = 1; n = n + p_level; print "(Assassinare +", p_level, ") ";
+        t_assassin = 1; n = n + p_level; print " +", p_level, " (Assassinare)";
     }
-    ! Guerriero psionico: Colpo psionico
-    if (p_class == CL_GUERRIERO && p_sub == 4 && sub_dice > 0 && t_psi == 0 && tgt.mhp > base + n) {
-        print "^[Usi un dado psionico per un Colpo psionico (+1d6 + Intelligenza danni da forza)? (sì/no)] ";
-        if (YesOrNo()) { sub_dice--; t_psi = 1; b = Roll(1 + crit, 6) + AbilMod(INT); if (b < 1) b = 1; n = n + b; print "(Colpo psionico +", b, ") "; }
+    if (v_psi) {
+        b = AbilMod(INT); print " + "; MostraDadi(1 + crit, 6, 24); print " ", (PrintSigned) b, " Colpo psionico";
+        b = v_psi + b; if (b < 1) b = 1; n = n + b;
     }
-    ! Maestro di battaglia: manovre
-    if (p_class == CL_GUERRIERO && p_sub == 2 && sub_dice > 0 && tgt.mhp > base + n) {
-        print "^[Manovra con un dado di superiorità? 0) nessuna 1) Sgambetto (prono) 2) Minaccia (svantaggio) 3) Spinta (via di 4,5 m)] ";
-        t_manovra = ReadNumber(0, 3);
-        if (t_manovra) { sub_dice--; b = random(8); if (crit) b = b + random(8); n = n + b; print "(Manovra +", b, ") "; }
-    }
+    if (v_manovra) { print " + "; MostraDadi(1 + crit, 8, 28); print " manovra"; n = n + v_manovra; }
+    tgt = tgt;
     return n;
 ];
 
@@ -540,7 +551,7 @@ Global t_manovra = 0;
     if (p_class == CL_PALADINO && p_sub == 2 && cd_left > 0) {
         print "^[Usi Incanalare divinità per la Punizione ispiratrice (PF temporanei)? (sì/no)] ";
         if (YesOrNo()) {
-            cd_left--; n = Roll(2, 8) + p_level;
+            cd_left--; n = TiraMostra(2, 8, p_level);
             if (n > p_temphp) p_temphp = n;
             print "La gloria del tuo giuramento ti riempie: ", n, " PF temporanei.^";
         }
@@ -610,8 +621,8 @@ Global t_manovra = 0;
             if (o in location && o has ostile && o.mhp > 0 && o.mdist <= 15) {
                 if (n == 0) print "^Gli spiriti guardiani turbinano attorno a te. ";
                 n++;
-                if (MonsterSave(o, SAG, SpellDC(), 0)) DamageMonster(o, Roll(3, 8) / 2, DT_RADIANTE, 0);
-                else DamageMonster(o, Roll(3, 8), DT_RADIANTE, 0);
+                if (MonsterSave(o, SAG, SpellDC(), 0)) DamageMonster(o, TiraMostra(3, 8, 0) / 2, DT_RADIANTE, 0);
+                else DamageMonster(o, TiraMostra(3, 8, 0), DT_RADIANTE, 0);
             }
     }
     ! Albero del mondo (6°): Rami dell'albero
@@ -637,7 +648,7 @@ Global t_manovra = 0;
     print "^Il Difensore d'acciaio carica ", (the) o, ": d20 (", r, ") ", (PrintSigned) hit, " = ", tot, " contro CA ", o.mac;
     if (r ~= 20 && (r == 1 || tot < o.mac)) { print ": mancato!^"; return; }
     print ": colpito! ";
-    dmg = Roll(1 + (r == 20), 8) + ProfBonus();
+    dmg = TiraMostra(1 + (r == 20), 8, ProfBonus());
     DamageMonster(o, dmg, DT_FORZA, r == 20);
     new_line;
 ];
@@ -745,7 +756,7 @@ Global t_manovra = 0;
     print "Sollevi il simbolo sacro e una luce d'alba esplode attorno a te!^";
     objectloop (o ofclass Mostro)
         if (o in location && o has ostile && o.mhp > 0 && o.mdist <= 30) {
-            n++; d = Roll(2, 10) + p_level;
+            n++; d = TiraMostra(2, 10, p_level);
             if (MonsterSave(o, COS, SpellDC(), 0)) d = d / 2;
             DamageMonster(o, d, DT_RADIANTE, 0); new_line;
         }
@@ -830,7 +841,7 @@ Global t_manovra = 0;
     if (~~UseBonusAction()) rtrue;
     print "Quanti dadi spendi (1-", sub_dice, ")? ";
     k = ReadNumber(1, sub_dice);
-    sub_dice = sub_dice - k; n = Roll(k, 12);
+    sub_dice = sub_dice - k; n = TiraMostra(k, 12, 0);
     HealPlayer(n);
     print "Gli dei rispondono alla tua furia: +", n, " PF (", (PrintHP) 0, ").^";
     AfterCombatCommand();
@@ -853,7 +864,7 @@ Object elisir_sperimentale "elisir sperimentale"
          Drink:
            if (in_combat) { if (~~UseBonusAction()) rtrue; }
            switch (self.effetto) {
-             1: n = Roll(2, 4) + AbilMod(INT); if (n < 1) n = 1; HealPlayer(n); print "Bevi l'elisir: +", n, " PF (", (PrintHP) 0, ").^";
+             1: n = TiraMostra(2, 4, AbilMod(INT)); if (n < 1) n = 1; HealPlayer(n); print "Bevi l'elisir: +", n, " PF (", (PrintHP) 0, ").^";
              2: elisir_ca = 1; print "Bevi l'elisir: la pelle si indurisce come cuoio (+1 alla CA).^";
              3: p_cond = p_cond | PC_BENEDETTO; print "Bevi l'elisir: ti senti invincibile (Benedizione).^";
            }
@@ -992,7 +1003,7 @@ Incantesimo sp_palla "Palla di fuoco" Grimorio
            t_attacked = 1;
            objectloop (o ofclass Mostro)
                if (o in location && o has ostile && o.mhp > 0) {
-                   n++; give o ~ignaro; d = Roll(5 + lvl, 6) + bonus_inc;
+                   n++; give o ~ignaro; d = TiraMostra(5 + lvl, 6, bonus_inc);
                    if (MonsterSave(o, DES, SpellDC(), 0)) d = d / 2;
                    DamageMonster(o, d, DT_FUOCO, 0); new_line;
                }
@@ -1007,7 +1018,7 @@ Incantesimo sp_fulmine "Fulmine" Grimorio
            t_attacked = 1;
            objectloop (o ofclass Mostro)
                if (o in location && o has ostile && o.mhp > 0 && (o == tgt || o.mdist >= tgt.mdist)) {
-                   give o ~ignaro; d = Roll(5 + lvl, 6) + bonus_inc;
+                   give o ~ignaro; d = TiraMostra(5 + lvl, 6, bonus_inc);
                    if (MonsterSave(o, DES, SpellDC(), 0)) d = d / 2;
                    DamageMonster(o, d, DT_FULMINE, 0); new_line;
                }

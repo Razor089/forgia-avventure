@@ -100,6 +100,14 @@
 ! più d'una, oppure spiega le alternative. moving: per il comando di movimento
 [ LockedDoor door moving  k cnt last;
     objectloop (k in player) if (k ofclass Chiave) { cnt++; last = k; }
+    ! Se tra le chiavi c'è quella giusta, la usa da sola
+    if (door provides with_key && door.with_key && door.with_key in player) { cnt = 1; last = door.with_key; }
+    else if (door provides with_key && cnt > 0) {
+        print (The) door, " è chiusa a chiave e nessuna delle tue chiavi entra nella serratura.";
+        if (strumenti_scasso in player) print " Puoi provare a SCASSINARLA con gli strumenti da scasso";
+        else print " Cerca la chiave giusta";
+        " o tenta di SFONDARLA.";
+    }
     if (cnt == 1) {
         print "(con ", (the) last, ")^";
         <Unlock door last>;

@@ -63,6 +63,7 @@ jobs:
           cp LEGGIMI.txt pub/Forgia/
           test -f pub/Forgia/motore/dnd_motore.h
           test -f pub/Forgia/esempi/cripta_del_bosco.forgia
+          test -f pub/Forgia/esempi/rocca_corvina.forgia
           cd pub && 7z a -tzip ../Forgia-windows.zip Forgia > /dev/null
 
       - uses: actions/upload-artifact@v4

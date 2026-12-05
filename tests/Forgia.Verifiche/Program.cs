@@ -136,6 +136,14 @@ if (args.Length >= 3)
     vStanza.Vittoria.Tipo = TipoVittoria.RaggiungereStanza;
     vStanza.Vittoria.BersaglioId = vStanza.Stanze.First(s => s.Nome == "Magazzino dei banditi").Id;
     Verifica((await comp.CompilaAsync(vStanza, args[2])).Riuscita, "vittoria raggiungendo una stanza compila");
+    var rocca = Esempi.RoccaCorvina();
+    var probRocca = Validatore.Controlla(rocca);
+    foreach (var p in probRocca) Console.WriteLine($"       {p.Icona} {p.Messaggio}");
+    Verifica(!probRocca.Any(p => p.Gravita == Gravita.Errore), "Rocca Corvina senza errori");
+    var rRocca = await comp.CompilaAsync(rocca, args[2]);
+    foreach (var m in rRocca.Messaggi) Console.WriteLine($"       {m.Gravita} {m.File}:{m.Riga} {m.Testo} [{m.ElementoNome}]");
+    Verifica(rRocca.Riuscita, "Rocca Corvina compila");
+    File.WriteAllText(Path.Combine(args[2], "rocca_corvina.forgia"), FileAvventura.Serializza(rocca));
     var vTappe = FileAvventura.Deserializza(json);
     vTappe.Titolo = "Avanzamento a tappe";
     vTappe.Avanzamento = Avanzamento.Tappe;

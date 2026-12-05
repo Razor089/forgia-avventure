@@ -12,6 +12,7 @@
             <MenuItem Header="_File">
                 <MenuItem Header="_Nuova avventura" InputGestureText="Ctrl+N" Click="Nuovo_Click" />
                 <MenuItem Header="Nuova dall'_esempio (La Cripta del Bosco)" Click="NuovoEsempio_Click" />
+                <MenuItem Header="Nuova dall'esempio (Le Segrete di _Rocca Corvina)" Click="NuovoEsempioRocca_Click" />
                 <MenuItem Header="_Apri…" InputGestureText="Ctrl+O" Click="Apri_Click" />
                 <Separator />
                 <MenuItem Header="_Salva" InputGestureText="Ctrl+S" Click="Salva_Click" />

@@ -117,7 +117,7 @@ Class Pozione
            if (in_combat) { if (~~UseBonusAction()) rtrue; }
            remove self;
            print "Bevi ", (the) self, " (azione bonus). ";
-           HealPlayer(Roll(self.heal_n, self.heal_d) + self.heal_b);
+           HealPlayer(TiraMostra(self.heal_n, self.heal_d, self.heal_b));
            print "Il liquido ti scalda le vene: ora hai ", (PrintHP) 0;
            ".";
        ];

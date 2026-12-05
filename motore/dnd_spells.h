@@ -134,13 +134,13 @@ Class Incantesimo
     if (r == 1 || (tot < tgt.mac && crit == 0)) {
         if (r == 1) print ": 1 naturale, mancato automatico!"; else print ": mancato!";
         if (p_class == CL_MAGO && p_sub == 1 && p_level >= 3 && d > 0 && n <= 2) {
-            dmg = Roll(n, d) / 2;
+            dmg = TiraMostra(n, d, 0) / 2;
             if (dmg > 0) { print " (Trucchetto potente) "; DamageMonster(tgt, dmg, t, 0); }
         }
         new_line; rfalse;
     }
     if (crit) { print ": CRITICO! "; n = n * 2; } else print ": colpito! ";
-    dmg = Roll(n, d) + bonus_inc;
+    dmg = TiraMostra(n, d, bonus_inc);
     if (bonus_inc_once) bonus_inc = 0;
     DamageMonster(tgt, dmg, t, crit);
     new_line;
@@ -198,7 +198,7 @@ Incantesimo sp_fiammasacra "Fiamma sacra" Grimorio
            print "Una fiamma radiosa discende su ", (the) tgt, ". ";
            t_attacked = 1; give tgt ~ignaro;
            if (MonsterSave(tgt, DES, SpellDC(), 0)) { print "La evita.^"; return; }
-           n = Roll(CantripDice(), 8);
+           n = TiraMostra(CantripDice(), 8, 0);
            DamageMonster(tgt, n, DT_RADIANTE, 0);
            new_line;
        ];
@@ -232,8 +232,9 @@ Incantesimo sp_dardoinc "Dardo incantato" Grimorio
        sp_desc "1° livello, azione. Tre dardi di forza che colpiscono sempre: 1d4+1 danni da forza ciascuno (+1 dardo per livello di slot superiore).",
        cast [ tgt lvl  k n i;
            k = lvl + 2; t_attacked = 1; give tgt ~ignaro;
-           for (i = 0 : i < k : i++) n = n + random(4) + 1;
            print k, " dardi di energia scintillante colpiscono ", (the) tgt, " infallibilmente! ";
+           n = TiraMostra(k, 4, k + bonus_inc);
+           i = 0;
            DamageMonster(tgt, n, DT_FORZA, 0);
            new_line;
        ];
@@ -255,7 +256,7 @@ Incantesimo sp_manibruc "Mani brucianti" Grimorio
            objectloop (o ofclass Mostro)
                if (o in location && o has ostile && o.mhp > 0 && o.mdist <= 15) {
                    cnt++; give o ~ignaro;
-                   n = Roll(2 + lvl, 6) + bonus_inc;
+                   n = TiraMostra(2 + lvl, 6, bonus_inc);
                    if (MonsterSave(o, DES, SpellDC(), 0)) n = n / 2;
                    DamageMonster(o, n, DT_FUOCO, 0);
                    new_line;
@@ -309,7 +310,7 @@ Incantesimo sp_ondaton "Onda tonante" Grimorio
            objectloop (o ofclass Mostro)
                if (o in location && o has ostile && o.mhp > 0 && o.mdist <= 15) {
                    cnt++; give o ~ignaro;
-                   n = Roll(1 + lvl, 8) + bonus_inc;
+                   n = TiraMostra(1 + lvl, 8, bonus_inc);
                    if (MonsterSave(o, COS, SpellDC(), 0)) n = n / 2;
                    else { o.mdist = o.mdist + 10; print "Viene scagliato indietro! "; }
                    DamageMonster(o, n, DT_TUONO, 0);
@@ -342,7 +343,7 @@ Incantesimo sp_curaferite "Cura ferite" Grimorio
        sp_desc "1° livello, azione. Recuperi 2d8 + modificatore da incantatore PF (+2d8 per livello superiore).",
        cast [ tgt lvl  n;
            tgt = 0;
-           n = Roll(2 * lvl, 8) + AbilMod(SpellAbility()) + HealBonusLife(lvl);
+           n = TiraMostra(2 * lvl, 8, AbilMod(SpellAbility()) + HealBonusLife(lvl));
            if (n < 1) n = 1;
            HealPlayer(n);
            print "Un'energia calda richiude le tue ferite: +", n, " PF (", (PrintHP) 0, ").^";
@@ -354,7 +355,7 @@ Incantesimo sp_parola "Parola guaritrice" Grimorio
        sp_desc "1° livello, azione bonus. Recuperi 2d4 + modificatore di Saggezza PF (+2d4 per livello superiore).",
        cast [ tgt lvl  n;
            tgt = 0;
-           n = Roll(2 * lvl, 4) + AbilMod(SpellAbility()) + HealBonusLife(lvl);
+           n = TiraMostra(2 * lvl, 4, AbilMod(SpellAbility()) + HealBonusLife(lvl));
            if (n < 1) n = 1;
            HealPlayer(n);
            print "Pronunci una parola di potere e le ferite si rimarginano: +", n, " PF (", (PrintHP) 0, ").^";
@@ -399,7 +400,7 @@ Incantesimo sp_falsavita "Falsa vita" Grimorio
        sp_desc "1° livello, azione. Ottieni 2d4+4 punti ferita temporanei (+5 per livello superiore).",
        cast [ tgt lvl  n;
            tgt = 0;
-           n = Roll(2, 4) + 4 + 5 * (lvl - 1);
+           n = TiraMostra(2, 4, 4 + 5 * (lvl - 1));
            if (n > p_temphp) p_temphp = n;
            "Un'energia necromantica ti riempie di falsa vitalità: ", p_temphp, " PF temporanei.";
        ];

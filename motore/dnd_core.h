@@ -439,3 +439,30 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
     print "PF ", p_hp, "/", p_maxhp;
     if (p_temphp) print " (+", p_temphp, " temporanei)";
 ];
+
+! --- Dadi mostrati ---------------------------------------------------------
+! I dadi tirati restano in dadi_mem dalla posizione base, per poterli mostrare.
+Array dadi_mem --> 64;
+[ TiraDadi n d gwf base  i r t;
+    for (i = 0 : i < n && base + i < 64 : i++) {
+        r = random(d); if (gwf && r < 3) r = 3;
+        dadi_mem-->(base + i) = r; t = t + r;
+    }
+    return t;
+];
+[ CopiaDadi da a n  i; for (i = 0 : i < n : i++) dadi_mem-->(a + i) = dadi_mem-->(da + i); ];
+[ MostraDadi n d base  i;
+    print n, "d", d, " (";
+    for (i = 0 : i < n && base + i < 64 : i++) { if (i) print "+"; print dadi_mem-->(base + i); }
+    print ")";
+];
+! Tira e stampa "[NdD (a+b) +k = t] ", restituisce il totale. Usata per incantesimi, mostri e trappole.
+[ TiraMostra n d k  t;
+    t = TiraDadi(n, d, 0, 48);
+    print "["; MostraDadi(n, d, 48);
+    if (k) print " ", (PrintSigned) k;
+    t = t + k;
+    if (k || n > 1) print " = ", t;
+    print "] ";
+    return t;
+];

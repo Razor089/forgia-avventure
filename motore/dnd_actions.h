@@ -106,7 +106,7 @@
     rtrue;
 ];
 
-[ PlayerWeaponAttack tgt w thrown  ab mod hit adv r tot crit melee n d dmg dmg2 two smite s ma b crt;
+[ PlayerWeaponAttack tgt w thrown  ab mod hit adv r tot crit melee n d dmg dmg2 two smite s ma b crt sn sn2 fr t;
     melee = 1;
     if (w && (w.wprops & WP_DISTANZA)) melee = 0;
     if (thrown) melee = 0;
@@ -176,64 +176,90 @@
     }
     if (melee && (tgt.mcond & (MC_PRIVOSENSI | MC_PARALIZZATO))) crit = 1;
     if (crit) print ": COLPO CRITICO!^"; else print ": colpito!^";
-    ! --- danni
+    ! --- danni: si tirano i dadi, si chiedono le scelte (Punizione divina, manovre), poi si mostra il calcolo
     if (w) { n = w.dmg_n; d = w.dmg_d; if ((w.wprops & WP_VERSATILE) && UsingTwoHands(w)) d = w.vers_d; }
     else { d = ArmaNaturaleD(); if (seconda_lama) d = 4; n = (d > 0); }
     if (crit) n = n * 2;
     two = (p_style == ST_ARMIGRANDI && melee && UsingTwoHands(w));
-    if (two) dmg = RollGWF(n, d); else dmg = Roll(n, d);
+    dmg = TiraDadi(n, d, two, 0);
+    dmg2 = -1;
     if ((p_feat == FT_AGGRESSORE || p_feat2 == FT_AGGRESSORE) && t_savage == 0 && n > 0) {
-        if (two) dmg2 = RollGWF(n, d); else dmg2 = Roll(n, d);
         t_savage = 1;
-        print "(Aggressore selvaggio: ", dmg, " e ", dmg2, ") ";
-        if (dmg2 > dmg) dmg = dmg2;
+        b = TiraDadi(n, d, two, 32);
+        if (b > dmg) { CopiaDadi(32, 0, n); dmg2 = dmg; dmg = b; } else dmg2 = b;
     }
-    if (w || n) dmg = dmg + mod; else dmg = 1 + mod;
+    if (n == 0) dmg = 1;
+    dmg = dmg + mod;
     if (w && w has infusa) dmg++;
     if (p_style == ST_DUELLARE && melee && w && (~~UsingTwoHands(w))) dmg = dmg + 2;
-    if ((p_cond & PC_IRA) && ab == FOR) { dmg = dmg + 2; print "(+2 ira) "; }
+    if ((p_cond & PC_IRA) && ab == FOR) dmg = dmg + 2;
     ! Attacco furtivo
+    sn = 0;
     if (p_class == CL_LADRO && t_sneak == 0 && adv > 0 && ((w && (w.wprops & (WP_ACCURATA | WP_DISTANZA))) || (w == 0 && n > 0))) {
-        s = SneakDice();
-        if (crit) s = s * 2;
-        b = Roll(s, 6);
-        print "(Attacco furtivo +", b, ") ";
-        dmg = dmg + b; t_sneak = 1;
+        sn = SneakDice(); if (crit) sn = sn * 2;
+        dmg = dmg + TiraDadi(sn, 6, 0, 8); t_sneak = 1;
     }
     ! Frenesia del berserker
+    fr = 0;
     if (p_class == CL_BARBARO && p_sub == 1 && p_level >= 3 && (p_cond & PC_IRA) && (p_cond & PC_IRRUENTO) && t_frenzy == 0 && ab == FOR) {
-        s = 2; if (crit) s = 4;
-        b = Roll(s, 6);
-        print "(Frenesia +", b, ") ";
-        dmg = dmg + b; t_frenzy = 1;
+        fr = 2; if (crit) fr = 4;
+        dmg = dmg + TiraDadi(fr, 6, 0, 16); t_frenzy = 1;
     }
-    dmg = dmg + DanniExtraSub(tgt, crit, melee, ab, dmg);
-    if (dmg < 1) dmg = 1;
-    if (w) DamageMonster(tgt, dmg, w.dmg_t, crit);
-    else DamageMonster(tgt, dmg, TipoArmaNaturale(), crit);
-    if (p_cond & PC_FAVORE && tgt.mhp > 0) {
-        print "(Favore divino) "; DamageMonster(tgt, Roll(1 + crit, 4), DT_RADIANTE, crit);
-    }
-    ! Punizione divina
-    if (p_class == CL_PALADINO && melee && tgt.mhp > 0 && t_bonus && sp_punizione has conosciuto
-        && (smite_free || SlotAvailable(1))) {
-        print "^[Vuoi usare Punizione divina (azione bonus";
-        if (smite_free) print ", gratuita"; else print ", consuma uno slot";
-        print ")? (sì/no)] ";
+    ! Punizione divina: si sceglie subito dopo aver colpito, prima dei danni
+    smite = 0;
+    if (p_class == CL_PALADINO && melee && t_bonus && sp_punizione has conosciuto
+        && (smite_free || SlotAvailable(1)) && dmg < tgt.mhp) {
+        s = 1; if (smite_free == 0) s = LowestSlot();
+        sn2 = 1 + s; if (tgt has nonmorto) sn2++;
+        print "[Usi Punizione divina (azione bonus";
+        if (smite_free) print ", gratuita"; else print ", consuma uno slot di ", s, "° livello";
+        print "): +", sn2, "d8 danni radianti";
+        if (crit) print ", raddoppiati dal critico";
+        print "? (sì/no)] ";
         if (YesOrNo()) {
             t_bonus = 0;
             s = 1;
             if (smite_free) smite_free = 0;
             else { s = LowestSlot(); SpendSlot(s); }
-            n = 1 + s;
-            if (tgt has nonmorto) n++;
-            if (crit) n = n * 2;
-            smite = Roll(n, 8);
-            print "La tua arma si accende di luce sacra! ";
-            DamageMonster(tgt, smite, DT_RADIANTE, crit);
+            sn2 = 1 + s;
+            if (tgt has nonmorto) sn2++;
+            if (crit) sn2 = sn2 * 2;
+            smite = TiraDadi(sn2, 8, 0, 40);
+        }
+    }
+    PromptiDanniSub(tgt, crit, dmg);
+    ! --- il calcolo dei danni
+    print "Danni: ";
+    if (n) {
+        MostraDadi(n, d, 0);
+        if (two) print " (armi grandi: 1 e 2 contano 3)";
+        if (dmg2 >= 0) print " [Aggressore selvaggio: l'altro tiro faceva ", dmg2, "]";
+    } else print "1 (colpo senz'armi)";
+    if (mod) print " ", (PrintSigned) mod, " (", (PrintAbilName) ab, ")";
+    if (w && w has infusa) print " +1 (infusione)";
+    if (p_style == ST_DUELLARE && melee && w && (~~UsingTwoHands(w))) print " +2 (Duellare)";
+    if ((p_cond & PC_IRA) && ab == FOR) print " +2 (ira)";
+    if (sn) { print " + "; MostraDadi(sn, 6, 8); print " Attacco furtivo"; }
+    if (fr) { print " + "; MostraDadi(fr, 6, 16); print " Frenesia"; }
+    dmg = dmg + DanniExtraSub(tgt, crit);
+    if (dmg < 1) { dmg = 1; print " (minimo 1)"; }
+    if (w) t = w.dmg_t; else t = TipoArmaNaturale();
+    print " = ", dmg, " ", (PrintDmgType) t, ".^";
+    b = DamageMonster(tgt, dmg, t, crit);
+    if (smite) {
+        new_line;
+        if (tgt.mhp > 0) {
+            print "Punizione divina: la tua arma si accende di luce sacra! "; MostraDadi(sn2, 8, 40);
+            print " = ", smite, " radianti. ";
+            b = b + DamageMonster(tgt, smite, DT_RADIANTE, crit);
+            if (deadflag == 0) print "(Totale del colpo: ", b, " danni.)";
             new_line;
             DopoPunizione();
         }
+    }
+    if (p_cond & PC_FAVORE && tgt.mhp > 0) {
+        new_line; print "Favore divino: "; b = TiraDadi(1 + crit, 4, 0, 8); MostraDadi(1 + crit, 4, 8);
+        print " = ", b, " radianti. "; DamageMonster(tgt, b, DT_RADIANTE, crit);
     }
     if (tgt.mhp > 0) new_line;
     ! --- padronanza
@@ -275,8 +301,10 @@
     print " ", (PrintSigned) hit, " = ", tot, " contro CA ", other.mac;
     if (r == 1 || (tot < other.mac && r ~= 20)) { print ": mancato!^"; return; }
     print ": colpito! ";
-    dmg = Roll(w.dmg_n, w.dmg_d); if (dmg < 1) dmg = 1;
-    if ((p_cond & PC_IRA)) dmg = dmg + 2;
+    print "Danni: "; dmg = TiraDadi(w.dmg_n, w.dmg_d, 0, 0); MostraDadi(w.dmg_n, w.dmg_d, 0);
+    if (p_cond & PC_IRA) { dmg = dmg + 2; print " +2 (ira)"; }
+    if (dmg < 1) dmg = 1;
+    print " = ", dmg, ". ";
     DamageMonster(other, dmg, w.dmg_t, 0);
     new_line;
 ];
@@ -498,7 +526,7 @@
     objectloop (o ofclass Mostro)
         if (o in location && o has ostile && o.mhp > 0 && (o == tgt || (o.mdist <= 15 && cnt < 2)) && o.mdist <= 30) {
             cnt++;
-            n = Roll(1, 10);
+            n = TiraMostra(1, 10, 0);
             if (MonsterSave(o, DES, dc, 0)) n = n / 2;
             DamageMonster(o, n, p_dragon, 0);
             new_line;
@@ -551,7 +579,7 @@
             if (~~MonsterSave(o, SAG, SpellDC(), 0)) {
                 o.mcond = o.mcond | MC_SCACCIATO; o.mdist = 30;
                 print (The) o, " è scacciato e fugge terrorizzato!";
-                if (p_level >= 5) { print " "; DamageMonster(o, Roll(WisMod1(), 8), DT_RADIANTE, 0); }
+                if (p_level >= 5) { print " "; DamageMonster(o, TiraMostra(WisMod1(), 8, 0), DT_RADIANTE, 0); }
                 new_line;
             } else print (The) o, " resiste al potere divino.^";
         }
@@ -617,7 +645,7 @@
       1: print "Il cannone erutta un cono di fiamme!^";
          objectloop (o ofclass Mostro)
              if (o in location && o has ostile && o.mhp > 0 && o.mdist <= 15) {
-                 n = Roll(2, 8);
+                 n = TiraMostra(2, 8, 0);
                  if (MonsterSave(o, DES, SpellDC(), 0)) n = n / 2;
                  DamageMonster(o, n, DT_FUOCO, 0); new_line;
              }

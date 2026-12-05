@@ -111,7 +111,7 @@ public sealed class FinestraPrincipale : Window
         // Menu
         var menu = new Menu { Background = Tema.PergamenaScura };
         menu.Items.Add(MenuVoci("_File",
-            ("Nuova avventura", "Cmd+N", () => _ = Nuovo(false)), ("Nuova dall'esempio (La Cripta del Bosco)", "", () => _ = Nuovo(true)),
+            ("Nuova avventura", "Cmd+N", () => _ = Nuovo(false)), ("Nuova dall'esempio (La Cripta del Bosco)", "", () => _ = Nuovo(true)), ("Nuova dall'esempio (Le Segrete di Rocca Corvina)", "", () => _ = NuovoRocca()),
             ("Apri…", "Cmd+O", () => _ = Apri()), ("-", "", null), ("Salva", "Cmd+S", () => _ = Salva(false)), ("Salva con nome…", "", () => _ = Salva(true)),
             ("-", "", null), ("Esporta il gioco (.ulx)…", "", () => _ = Esporta()), ("Apri la cartella di compilazione", "", ApriCartellaCompilazione)));
         menu.Items.Add(MenuVoci("_Modifica",
@@ -435,6 +435,14 @@ public sealed class FinestraPrincipale : Window
         _doc.Carica(esempio ? Esempi.CriptaDelBosco() : Esempi.NuovaVuota(), null);
         _mappa.Centra();
         Stato(esempio ? "Caricato l'esempio «La Cripta del Bosco». Premi F5 per giocarlo." : "Nuova avventura.");
+    }
+
+    private async Task NuovoRocca()
+    {
+        if (!await ConfermaAbbandono()) return;
+        _doc.Carica(Esempi.RoccaCorvina(), null);
+        _mappa.Centra();
+        Stato("Caricato l'esempio «Le Segrete di Rocca Corvina». Premi F5 per giocarlo.");
     }
 
     private async Task Apri()

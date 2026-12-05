@@ -792,7 +792,7 @@ Class Mostro
     }
     if (crit) print ": COLPO CRITICO! "; else print ": colpito! ";
     if (crit) n = n * 2;
-    dmg = Roll(n, d) + db;
+    print "Danni: "; dmg = TiraMostra(n, d, db);
     dmg_attack = 1;
     PlayerTakeDamage(dmg, t);
     dmg_attack = 0;

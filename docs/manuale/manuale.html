@@ -57,6 +57,7 @@
   <li><a href="#installare">Installazione e primo avvio</a></li>
   <li><a href="#interfaccia">L'interfaccia</a></li>
   <li><a href="#primaavventura">La prima avventura in dieci minuti</a></li>
+  <li><a href="#tutorial">Tutorial: un'avventura completa passo per passo</a></li>
   <li><a href="#stanze">Stanze</a></li>
   <li><a href="#uscite">Uscite, porte e chiavi</a></li>
   <li><a href="#mostri">Mostri e personaggi</a></li>
@@ -122,9 +123,10 @@ con un clic alla stanza selezionata invece di trascinarli. I file <code>.forgia<
   <tr><td><code>Manuale.pdf</code></td><td>Questo manuale (anche dal menu <b>? → Manuale</b>).</td></tr>
 </table>
 
-<div class="nota"><b>Da dove cominciare.</b> Apri <b>File → Nuova dall'esempio</b>: si carica <i>La Cripta del Bosco</i>, un'avventura completa con
-sei stanze, banditi con cui trattare, scheletri dormienti, una trappola, una porta chiusa a chiave e un ghoul. Premi <kbd>F5</kbd> per giocarla,
-poi guarda come è costruita.</div>
+<div class="nota"><b>Da dove cominciare.</b> Nel menu <b>File</b> ci sono due esempi da aprire, giocare (<kbd>F5</kbd>) e studiare:
+<i>La Cripta del Bosco</i> (sei stanze: banditi con cui trattare, scheletri dormienti, una trappola, una porta chiusa a chiave e un ghoul)
+e <i>Le Segrete di Rocca Corvina</i> (undici stanze: goblin, un capo con la chiave, porte e botole chiuse a chiave, una sacrestia sicura,
+scheletri, una trappola avvelenata e un necromante come boss). Il capitolo 5 guida passo per passo la costruzione di un'avventura nuova.</div>
 
 <!-- ================================================================= -->
 <h2 id="interfaccia">3. L'interfaccia</h2>
@@ -196,7 +198,119 @@ verde i pacifici, grigio armi e armature, oro chiavi e monete, marrone gli altri
 </ol>
 
 <!-- ================================================================= -->
-<h2 id="stanze">5. Stanze</h2>
+<h2 id="tutorial" style="break-before: page">5. Tutorial: un'avventura completa passo per passo</h2>
+<p>In questo tutorial costruiamo <b>Il Mulino dei Lupi</b>, un'avventura di cinque stanze che usa quasi tutto quello che Forgia sa fare:
+un PNG con cui trattare, una porta chiusa a chiave, un forziere, mostri dormienti, una trappola, un luogo sicuro, l'avanzamento di livello
+e un boss da sconfiggere. Ci vuole circa mezz'ora. Ogni passo rimanda al capitolo che spiega i dettagli.</p>
+
+<h3>Passo 1 — L'idea, su carta</h3>
+<p>Prima di aprire Forgia scrivi in tre righe la trama e la mappa. Per noi: <i>un mugnaio è scomparso; nel suo mulino si è nascosto un capo
+bandito con un lupo addomesticato. Il mugnaio è prigioniero in soffitta.</i></p>
+<table>
+  <tr><th style="width:26%">Stanza</th><th>Cosa contiene</th><th style="width:22%">Uscite</th></tr>
+  <tr><td>Strada del mulino</td><td>Partenza, luogo sicuro.</td><td>nord → Aia</td></tr>
+  <tr><td>Aia</td><td>Una vedetta dei banditi con cui si può trattare.</td><td>nord → Macina, giù → Cantina</td></tr>
+  <tr><td>Cantina</td><td>Buia. Due zombi dormienti e un forziere con la chiave della soffitta.</td><td>su → Aia</td></tr>
+  <tr><td>Sala della macina</td><td>Un lupo. Una trappola sulla scala per la soffitta.</td><td>su → Soffitta (porta chiusa)</td></tr>
+  <tr><td>Soffitta</td><td>Il capitano dei banditi (boss) e il mugnaio legato.</td><td>giù → Macina</td></tr>
+</table>
+<div class="nota">Una regola utile: ogni chiave sta <b>prima</b> della porta che apre, e il boss sta in fondo. Così l'avventura si risolve sempre.</div>
+
+<h3>Passo 2 — Titolo, testi e stanza di partenza</h3>
+<ol class="passi">
+  <li><b>File → Nuova avventura.</b> Clicca un punto vuoto della mappa: il pannello <b>Proprietà</b> mostra l'avventura.</li>
+  <li>Titolo <i>Il Mulino dei Lupi</i>, il tuo nome come autore.</li>
+  <li><b>Introduzione</b> (prima della creazione del personaggio): <i>«Da due giorni nessuno vede il vecchio Berto, il mugnaio. Di notte, dal mulino, si sentono ululati.»</i></li>
+  <li><b>Inizio</b> (subito dopo): <i>«Il sentiero costeggia il fiume fino alla grande ruota di legno.»</i></li>
+  <li>Clicca la stanza «Ingresso»: chiamala <i>Strada del mulino</i>, scrivi la descrizione e spunta <b>Luogo sicuro</b>
+      (lì il giocatore potrà fare un riposo lungo). È già la stanza iniziale (la ★ sulla mappa).</li>
+</ol>
+
+<h3>Passo 3 — Le stanze e le uscite</h3>
+<ol class="passi">
+  <li><b>Tasto destro sulla Strada → Nuova stanza collegata → a nord</b>: nasce l'<i>Aia</i>, già collegata nei due sensi.</li>
+  <li>Dall'Aia crea allo stesso modo la <i>Sala della macina</i> (a nord) e la <i>Cantina</i> (giù); dalla Sala della macina la <i>Soffitta</i> (su).</li>
+  <li>Scrivi la descrizione di ogni stanza. Cita gli elementi di scena che il giocatore potrà esaminare («la grande macina di pietra»):
+      mostri e oggetti invece vengono elencati da soli.</li>
+  <li>Nella Cantina spunta <b>Buia</b>: servirà la fiaccola (il personaggio ne ha sempre una).</li>
+</ol>
+<p>Se un collegamento ha la direzione sbagliata, cliccane la linea e correggi la <b>Direzione</b> (capitolo 7).</p>
+
+<h3>Passo 4 — La vedetta: un PNG con cui trattare</h3>
+<ol class="passi">
+  <li>Nella casella strumenti, sezione <b>Mostri</b>, cerca <i>bandito</i> e trascinalo sull'Aia. Rinominalo <i>vedetta</i>.</li>
+  <li>In <b>Comportamento</b> scegli <i>«si può trattare (guardingo)»</i>. Compaiono i campi del dialogo:
+    <ul>
+      <li><b>Saluto</b>: <i>«Alt! Il mulino è nostro. Gira al largo.»</i></li>
+      <li><b>Se lo convinci o lo paghi</b>: <i>«Va bene... Il capo sta in soffitta col mugnaio. La chiave? L'ha nascosta giù in cantina, dove nessuno vuole scendere.»</i>
+          È l'indizio che porta il giocatore avanti.</li>
+      <li><b>Se le parole falliscono</b>, <b>Se lo intimidisci</b>, <b>Se gli riparli dopo</b>: altre battute.</li>
+      <li>CD 12 per intimidire e ingannare, 14 per persuadere, prezzo 5 monete.</li>
+    </ul></li>
+  <li>Tasto destro sulla vedetta → <b>Dagli un oggetto (bottino) → Monete d'oro</b>, valore 8: il giocatore le troverà perquisendola se la sconfigge.</li>
+</ol>
+
+<h3>Passo 5 — La cantina: mostri dormienti e un forziere</h3>
+<ol class="passi">
+  <li>Trascina due <i>zombi</i> nella Cantina e mettili <b>dormienti</b>: restano immobili finché il giocatore non li provoca o resta troppo nella stanza.</li>
+  <li>Trascina un <b>Forziere</b> nella Cantina. Tasto destro sul forziere → <b>Metti dentro → Chiave</b>: chiamala <i>chiave della soffitta</i>, femminile.
+      Aggiungi anche una <b>Pozione di guarigione</b>.</li>
+</ol>
+
+<h3>Passo 6 — La porta chiusa a chiave</h3>
+<ol class="passi">
+  <li>Clicca la linea che collega la Sala della macina alla Soffitta.</li>
+  <li>Spunta <b>C'è una porta</b>: nome <i>botola della soffitta</i>, femminile, <b>Chiusa a chiave</b>, <b>Chiave che la apre</b>: <i>chiave della soffitta</i>.</li>
+  <li>Lascia le CD per scassinare e sfondare: chi non trova la chiave può ancora provarci con un tiro di dado.</li>
+</ol>
+
+<h3>Passo 7 — Lupo e trappola nella sala della macina</h3>
+<ol class="passi">
+  <li>Trascina un <i>lupo</i> nella Sala della macina (ostile: attacca appena vede il personaggio).</li>
+  <li>Trascina una <b>Trappola</b> (gruppo <i>Oggetti</i> della casella strumenti) nella stanza: <b>Protegge l'uscita verso</b> <i>su</i>. Scrivi i testi (<i>«Un gradino della scala è segato a metà!»</i>),
+      CD per scoprirla e disinnescarla, tiro salvezza su Destrezza, 2d6 contundenti.</li>
+</ol>
+
+<h3>Passo 8 — Il boss e la vittoria</h3>
+<ol class="passi">
+  <li>Trascina un <i>capitano dei banditi</i> in Soffitta e scrivi in <b>Cosa succede quando muore</b>: <i>«Il capitano crolla tra i sacchi di farina.»</i></li>
+  <li>Aggiungi un oggetto di scena <i>mugnaio</i> con una descrizione («Berto, legato e imbavagliato, ti guarda con speranza»).</li>
+  <li>Clicca un punto vuoto della mappa. In <b>Vittoria</b> scegli <i>«sconfigge un mostro»</i> e come obiettivo il capitano.
+      Scrivi l'<b>Epilogo</b>: <i>«Sciogli le corde di Berto. Quella sera, al villaggio, il pane è di nuovo caldo.»</i></li>
+</ol>
+
+<h3>Passo 9 — L'avanzamento di livello</h3>
+<p>Il capitano dei banditi è un osso duro per un eroe di 1° livello: facciamo in modo che arrivi in soffitta al 3°.</p>
+<ol class="passi">
+  <li>Nelle proprietà dell'avventura, sezione <b>Avanzamento di livello</b>, lascia <i>a traguardi</i> con le soglie 2 e 4 per il 2° e il 3° livello.</li>
+  <li>Conta i traguardi disponibili prima della soffitta: Aia 1, Cantina 1, Sala della macina 1, trappola 1. Sono 4: il personaggio arriva al 3° livello
+      solo se supera tutto.</li>
+  <li>Per dare un margine, seleziona la Cantina e in <b>Avanzamento</b> porta <b>Traguardi quando è superata</b> a 2: due zombi valgono di più.</li>
+  <li>In alternativa puoi usare una <b>tappa</b>: per esempio sulla chiave della soffitta spunta <i>«Prenderlo fa salire di livello»</i>.</li>
+</ol>
+<p>Dettagli nel capitolo 11, sezione «Avanzamento di livello».</p>
+
+<h3>Passo 10 — Controllare, giocare, correggere</h3>
+<ol class="passi">
+  <li><kbd>F7</kbd> (<b>Controlla</b>): correggi gli errori (✖). Gli avvisi (⚠) segnalano dimenticanze, per esempio una stanza senza descrizione.
+      Doppio clic su un problema per andare all'elemento.</li>
+  <li><kbd>F5</kbd> (<b>Gioca</b>): crea un personaggio e prova tutte le strade: tratta con la vedetta, poi riprova attaccandola; prova a sfondare la botola
+      senza chiave. Durante il gioco <span class="cmd">info</span> spiega le regole, utile anche per l'autore.</li>
+  <li>Se un combattimento è troppo facile o difficile, cambia i <b>PF</b>, la <b>CA</b> o il numero di mostri, oppure i traguardi.</li>
+  <li><b>Salva</b> (<kbd>Ctrl</kbd>+<kbd>S</kbd>) e, quando sei soddisfatto, <b>File → Esporta il gioco</b> per condividere il file <code>.ulx</code>.
+      Con <b>Avventura → Mappe da tavolo (PDF)</b> ottieni anche le mappe stampabili delle stanze (capitolo 13).</li>
+</ol>
+
+<h3>Per andare oltre: l'esempio di Rocca Corvina</h3>
+<p><b>File → Nuova dall'esempio (Le Segrete di Rocca Corvina)</b> carica la versione costruita con Forgia dell'avventura originale scritta a mano in Inform.
+Guarda in particolare: i goblin del refettorio (due guardinghi, ne parla uno solo), Grisk con la chiave nel bottino, la catena chiave → porta → chiave → botola,
+la sacrestia sicura per il riposo lungo, i due scheletri dormienti al buio e il boss con l'attacco a distanza.</p>
+<p>Alcune parti dell'originale richiedono codice su misura e qui sono semplificate: l'enigma delle tre statue è sostituito da una botola con la chiave nascosta
+in sacrestia, e mancano il Sigillo Nero da spezzare, gli incantesimi di Fratello Malvo e il secondo zombi che evoca, la raccolta delle erbe
+e la discesa nel pozzo. Si vince sconfiggendo Malvo.</p>
+
+<!-- ================================================================= -->
+<h2 id="stanze">6. Stanze</h2>
 <h3>Creare stanze</h3>
 <ul>
   <li><b>Tasto destro sullo sfondo → Nuova stanza qui</b>, oppure il pulsante <b>Nuova stanza</b>, oppure trascina <b>Stanza</b> dalla casella strumenti.</li>
@@ -219,7 +333,7 @@ verde i pacifici, grigio armi e armature, oro chiavi e monete, marrone gli altri
 (le sue uscite vengono eliminate con lei).</p>
 
 <!-- ================================================================= -->
-<h2 id="uscite">6. Uscite, porte e chiavi</h2>
+<h2 id="uscite">7. Uscite, porte e chiavi</h2>
 <h3>Creare un'uscita</h3>
 <p>Trascina il simbolo <b>⊕</b> di una stanza sopra un'altra stanza. Forgia sceglie la direzione dalla posizione dei blocchi
 (un blocco più in alto è a nord, a destra è a est…) e, se è già occupata, la più vicina libera. In alternativa usa
@@ -243,7 +357,7 @@ nome, genere, descrizione, se è <b>chiusa a chiave</b> e <b>quale chiave</b> la
 <div class="nota">Una porta chiusa a chiave senza chiave non è un errore, ma Forgia lo segnala con un avviso: si potrà solo scassinare o sfondare.</div>
 
 <!-- ================================================================= -->
-<h2 id="mostri">7. Mostri e personaggi</h2>
+<h2 id="mostri">8. Mostri e personaggi</h2>
 <p>Trascina un mostro dalla casella strumenti su una stanza (su Mac: selezionala e clicca il mostro), oppure
 <b>tasto destro sulla stanza → Aggiungi → Mostro</b>, dove i mostri sono divisi per grado sfida.</p>
 <p>Il bestiario contiene <b>tutti i 331 mostri del System Reference Document 5.2.1</b>, la parte delle regole 2024 che Wizards of the Coast
@@ -295,7 +409,7 @@ Nella sezione a scomparsa si impostano resistenze, vulnerabilità e immunità ai
 si trovano perquisendo il corpo (<span class="cmd">perquisisci goblin</span>): monete, chiavi, armi…</p>
 
 <!-- ================================================================= -->
-<h2 id="oggetti">8. Oggetti, forzieri e tesori</h2>
+<h2 id="oggetti">9. Oggetti, forzieri e tesori</h2>
 <table>
   <tr><th style="width:24%">Tipo</th><th>Uso nel gioco</th></tr>
   <tr><td>Oggetto</td><td>Qualsiasi cosa si possa prendere ed esaminare (una lettera, un idolo, la corona dell'obiettivo).</td></tr>
@@ -316,7 +430,7 @@ per esempio <i>calice tesoro</i>, così funzionano anche <span class="cmd">prend
 <p><b>Duplica</b> (<kbd>Ctrl</kbd>+<kbd>D</kbd>) crea una copia dell'elemento selezionato nello stesso posto: comodo per tre goblin uguali.</p>
 
 <!-- ================================================================= -->
-<h2 id="trappole">9. Trappole</h2>
+<h2 id="trappole">10. Trappole</h2>
 <p>Una trappola protegge <b>un'uscita</b> della stanza: scatta quando il personaggio prova a passare da quella parte.</p>
 <ul>
   <li><b>CD scoprirla</b>: il personaggio la nota con la Percezione passiva entrando, o cercandola (<span class="cmd">cerca trappole</span>, prova di Indagare).</li>
@@ -328,7 +442,7 @@ per esempio <i>calice tesoro</i>, così funzionano anche <span class="cmd">prend
 <div class="attenzione">La trappola deve proteggere un'uscita che esiste davvero: se cambi le uscite della stanza, <b>Controlla</b> segnala l'errore.</div>
 
 <!-- ================================================================= -->
-<h2 id="avventura">10. Titolo, introduzione e vittoria</h2>
+<h2 id="avventura">11. Titolo, introduzione e vittoria</h2>
 <p>Clicca un punto vuoto della mappa (o <b>Avventura → Proprietà dell'avventura</b>):</p>
 <table>
   <tr><th style="width:28%">Campo</th><th>Uso</th></tr>
@@ -388,7 +502,7 @@ la sala delle tombe 2: l'eroe affronta il ghoul al 3° livello.</p>
 I privilegi a scelta (manovre, Colpo guidato, Schivata prodigiosa, Campo protettivo…) vengono proposti dal gioco al momento giusto con una domanda sì/no.</p>
 
 <!-- ================================================================= -->
-<h2 id="compilare">11. Controllare, compilare e giocare</h2>
+<h2 id="compilare">12. Controllare, compilare e giocare</h2>
 <table>
   <tr><th style="width:24%">Comando</th><th>Cosa fa</th></tr>
   <tr><td><b>Controlla</b> <kbd>F7</kbd></td><td>Cerca i problemi senza compilare. <b>✖ Errori</b> (impediscono la compilazione): manca la stanza iniziale o la vittoria,
@@ -406,7 +520,7 @@ vengono ricondotti, quando possibile, all'elemento che li ha causati.</p>
 (<b>File → Apri la cartella di compilazione</b>).</p>
 
 <!-- ================================================================= -->
-<h2 id="mappe">12. Mappe da tavolo</h2>
+<h2 id="mappe">13. Mappe da tavolo</h2>
 <p>Per ogni stanza Forgia disegna una mappa vista dall'alto, da stampare e usare al tavolo con le miniature: griglia da 1,5 m (5 piedi),
 muri, porte nel lato giusto, scale per su e giù, arredi e, nella copia del master, i segnalini.</p>
 <figure>
@@ -451,7 +565,7 @@ cambia mentre scrivi e il PDF usa sempre lo stato attuale. Non c'è nessun pulsa
 lungo i segni e accosta i fogli seguendo i numeri.</div>
 
 <!-- ================================================================= -->
-<h2 id="giocatori">13. Come si gioca (per i giocatori)</h2>
+<h2 id="giocatori">14. Come si gioca (per i giocatori)</h2>
 <p>All'inizio il gioco guida la creazione del personaggio: classe (barbaro, chierico, guerriero, ladro, mago, paladino, artefice), specie,
 background e abilità. Poi si scrivono comandi in italiano; <span class="cmd">aiuto</span> li elenca tutti.</p>
 <table>
@@ -475,7 +589,7 @@ background e abilità. Poi si scrivono comandi in italiano; <span class="cmd">ai
 <p>Tutti i tiri di dado sono mostrati, con vantaggio, svantaggio e modificatori, come al tavolo.</p>
 
 <!-- ================================================================= -->
-<h2 id="tasti">14. Scorciatoie da tastiera</h2>
+<h2 id="tasti">15. Scorciatoie da tastiera</h2>
 <table>
   <tr><th>Tasti</th><th>Azione</th><th>Tasti</th><th>Azione</th></tr>
   <tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>Nuova avventura</td><td><kbd>F7</kbd></td><td>Controlla</td></tr>
@@ -489,7 +603,7 @@ background e abilità. Poi si scrivono comandi in italiano; <span class="cmd">ai
 Su Mac si usa <kbd>Cmd</kbd> al posto di <kbd>Ctrl</kbd>; Ripeti è anche <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>.</p>
 
 <!-- ================================================================= -->
-<h2 id="problemi">15. Problemi frequenti</h2>
+<h2 id="problemi">16. Problemi frequenti</h2>
 <table>
   <tr><th style="width:36%">Problema</th><th>Soluzione</th></tr>
   <tr><td>«Non trovo il compilatore Inform 6»</td><td>La cartella <code>strumenti</code> deve stare accanto a <code>Forgia.exe</code>. Scompatta di nuovo lo zip completo.</td></tr>
@@ -503,7 +617,7 @@ Su Mac si usa <kbd>Cmd</kbd> al posto di <kbd>Ctrl</kbd>; Ripeti è anche <kbd>C
 </table>
 
 <!-- ================================================================= -->
-<h2 id="crediti">16. Crediti e licenze</h2>
+<h2 id="crediti">17. Crediti e licenze</h2>
 <ul>
   <li>Forgia e il motore D&amp;D: Nemo (Davide). Sorgenti: <a href="https://github.com/Razor089/forgia-avventure">github.com/Razor089/forgia-avventure</a>.</li>
   <li>Compilatore Inform 6 di Graham Nelson e David Kinder (Artistic License 2.0); Inform Library 6/11 © Graham Nelson; INFIT 2.5 © Giovanni Riccardi.</li>

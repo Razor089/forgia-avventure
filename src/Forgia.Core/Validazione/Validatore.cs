@@ -84,7 +84,10 @@ public static class Validatore
             if (e is Mostro m)
             {
                 if (m.PuntiFerita <= 0) Err($"«{m.Nome}» deve avere almeno 1 punto ferita.", m.Id);
-                if (m.Comportamento == Comportamento.Guardingo && string.IsNullOrWhiteSpace(m.Saluto))
+                // In una stanza con più guardinghi parla il primo che ha un saluto: basta che uno ce l'abbia
+                if (m.Comportamento == Comportamento.Guardingo && string.IsNullOrWhiteSpace(m.Saluto)
+                    && !(a.Stanze.FirstOrDefault(s => s.Contenuto.Contains(m))?.Contenuto.OfType<Mostro>()
+                          .Any(x => x.Comportamento == Comportamento.Guardingo && !string.IsNullOrWhiteSpace(x.Saluto)) ?? false))
                     Avv($"«{m.Nome}» è guardingo: scrivi cosa dice quando ti vede (Saluto).", m.Id);
             }
         }
