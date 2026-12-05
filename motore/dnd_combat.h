@@ -1,0 +1,799 @@
+! ==========================================================================
+!  dnd_combat.h  -  Mostri, iniziativa, turni, attacchi, danni, condizioni
+! ==========================================================================
+
+Constant MC_PRONO = 1;        Constant MC_AVVELENATO = 2; Constant MC_INCAPACITATO = 4;
+Constant MC_PRIVOSENSI = 8;   Constant MC_PARALIZZATO = 16; Constant MC_SCACCIATO = 32;
+Constant MC_PROSC = 64;       Constant MC_RALLENTATO = 128; Constant MC_INFIAMMATO = 256;
+
+Constant B_TAGL = 2; Constant B_PERF = 4; Constant B_CONT = 8; Constant B_FUOCO = 16;
+Constant B_FREDDO = 32; Constant B_RAD = 64; Constant B_NECRO = 128; Constant B_FORZA = 256;
+Constant B_VELENO = 512; Constant B_TUONO = 1024;
+
+Attribute ostile;
+Attribute nonmorto;
+Attribute umanoide;
+Attribute ignaro;     ! non si è accorto del PG
+Attribute guardingo;  ! non ancora ostile: si può parlare
+Attribute morto;      ! sconfitto: resta come cadavere perquisibile
+
+Array init_list --> 12;
+Array init_vals --> 12;
+
+Class Mostro
+  with name 'corpo' 'cadavere' 'resti',
+       mhp 10, mmaxhp 10, mac 12, mspeed 30, mdist 30, mpp 10, mcr 0,
+       msaves 0 0 0 0 0 0,
+       mres 0, mvul 0, mimm 0,
+       att_name "colpo", att_bonus 3, att_n 1, att_d 6, att_dmg 1, att_type DT_CONTUNDENTE,
+       matt_count 1,
+       r_name 0, r_bonus 0, r_n 1, r_d 6, r_dmg 0, r_type DT_PERFORANTE,
+       mcond 0, vex_t 0, trac_t 0, hold_dc 0, sleep_dc 0, minit 0,
+       mturn 0, mdeath 0, mfortitude 0, mused 0, mresti 0,
+       mfuga_agile 0, mmorale 0,
+       soc_saluto 0, soc_ira 0, soc_info 0, soc_fuga 0, soc_parla 0,
+       soc_cd_intim 13, soc_cd_pers 15, soc_cd_ingan 13, soc_prezzo 0,
+       describe [;
+           if (self has morto) {
+               new_line; print (The) self, " ";
+               if (self.mresti) print (string) self.mresti; else print "giace a terra, privo di vita";
+               if (child(self)) print ". Addosso ha ancora qualcosa (puoi PERQUISIRE il corpo)";
+               ".";
+           }
+           if (self has guardingo) rfalse;
+           if (self has dormiente) { new_line; print (The) self, " è immobile e non dà segni di vita.^"; rtrue; }
+           if (self has pacifico) { new_line; print (The) self, " è qui.^"; rtrue; }
+           if (self has ignaro && location ~= last_room) rtrue;
+           new_line; print (The) self;
+           if (self.mcond & MC_PRIVOSENSI) print " giace a terra, profondamente addormentat", (genderandnumber) self;
+           else if (self.mcond & MC_PARALIZZATO) print " è immobile, paralizzat", (genderandnumber) self;
+           else if (self.mcond & MC_PRONO) print " è a terra, prono";
+           else if (self has ignaro) print " non si è accorto di te";
+           else print " è qui, pronto a combattere";
+           print " (", (MonsterHealth) self;
+           if (in_combat) print ", ", (MonsterRange) self;
+           print ").^";
+           rtrue;
+       ],
+       before [;
+         Attack:
+           if (self has morto) "Non c'è più bisogno di infierire.";
+           <<Fight self second>>;
+         Search:
+           if (self hasnt morto) "Non ti lascerebbe frugargli addosso!";
+           return LootCorpse(self);
+         Examine:
+           if (self has morto) {
+               print (The) self, " ";
+               if (self.mresti) print (string) self.mresti; else print "giace a terra, privo di vita";
+               if (child(self)) { print ". Addosso vedi: "; WriteListFrom(child(self), ENGLISH_BIT); ". (Scrivi PERQUISISCI per prendere tutto.)"; }
+               ". Non ha addosso niente di utile.";
+           }
+           print (The) self, ": ";
+           self.description();
+           print " È ", (MonsterHealth) self, ". CA ", self.mac;
+           if (in_combat) print "; ", (MonsterRange) self;
+           PrintMonsterConds(self);
+           if (self has nonmorto) print ". È una creatura non morta";
+           ".";
+         Take, Pull, Push:
+           if (self has morto) "Meglio lasciarlo dov'è. (Puoi PERQUISIRLO.)";
+           "Non è il caso.";
+         Tell, Ask, Answer, Order:
+           if (SocialTalk(self)) rtrue;
+           if (self has ostile) print_ret (The) self, " non ha nessuna intenzione di conversare.";
+           print_ret (The) self, " non ha niente da dirti.";
+       ],
+       life [;
+         Give: if (self has guardingo) { BribeWary(); rtrue; }
+       ],
+  has  animate;
+
+[ MonsterHealth m  pc;
+    pc = (m.mhp * 100) / m.mmaxhp;
+    if (pc >= 100) { print "illes", (genderandnumber) m; return; }
+    if (pc > 60) { print "ferit", (genderandnumber) m, " leggermente"; return; }
+    if (pc > 25) { print "ferit", (genderandnumber) m; return; }
+    print "gravemente ferit", (genderandnumber) m;
+];
+
+[ MonsterRange m;
+    if (m.mdist <= 5) print "in mischia con te";
+    else print "a ", m.mdist / 5 * 3 / 2, " metri";
+];
+
+[ PrintMonsterConds m;
+    if (m.mcond & MC_PRONO) print ", prono";
+    if (m.mcond & MC_AVVELENATO) print ", avvelenato";
+    if (m.mcond & MC_INCAPACITATO) print ", incapacitato (intorpidito dal sonno)";
+    if (m.mcond & MC_PRIVOSENSI) print ", privo di sensi";
+    if (m.mcond & MC_PARALIZZATO) print ", paralizzato";
+    if (m.mcond & MC_SCACCIATO) print ", spaventato (scacciato)";
+    if (m.mcond & MC_PROSC) print ", indebolito (Prosciugamento)";
+    if (m.mcond & MC_RALLENTATO) print ", rallentato";
+    if (m.mcond & MC_INFIAMMATO) print ", in fiamme";
+    if (m.vex_t) print ", vessato";
+    if (m.trac_t) print ", segnato dalla luce";
+];
+
+[ MonsterDisabled m;
+    if (m.mcond & (MC_INCAPACITATO | MC_PRIVOSENSI | MC_PARALIZZATO | MC_SCACCIATO)) rtrue;
+    rfalse;
+];
+
+! --- Ricerca mostri ----------------------------------------------------
+[ HostilesHere  o n;
+    objectloop (o ofclass Mostro) if (o in location && o has ostile && o.mhp > 0) n++;
+    return n;
+];
+
+[ ActiveHostilesHere  o n;
+    objectloop (o ofclass Mostro)
+        if (o in location && o has ostile && o.mhp > 0 && o hasnt ignaro) n++;
+    return n;
+];
+
+[ AnyEngagedActive  o;
+    objectloop (o ofclass Mostro)
+        if (o in location && o has ostile && o.mdist <= 5 && (~~MonsterDisabled(o))) rtrue;
+    rfalse;
+];
+
+[ FirstHostile  o best;
+    objectloop (o ofclass Mostro)
+        if (o in location && o has ostile && o.mhp > 0) {
+            if (best == 0) best = o;
+            else if (o.mdist < best.mdist) best = o;
+            else if (o.mdist == best.mdist && o.mhp < best.mhp) best = o;
+        }
+    return best;
+];
+
+! Preferenze del parser: mostri vivi, vicini e più feriti
+[ ChooseObjects obj code;
+    if (code < 2) rfalse;
+    if (action_to_be == ##Take or ##Remove) { if (obj in player) return 1; return 3; }
+    if (obj ofclass Mostro && obj.mhp > 0) {
+        if (obj.mdist <= 5) return 3;
+        return 2;
+    }
+    return 0;
+];
+
+! --- Danni ai mostri ---------------------------------------------------
+[ DamageMonster m n t crit  bit;
+    bit = 1;
+    if (t > 0) bit = 1 * PowerOfTwo(t);
+    if (m.mimm & bit) { print (The) m, " è immune ai danni ", (PrintDmgType) t, "! "; return 0; }
+    if (m.mres & bit) { n = n / 2; print "(resistenza) "; }
+    if (m.mvul & bit) { n = n * 2; print "(vulnerabilità!) "; }
+    if (n < 0) n = 0;
+    print (The) m, " subisce ", n, " danni ", (PrintDmgType) t, ". ";
+    m.mhp = m.mhp - n;
+    if (m.mcond & MC_PRIVOSENSI) { m.mcond = m.mcond & (~MC_PRIVOSENSI) & (~MC_INCAPACITATO); print "Si risveglia di soprassalto! "; }
+    if (m.mcond & MC_INCAPACITATO) { m.mcond = m.mcond & (~MC_INCAPACITATO); }
+    if (m.mcond & MC_SCACCIATO) { m.mcond = m.mcond & (~MC_SCACCIATO); print "Il dolore spezza il terrore che l'aveva scacciato. "; }
+    if (m.mhp <= 0) {
+        if (m.mfortitude && t ~= DT_RADIANTE && crit == 0) {
+            if (MonsterSaveQuiet(m, COS, 5 + n)) {
+                m.mhp = 1;
+                print "Con uno spasmo innaturale, ", (the) m, " resta in piedi (Tenacia dei non morti)! ";
+                return n;
+            }
+        }
+        m.mhp = 0;
+        KillMonster(m);
+    }
+    return n;
+];
+
+[ PowerOfTwo t  r i; r = 1; for (i = 0 : i < t : i++) r = r * 2; return r; ];
+
+[ KillMonster m;
+    if (m.mdeath) m.mdeath();
+    else print "^", (The) m, " crolla a terra, sconfitt", (genderandnumber) m, "!";
+    new_line;
+    give m ~ostile ~animate ~guardingo ~ignaro;
+    give m morto container open;
+    m.mcond = 0; m.vex_t = 0; m.trac_t = 0;
+    if (conc_spell && conc_target == m) EndConcentration(1);
+];
+
+[ LootCorpse m  o nxt n;
+    if (child(m) == 0) "Frughi addosso ", (artdi) m, ", ma non trovi niente di utile.";
+    print "Perquisisci ", (the) m, ":^";
+    o = child(m);
+    while (o) {
+        nxt = sibling(o);
+        if (o ofclass Monete) { p_gold = p_gold + o.valore; print "  ", o.valore, " monete d'oro";
+            new_line; remove o; }
+        else { move o to player; print "  ", (a) o, "^"; }
+        n++;
+        o = nxt;
+    }
+    print "Hai preso tutto. Oro: ", p_gold, " mo.^";
+    rtrue;
+];
+
+[ MonsterSaveQuiet m a dc  r;
+    if ((m.mcond & (MC_PRIVOSENSI|MC_PARALIZZATO)) && (a == FOR || a == DES)) rfalse;
+    r = random(20) + m.&msaves-->a;
+    return (r >= dc);
+];
+
+[ MonsterSave m a dc adv  r b;
+    if ((m.mcond & (MC_PRIVOSENSI|MC_PARALIZZATO)) && (a == FOR || a == DES)) {
+        print "[", (The) m, " fallisce automaticamente il TS su ", (PrintAbilName) a, "] ";
+        rfalse;
+    }
+    if (a == DES && (m.mcond & MC_RALLENTATO)) adv--;
+    b = m.&msaves-->a;
+    r = D20Mon(adv);
+    print "[TS ", (PrintAbilShort) a, " ", (the) m, ": d20 (", r, ") ", (PrintSigned) b, " = ", r + b, " contro CD ", dc, ": ";
+    if (r + b >= dc) { print "riuscito] "; rtrue; }
+    print "fallito] "; rfalse;
+];
+
+! --- Danni al PG ------------------------------------------------------
+[ PlayerResists t;
+    if ((p_cond & PC_IRA) && (t == DT_TAGLIENTE or DT_PERFORANTE or DT_CONTUNDENTE)) rtrue;
+    if (p_species == SP_NANO && t == DT_VELENO) rtrue;
+    if (p_species == SP_DRAGONIDE && t == p_dragon) rtrue;
+    rfalse;
+];
+
+[ PlayerTakeDamage n t  over;
+    if (n <= 0) return;
+    if (PlayerResists(t)) { n = n / 2; print "(resisti) "; }
+    if (p_hp == 0) {
+        print "Subisci danni mentre sei a terra: un fallimento nei tiri contro la morte! ";
+        ds_fail++; CheckDeathSaves(); return;
+    }
+    if (p_temphp) {
+        if (p_temphp >= n) { p_temphp = p_temphp - n; print "I punti ferita temporanei assorbono il colpo. "; return; }
+        n = n - p_temphp; p_temphp = 0;
+    }
+    print "Subisci ", n, " danni ", (PrintDmgType) t, ". ";
+    p_hp = p_hp - n;
+    if (p_hp <= 0) {
+        over = -p_hp;
+        p_hp = 0;
+        if (over >= p_maxhp) {
+            print "^^Il colpo è così devastante da ucciderti sul colpo.^";
+            deadflag = 1; return;
+        }
+        if (p_species == SP_ORCO && relentless_used == 0) {
+            relentless_used = 1; p_hp = 1;
+            print "^Tenacia implacabile! Invece di crollare resti in piedi con 1 PF.^";
+            return;
+        }
+        print "^^*** Crolli a terra, privo di sensi! ***^";
+        p_cond = p_cond | PC_PRIVOSENSI | PC_PRONO;
+        p_cond = p_cond & (~PC_IRA);
+        ds_succ = 0; ds_fail = 0;
+        if (conc_spell) EndConcentration(0);
+        if (in_combat == 0) OutOfCombatDown();
+        return;
+    }
+    print "(", (PrintHP) 0, ") ";
+    if (conc_spell) {
+        over = n / 2; if (over < 10) over = 10;
+        print "^Devi mantenere la concentrazione su ", (name) conc_spell, ": ";
+        if (~~PlayerSave(COS, over, 0, 0)) EndConcentration(0);
+    }
+];
+
+[ OutOfCombatDown;
+    while (deadflag == 0 && p_hp == 0 && (p_cond & PC_STABILE) == 0) DeathSave();
+    if (deadflag) return;
+    if (p_hp == 0) {
+        print "^Dopo un tempo che ti sembra infinito riprendi i sensi, dolorante, con 1 punto ferita.^";
+        p_hp = 1;
+    }
+    p_cond = p_cond & (~PC_PRIVOSENSI) & (~PC_STABILE) & (~PC_PRONO);
+    ds_succ = 0; ds_fail = 0;
+];
+
+[ CheckDeathSaves;
+    if (ds_fail >= 3) {
+        print "^^Il tuo cuore si ferma. La tua avventura finisce qui.^";
+        deadflag = 1; rtrue;
+    }
+    if (ds_succ >= 3) {
+        p_cond = p_cond | PC_STABILE;
+        print "^Sei stabile: non morirai, ma resti privo di sensi.^";
+        rtrue;
+    }
+    rfalse;
+];
+
+[ DeathSave  r;
+    if (p_cond & PC_STABILE) return;
+    print "^[Tiro salvezza contro la morte: ";
+    r = D20Player();
+    print "d20 (", r, ")] ";
+    if (r == 20) {
+        print "Venti naturale! Una scintilla di volontà ti riporta in piedi con 1 PF!^";
+        p_hp = 1; p_cond = p_cond & (~PC_PRIVOSENSI) & (~PC_STABILE);
+        ds_succ = 0; ds_fail = 0;
+        return;
+    }
+    if (r == 1) { ds_fail = ds_fail + 2; print "Uno naturale: due fallimenti."; }
+    else if (r >= 10) { ds_succ++; print "Successo."; }
+    else { ds_fail++; print "Fallimento."; }
+    print " (Successi ", ds_succ, ", fallimenti ", ds_fail, ")^";
+    CheckDeathSaves();
+];
+
+! --- Concentrazione ----------------------------------------------------
+
+[ StartConcentration sp tgt;
+    if (conc_spell) { print "(Smetti di concentrarti su ", (name) conc_spell, ".) "; EndConcentration(1); }
+    conc_spell = sp; conc_target = tgt;
+];
+
+[ EndConcentration quiet  o;
+    if (conc_spell == 0) return;
+    if (~~quiet) print "^Perdi la concentrazione su ", (name) conc_spell, ". ";
+    switch (conc_spell) {
+      sp_benedizione: p_cond = p_cond & (~PC_BENEDETTO);
+      sp_scudofede:   p_cond = p_cond & (~PC_SCUDOFEDE);
+      sp_protmale:    p_cond = p_cond & (~PC_PROTMALE);
+      sp_armaspirit:  spirit_weapon = 0;
+      sp_sonno:       objectloop (o ofclass Mostro) o.mcond = o.mcond & (~MC_PRIVOSENSI) & (~MC_INCAPACITATO);
+      sp_blocca:      if (conc_target ofclass Mostro) conc_target.mcond = conc_target.mcond & (~MC_PARALIZZATO);
+    }
+    conc_spell = 0; conc_target = 0;
+];
+
+! --- Iniziativa e turni ------------------------------------------------
+[ InitBonus  b;
+    b = AbilMod(DES);
+    if (p_feat == FT_ALLERTA || p_feat2 == FT_ALLERTA) b = b + ProfBonus();
+    return b;
+];
+
+[ StartCombat  o i j t adv r;
+    if (in_combat) return;
+    in_combat = 1; combat_round = 1; init_count = 0;
+    print "^=== COMBATTIMENTO! Tiro per l'iniziativa ===^";
+    adv = 0;
+    if (p_class == CL_GUERRIERO && p_level >= 3) adv = 1;    ! Atleta notevole
+    print "Tu: ";
+    r = D20PlayerAdv(adv);
+    t = r + InitBonus();
+    print " ", (PrintSigned) InitBonus(), " = ", t, "^";
+    init_list-->0 = player; init_vals-->0 = t * 2 + 1; init_count = 1;
+    objectloop (o ofclass Mostro)
+        if (o in location && o has ostile && o.mhp > 0) {
+            if (o has ignaro) r = D20Mon(-1); else r = D20Mon(0);
+            t = r + o.minit;
+            print (The) o, ": ", t;
+            if (o has ignaro) print " (sorpreso: svantaggio)";
+            new_line;
+            give o ~ignaro; give o ~guardingo;
+            init_list-->init_count = o; init_vals-->init_count = t * 2;
+            init_count++;
+        }
+    ! ordinamento (insertion sort, decrescente)
+    for (i = 1 : i < init_count : i++) {
+        o = init_list-->i; t = init_vals-->i; j = i - 1;
+        while (j >= 0 && init_vals-->j < t) {
+            init_list-->(j+1) = init_list-->j; init_vals-->(j+1) = init_vals-->j; j--;
+        }
+        init_list-->(j+1) = o; init_vals-->(j+1) = t;
+    }
+    print "Ordine: ";
+    for (i = 0 : i < init_count : i++) {
+        if (i) print ", ";
+        if (init_list-->i == player) print "TU"; else print (name) init_list-->i;
+    }
+    new_line;
+    cur_turn = -1;
+    RunUntilPlayer();
+];
+
+[ EndCombat  o;
+    in_combat = 0;
+    print "^=== Il combattimento è finito. ===^";
+    p_cond = p_cond & (~PC_SCHIVATA) & (~PC_IRRUENTO) & (~PC_DISIMPEGNO) & (~PC_SCUDO) & (~PC_MIRA) & (~PC_NASCOSTO);
+    if (p_cond & PC_IRA) { p_cond = p_cond & (~PC_IRA); print "La tua ira si placa.^"; }
+    if (conc_spell) { print "Lasci svanire ", (name) conc_spell, ".^"; EndConcentration(1); }
+    p_cond = p_cond & (~PC_FAVORE) & (~PC_ARMASACRA);
+    spirit_weapon = 0; cannon_hp = 0;
+    if (p_cond & PC_PRONO) p_cond = p_cond & (~PC_PRONO);
+    objectloop (o ofclass Mostro) { o.mcond = 0; o.vex_t = 0; o.trac_t = 0; }
+    objectloop (o ofclass Arma)
+        if (o provides quanti && (o in location || (o in player && o.quanti < o.quanti_max))) {
+            if (o in location) move o to player;
+            if (o.quanti < o.quanti_max) print "Recuperi ", (the) o, " che avevi lanciato.^";
+            o.quanti = o.quanti_max;
+        }
+    if (location provides cleared) location.cleared();
+];
+
+! Esegue i turni dei mostri fino al turno del giocatore
+[ RunUntilPlayer  o guard;
+    for (guard = 0 : guard < 200 : guard++) {
+        if (deadflag || in_combat == 0) return;
+        if (ActiveHostilesHere() == 0) { EndCombat(); return; }
+        cur_turn++;
+        if (cur_turn >= init_count) {
+            cur_turn = 0; combat_round++;
+        }
+        o = init_list-->cur_turn;
+        if (o == player) {
+            if (StartPlayerTurn()) return;
+            continue;
+        }
+        if (o ofclass Mostro && o in location && o.mhp > 0 && o has ostile) MonsterTurn(o);
+    }
+];
+
+! Ritorna true se il giocatore deve agire (attende input)
+[ StartPlayerTurn  o;
+    t_action = 1; t_bonus = 1; t_reaction = 1; t_move = 30;
+    t_attacked = 0; t_sneak = 0; t_savage = 0; t_cleave = 0; t_frenzy = 0; t_cannon = 0;
+    p_cond = p_cond & (~PC_SCHIVATA) & (~PC_IRRUENTO) & (~PC_DISIMPEGNO) & (~PC_SCUDO) & (~PC_MIRA);
+    objectloop (o ofclass Mostro) {
+        o.mcond = o.mcond & (~MC_PROSC) & (~MC_RALLENTATO);
+    }
+    if (p_hp == 0) {
+        print "^--- Round ", combat_round, " ---";
+        DeathSave();
+        if (deadflag) rfalse;
+        if (p_hp > 0) { print "Sei di nuovo cosciente, ma a terra.^"; }
+        else {
+            if (p_cond & PC_STABILE) { StabilizedDefeat(); rfalse; }
+            rfalse;
+        }
+    }
+    if (p_cond & PC_PRONO) {
+        p_cond = p_cond & (~PC_PRONO); t_move = 15;
+        print "^(Ti rialzi da terra, spendendo metà del movimento.)";
+    }
+    print "^^--- Round ", combat_round, ": è il tuo turno. ", (PrintHP) 0, ", CA ", PlayerAC();
+    if (p_cond & PC_IRA) print ", in IRA";
+    if (p_cond & PC_AVVELENATO) print ", AVVELENATO";
+    if (p_cond & PC_NASCOSTO) print ", nascosto";
+    if (conc_spell) print ", concentrato su ", (name) conc_spell;
+    print " ---^Nemici: ";
+    PrintEnemyList();
+    rtrue;
+];
+
+[ PrintEnemyList  o n;
+    objectloop (o ofclass Mostro)
+        if (o in location && o has ostile && o.mhp > 0) {
+            if (n) print "; ";
+            print (name) o, " (", (MonsterHealth) o, ", ", (MonsterRange) o;
+            PrintMonsterConds(o);
+            print ")";
+            n++;
+        }
+    if (n == 0) print "nessuno";
+    new_line;
+];
+
+[ StabilizedDefeat  o boss k;
+    objectloop (o ofclass Mostro) if (o in location && o has ostile && o.mhp > 0 && o.mcr >= 2) boss = o;
+    if (boss) {
+        print "^Mentre giaci inerme, ", (the) boss, " si china su di te con un sorriso. Il tuo corpo
+               diventerà il primo servitore del suo nuovo esercito...^";
+        deadflag = 1; return;
+    }
+    print "^I tuoi avversari ti credono morto. Ti frugano nelle tasche, ridacchiando, poi se ne vanno.
+           Riprendi i sensi un'ora dopo con 1 punto ferita, dolorante e con la borsa più leggera.^";
+    objectloop (o ofclass Mostro) if (o in location && o has ostile) {
+        objectloop (k in o) if (k ofclass Chiave) {
+            move k to location;
+            print "Nella fretta, ", (the) o, " lascia cadere ", (a) k, ".^";
+            break;
+        }
+        give o ~ostile; remove o;
+    }
+    p_hp = 1; p_cond = p_cond & (~PC_PRIVOSENSI) & (~PC_STABILE) & (~PC_PRONO);
+    ds_succ = 0; ds_fail = 0; p_gold = p_gold / 2;
+    EndCombat();
+];
+
+[ EndPlayerTurn  o;
+    if (in_combat == 0) return;
+    ! Arma spirituale: attacca da sola se non hai usato l'azione bonus
+    if (spirit_weapon && t_bonus) {
+        o = FirstHostile();
+        if (o) { t_bonus = 0; SpiritWeaponAttack(o); }
+    }
+    ! Ira: termina se non è stata prolungata
+    if (p_cond & PC_IRA) {
+        if (rage_ext == 0) { p_cond = p_cond & (~PC_IRA); print "^La tua ira si esaurisce: in questo turno non hai attaccato.^"; }
+    }
+    rage_ext = 0;
+    if (poison_t) {
+        poison_t--;
+        if (poison_t == 0) { p_cond = p_cond & (~PC_AVVELENATO); print "^L'effetto del veleno svanisce.^"; }
+    }
+    objectloop (o ofclass Mostro) {
+        if (o.vex_t) o.vex_t--;
+        if (o.trac_t) o.trac_t--;
+    }
+    if (ActiveHostilesHere() == 0) { EndCombat(); return; }
+    print "^";
+    RunUntilPlayer();
+];
+
+! --- Economia delle azioni ---------------------------------------------
+[ CanAct;
+    if (p_hp == 0) { print "Sei privo di sensi.^"; rfalse; }
+    rtrue;
+];
+
+! Inizia il combattimento se ci sono nemici e non è ancora iniziato.
+[ EnsureCombat  surpr;
+    if (in_combat) rtrue;
+    if (HostilesHere() == 0) rtrue;
+    surpr = (ActiveHostilesHere() == 0);
+    StartCombat();
+    if (surpr && p_hp > 0 && in_combat) {
+        p_cond = p_cond | PC_NASCOSTO;
+        print "(Colpisci da nascosto: il tuo primo attacco ha vantaggio.)^";
+    }
+    if (deadflag || p_hp == 0) rfalse;
+    if (in_combat == 0) rfalse;
+    rtrue;
+];
+
+[ UseAction;
+    if (~~in_combat) rtrue;
+    if (~~CanAct()) rfalse;
+    if (t_action == 0) {
+        print "Hai già usato la tua azione in questo turno";
+        if (HasBonusOption()) print ": puoi ancora usare l'azione bonus, oppure scrivi PASSA";
+        print ".^";
+        rfalse;
+    }
+    t_action--;
+    rtrue;
+];
+
+[ UseBonusAction;
+    if (~~in_combat) rtrue;
+    if (~~CanAct()) rfalse;
+    if (t_bonus == 0) { print "Hai già usato l'azione bonus in questo turno.^"; rfalse; }
+    t_bonus = 0;
+    rtrue;
+];
+
+[ HasBonusOption  o;
+    if (t_bonus == 0) rfalse;
+    if (p_class == CL_BARBARO && (p_cond & PC_IRA) == 0 && rage_left > 0) rtrue;
+    if (p_class == CL_GUERRIERO && sw_left > 0 && p_hp < p_maxhp) rtrue;
+    if (p_class == CL_LADRO && p_level >= 2) rtrue;
+    if (p_class == CL_PALADINO && loh_pool > 0 && p_hp < p_maxhp) rtrue;
+    if (p_class == CL_CHIERICO && sp_parola has conosciuto && slot_cur-->1 + slot_cur-->2 > 0 && p_hp < p_maxhp) rtrue;
+    if (p_class == CL_ARTEFICE && cannon_hp > 0 && t_cannon == 0) rtrue;
+    if (p_species == SP_ORCO && adren_left > 0) rfalse;
+    objectloop (o in player) if (o ofclass Pozione && p_hp < p_maxhp) rtrue;
+    rfalse;
+];
+
+! Elenca le azioni bonus del personaggio. now = 1: solo quelle usabili adesso
+[ BonusItem txt now ok n;
+    if (now && ok == 0) return n;
+    if (n) print ", ";
+    print (string) txt;
+    if (now == 0 && ok == 0) print " (non ora)";
+    return n + 1;
+];
+
+[ PrintBonusOptions now  n o pot;
+    objectloop (o in player) if (o ofclass Pozione) pot = 1;
+    n = BonusItem("BEVI <pozione>", now, pot && p_hp < p_maxhp, n);
+    switch (p_class) {
+      CL_BARBARO:
+        n = BonusItem("IRA", now, rage_left > 0 && (p_cond & PC_IRA) == 0, n);
+      CL_GUERRIERO:
+        n = BonusItem("RECUPERA ENERGIE", now, sw_left > 0 && p_hp < p_maxhp, n);
+      CL_LADRO:
+        if (p_level >= 2) {
+            n = BonusItem("NASCONDITI", now, AnyEngagedActive() == 0, n);
+            n = BonusItem("DISIMPEGNATI", now, 1, n);
+            n = BonusItem("SCATTA", now, 1, n);
+        }
+        if (p_level >= 3) n = BonusItem("MIRA (prima di attaccare)", now, t_attacked == 0, n);
+      CL_PALADINO:
+        n = BonusItem("IMPONI LE MANI", now, loh_pool > 0 && p_hp < p_maxhp, n);
+        if (now == 0) { if (n) print ", "; print "Punizione divina (ti viene chiesta quando colpisci)"; n++; }
+      CL_ARTEFICE:
+        if (p_level >= 3) n = BonusItem("SPARA (cannone occulto)", now, cannon_hp > 0 && t_cannon == 0, n);
+    }
+    objectloop (o ofclass Incantesimo)
+        if (o has conosciuto && o.sp_time == TM_BONUS) {
+            if (now == 0 || (SlotAvailable(o.sp_lvl) && (p_cond & PC_IRA) == 0)) {
+                if (n) print ", ";
+                print "LANCIA ", (name) o; n++;
+                if (now == 0 && SlotAvailable(o.sp_lvl) == 0) print " (senza slot)";
+            }
+        }
+    if (spirit_weapon) { if (n) print ", "; print "l'Arma spirituale attacca da sola se non usi l'azione bonus"; n++; }
+    if (p_species == SP_ORCO) n = BonusItem("SCATTA (Impeto di adrenalina)", now, adren_left > 0, n);
+    if (n == 0) print "nessuna";
+];
+
+[ BonusListSub;
+    print "Le tue azioni bonus: "; PrintBonusOptions(0); print ".^";
+    if (in_combat) { if (t_bonus) "In questo turno l'azione bonus è ancora disponibile."; "In questo turno hai già usato l'azione bonus."; }
+];
+
+! Da chiamare alla fine di ogni comando di combattimento
+[ AfterCombatCommand;
+    if (deadflag) return;
+    if (~~in_combat) return;
+    if (ActiveHostilesHere() == 0) { EndCombat(); return; }
+    if (t_action > 0) return;
+    if (HasBonusOption()) {
+        print "^(Ti resta l'azione bonus: ";
+        PrintBonusOptions(1);
+        print ". Oppure PASSA.)^";
+        return;
+    }
+    EndPlayerTurn();
+];
+
+! --- Turno dei mostri --------------------------------------------------
+[ MonsterTurn m  r;
+    print "^> ", (The) m, ": ";
+    if (m.mcond & MC_INFIAMMATO) {
+        print "brucia! ";
+        DamageMonster(m, random(4), DT_FUOCO, 0);
+        if (m.mhp <= 0) return;
+        if (m hasnt nonmorto && random(2) == 1) {
+            m.mcond = m.mcond & (~MC_INFIAMMATO);
+            print "Si rotola per terra e spegne le fiamme, perdendo il turno.^"; return;
+        }
+    }
+    if (m.mcond & MC_PRIVOSENSI) { print "dorme profondamente.^"; return; }
+    if (m.mcond & MC_PARALIZZATO) {
+        print "è paralizzato e lotta contro l'incantesimo... ";
+        if (MonsterSave(m, SAG, m.hold_dc, 0)) {
+            m.mcond = m.mcond & (~MC_PARALIZZATO);
+            print "e si libera!^";
+            if (conc_spell == sp_blocca) { conc_spell = 0; conc_target = 0; }
+        } else print "senza riuscirci.^";
+        return;
+    }
+    if (m.mcond & MC_INCAPACITATO) {
+        print "barcolla, intorpidito dal sonno magico... ";
+        if (MonsterSave(m, SAG, m.sleep_dc, 0)) {
+            m.mcond = m.mcond & (~MC_INCAPACITATO);
+            print "e si scuote di dosso il torpore!^";
+        } else {
+            m.mcond = (m.mcond & (~MC_INCAPACITATO)) | MC_PRIVOSENSI | MC_PRONO;
+            print "e crolla addormentato!^";
+        }
+        return;
+    }
+    if (m.mcond & MC_SCACCIATO) {
+        print "fugge terrorizzato dalla tua presenza divina.^";
+        if (m.mdist < 30) m.mdist = 30;
+        return;
+    }
+    if (p_hp == 0) {
+        print "ti osserva mentre giaci a terra, convinto di averti finito.^";
+        return;
+    }
+    if (m.mcond & MC_PRONO) {
+        m.mcond = m.mcond & (~MC_PRONO);
+        print "si rialza. ";
+        if (m.mspeed < 30 && m.mdist > 5) { print "Non gli resta movimento per raggiungerti.^"; return; }
+    }
+    if (m.mturn) { r = m.mturn(); if (r) return; }
+    DefaultMonsterAI(m);
+];
+
+[ MonsterSpeed m  s;
+    s = m.mspeed;
+    if (m.mcond & MC_RALLENTATO) s = s - 10;
+    return s;
+];
+
+[ Approach m;
+    if (m.mdist <= 5) rtrue;
+    if (MonsterSpeed(m) + 5 >= m.mdist) {
+        m.mdist = 5;
+        print "si avvicina e ti affronta. ";
+        rtrue;
+    }
+    m.mdist = m.mdist - MonsterSpeed(m);
+    print "avanza verso di te (ora ", (MonsterRange) m, ").^";
+    rfalse;
+];
+
+! Creature con morale basso: l'ultima rimasta fugge quando è quasi morta
+[ AlliesStanding m  o n;
+    objectloop (o ofclass Mostro) if (o in location && o has ostile && o.mhp > 0 && o ~= m) n++;
+    return n;
+];
+
+[ DefaultMonsterAI m  i;
+    if (m.mmorale && m.mhp <= 3 && AlliesStanding(m) == 0) {
+        print "getta l'arma e fugge urlando nel buio";
+        if (child(m)) { print ", perdendo per strada qualcosa"; while (child(m)) move child(m) to location; }
+        print "!^";
+        give m ~ostile; remove m;
+        return;
+    }
+    if (m.mfuga_agile && m.mdist <= 5 && m.mhp * 2 < m.mmaxhp && m.r_bonus) {
+        print "salta indietro con un balzo (Fuga agile: si disimpegna come azione bonus), poi ";
+        m.mdist = 30;
+        MonsterRanged(m);
+        return;
+    }
+    if (m.mdist > 5 && m.r_bonus) {
+        MonsterRanged(m);
+        return;
+    }
+    if (~~Approach(m)) return;
+    for (i = 0 : i < m.matt_count : i++) {
+        if (deadflag || p_hp == 0) return;
+        MonsterMelee(m);
+    }
+];
+
+[ MonsterMelee m;
+    MonsterAttack(m, m.att_name, m.att_bonus, m.att_n, m.att_d, m.att_dmg, m.att_type, 0);
+];
+
+[ MonsterRanged m;
+    MonsterAttack(m, m.r_name, m.r_bonus, m.r_n, m.r_d, m.r_dmg, m.r_type, 1);
+];
+
+! Attacco di un mostro contro il PG
+[ MonsterAttack m aname bonus n d db t ranged  adv r tot ac crit dmg;
+    if (ranged == 0 && m.mdist > 5) m.mdist = 5;
+    adv = 0;
+    if (p_cond & PC_SCHIVATA) adv--;
+    if (p_cond & PC_IRRUENTO) adv++;
+    if (p_cond & PC_PRONO) { if (ranged) adv--; else adv++; }
+    if (p_cond & PC_NASCOSTO) { adv--; p_cond = p_cond & (~PC_NASCOSTO); print "(ti individua) "; }
+    if (m.mcond & (MC_AVVELENATO | MC_PRONO)) adv--;
+    if (m.mcond & MC_PROSC) { adv--; m.mcond = m.mcond & (~MC_PROSC); }
+    if ((p_cond & PC_PROTMALE) && m has nonmorto) adv--;
+    if (adv > 1) adv = 1; if (adv < -1) adv = -1;
+    r = D20Mon(adv);
+    tot = r + bonus;
+    ac = PlayerAC();
+    print "attacca con ", (string) aname, ": d20";
+    if (adv > 0) print " con vantaggio"; if (adv < 0) print " con svantaggio";
+    print " (", r, ") ", (PrintSigned) bonus, " = ", tot, " contro la tua CA ", ac;
+    if (r == 1) { print ": 1 naturale, mancato automatico!^"; return; }
+    if (r == 20) crit = 1;
+    if (tot < ac && crit == 0) { print ": mancato!^"; return; }
+    ! Reazione: Scudo
+    if (crit == 0 && t_reaction && (p_cond & PC_SCUDO) == 0 && sp_scudo has conosciuto
+        && tot < ac + 5 && SlotAvailable(1)) {
+        print ".^[Il colpo sta per raggiungerti. Usi la reazione per lanciare Scudo (+5 CA)? (sì/no)] ";
+        if (YesOrNo()) {
+            SpendSlot(1); t_reaction = 0; p_cond = p_cond | PC_SCUDO;
+            print "Una barriera di forza scintillante devia il colpo! (CA ", PlayerAC(), ") Mancato!^";
+            return;
+        }
+    }
+    if (crit) print ": COLPO CRITICO! "; else print ": colpito! ";
+    if (crit) n = n * 2;
+    dmg = Roll(n, d) + db;
+    PlayerTakeDamage(dmg, t);
+    new_line;
+];
+
+! Attacco di opportunità dei mostri in mischia quando ti allontani
+[ OpportunityAttacks  o;
+    if (p_cond & PC_DISIMPEGNO) rfalse;
+    objectloop (o ofclass Mostro)
+        if (o in location && o has ostile && o.mdist <= 5 && (~~MonsterDisabled(o)) && o.mhp > 0) {
+            print "^> ", (The) o, " ti colpisce mentre ti allontani (attacco di opportunità): ";
+            MonsterMelee(o);
+            if (deadflag || p_hp == 0) rtrue;
+        }
+    rfalse;
+];

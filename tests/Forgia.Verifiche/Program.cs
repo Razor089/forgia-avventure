@@ -1,0 +1,103 @@
+// Verifiche automatiche di Forgia.Core (nessuna dipendenza esterna).
+// Uso: Forgia.Verifiche [percorso-inform6 cartella-motore cartella-uscita]
+using Forgia.Core.Catalogo;
+using Forgia.Core.Compilazione;
+using Forgia.Core.Generazione;
+using Forgia.Core.Modello;
+using Forgia.Core.Salvataggio;
+using Forgia.Core.Validazione;
+
+int falliti = 0, totali = 0;
+void Verifica(bool cond, string nome)
+{
+    totali++;
+    if (cond) Console.WriteLine($"  ok   {nome}");
+    else { falliti++; Console.WriteLine($"  FAIL {nome}"); }
+}
+
+Console.WriteLine("Testo Inform");
+Verifica(TestoInform.Stringa("Disse \"ciao\"\nA capo\n\nParagrafo") == "Disse ~ciao~^A capo^^Paragrafo", "virgolette e a capo");
+Verifica(TestoInform.Stringa("50% @ ~ ^") == "50% @@64 @@126 @@94", "caratteri speciali");
+Verifica(string.Join(",", TestoInform.ParoleDizionario("Fuoco dell'alchimista", "ampolla")) == "fuoco,alchimista,ampolla", "parole di dizionario");
+var usati = new HashSet<string>();
+Verifica(TestoInform.Identificatore("st", "Sala delle Tombe!", usati) == "st_sala_delle_tombe", "identificatore");
+Verifica(TestoInform.Identificatore("st", "Sala delle tombe", usati) == "st_sala_delle_tombe_2", "identificatore univoco");
+Verifica(TestoInform.Identificatore("og", "Città è perduta", usati) == "og_citta_e_perduta", "identificatore senza accenti");
+
+Console.WriteLine("Direzioni");
+Verifica(DirezioniUtil.DaVettore(0, -100) == Direzione.Nord, "sopra = nord");
+Verifica(DirezioniUtil.DaVettore(100, 0) == Direzione.Est, "destra = est");
+Verifica(DirezioniUtil.DaVettore(-100, 100) == Direzione.SudOvest, "basso-sinistra = sud-ovest");
+Verifica(Direzione.Su.Opposta() == Direzione.Giu, "opposta di su");
+
+Console.WriteLine("Esempio e salvataggio");
+var esempio = Esempi.CriptaDelBosco();
+var problemi = Validatore.Controlla(esempio);
+foreach (var p in problemi) Console.WriteLine($"       {p.Icona} {p.Messaggio}");
+Verifica(!problemi.Any(p => p.Gravita == Gravita.Errore), "l'esempio non ha errori");
+var json = FileAvventura.Serializza(esempio);
+var ricaricata = FileAvventura.Deserializza(json);
+Verifica(FileAvventura.Serializza(ricaricata) == json, "JSON andata e ritorno");
+Verifica(ricaricata.TutteLeEntita().OfType<Mostro>().Count() == 5, "mostri ricaricati");
+Verifica(ricaricata.TrovaEntita(ricaricata.Vittoria.BersaglioId) is Oggetto, "bersaglio della vittoria ricaricato");
+
+Console.WriteLine("Validazione");
+var vuota = new Avventura();
+Verifica(Validatore.Controlla(vuota).Any(p => p.Gravita == Gravita.Errore), "avventura vuota non valida");
+var dup = Esempi.NuovaVuota();
+var s2 = new Stanza { Nome = "B" }; var s3 = new Stanza { Nome = "C" };
+dup.Stanze.Add(s2); dup.Stanze.Add(s3);
+dup.Collegamenti.Add(new Collegamento { DaStanzaId = dup.Stanze[0].Id, AStanzaId = s2.Id, Direzione = Direzione.Nord });
+dup.Collegamenti.Add(new Collegamento { DaStanzaId = dup.Stanze[0].Id, AStanzaId = s3.Id, Direzione = Direzione.Nord });
+Verifica(Validatore.Controlla(dup).Any(p => p.Messaggio.Contains("più uscite")), "uscite duplicate");
+
+Console.WriteLine("Generazione");
+var codice = GeneratoreInform.Genera(esempio);
+Verifica(codice.Testo.Contains("Include \"dnd_motore.h\";"), "include del motore");
+Verifica(codice.Testo.Contains("n_to st_ingresso_della_cript"), "uscita nord");
+Verifica(codice.Testo.Contains("Porta po_porta_di_bronzo"), "porta");
+Verifica(codice.Testo.Contains("has  ~light"), "stanza buia");
+Verifica(codice.Testo.Contains("Take: Victory()"), "vittoria sull'oggetto");
+Verifica(codice.ElementoAllaRiga(codice.Testo.Split('\n').ToList().FindIndex(r => r.StartsWith("Trappola")) + 1)?.Nome == "piastra a pressione", "mappa righe → elementi");
+
+if (args.Length >= 3)
+{
+    Console.WriteLine("Compilazione con Inform 6");
+    var comp = new CompilatoreInform(args[0], args[1]);
+    var r = await comp.CompilaAsync(esempio, args[2]);
+    foreach (var m in r.Messaggi) Console.WriteLine($"       {m.Gravita} {m.File}:{m.Riga} {m.Testo} [{m.ElementoNome}]");
+    Verifica(r.Riuscita, "l'esempio compila: " + r.PercorsoGioco);
+
+    // Un'avventura con tutto il catalogo, per verificare ogni modello
+    var cat = Esempi.NuovaVuota();
+    cat.Titolo = "Catalogo";
+    var st = cat.Stanze[0];
+    foreach (var m in Catalogo.Mostri) { var x = Catalogo.CreaMostro(m.Chiave); x.Comportamento = Comportamento.Dormiente; st.Contenuto.Add(x); }
+    foreach (var w in Catalogo.Armi) st.Contenuto.Add(Catalogo.CreaArma(w.Chiave));
+    foreach (var w in Catalogo.Armature) st.Contenuto.Add(Catalogo.CreaArmatura(w.Chiave));
+    foreach (var t in Enum.GetValues<TipoOggetto>()) st.Contenuto.Add(Catalogo.CreaOggetto(t));
+    var fine = new Stanza { Nome = "Uscita" };
+    cat.Stanze.Add(fine);
+    cat.Collegamenti.Add(new Collegamento { DaStanzaId = st.Id, AStanzaId = fine.Id, Direzione = Direzione.Su, Porta = new Porta { Nome = "botola", Genere = Genere.Femminile } });
+    cat.Vittoria.BersaglioId = fine.Id;
+    var r2 = await comp.CompilaAsync(cat, args[2]);
+    foreach (var m in r2.Messaggi) Console.WriteLine($"       {m.Gravita} {m.File}:{m.Riga} {m.Testo} [{m.ElementoNome}]");
+    foreach (var p in r2.Problemi.Where(p => p.Gravita == Gravita.Errore)) Console.WriteLine($"       {p.Messaggio}");
+    Verifica(r2.Riuscita, "il catalogo compila");
+    File.WriteAllText(Path.Combine(args[2], "cripta_del_bosco.forgia"), json);
+
+    // Varianti della condizione di vittoria
+    var vMostro = FileAvventura.Deserializza(json);
+    vMostro.Titolo = "Vittoria mostro";
+    vMostro.Vittoria.Tipo = TipoVittoria.SconfiggereMostro;
+    vMostro.Vittoria.BersaglioId = vMostro.TutteLeEntita().OfType<Mostro>().First(m => m.Modello == "ghoul").Id;
+    Verifica((await comp.CompilaAsync(vMostro, args[2])).Riuscita, "vittoria sconfiggendo un mostro compila");
+    var vStanza = FileAvventura.Deserializza(json);
+    vStanza.Titolo = "Vittoria stanza";
+    vStanza.Vittoria.Tipo = TipoVittoria.RaggiungereStanza;
+    vStanza.Vittoria.BersaglioId = vStanza.Stanze.First(s => s.Nome == "Magazzino dei banditi").Id;
+    Verifica((await comp.CompilaAsync(vStanza, args[2])).Riuscita, "vittoria raggiungendo una stanza compila");
+}
+
+Console.WriteLine($"\n{totali - falliti}/{totali} verifiche superate.");
+return falliti == 0 ? 0 : 1;

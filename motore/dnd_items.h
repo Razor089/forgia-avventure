@@ -1,0 +1,124 @@
+! ==========================================================================
+!  dnd_items.h  -  Armi, armature, scudo, oggetti consumabili
+! ==========================================================================
+
+Constant WP_ACCURATA = 1; Constant WP_LEGGERA = 2;  Constant WP_PESANTE = 4;
+Constant WP_DUEMANI = 8;  Constant WP_VERSATILE = 16; Constant WP_LANCIO = 32;
+Constant WP_DISTANZA = 64; Constant WP_GUERRA = 128; Constant WP_PORTATA = 256;
+
+Constant MA_DOPPIO = 1; Constant MA_STRISCIO = 2; Constant MA_GRAFFIO = 3;
+Constant MA_LENTEZZA = 4; Constant MA_PROSC = 5; Constant MA_ROVESC = 6;
+Constant MA_SPINTA = 7; Constant MA_VESSAZIONE = 8;
+
+Attribute padroneggiata;
+Attribute infusa;
+
+Global arma_impugnata = 0;
+
+[ PrintMasteryName m;
+    switch (m) {
+      MA_DOPPIO: print "Doppio fendente"; MA_STRISCIO: print "Colpo di striscio";
+      MA_GRAFFIO: print "Graffio"; MA_LENTEZZA: print "Lentezza";
+      MA_PROSC: print "Prosciugamento"; MA_ROVESC: print "Rovesciamento";
+      MA_SPINTA: print "Spinta"; MA_VESSAZIONE: print "Vessazione";
+    }
+];
+
+[ MasterySlots;
+    switch (p_class) {
+      CL_GUERRIERO: return 3;
+      CL_BARBARO, CL_LADRO, CL_PALADINO: return 2;
+    }
+    return 0;
+];
+
+[ CountMastered  o n;
+    objectloop (o ofclass Arma) if (o has padroneggiata) n++;
+    return n;
+];
+
+Class Arma
+  with dmg_n 1, dmg_d 6, dmg_t DT_TAGLIENTE, wprops 0, mastery 0, vers_d 0,
+       gittata 0,
+       description [;
+           print (The) self, ": ", self.dmg_n, "d", self.dmg_d, " danni ", (PrintDmgType) self.dmg_t;
+           if (self.wprops & WP_VERSATILE) print " (", self.dmg_n, "d", self.vers_d, " a due mani)";
+           print ". Proprietà:";
+           if (self.wprops & WP_GUERRA) print " da guerra"; else print " semplice";
+           if (self.wprops & WP_ACCURATA) print ", accurata";
+           if (self.wprops & WP_LEGGERA) print ", leggera";
+           if (self.wprops & WP_PESANTE) print ", pesante";
+           if (self.wprops & WP_DUEMANI) print ", a due mani";
+           if (self.wprops & WP_VERSATILE) print ", versatile";
+           if (self.wprops & WP_LANCIO) print ", da lancio";
+           if (self.wprops & WP_DISTANZA) print ", a distanza (munizioni)";
+           print ". Padronanza: ", (PrintMasteryName) self.mastery;
+           if (self has padroneggiata) print " (la padroneggi)";
+           if (self has infusa) print ". È infusa: +1 ai tiri per colpire e per i danni";
+           if (self == arma_impugnata) print ". La stai impugnando";
+           ".";
+       ],
+       before [;
+         Drop: if (self == arma_impugnata) arma_impugnata = 0;
+       ];
+
+[ IsProficientWeapon w;
+    if (w == 0) rtrue;
+    switch (p_class) {
+      CL_BARBARO, CL_GUERRIERO, CL_PALADINO: rtrue;
+      CL_LADRO: if ((w.wprops & WP_GUERRA) == 0) rtrue;
+                if (w.wprops & (WP_ACCURATA | WP_LEGGERA)) rtrue; rfalse;
+      CL_CHIERICO: if (p_order == 1) rtrue;
+    }
+    if ((w.wprops & WP_GUERRA) == 0) rtrue;
+    rfalse;
+];
+
+Class Armatura
+  with ca_base 11, ca_dexmax (-1), ca_tipo 1,   ! dexmax -1 = illimitato; 0 = nessuno. tipo 1 leggera 2 media 3 pesante
+       description [;
+           print "Un'armatura ";
+           switch (self.ca_tipo) { 1: print "leggera"; 2: print "media"; 3: print "pesante"; }
+           print ": CA ", self.ca_base;
+           if (self.ca_dexmax == -1) print " + mod. Destrezza";
+           if (self.ca_dexmax > 0) print " + mod. Destrezza (max ", self.ca_dexmax, ")";
+           if (self has worn) print ". La indossi";
+           ".";
+       ],
+       before [;
+         Wear: if (in_combat) "Non puoi indossare un'armatura nel mezzo di un combattimento!";
+               if (self.ca_tipo == 3 && p_class ~= CL_GUERRIERO or CL_PALADINO && p_order ~= 1)
+                   "Non hai competenza nelle armature pesanti.";
+               if (self.ca_tipo >= 2 && p_class == CL_MAGO or CL_LADRO)
+                   "Non hai competenza in questo tipo di armatura.";
+               if (p_class == CL_MAGO && self.ca_tipo >= 1)
+                   "Un mago non ha competenza nelle armature: ti impaccerebbe nei gesti degli incantesimi.";
+       ],
+  has  clothing;
+
+! --- Oggetti ricorrenti ---------------------------------------------------
+Object scudo_obj "scudo"
+  with name 'scudo',
+       description [; print "Uno scudo di legno rinforzato con il ferro: +2 alla CA";
+           if (self has worn) print ". Lo imbracci";
+           "."; ],
+       before [;
+         Wear: if (in_combat) "Non c'è tempo per imbracciare lo scudo adesso.";
+               if (p_class == CL_MAGO or CL_LADRO) "Non hai competenza negli scudi.";
+               if (arma_impugnata && arma_impugnata.wprops & WP_DUEMANI)
+                   "Stai impugnando un'arma a due mani.";
+       ],
+  has  clothing;
+
+Class Pozione
+  with heal_n 2, heal_d 4, heal_b 2,
+       before [;
+         Drink:
+           if (in_combat) { if (~~UseBonusAction()) rtrue; }
+           remove self;
+           print "Bevi ", (the) self, " (azione bonus). ";
+           HealPlayer(Roll(self.heal_n, self.heal_d) + self.heal_b);
+           print "Il liquido ti scalda le vene: ora hai ", (PrintHP) 0;
+           ".";
+       ];
+

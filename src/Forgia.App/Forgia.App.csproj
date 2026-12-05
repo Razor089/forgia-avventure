@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Forgia.App</RootNamespace>
+    <AssemblyName>Forgia</AssemblyName>
+    <Version>0.1.0</Version>
+    <Product>Forgia - Editor di avventure D&amp;D</Product>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Forgia.Core\Forgia.Core.csproj" />
+  </ItemGroup>
+
+  <!-- Il motore D&D (Inform 6 + INFIT) viene copiato accanto all'eseguibile -->
+  <ItemGroup>
+    <None Include="..\..\motore\**\*" Link="motore\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\esempi\*.forgia" Link="esempi\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

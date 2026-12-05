@@ -1,0 +1,491 @@
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Data;
+using System.Windows.Media;
+using Forgia.Core.Catalogo;
+using Forgia.Core.Modello;
+
+namespace Forgia.App;
+
+/// <summary>Una voce di menu a tendina: il valore salvato e il testo mostrato.</summary>
+public sealed record Voce(object? Valore, string Testo);
+
+/// <summary>
+/// Il pannello "Proprietà": costruisce il modulo adatto all'elemento selezionato
+/// (avventura, stanza, uscita, mostro, oggetto, trappola) con binding bidirezionali sul modello.
+/// </summary>
+public sealed class EditorProprieta : ScrollViewer
+{
+    private readonly Documento _doc;
+    private readonly Azioni _azioni;
+    private readonly StackPanel _pannello = new() { Margin = new Thickness(10, 4, 10, 16) };
+    private readonly List<INotifyPropertyChanged> _osservati = new();
+    private bool _ricostruzionePianificata;
+
+    public EditorProprieta(Documento doc, Azioni azioni)
+    {
+        _doc = doc;
+        _azioni = azioni;
+        VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
+        HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
+        Content = _pannello;
+        _doc.SelezioneCambiata += Mostra;
+        _doc.StrutturaCambiata += PianificaMostra;
+    }
+
+    private void PianificaMostra()
+    {
+        if (_ricostruzionePianificata) return;
+        _ricostruzionePianificata = true;
+        Dispatcher.BeginInvoke(() => { _ricostruzionePianificata = false; Mostra(); }, System.Windows.Threading.DispatcherPriority.Background);
+    }
+
+    public void Mostra()
+    {
+        foreach (var o in _osservati) o.PropertyChanged -= ValoreCambiato;
+        _osservati.Clear();
+        _pannello.Children.Clear();
+        switch (_doc.Selezione)
+        {
+            case Stanza s: MostraStanza(s); break;
+            case Collegamento c: MostraCollegamento(c); break;
+            case Mostro m: MostraEntita(m); MostraMostro(m); break;
+            case Oggetto o: MostraEntita(o); MostraOggetto(o); break;
+            case Trappola t: MostraEntita(t); MostraTrappola(t); break;
+            default: MostraAvventura(_doc.Avventura); break;
+        }
+    }
+
+    private void Osserva(INotifyPropertyChanged o)
+    {
+        o.PropertyChanged += ValoreCambiato;
+        _osservati.Add(o);
+    }
+
+    private void ValoreCambiato(object? sender, PropertyChangedEventArgs e)
+    {
+        if (sender != null) _doc.ValoreCambiato(sender, e);
+        // Alcune scelte cambiano i campi da mostrare
+        if (e.PropertyName is nameof(Mostro.Comportamento) or nameof(CondizioneVittoria.Tipo) or nameof(Oggetto.ChiusoAChiave))
+            PianificaMostra();
+    }
+
+    // ==================================================================
+    //  Moduli per tipo di elemento
+    // ==================================================================
+
+    private void MostraAvventura(Avventura a)
+    {
+        Osserva(a); Osserva(a.Vittoria);
+        Titolo("📜  Avventura");
+        Testo("Titolo", a, nameof(a.Titolo));
+        Testo("Sottotitolo", a, nameof(a.Sottotitolo));
+        Testo("Autore", a, nameof(a.Autore));
+        Riferimento("Stanza iniziale", a, nameof(a.StanzaInizialeId), a.Stanze.Select(s => new Voce(s.Id, s.Nome)));
+        Spunta("Elenca le uscite in fondo a ogni descrizione", a, nameof(a.MostraUscite));
+
+        Sezione("Testi");
+        Testo("Introduzione (prima della creazione del personaggio)", a, nameof(a.Introduzione), righe: 5);
+        Testo("Inizio (dopo la creazione del personaggio)", a, nameof(a.TestoInizio), righe: 3);
+        Testo("Epilogo (quando il giocatore vince)", a, nameof(a.Epilogo), righe: 4);
+
+        Sezione("Vittoria");
+        Scelta("Il giocatore vince quando…", a.Vittoria, nameof(CondizioneVittoria.Tipo), new[]
+        {
+            new Voce(TipoVittoria.PrendereOggetto, "prende un oggetto"),
+            new Voce(TipoVittoria.SconfiggereMostro, "sconfigge un mostro"),
+            new Voce(TipoVittoria.RaggiungereStanza, "raggiunge una stanza"),
+        });
+        IEnumerable<Voce> bersagli = a.Vittoria.Tipo switch
+        {
+            TipoVittoria.RaggiungereStanza => a.Stanze.Select(s => new Voce(s.Id, s.Nome)),
+            TipoVittoria.SconfiggereMostro => a.TutteLeEntita().OfType<Mostro>().Select(m => new Voce(m.Id, $"{m.Nome}  ({NomeStanzaDi(a, m)})")),
+            _ => a.TutteLeEntita().OfType<Oggetto>().Where(o => o.Tipo is not (TipoOggetto.Monete or TipoOggetto.Scenario or TipoOggetto.Forziere))
+                    .Select(o => new Voce(o.Id, $"{o.Nome}  ({NomeStanzaDi(a, o)})")),
+        };
+        Riferimento("Obiettivo", a.Vittoria, nameof(CondizioneVittoria.BersaglioId), bersagli);
+        Nota("Suggerimento: clicca un punto vuoto della mappa per tornare a queste impostazioni.");
+    }
+
+    private static string NomeStanzaDi(Avventura a, Entita e) =>
+        a.Stanze.FirstOrDefault(s => s.Contenuto.SelectMany(x => x.ConDiscendenti()).Contains(e))?.Nome ?? "?";
+
+    private void MostraStanza(Stanza s)
+    {
+        Osserva(s);
+        Titolo("▢  Stanza");
+        Testo("Nome", s, nameof(s.Nome));
+        Testo("Descrizione", s, nameof(s.Descrizione), righe: 6);
+        Nota("Descrivi ciò che il personaggio vede. Gli elementi di scena vanno citati qui; mostri e oggetti vengono elencati da soli.");
+        Testo("Testo del primo ingresso (facoltativo)", s, nameof(s.TestoPrimoIngresso), righe: 3);
+        Spunta("Luogo sicuro: si può fare un riposo lungo", s, nameof(s.Sicura));
+        Spunta("Buia: serve una fonte di luce (la fiaccola)", s, nameof(s.Buia));
+
+        Sezione("Uscite");
+        var uscite = _doc.Avventura.UsciteDi(s).ToList();
+        if (uscite.Count == 0) Nota("Nessuna uscita: trascina ⊕ dalla stanza a un'altra, oppure tasto destro → Nuova stanza collegata.");
+        foreach (var c in uscite)
+        {
+            var dest = _doc.Avventura.TrovaStanza(Avventura.AltroCapo(c, s));
+            var link = Pulsante($"{Avventura.DirezioneDa(c, s).Nome()}  →  {dest?.Nome}{(c.Porta != null ? "  (" + c.Porta.Nome + ")" : "")}", () => _doc.Selezione = c);
+            link.HorizontalContentAlignment = HorizontalAlignment.Left;
+        }
+
+        Sezione("Contenuto");
+        var aggiungi = Pulsante("✚  Aggiungi mostro, oggetto o trappola…", null);
+        aggiungi.Click += (_, _) =>
+        {
+            var menu = new ContextMenu { PlacementTarget = aggiungi, Placement = PlacementMode.Bottom };
+            foreach (var v in _azioni.VociAggiungi(s)) menu.Items.Add(v);
+            menu.IsOpen = true;
+        };
+        foreach (var e in s.Contenuto.SelectMany(x => x.ConDiscendenti()))
+        {
+            var en = e;
+            var p = Pulsante($"{Icone.Simbolo(en)}  {en.Nome}", () => _doc.Selezione = en);
+            p.HorizontalContentAlignment = HorizontalAlignment.Left;
+        }
+        if (_doc.Avventura.StanzaInizialeId != s.Id)
+            Pulsante("★  Fai partire l'avventura da qui", () => _azioni.ImpostaIniziale(s));
+    }
+
+    private void MostraCollegamento(Collegamento c)
+    {
+        Osserva(c);
+        var a = _doc.Avventura;
+        var da = a.TrovaStanza(c.DaStanzaId); var verso = a.TrovaStanza(c.AStanzaId);
+        Titolo("⇄  Uscita");
+        Nota($"Da «{da?.Nome}» a «{verso?.Nome}».");
+        Scelta("Direzione (da «" + da?.Nome + "»)", c, nameof(c.Direzione), DirezioniUtil.Tutte.Select(d => new Voce(d, d.Nome())));
+        Nota(c.SoloAndata ? "Si può solo andare, non tornare." : "Il ritorno usa la direzione opposta.");
+        Spunta("Solo andata (non si può tornare indietro)", c, nameof(c.SoloAndata));
+
+        Sezione("Porta");
+        var haPorta = new CheckBox { Content = "C'è una porta", IsChecked = c.Porta != null };
+        haPorta.Click += (_, _) => _azioni.ImpostaPorta(c, haPorta.IsChecked == true);
+        _pannello.Children.Add(haPorta);
+        if (c.Porta is { } p)
+        {
+            Osserva(p);
+            Testo("Nome della porta", p, nameof(p.Nome));
+            Scelta("Genere", p, nameof(p.Genere), Generi);
+            Testo("Descrizione (facoltativa)", p, nameof(p.Descrizione), righe: 2);
+            Spunta("Chiusa a chiave", p, nameof(p.ChiusaAChiave));
+            Riferimento("Chiave che la apre", p, nameof(p.ChiaveId), Chiavi(), nessuna: "(nessuna)");
+            Numeri(("CD scassinare", p, nameof(p.CdScasso)), ("CD sfondare", p, nameof(p.CdSfondare)));
+            Nota("Senza chiave la porta si può scassinare (strumenti da scasso, Rapidità di mano) o sfondare (Atletica).");
+        }
+        Pulsante("✖  Elimina questa uscita", () => _azioni.Elimina(c));
+    }
+
+    private void MostraEntita(Entita e)
+    {
+        Osserva(e);
+        Titolo($"{Icone.Simbolo(e)}  {e.Categoria}");
+        Testo("Nome (senza articolo)", e, nameof(e.Nome));
+        var riga = new WrapPanel();
+        _pannello.Children.Add(riga);
+        riga.Children.Add(ComboScelta(e, nameof(e.Genere), Generi, 110));
+        riga.Children.Add(Casella("Plurale", e, nameof(e.Plurale), new Thickness(10, 3, 0, 0)));
+        riga.Children.Add(Casella("Nome proprio", e, nameof(e.NomeProprio), new Thickness(10, 3, 0, 0)));
+        Testo("Altre parole per indicarlo (sinonimi)", e, nameof(e.Sinonimi));
+        if (e is not Oggetto { Tipo: TipoOggetto.Arma or TipoOggetto.Armatura or TipoOggetto.Monete })
+            Testo("Descrizione (quando lo si esamina)", e, nameof(e.Descrizione), righe: 3);
+    }
+
+    private void MostraOggetto(Oggetto o)
+    {
+        switch (o.Tipo)
+        {
+            case TipoOggetto.Arma:
+                Sezione("Statistiche dell'arma");
+                Numeri(("Dadi", o, nameof(o.DanniN)), ("Facce", o, nameof(o.DanniD)), ("Versatile (facce)", o, nameof(o.VersatileD)), ("Quantità", o, nameof(o.Quantita)));
+                Scelta("Tipo di danno", o, nameof(o.TipoDanno), TipiDanno);
+                Scelta("Padronanza", o, nameof(o.Padronanza), Padronanze.Nomi.Select((n, i) => new Voce(i, n)));
+                Etichetta("Proprietà");
+                var w = new WrapPanel();
+                foreach (var (bit, nome) in new[] { (Wp.Guerra, "da guerra"), (Wp.Accurata, "accurata"), (Wp.Leggera, "leggera"), (Wp.Pesante, "pesante"),
+                                                    (Wp.DueMani, "a due mani"), (Wp.Versatile, "versatile"), (Wp.Lancio, "da lancio"), (Wp.Distanza, "a distanza") })
+                    w.Children.Add(Bit(nome, () => o.Proprieta, v => o.Proprieta = v, bit));
+                _pannello.Children.Add(w);
+                Nota("Il gioco descrive le armi da solo, con le loro statistiche. Quantità: solo per le armi da lancio.");
+                break;
+            case TipoOggetto.Armatura:
+                Sezione("Statistiche dell'armatura");
+                Numeri(("CA base", o, nameof(o.CaBase)), ("Max Destrezza", o, nameof(o.CaDesMax)));
+                Scelta("Categoria", o, nameof(o.CaTipo), new[] { new Voce(1, "leggera"), new Voce(2, "media"), new Voce(3, "pesante") });
+                Nota("Max Destrezza: -1 = tutto il modificatore, 0 = niente, 2 = al massimo +2.");
+                break;
+            case TipoOggetto.Pozione:
+                Spunta("Pozione superiore (4d4+4 invece di 2d4+2)", o, nameof(o.Superiore));
+                break;
+            case TipoOggetto.Monete:
+                Numeri(("Monete d'oro", o, nameof(o.Valore)));
+                Nota("Quando il giocatore le prende vengono aggiunte al suo oro.");
+                break;
+            case TipoOggetto.Forziere:
+                Sezione("Serratura");
+                Spunta("Chiuso a chiave", o, nameof(o.ChiusoAChiave));
+                Riferimento("Chiave che lo apre", o, nameof(o.ChiaveId), Chiavi(), nessuna: "(nessuna)");
+                Numeri(("CD scassinare", o, nameof(o.CdScasso)));
+                Pulsante("✚  Metti un oggetto dentro…", null).Click += (s, _) => ApriMenuAggiungi((Button)s, o);
+                break;
+            case TipoOggetto.Scenario:
+                Nota("Gli elementi di scena non vengono elencati: citali nella descrizione della stanza, così il giocatore saprà di poterli esaminare.");
+                break;
+            case TipoOggetto.AcquaSanta:
+                Nota("Si lancia contro un non morto: 2d8 danni radianti se fallisce un TS su Destrezza.");
+                break;
+            case TipoOggetto.FuocoAlchimista:
+                Nota("Si lancia contro un nemico: 1d4 danni da fuoco e continua a bruciare.");
+                break;
+            case TipoOggetto.Chiave:
+                Nota("Per usarla, sceglila come chiave di una porta o di un forziere.");
+                break;
+        }
+        FondoEntita(o);
+    }
+
+    private void MostraMostro(Mostro m)
+    {
+        Sezione("Comportamento");
+        Scelta("Quando vede il personaggio…", m, nameof(m.Comportamento), new[]
+        {
+            new Voce(Comportamento.Ostile, "attacca subito (ostile)"),
+            new Voce(Comportamento.Guardingo, "si può trattare (guardingo)"),
+            new Voce(Comportamento.Dormiente, "resta immobile finché non lo provochi (dormiente)"),
+            new Voce(Comportamento.Pacifico, "è amichevole (pacifico)"),
+        });
+
+        if (m.Comportamento is Comportamento.Guardingo or Comportamento.Pacifico)
+        {
+            Sezione(m.Comportamento == Comportamento.Guardingo ? "Dialogo (intimidire, persuadere, ingannare, pagare)" : "Dialogo");
+            if (m.Comportamento == Comportamento.Guardingo)
+            {
+                Testo("Saluto: cosa dice quando ti vede", m, nameof(m.Saluto), righe: 2);
+                Testo("Se le parole falliscono (poi attacca)", m, nameof(m.Ira), righe: 2);
+                Testo("Se lo convinci o lo paghi: cosa ti racconta", m, nameof(m.Informazioni), righe: 3);
+                Testo("Se lo intimidisci: come fugge", m, nameof(m.Fuga), righe: 2);
+            }
+            Testo("Se gli riparli dopo", m, nameof(m.Parla), righe: 2);
+            if (m.Comportamento == Comportamento.Guardingo)
+            {
+                Numeri(("CD Intimidire", m, nameof(m.CdIntimidire)), ("CD Persuadere", m, nameof(m.CdPersuadere)),
+                       ("CD Ingannare", m, nameof(m.CdIngannare)), ("Prezzo (mo)", m, nameof(m.Prezzo)));
+                Nota("Prezzo 0 = non accetta denaro. Se il giocatore aspetta troppo senza parlare, attacca.");
+            }
+        }
+
+        Sezione("Statistiche");
+        Numeri(("PF", m, nameof(m.PuntiFerita)), ("CA", m, nameof(m.ClasseArmatura)), ("Velocità", m, nameof(m.Velocita)),
+               ("Distanza iniz.", m, nameof(m.Distanza)), ("Percezione pass.", m, nameof(m.PercezionePassiva)),
+               ("Iniziativa", m, nameof(m.Iniziativa)), ("GS", m, nameof(m.GradoSfida)));
+        Nota("Velocità e distanza in piedi (30 piedi = 9 metri). GS 2 o più: il mostro è un capo.");
+        Etichetta("Modificatori ai tiri salvezza");
+        Numeri(("FOR", m, nameof(m.TsForza)), ("DES", m, nameof(m.TsDestrezza)), ("COS", m, nameof(m.TsCostituzione)),
+               ("INT", m, nameof(m.TsIntelligenza)), ("SAG", m, nameof(m.TsSaggezza)), ("CAR", m, nameof(m.TsCarisma)));
+
+        Sezione("Attacco in mischia");
+        Testo("Con cosa attacca (con l'articolo: «la scimitarra»)", m, nameof(m.NomeAttacco));
+        Numeri(("Bonus", m, nameof(m.BonusAttacco)), ("Dadi", m, nameof(m.DanniN)), ("Facce", m, nameof(m.DanniD)),
+               ("+ Danni", m, nameof(m.BonusDanni)), ("Attacchi", m, nameof(m.NumeroAttacchi)));
+        Scelta("Tipo di danno", m, nameof(m.TipoDanno), TipiDanno);
+
+        Sezione("Attacco a distanza (facoltativo)");
+        Testo("Con cosa (vuoto = nessuno)", m, nameof(m.NomeAttaccoDistanza));
+        Numeri(("Bonus", m, nameof(m.BonusDistanza)), ("Dadi", m, nameof(m.DanniDistanzaN)), ("Facce", m, nameof(m.DanniDistanzaD)),
+               ("+ Danni", m, nameof(m.BonusDanniDistanza)));
+        Scelta("Tipo di danno", m, nameof(m.TipoDannoDistanza), TipiDanno);
+
+        Sezione("Tratti");
+        var t = new WrapPanel();
+        t.Children.Add(Casella("Non morto", m, nameof(m.NonMorto), new Thickness(0, 3, 12, 0)));
+        t.Children.Add(Casella("Umanoide", m, nameof(m.Umanoide), new Thickness(0, 3, 12, 0)));
+        t.Children.Add(Casella("Fuga agile", m, nameof(m.FugaAgile), new Thickness(0, 3, 12, 0)));
+        t.Children.Add(Casella("Fugge se resta solo", m, nameof(m.Morale), new Thickness(0, 3, 12, 0)));
+        t.Children.Add(Casella("Tempra non morta", m, nameof(m.TempraNonMorta), new Thickness(0, 3, 12, 0)));
+        _pannello.Children.Add(t);
+
+        var esp = new Expander { Header = "Resistenze, vulnerabilità e immunità", Margin = new Thickness(0, 8, 0, 0), Foreground = (Brush)FindResource("Inchiostro") };
+        var sp = new StackPanel();
+        foreach (var (titolo, get, set) in new (string, Func<int>, Action<int>)[]
+        {
+            ("Resistenze (danni dimezzati)", () => m.Resistenze, v => m.Resistenze = v),
+            ("Vulnerabilità (danni raddoppiati)", () => m.Vulnerabilita, v => m.Vulnerabilita = v),
+            ("Immunità (nessun danno)", () => m.Immunita, v => m.Immunita = v),
+        })
+        {
+            sp.Children.Add(new TextBlock { Text = titolo, Style = (Style)FindResource("EtichettaCampo") });
+            var wp = new WrapPanel();
+            foreach (var td in Enum.GetValues<TipoDanno>()) wp.Children.Add(Bit(td.ToString().ToLowerInvariant(), get, set, Catalogo.Bit(td)));
+            sp.Children.Add(wp);
+        }
+        esp.Content = sp;
+        _pannello.Children.Add(esp);
+
+        Sezione("Morte");
+        Testo("Cosa succede quando muore (facoltativo)", m, nameof(m.TestoMorte), righe: 2);
+        Testo("Come appare il corpo («giace a terra, privo di vita»)", m, nameof(m.Resti));
+        Pulsante("✚  Dagli un oggetto (si troverà perquisendolo)…", null).Click += (s, _) => ApriMenuAggiungi((Button)s, m);
+        FondoEntita(m);
+    }
+
+    private void MostraTrappola(Trappola t)
+    {
+        var stanza = _doc.Avventura.Stanze.FirstOrDefault(s => s.Contenuto.Contains(t));
+        Sezione("La trappola");
+        var uscite = stanza == null ? DirezioniUtil.Tutte.ToList()
+            : _doc.Avventura.UsciteDi(stanza).Select(c => Avventura.DirezioneDa(c, stanza)).ToList();
+        if (!uscite.Contains(t.Direzione)) uscite.Add(t.Direzione);
+        Scelta("Protegge l'uscita verso", t, nameof(t.Direzione), uscite.Select(d => new Voce(d, d.Nome())));
+        Numeri(("CD scoprirla", t, nameof(t.CdPercezione)), ("CD disinnescarla", t, nameof(t.CdDisinnesco)), ("CD tiro salvezza", t, nameof(t.CdTiroSalvezza)));
+        Scelta("Tiro salvezza su", t, nameof(t.TiroSalvezza), Enum.GetValues<Caratteristica>().Select(c => new Voce(c, c.ToString())));
+        Numeri(("Dadi", t, nameof(t.DanniN)), ("Facce", t, nameof(t.DanniD)), ("CD veleno (0 = no)", t, nameof(t.CdVeleno)));
+        Scelta("Tipo di danno", t, nameof(t.TipoDanno), TipiDanno);
+        Testo("Quando viene scoperta", t, nameof(t.TestoTrovata), righe: 2);
+        Testo("Quando scatta", t, nameof(t.TestoScatto), righe: 2);
+        Nota("Il personaggio la nota con la Percezione passiva o cercandola (CERCA TRAPPOLE); può DISINNESCARLA o provare a scavalcarla.");
+        FondoEntita(t);
+    }
+
+    private void FondoEntita(Entita e)
+    {
+        _pannello.Children.Add(new Separator { Margin = new Thickness(0, 14, 0, 6) });
+        var riga = new WrapPanel();
+        var dup = new Button { Content = "⧉  Duplica", Style = (Style)FindResource("PulsanteBarra") };
+        dup.Click += (_, _) => _azioni.Duplica(e);
+        var del = new Button { Content = "✖  Elimina", Style = (Style)FindResource("PulsanteBarra") };
+        del.Click += (_, _) => _azioni.Elimina(e);
+        riga.Children.Add(dup); riga.Children.Add(del);
+        _pannello.Children.Add(riga);
+    }
+
+    private void ApriMenuAggiungi(Button origine, object contenitore)
+    {
+        var menu = new ContextMenu { PlacementTarget = origine, Placement = PlacementMode.Bottom };
+        foreach (var v in _azioni.VociAggiungi(contenitore)) menu.Items.Add(v);
+        menu.IsOpen = true;
+    }
+
+    private IEnumerable<Voce> Chiavi() =>
+        _doc.Avventura.TutteLeEntita().OfType<Oggetto>().Where(o => o.Tipo == TipoOggetto.Chiave)
+            .Select(o => new Voce(o.Id, $"{o.Nome}  ({NomeStanzaDi(_doc.Avventura, o)})"));
+
+    private static readonly Voce[] Generi = { new(Genere.Maschile, "maschile"), new(Genere.Femminile, "femminile") };
+    private static readonly Voce[] TipiDanno = Enum.GetValues<TipoDanno>().Select(t => new Voce(t, t.ToString().ToLowerInvariant())).ToArray();
+
+    // ==================================================================
+    //  Mattoncini del modulo
+    // ==================================================================
+
+    private void Titolo(string testo) => _pannello.Children.Add(new TextBlock
+    {
+        Text = testo, FontFamily = (FontFamily)FindResource("FontTitoli"), FontSize = 18, FontWeight = FontWeights.Bold,
+        Foreground = (Brush)FindResource("Rosso"), Margin = new Thickness(0, 6, 0, 2),
+    });
+
+    private void Sezione(string testo)
+    {
+        _pannello.Children.Add(new TextBlock { Text = testo, Style = (Style)FindResource("SezioneProprieta") });
+        _pannello.Children.Add(new Border { Height = 1, Background = (Brush)FindResource("Oro"), Margin = new Thickness(0, 0, 0, 2) });
+    }
+
+    private void Etichetta(string testo) => _pannello.Children.Add(new TextBlock { Text = testo, Style = (Style)FindResource("EtichettaCampo") });
+
+    private void Nota(string testo) => _pannello.Children.Add(new TextBlock
+    {
+        Text = testo, TextWrapping = TextWrapping.Wrap, FontStyle = FontStyles.Italic, FontSize = 11.5,
+        Foreground = new SolidColorBrush(Color.FromRgb(0x7A, 0x5C, 0x3A)), Margin = new Thickness(0, 3, 0, 0),
+    });
+
+    private static Binding Lega(object fonte, string prop) => new(prop)
+    {
+        Source = fonte, Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged,
+    };
+
+    private void Testo(string etichetta, object fonte, string prop, int righe = 1)
+    {
+        Etichetta(etichetta);
+        var tb = new TextBox();
+        if (righe > 1)
+        {
+            tb.AcceptsReturn = true;
+            tb.TextWrapping = TextWrapping.Wrap;
+            tb.MinHeight = 20 * righe;
+            tb.MaxHeight = 400;
+            tb.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
+            SpellCheck.SetIsEnabled(tb, true);
+            tb.Language = System.Windows.Markup.XmlLanguage.GetLanguage("it-IT");
+        }
+        tb.SetBinding(TextBox.TextProperty, Lega(fonte, prop));
+        tb.GotKeyboardFocus += (_, _) => _doc.Istantanea();
+        _pannello.Children.Add(tb);
+    }
+
+    private void Spunta(string testo, object fonte, string prop) =>
+        _pannello.Children.Add(Casella(testo, fonte, prop, new Thickness(0, 6, 0, 0)));
+
+    private CheckBox Casella(string testo, object fonte, string prop, Thickness margine)
+    {
+        var cb = new CheckBox { Content = testo, Margin = margine };
+        cb.SetBinding(ToggleButton.IsCheckedProperty, Lega(fonte, prop));
+        cb.PreviewMouseLeftButtonDown += (_, _) => _doc.Istantanea();
+        return cb;
+    }
+
+    private CheckBox Bit(string testo, Func<int> get, Action<int> set, int bit)
+    {
+        var cb = new CheckBox { Content = testo, IsChecked = (get() & bit) != 0, Margin = new Thickness(0, 3, 12, 0) };
+        cb.PreviewMouseLeftButtonDown += (_, _) => _doc.Istantanea();
+        cb.Click += (_, _) => set(cb.IsChecked == true ? get() | bit : get() & ~bit);
+        return cb;
+    }
+
+    private void Scelta(string etichetta, object fonte, string prop, IEnumerable<Voce> voci)
+    {
+        Etichetta(etichetta);
+        _pannello.Children.Add(ComboScelta(fonte, prop, voci, double.NaN));
+    }
+
+    private ComboBox ComboScelta(object fonte, string prop, IEnumerable<Voce> voci, double larghezza)
+    {
+        var cb = new ComboBox { ItemsSource = voci.ToList(), DisplayMemberPath = nameof(Voce.Testo), SelectedValuePath = nameof(Voce.Valore), Width = larghezza };
+        cb.SetBinding(Selector.SelectedValueProperty, Lega(fonte, prop));
+        cb.DropDownOpened += (_, _) => _doc.Istantanea();
+        return cb;
+    }
+
+    private void Riferimento(string etichetta, object fonte, string prop, IEnumerable<Voce> voci, string? nessuna = null)
+    {
+        var lista = voci.ToList();
+        if (nessuna != null) lista.Insert(0, new Voce(null, nessuna));
+        Scelta(etichetta, fonte, prop, lista);
+    }
+
+    /// <summary>Più campi numerici sulla stessa riga.</summary>
+    private void Numeri(params (string Etichetta, object Fonte, string Prop)[] campi)
+    {
+        var w = new WrapPanel();
+        foreach (var (et, fonte, prop) in campi)
+        {
+            var sp = new StackPanel { Margin = new Thickness(0, 0, 10, 0) };
+            sp.Children.Add(new TextBlock { Text = et, Style = (Style)FindResource("EtichettaCampo") });
+            var tb = new TextBox { Width = 72, HorizontalContentAlignment = HorizontalAlignment.Right };
+            tb.SetBinding(TextBox.TextProperty, Lega(fonte, prop));
+            tb.GotKeyboardFocus += (_, _) => _doc.Istantanea();
+            sp.Children.Add(tb);
+            w.Children.Add(sp);
+        }
+        _pannello.Children.Add(w);
+    }
+
+    private Button Pulsante(string testo, Action? azione)
+    {
+        var b = new Button { Content = testo, Style = (Style)FindResource("PulsanteBarra"), HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 3, 0, 0) };
+        if (azione != null) b.Click += (_, _) => azione();
+        _pannello.Children.Add(b);
+        return b;
+    }
+}

@@ -1,0 +1,182 @@
+using System.Collections.ObjectModel;
+using System.Text.Json.Serialization;
+
+namespace Forgia.Core.Modello;
+
+public sealed class Oggetto : Entita
+{
+    private TipoOggetto _tipo;
+    private string? _modello;
+    private int _valore = 10;
+    private bool _chiusoAChiave;
+    private string? _chiaveId;
+    private int _cdScasso = 13;
+    private bool _superiore;
+    // Statistiche d'arma
+    private int _danniN = 1, _danniD = 6, _versatileD;
+    private TipoDanno _tipoDanno = TipoDanno.Tagliente;
+    private int _proprieta, _padronanza, _quantita;
+    // Statistiche d'armatura
+    private int _caBase = 11, _caDesMax = -1, _caTipo = 1;
+
+    public TipoOggetto Tipo { get => _tipo; set => Set(ref _tipo, value); }
+    /// <summary>Voce del catalogo da cui è stato creato (arma o armatura).</summary>
+    public string? Modello { get => _modello; set => Set(ref _modello, value); }
+    /// <summary>Monete: quante monete d'oro vale.</summary>
+    public int Valore { get => _valore; set => Set(ref _valore, value); }
+    /// <summary>Forziere chiuso a chiave.</summary>
+    public bool ChiusoAChiave { get => _chiusoAChiave; set => Set(ref _chiusoAChiave, value); }
+    public string? ChiaveId { get => _chiaveId; set => Set(ref _chiaveId, value); }
+    public int CdScasso { get => _cdScasso; set => Set(ref _cdScasso, value); }
+    /// <summary>Pozione di guarigione superiore (4d4+4 invece di 2d4+2).</summary>
+    public bool Superiore { get => _superiore; set => Set(ref _superiore, value); }
+
+    public int DanniN { get => _danniN; set => Set(ref _danniN, value); }
+    public int DanniD { get => _danniD; set => Set(ref _danniD, value); }
+    public int VersatileD { get => _versatileD; set => Set(ref _versatileD, value); }
+    public TipoDanno TipoDanno { get => _tipoDanno; set => Set(ref _tipoDanno, value); }
+    /// <summary>Maschera WP_* del motore.</summary>
+    public int Proprieta { get => _proprieta; set => Set(ref _proprieta, value); }
+    /// <summary>Costante MA_* del motore (0 = nessuna).</summary>
+    public int Padronanza { get => _padronanza; set => Set(ref _padronanza, value); }
+    /// <summary>Armi da lancio: quanti esemplari.</summary>
+    public int Quantita { get => _quantita; set => Set(ref _quantita, value); }
+
+    public int CaBase { get => _caBase; set => Set(ref _caBase, value); }
+    /// <summary>-1 = Destrezza piena, 0 = niente Destrezza, n = massimo n.</summary>
+    public int CaDesMax { get => _caDesMax; set => Set(ref _caDesMax, value); }
+    /// <summary>1 leggera, 2 media, 3 pesante.</summary>
+    public int CaTipo { get => _caTipo; set => Set(ref _caTipo, value); }
+
+    /// <summary>Contenuto (solo forzieri).</summary>
+    public ObservableCollection<Oggetto> Contenuto { get; set; } = new();
+
+    public override IEnumerable<Entita> Figli() => Contenuto;
+
+    [JsonIgnore]
+    public override string Categoria => Tipo switch
+    {
+        TipoOggetto.Generico => "Oggetto", TipoOggetto.Scenario => "Elemento di scena",
+        TipoOggetto.AcquaSanta => "Acqua santa", TipoOggetto.FuocoAlchimista => "Fuoco dell'alchimista",
+        _ => Tipo.ToString()
+    };
+}
+
+public sealed class Mostro : Entita
+{
+    private string _modello = "";
+    private Comportamento _comportamento = Comportamento.Ostile;
+    private int _pf = 10, _ca = 12, _velocita = 30, _distanza = 30, _percezione = 10, _iniziativa, _gradoSfida;
+    private int _for, _des, _cos, _int, _sag, _car;
+    private string _nomeAttacco = "un colpo";
+    private int _bonusAttacco = 3, _danniN = 1, _danniD = 6, _bonusDanni = 1, _numeroAttacchi = 1;
+    private TipoDanno _tipoDanno = TipoDanno.Contundente;
+    private string _nomeAttaccoDistanza = "";
+    private int _bonusDistanza, _danniDistanzaN = 1, _danniDistanzaD = 6, _bonusDanniDistanza;
+    private TipoDanno _tipoDannoDistanza = TipoDanno.Perforante;
+    private bool _nonMorto, _umanoide, _fugaAgile, _morale, _tempraNonMorta;
+    private int _resistenze, _vulnerabilita, _immunita;
+    private string _testoMorte = "", _resti = "";
+    private string _saluto = "", _ira = "", _informazioni = "", _fuga = "", _parla = "";
+    private int _cdIntimidire = 13, _cdPersuadere = 15, _cdIngannare = 13, _prezzo;
+
+    public string Modello { get => _modello; set => Set(ref _modello, value); }
+    public Comportamento Comportamento { get => _comportamento; set => Set(ref _comportamento, value); }
+    public int PuntiFerita { get => _pf; set => Set(ref _pf, value); }
+    public int ClasseArmatura { get => _ca; set => Set(ref _ca, value); }
+    /// <summary>Velocità in piedi.</summary>
+    public int Velocita { get => _velocita; set => Set(ref _velocita, value); }
+    /// <summary>Distanza iniziale dal personaggio, in piedi.</summary>
+    public int Distanza { get => _distanza; set => Set(ref _distanza, value); }
+    public int PercezionePassiva { get => _percezione; set => Set(ref _percezione, value); }
+    public int Iniziativa { get => _iniziativa; set => Set(ref _iniziativa, value); }
+    /// <summary>Grado sfida (0 per GS inferiore a 1). Da 2 in su il mostro è un "boss".</summary>
+    public int GradoSfida { get => _gradoSfida; set => Set(ref _gradoSfida, value); }
+
+    // Modificatori dei tiri salvezza
+    public int TsForza { get => _for; set => Set(ref _for, value); }
+    public int TsDestrezza { get => _des; set => Set(ref _des, value); }
+    public int TsCostituzione { get => _cos; set => Set(ref _cos, value); }
+    public int TsIntelligenza { get => _int; set => Set(ref _int, value); }
+    public int TsSaggezza { get => _sag; set => Set(ref _sag, value); }
+    public int TsCarisma { get => _car; set => Set(ref _car, value); }
+
+    /// <summary>Con articolo: "la scimitarra", "un morso".</summary>
+    public string NomeAttacco { get => _nomeAttacco; set => Set(ref _nomeAttacco, value); }
+    public int BonusAttacco { get => _bonusAttacco; set => Set(ref _bonusAttacco, value); }
+    public int DanniN { get => _danniN; set => Set(ref _danniN, value); }
+    public int DanniD { get => _danniD; set => Set(ref _danniD, value); }
+    public int BonusDanni { get => _bonusDanni; set => Set(ref _bonusDanni, value); }
+    public TipoDanno TipoDanno { get => _tipoDanno; set => Set(ref _tipoDanno, value); }
+    public int NumeroAttacchi { get => _numeroAttacchi; set => Set(ref _numeroAttacchi, value); }
+
+    /// <summary>Vuoto = nessun attacco a distanza.</summary>
+    public string NomeAttaccoDistanza { get => _nomeAttaccoDistanza; set => Set(ref _nomeAttaccoDistanza, value); }
+    public int BonusDistanza { get => _bonusDistanza; set => Set(ref _bonusDistanza, value); }
+    public int DanniDistanzaN { get => _danniDistanzaN; set => Set(ref _danniDistanzaN, value); }
+    public int DanniDistanzaD { get => _danniDistanzaD; set => Set(ref _danniDistanzaD, value); }
+    public int BonusDanniDistanza { get => _bonusDanniDistanza; set => Set(ref _bonusDanniDistanza, value); }
+    public TipoDanno TipoDannoDistanza { get => _tipoDannoDistanza; set => Set(ref _tipoDannoDistanza, value); }
+
+    public bool NonMorto { get => _nonMorto; set => Set(ref _nonMorto, value); }
+    public bool Umanoide { get => _umanoide; set => Set(ref _umanoide, value); }
+    /// <summary>Fuga agile: si disimpegna con un'azione bonus (goblin).</summary>
+    public bool FugaAgile { get => _fugaAgile; set => Set(ref _fugaAgile, value); }
+    /// <summary>Fugge quando gli alleati cadono.</summary>
+    public bool Morale { get => _morale; set => Set(ref _morale, value); }
+    /// <summary>Tempra non morta (zombi).</summary>
+    public bool TempraNonMorta { get => _tempraNonMorta; set => Set(ref _tempraNonMorta, value); }
+    /// <summary>Maschere di bit: 1 &lt;&lt; TipoDanno.</summary>
+    public int Resistenze { get => _resistenze; set => Set(ref _resistenze, value); }
+    public int Vulnerabilita { get => _vulnerabilita; set => Set(ref _vulnerabilita, value); }
+    public int Immunita { get => _immunita; set => Set(ref _immunita, value); }
+
+    public string TestoMorte { get => _testoMorte; set => Set(ref _testoMorte, value); }
+    /// <summary>Come appare il corpo ("è ridotto a un mucchio di ossa").</summary>
+    public string Resti { get => _resti; set => Set(ref _resti, value); }
+
+    // Testi sociali (guardinghi e pacifici)
+    public string Saluto { get => _saluto; set => Set(ref _saluto, value); }
+    public string Ira { get => _ira; set => Set(ref _ira, value); }
+    public string Informazioni { get => _informazioni; set => Set(ref _informazioni, value); }
+    public string Fuga { get => _fuga; set => Set(ref _fuga, value); }
+    public string Parla { get => _parla; set => Set(ref _parla, value); }
+    public int CdIntimidire { get => _cdIntimidire; set => Set(ref _cdIntimidire, value); }
+    public int CdPersuadere { get => _cdPersuadere; set => Set(ref _cdPersuadere, value); }
+    public int CdIngannare { get => _cdIngannare; set => Set(ref _cdIngannare, value); }
+    /// <summary>Monete d'oro per corromperlo (0 = non accetta).</summary>
+    public int Prezzo { get => _prezzo; set => Set(ref _prezzo, value); }
+
+    /// <summary>Oggetti che porta addosso (si trovano perquisendo il corpo).</summary>
+    public ObservableCollection<Oggetto> Bottino { get; set; } = new();
+
+    public override IEnumerable<Entita> Figli() => Bottino;
+
+    [JsonIgnore] public override string Categoria => "Mostro";
+}
+
+public sealed class Trappola : Entita
+{
+    private Direzione _direzione;
+    private int _cdPercezione = 13, _cdDisinnesco = 13, _cdTiroSalvezza = 13, _cdVeleno;
+    private Caratteristica _tiroSalvezza = Caratteristica.Destrezza;
+    private int _danniN = 2, _danniD = 4;
+    private TipoDanno _tipoDanno = TipoDanno.Perforante;
+    private string _testoTrovata = "", _testoScatto = "";
+
+    /// <summary>L'uscita della stanza protetta dalla trappola.</summary>
+    public Direzione Direzione { get => _direzione; set => Set(ref _direzione, value); }
+    public int CdPercezione { get => _cdPercezione; set => Set(ref _cdPercezione, value); }
+    public int CdDisinnesco { get => _cdDisinnesco; set => Set(ref _cdDisinnesco, value); }
+    public int CdTiroSalvezza { get => _cdTiroSalvezza; set => Set(ref _cdTiroSalvezza, value); }
+    public Caratteristica TiroSalvezza { get => _tiroSalvezza; set => Set(ref _tiroSalvezza, value); }
+    public int DanniN { get => _danniN; set => Set(ref _danniN, value); }
+    public int DanniD { get => _danniD; set => Set(ref _danniD, value); }
+    public TipoDanno TipoDanno { get => _tipoDanno; set => Set(ref _tipoDanno, value); }
+    /// <summary>CD del tiro salvezza su Costituzione contro il veleno (0 = niente veleno).</summary>
+    public int CdVeleno { get => _cdVeleno; set => Set(ref _cdVeleno, value); }
+    public string TestoTrovata { get => _testoTrovata; set => Set(ref _testoTrovata, value); }
+    public string TestoScatto { get => _testoScatto; set => Set(ref _testoScatto, value); }
+
+    [JsonIgnore] public override string Categoria => "Trappola";
+}

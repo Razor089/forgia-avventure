@@ -1,0 +1,172 @@
+<Window x:Class="Forgia.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Forgia" Height="860" Width="1440" MinWidth="900" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Fondo}"
+        FontFamily="{StaticResource FontTesto}"
+        UseLayoutRounding="True">
+    <DockPanel>
+        <!-- MENU -->
+        <Menu DockPanel.Dock="Top" x:Name="MenuPrincipale" Padding="2">
+            <MenuItem Header="_File">
+                <MenuItem Header="_Nuova avventura" InputGestureText="Ctrl+N" Click="Nuovo_Click" />
+                <MenuItem Header="Nuova dall'_esempio (La Cripta del Bosco)" Click="NuovoEsempio_Click" />
+                <MenuItem Header="_Apri…" InputGestureText="Ctrl+O" Click="Apri_Click" />
+                <Separator />
+                <MenuItem Header="_Salva" InputGestureText="Ctrl+S" Click="Salva_Click" />
+                <MenuItem Header="Salva _con nome…" Click="SalvaConNome_Click" />
+                <Separator />
+                <MenuItem Header="Esporta il _gioco (.ulx)…" Click="Esporta_Click" />
+                <MenuItem Header="Apri la cartella di _compilazione" Click="CartellaCompilazione_Click" />
+                <Separator />
+                <MenuItem Header="_Esci" Click="Esci_Click" />
+            </MenuItem>
+            <MenuItem Header="_Modifica">
+                <MenuItem Header="_Annulla" InputGestureText="Ctrl+Z" Click="Annulla_Click" />
+                <MenuItem Header="_Ripeti" InputGestureText="Ctrl+Y" Click="Ripeti_Click" />
+                <Separator />
+                <MenuItem Header="_Duplica" InputGestureText="Ctrl+D" Click="Duplica_Click" />
+                <MenuItem Header="_Elimina" InputGestureText="Canc" Click="Elimina_Click" />
+            </MenuItem>
+            <MenuItem Header="_Visualizza">
+                <MenuItem Header="_Inquadra tutta la mappa" InputGestureText="Ctrl+0" Click="Inquadra_Click" />
+                <MenuItem Header="Zoom _avanti" InputGestureText="Ctrl++" Click="ZoomPiu_Click" />
+                <MenuItem Header="Zoom _indietro" InputGestureText="Ctrl+-" Click="ZoomMeno_Click" />
+                <Separator />
+                <MenuItem Header="_Espandi tutte le stanze" Click="EspandiTutte_Click" />
+                <MenuItem Header="_Comprimi tutte le stanze" Click="ComprimiTutte_Click" />
+            </MenuItem>
+            <MenuItem Header="_Avventura">
+                <MenuItem Header="_Proprietà dell'avventura" Click="ProprietaAvventura_Click" />
+                <MenuItem Header="_Nuova stanza" Click="NuovaStanza_Click" />
+                <Separator />
+                <MenuItem Header="_Controlla" InputGestureText="F7" Click="Controlla_Click" />
+                <MenuItem Header="C_ompila" InputGestureText="F6" Click="Compila_Click" />
+                <MenuItem Header="_Gioca" InputGestureText="F5" Click="Gioca_Click" />
+                <MenuItem Header="Mostra il codice _Inform" Click="MostraCodice_Click" />
+            </MenuItem>
+            <MenuItem Header="_Strumenti">
+                <MenuItem Header="Scegli l'_interprete per giocare…" Click="Interprete_Click" />
+            </MenuItem>
+            <MenuItem Header="_?">
+                <MenuItem Header="_Guida rapida" InputGestureText="F1" Click="Guida_Click" />
+                <MenuItem Header="_Informazioni su Forgia" Click="Informazioni_Click" />
+            </MenuItem>
+        </Menu>
+
+        <!-- BARRA DEGLI STRUMENTI -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource PergamenaScura}" BorderBrush="{StaticResource Oro}" BorderThickness="0,1,0,1" Padding="4,3">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                    <Button Style="{StaticResource PulsanteBarra}" Content="✔  Controlla" ToolTip="Cerca errori nell'avventura (F7)" Click="Controlla_Click" />
+                    <Button Style="{StaticResource PulsanteBarra}" Content="⚒  Compila" ToolTip="Genera il codice Inform e compila il gioco (F6)" Click="Compila_Click" />
+                    <Button x:Name="PulsanteGioca" Style="{StaticResource PulsanteRosso}" Content="▶  Gioca" ToolTip="Compila e apri il gioco nell'interprete (F5)" Click="Gioca_Click" Margin="6,0,2,0" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource PulsanteBarra}" Content="🗋  Nuova" ToolTip="Nuova avventura (Ctrl+N)" Click="Nuovo_Click" />
+                    <Button Style="{StaticResource PulsanteBarra}" Content="📂  Apri" ToolTip="Apri un'avventura (Ctrl+O)" Click="Apri_Click" />
+                    <Button Style="{StaticResource PulsanteBarra}" Content="💾  Salva" ToolTip="Salva (Ctrl+S)" Click="Salva_Click" />
+                    <Rectangle Width="1" Fill="{StaticResource Oro}" Margin="6,2" />
+                    <Button x:Name="PulsanteAnnulla" Style="{StaticResource PulsanteBarra}" Content="↶" FontSize="16" ToolTip="Annulla (Ctrl+Z)" Click="Annulla_Click" />
+                    <Button x:Name="PulsanteRipeti" Style="{StaticResource PulsanteBarra}" Content="↷" FontSize="16" ToolTip="Ripeti (Ctrl+Y)" Click="Ripeti_Click" />
+                    <Rectangle Width="1" Fill="{StaticResource Oro}" Margin="6,2" />
+                    <Button Style="{StaticResource PulsanteBarra}" Content="▢  Nuova stanza" ToolTip="Aggiunge una stanza al centro della mappa" Click="NuovaStanza_Click" />
+                    <Button Style="{StaticResource PulsanteBarra}" Content="⌖  Inquadra" ToolTip="Inquadra tutta la mappa (Ctrl+0)" Click="Inquadra_Click" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- BARRA DI STATO -->
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource Rosso}" BorderBrush="{StaticResource Oro}" BorderThickness="0,1,0,0" Padding="8,3">
+            <DockPanel>
+                <TextBlock x:Name="StatoConteggi" DockPanel.Dock="Right" Foreground="{StaticResource TestoChiaro}" />
+                <TextBlock x:Name="StatoMessaggio" Foreground="{StaticResource TestoChiaro}" Text="Pronto." />
+            </DockPanel>
+        </Border>
+
+        <!-- AREA DI LAVORO -->
+        <Grid Margin="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="250" MinWidth="160" />
+                <ColumnDefinition Width="4" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="4" />
+                <ColumnDefinition Width="360" MinWidth="240" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Colonna sinistra: esploratore + casella strumenti -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="4" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Border Style="{StaticResource CornicePannello}" Grid.Row="0">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Style="{StaticResource IntestazionePannello}">
+                            <TextBlock Style="{StaticResource TitoloPannello}" Text="Esplora avventura" />
+                        </Border>
+                        <TreeView x:Name="Albero" Background="Transparent" BorderThickness="0" Padding="2" />
+                    </DockPanel>
+                </Border>
+                <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" />
+                <Border Style="{StaticResource CornicePannello}" Grid.Row="2">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Style="{StaticResource IntestazionePannello}">
+                            <TextBlock Style="{StaticResource TitoloPannello}" Text="Casella degli strumenti" ToolTip="Trascina gli elementi sulla mappa, o cliccali per aggiungerli alla stanza selezionata" />
+                        </Border>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="PannelloStrumenti" Margin="0,2,0,6" />
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </Grid>
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" />
+
+            <!-- Centro: mappa + pannello di output -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="4" />
+                    <RowDefinition Height="190" MinHeight="60" />
+                </Grid.RowDefinitions>
+                <Border Grid.Row="0" BorderBrush="{StaticResource Oro}" BorderThickness="1" Margin="2">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Style="{StaticResource IntestazionePannello}">
+                            <TextBlock x:Name="TitoloMappa" Style="{StaticResource TitoloPannello}" Text="Mappa" />
+                        </Border>
+                        <ContentControl x:Name="ContenitoreMappa" />
+                    </DockPanel>
+                </Border>
+                <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" />
+                <Border Grid.Row="2" Style="{StaticResource CornicePannello}">
+                    <TabControl x:Name="SchedeOutput" Background="{StaticResource Pergamena}" BorderThickness="0" SelectionChanged="SchedeOutput_SelectionChanged">
+                        <TabItem x:Name="SchedaProblemi" Header="Elenco errori">
+                            <ListBox x:Name="ListaProblemi" BorderThickness="0" Background="Transparent" MouseDoubleClick="ListaProblemi_DoubleClick" />
+                        </TabItem>
+                        <TabItem x:Name="SchedaOutput" Header="Output">
+                            <TextBox x:Name="TestoOutput" IsReadOnly="True" FontFamily="{StaticResource FontCodice}" FontSize="12"
+                                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" BorderThickness="0" />
+                        </TabItem>
+                        <TabItem x:Name="SchedaCodice" Header="Codice Inform">
+                            <TextBox x:Name="TestoCodice" IsReadOnly="True" FontFamily="{StaticResource FontCodice}" FontSize="12"
+                                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" BorderThickness="0" Background="#FF1E1E1E" Foreground="#FFDCDCDC" />
+                        </TabItem>
+                    </TabControl>
+                </Border>
+            </Grid>
+            <GridSplitter Grid.Column="3" HorizontalAlignment="Stretch" />
+
+            <!-- Destra: proprietà -->
+            <Border Grid.Column="4" Style="{StaticResource CornicePannello}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Style="{StaticResource IntestazionePannello}">
+                        <TextBlock Style="{StaticResource TitoloPannello}" Text="Proprietà" />
+                    </Border>
+                    <ContentControl x:Name="ContenitoreProprieta" />
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

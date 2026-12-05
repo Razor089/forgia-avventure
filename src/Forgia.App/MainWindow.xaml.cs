@@ -1,0 +1,598 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using Forgia.Core.Catalogo;
+using Forgia.Core.Compilazione;
+using Forgia.Core.Generazione;
+using Forgia.Core.Modello;
+using Forgia.Core.Salvataggio;
+using Forgia.Core.Validazione;
+using Microsoft.Win32;
+
+namespace Forgia.App;
+
+public partial class MainWindow : Window
+{
+    private readonly Documento _doc;
+    private readonly Azioni _azioni;
+    private readonly MappaEditor _mappa;
+    private readonly EditorProprieta _proprieta;
+    private readonly Impostazioni _impostazioni = Impostazioni.Carica();
+    private bool _sincronizzaAlbero;
+    private bool _aggiornamentoPianificato;
+    private string? _ultimoGioco;
+    private bool _compilazioneInCorso;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        _doc = new Documento(Esempi.NuovaVuota());
+        _azioni = new Azioni(_doc);
+        _mappa = new MappaEditor(_doc, _azioni);
+        _proprieta = new EditorProprieta(_doc, _azioni);
+        ContenitoreMappa.Content = _mappa;
+        ContenitoreProprieta.Content = _proprieta;
+
+        _doc.StrutturaCambiata += () => { _mappa.Ricostruisci(); PianificaAggiornamento(); };
+        _doc.ContenutoCambiato += () => { _mappa.PianificaRicostruzione(); PianificaAggiornamento(); };
+        _doc.SelezioneCambiata += SelezioneCambiata;
+        _doc.StatoCambiato += AggiornaTitolo;
+
+        Albero.SelectedItemChanged += Albero_SelectedItemChanged;
+        CostruisciStrumenti();
+        PreviewKeyDown += Tasti;
+        Closing += Chiusura;
+
+        // Apertura con doppio clic su un file .forgia
+        var argomenti = Environment.GetCommandLineArgs();
+        if (argomenti.Length > 1 && File.Exists(argomenti[1])) Loaded += (_, _) => ApriFile(argomenti[1]);
+
+        _proprieta.Mostra();
+        AggiornaAlbero();
+        AggiornaTitolo();
+        AggiornaConteggi();
+    }
+
+    // ==================================================================
+    //  Aggiornamenti dell'interfaccia
+    // ==================================================================
+
+    private void PianificaAggiornamento()
+    {
+        if (_aggiornamentoPianificato) return;
+        _aggiornamentoPianificato = true;
+        Dispatcher.BeginInvoke(() =>
+        {
+            _aggiornamentoPianificato = false;
+            AggiornaAlbero();
+            AggiornaConteggi();
+        }, System.Windows.Threading.DispatcherPriority.Background);
+    }
+
+    private void AggiornaTitolo()
+    {
+        var file = _doc.Percorso != null ? Path.GetFileName(_doc.Percorso) : "non salvata";
+        Title = $"Forgia — {_doc.Avventura.Titolo} ({file}){(_doc.Modificato ? " *" : "")}";
+        TitoloMappa.Text = "Mappa — " + _doc.Avventura.Titolo;
+        PulsanteAnnulla.IsEnabled = _doc.PuoAnnullare;
+        PulsanteRipeti.IsEnabled = _doc.PuoRipetere;
+    }
+
+    private void AggiornaConteggi()
+    {
+        var a = _doc.Avventura;
+        var tutte = a.TutteLeEntita().ToList();
+        StatoConteggi.Text = $"Stanze: {a.Stanze.Count}   Uscite: {a.Collegamenti.Count}   Mostri: {tutte.OfType<Mostro>().Count()}   " +
+                             $"Oggetti: {tutte.OfType<Oggetto>().Count()}   Trappole: {tutte.OfType<Trappola>().Count()}";
+        AggiornaTitolo();
+    }
+
+    private void Stato(string testo) => StatoMessaggio.Text = testo;
+
+    private void SelezioneCambiata()
+    {
+        SelezionaNellAlbero(_doc.Selezione);
+        _mappa.MostraSelezione();
+    }
+
+    // ==================================================================
+    //  Esploratore (albero)
+    // ==================================================================
+
+    private void AggiornaAlbero()
+    {
+        _sincronizzaAlbero = true;
+        Albero.Items.Clear();
+        var a = _doc.Avventura;
+        var radice = Nodo($"📜  {a.Titolo}", null, true);
+        foreach (var s in a.Stanze.OrderBy(s => s.Nome))
+        {
+            var ns = Nodo($"{(a.StanzaInizialeId == s.Id ? "★" : "▢")}  {s.Nome}", s, false);
+            foreach (var e in s.Contenuto) AggiungiNodo(ns, e);
+            radice.Items.Add(ns);
+        }
+        if (a.Collegamenti.Count > 0)
+        {
+            var uscite = Nodo($"⇄  Uscite ({a.Collegamenti.Count})", "uscite", false);
+            uscite.IsExpanded = false;
+            foreach (var c in a.Collegamenti)
+            {
+                var da = a.TrovaStanza(c.DaStanzaId)?.Nome; var verso = a.TrovaStanza(c.AStanzaId)?.Nome;
+                uscite.Items.Add(Nodo($"{da} → {c.Direzione.Nome()} → {verso}{(c.Porta != null ? "  🚪" : "")}", c, false));
+            }
+            radice.Items.Add(uscite);
+        }
+        Albero.Items.Add(radice);
+        _sincronizzaAlbero = false;
+        SelezionaNellAlbero(_doc.Selezione);
+    }
+
+    private void AggiungiNodo(TreeViewItem padre, Entita e)
+    {
+        var n = Nodo($"{Icone.Simbolo(e)}  {e.Nome}", e, false);
+        foreach (var f in e.Figli()) AggiungiNodo(n, f);
+        padre.Items.Add(n);
+    }
+
+    private TreeViewItem Nodo(string testo, object? tag, bool grassetto)
+    {
+        var n = new TreeViewItem { Header = testo, Tag = tag, FontWeight = grassetto ? FontWeights.Bold : FontWeights.Normal };
+        n.MouseRightButtonUp += (s, e) =>
+        {
+            if (!ReferenceEquals(s, e.Source) && e.OriginalSource is FrameworkElement fe && FindParent(fe) != n) return;
+            if (n.Tag is Entita en) { _doc.Selezione = en; _mappa.MenuEntita(en).IsOpen = true; e.Handled = true; }
+        };
+        return n;
+    }
+
+    private static TreeViewItem? FindParent(DependencyObject d)
+    {
+        while (d != null && d is not TreeViewItem) d = VisualTreeHelper.GetParent(d);
+        return d as TreeViewItem;
+    }
+
+    private void Albero_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
+    {
+        if (_sincronizzaAlbero) return;
+        if (e.NewValue is TreeViewItem { Tag: var tag })
+        {
+            if (tag is string) return;
+            _doc.Selezione = tag;
+        }
+    }
+
+    private void SelezionaNellAlbero(object? sel)
+    {
+        _sincronizzaAlbero = true;
+        try
+        {
+            foreach (TreeViewItem n in Albero.Items)
+            {
+                var trovato = Trova(n, sel);
+                if (trovato != null) { trovato.IsSelected = true; trovato.BringIntoView(); break; }
+            }
+        }
+        finally { _sincronizzaAlbero = false; }
+    }
+
+    private static TreeViewItem? Trova(TreeViewItem n, object? sel)
+    {
+        if (ReferenceEquals(n.Tag, sel)) return n;
+        foreach (TreeViewItem f in n.Items)
+        {
+            var t = Trova(f, sel);
+            if (t != null) return t;
+        }
+        return null;
+    }
+
+    // ==================================================================
+    //  Casella degli strumenti
+    // ==================================================================
+
+    private void CostruisciStrumenti()
+    {
+        Gruppo("Struttura", true, ("▢", "Stanza", "stanza"));
+        Gruppo("Mostri", true, Catalogo.Mostri.Select(m => ("☠", $"{Azioni.Maiuscola(m.Nome)}  ·  GS {m.GradoSfidaTesto}", "mostro:" + m.Chiave)).ToArray());
+        Gruppo("Oggetti", true,
+            new[] { TipoOggetto.Generico, TipoOggetto.Pozione, TipoOggetto.Chiave, TipoOggetto.Monete, TipoOggetto.Forziere,
+                    TipoOggetto.AcquaSanta, TipoOggetto.FuocoAlchimista, TipoOggetto.Scenario }
+            .Select(t => (Icone.Simbolo(t), Icone.NomeTipo(t), "oggetto:" + t)).Append(("⚠", "Trappola", "trappola")).ToArray());
+        Gruppo("Armi", false, Catalogo.Armi.Select(w => ("⚔", Azioni.Maiuscola(w.Nome), "arma:" + w.Chiave)).ToArray());
+        Gruppo("Armature", false, Catalogo.Armature.Select(w => ("⛨", $"{Azioni.Maiuscola(w.Nome)}  ·  CA {w.CaBase}", "armatura:" + w.Chiave)).ToArray());
+    }
+
+    private void Gruppo(string titolo, bool aperto, params (string Icona, string Nome, string Codice)[] voci)
+    {
+        var sp = new StackPanel();
+        foreach (var (icona, nome, codice) in voci)
+        {
+            var voce = new Border
+            {
+                Style = (Style)FindResource("VoceStrumenti"),
+                Child = new TextBlock { Text = $"{icona}   {nome}", Foreground = (Brush)FindResource("Inchiostro"), FontSize = 13 },
+                ToolTip = codice == "stanza" ? "Trascina sulla mappa per creare una stanza" : "Trascina su una stanza, o clicca per aggiungerlo alla stanza selezionata",
+            };
+            Point? inizio = null;
+            voce.MouseLeftButtonDown += (_, e) => { inizio = e.GetPosition(voce); };
+            voce.MouseMove += (_, e) =>
+            {
+                if (inizio == null || e.LeftButton != MouseButtonState.Pressed) return;
+                var d = e.GetPosition(voce) - inizio.Value;
+                if (Math.Abs(d.X) + Math.Abs(d.Y) < 5) return;
+                inizio = null;
+                DragDrop.DoDragDrop(voce, new DataObject(MappaEditor.FormatoTrascinamento, codice), DragDropEffects.Copy);
+            };
+            voce.MouseLeftButtonUp += (_, _) =>
+            {
+                if (inizio == null) return;
+                inizio = null;
+                ClicStrumento(codice);
+            };
+            sp.Children.Add(voce);
+        }
+        PannelloStrumenti.Children.Add(new Expander
+        {
+            Header = new TextBlock { Text = titolo, FontFamily = (FontFamily)FindResource("FontTitoli"), FontWeight = FontWeights.Bold, Foreground = (Brush)FindResource("Rosso") },
+            IsExpanded = aperto, Content = sp, Margin = new Thickness(4, 4, 4, 0),
+        });
+    }
+
+    private void ClicStrumento(string codice)
+    {
+        if (codice == "stanza") { NuovaStanza_Click(this, new RoutedEventArgs()); return; }
+        var stanza = _doc.Selezione switch
+        {
+            Stanza s => s,
+            Entita e => _doc.Avventura.Stanze.FirstOrDefault(s => s.Contenuto.SelectMany(x => x.ConDiscendenti()).Contains(e)),
+            _ => null
+        };
+        if (stanza == null) { Stato("Seleziona prima una stanza, oppure trascina l'elemento sulla mappa."); return; }
+        var nuova = MappaEditor.CreaDaCodice(codice);
+        if (nuova != null) { _azioni.Aggiungi(stanza, nuova); Stato($"Aggiunto «{nuova.Nome}» a «{stanza.Nome}»."); }
+    }
+
+    // ==================================================================
+    //  Tastiera
+    // ==================================================================
+
+    private void Tasti(object sender, KeyEventArgs e)
+    {
+        bool ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
+        bool scrivendo = Keyboard.FocusedElement is TextBox;
+        switch (e.Key)
+        {
+            case Key.F5: Gioca_Click(this, e); e.Handled = true; break;
+            case Key.F6: Compila_Click(this, e); e.Handled = true; break;
+            case Key.F7: Controlla_Click(this, e); e.Handled = true; break;
+            case Key.F1: Guida_Click(this, e); e.Handled = true; break;
+            case Key.N when ctrl: Nuovo_Click(this, e); e.Handled = true; break;
+            case Key.O when ctrl: Apri_Click(this, e); e.Handled = true; break;
+            case Key.S when ctrl: Salva_Click(this, e); e.Handled = true; break;
+            case Key.Z when ctrl && !scrivendo: _doc.Annulla(); e.Handled = true; break;
+            case Key.Y when ctrl && !scrivendo: _doc.Ripeti(); e.Handled = true; break;
+            case Key.D when ctrl && !scrivendo: _azioni.Duplica(_doc.Selezione); e.Handled = true; break;
+            case Key.Delete when !scrivendo: _azioni.Elimina(_doc.Selezione); e.Handled = true; break;
+            case Key.D0 or Key.NumPad0 when ctrl: _mappa.Centra(); e.Handled = true; break;
+            case Key.OemPlus or Key.Add when ctrl: _mappa.Zoom(1.2); e.Handled = true; break;
+            case Key.OemMinus or Key.Subtract when ctrl: _mappa.Zoom(1 / 1.2); e.Handled = true; break;
+        }
+    }
+
+    // ==================================================================
+    //  File
+    // ==================================================================
+
+    private bool ConfermaAbbandono()
+    {
+        if (!_doc.Modificato) return true;
+        var r = MessageBox.Show(this, $"Vuoi salvare le modifiche a «{_doc.Avventura.Titolo}»?", "Forgia",
+            MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+        if (r == MessageBoxResult.Cancel) return false;
+        if (r == MessageBoxResult.Yes) return SalvaDocumento(false);
+        return true;
+    }
+
+    private void Nuovo_Click(object sender, RoutedEventArgs e)
+    {
+        if (!ConfermaAbbandono()) return;
+        _doc.Carica(Esempi.NuovaVuota(), null);
+        _mappa.Centra();
+        Stato("Nuova avventura. Tasto destro sulla stanza per aggiungere stanze, mostri e oggetti.");
+    }
+
+    private void NuovoEsempio_Click(object sender, RoutedEventArgs e)
+    {
+        if (!ConfermaAbbandono()) return;
+        _doc.Carica(Esempi.CriptaDelBosco(), null);
+        _mappa.Centra();
+        Stato("Caricato l'esempio «La Cripta del Bosco». Premi F5 per giocarlo.");
+    }
+
+    private void Apri_Click(object sender, RoutedEventArgs e)
+    {
+        if (!ConfermaAbbandono()) return;
+        var dlg = new OpenFileDialog
+        {
+            Filter = "Avventure di Forgia (*.forgia)|*.forgia|Tutti i file|*.*",
+            InitialDirectory = _impostazioni.UltimaCartella ?? (Directory.Exists(Strumenti.CartellaEsempi) ? Strumenti.CartellaEsempi : ""),
+        };
+        if (dlg.ShowDialog(this) == true) ApriFile(dlg.FileName);
+    }
+
+    private void ApriFile(string percorso)
+    {
+        try
+        {
+            _doc.Carica(FileAvventura.Carica(percorso), percorso);
+            _impostazioni.UltimaCartella = Path.GetDirectoryName(percorso);
+            _impostazioni.Salva();
+            _mappa.Centra();
+            Stato("Aperto " + percorso);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, "Impossibile aprire il file:\n" + ex.Message, "Forgia", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void Salva_Click(object sender, RoutedEventArgs e) => SalvaDocumento(false);
+    private void SalvaConNome_Click(object sender, RoutedEventArgs e) => SalvaDocumento(true);
+
+    private bool SalvaDocumento(bool conNome)
+    {
+        var percorso = _doc.Percorso;
+        if (conNome || percorso == null)
+        {
+            var dlg = new SaveFileDialog
+            {
+                Filter = "Avventure di Forgia (*.forgia)|*.forgia",
+                FileName = CompilatoreInform.NomeFile(_doc.Avventura.Titolo) + FileAvventura.Estensione,
+                InitialDirectory = _impostazioni.UltimaCartella ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+            };
+            if (dlg.ShowDialog(this) != true) return false;
+            percorso = dlg.FileName;
+        }
+        try
+        {
+            _doc.Salva(percorso);
+            _impostazioni.UltimaCartella = Path.GetDirectoryName(percorso);
+            _impostazioni.Salva();
+            Stato("Salvato " + percorso);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, "Impossibile salvare:\n" + ex.Message, "Forgia", MessageBoxButton.OK, MessageBoxImage.Error);
+            return false;
+        }
+    }
+
+    private async void Esporta_Click(object sender, RoutedEventArgs e)
+    {
+        var gioco = await CompilaAsync();
+        if (gioco == null) return;
+        var dlg = new SaveFileDialog
+        {
+            Filter = "Gioco Glulx (*.ulx)|*.ulx",
+            FileName = Path.GetFileName(gioco),
+            InitialDirectory = _impostazioni.UltimaCartella ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+        };
+        if (dlg.ShowDialog(this) != true) return;
+        File.Copy(gioco, dlg.FileName, true);
+        Stato("Gioco esportato in " + dlg.FileName + " — si apre con qualsiasi interprete Glulx (Gargoyle, Lectrote...).");
+    }
+
+    private void CartellaCompilazione_Click(object sender, RoutedEventArgs e)
+    {
+        var dir = Strumenti.CartellaCompilazione(CompilatoreInform.NomeFile(_doc.Avventura.Titolo));
+        Directory.CreateDirectory(dir);
+        Process.Start(new ProcessStartInfo("explorer.exe", $"\"{dir}\"") { UseShellExecute = true });
+    }
+
+    private void Esci_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void Chiusura(object? sender, CancelEventArgs e)
+    {
+        if (!ConfermaAbbandono()) e.Cancel = true;
+    }
+
+    // ==================================================================
+    //  Modifica / Visualizza
+    // ==================================================================
+
+    private void Annulla_Click(object sender, RoutedEventArgs e) => _doc.Annulla();
+    private void Ripeti_Click(object sender, RoutedEventArgs e) => _doc.Ripeti();
+    private void Duplica_Click(object sender, RoutedEventArgs e) => _azioni.Duplica(_doc.Selezione);
+    private void Elimina_Click(object sender, RoutedEventArgs e) => _azioni.Elimina(_doc.Selezione);
+    private void Inquadra_Click(object sender, RoutedEventArgs e) => _mappa.Centra();
+    private void ZoomPiu_Click(object sender, RoutedEventArgs e) => _mappa.Zoom(1.2);
+    private void ZoomMeno_Click(object sender, RoutedEventArgs e) => _mappa.Zoom(1 / 1.2);
+    private void EspandiTutte_Click(object sender, RoutedEventArgs e) { foreach (var s in _doc.Avventura.Stanze) s.Espansa = true; _mappa.Ricostruisci(); }
+    private void ComprimiTutte_Click(object sender, RoutedEventArgs e) { foreach (var s in _doc.Avventura.Stanze) s.Espansa = false; _mappa.Ricostruisci(); }
+    private void ProprietaAvventura_Click(object sender, RoutedEventArgs e) { _doc.Selezione = null; _proprieta.Mostra(); }
+
+    private void NuovaStanza_Click(object sender, RoutedEventArgs e)
+    {
+        var a = _doc.Avventura;
+        double x = a.Stanze.Count == 0 ? 400 : a.Stanze.Max(s => s.X) + 260;
+        double y = a.Stanze.Count == 0 ? 300 : a.Stanze.Average(s => s.Y);
+        _azioni.NuovaStanza(x, y);
+        _mappa.MostraSelezione();
+    }
+
+    // ==================================================================
+    //  Controlla, compila, gioca
+    // ==================================================================
+
+    private void Controlla_Click(object sender, RoutedEventArgs e)
+    {
+        var problemi = Validatore.Controlla(_doc.Avventura);
+        MostraProblemi(problemi, Array.Empty<MessaggioCompilatore>());
+        Stato(problemi.Count == 0 ? "Nessun problema trovato." : $"{problemi.Count(p => p.Gravita == Gravita.Errore)} errori, {problemi.Count(p => p.Gravita == Gravita.Avviso)} avvisi.");
+    }
+
+    private void MostraProblemi(IEnumerable<Problema> problemi, IEnumerable<MessaggioCompilatore> messaggi)
+    {
+        ListaProblemi.Items.Clear();
+        foreach (var p in problemi.OrderBy(p => p.Gravita))
+            ListaProblemi.Items.Add(new ListBoxItem
+            {
+                Content = $"{p.Icona}  {p.Messaggio}", Tag = p.ElementoId, FontSize = 13,
+                Foreground = p.Gravita == Gravita.Errore ? (Brush)FindResource("Rosso") : new SolidColorBrush(Color.FromRgb(0x8A, 0x5A, 0x00)),
+            });
+        foreach (var m in messaggi)
+            ListaProblemi.Items.Add(new ListBoxItem
+            {
+                Content = $"{(m.Gravita == Gravita.Errore ? "✖" : "⚠")}  Inform: {m.Testo}" + (m.ElementoNome != null ? $"  (in «{m.ElementoNome}»)" : $"  ({m.File}, riga {m.Riga})"),
+                Tag = m.ElementoId, FontSize = 13, Foreground = (Brush)FindResource("Rosso"),
+            });
+        SchedeOutput.SelectedItem = SchedaProblemi;
+        SchedaProblemi.Header = ListaProblemi.Items.Count == 0 ? "Elenco errori" : $"Elenco errori ({ListaProblemi.Items.Count})";
+    }
+
+    private void ListaProblemi_DoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (ListaProblemi.SelectedItem is ListBoxItem { Tag: string id })
+        {
+            _doc.Selezione = _doc.TrovaPerId(id);
+            _mappa.MostraSelezione();
+        }
+    }
+
+    private async void Compila_Click(object sender, RoutedEventArgs e) => await CompilaAsync();
+
+    private async void Gioca_Click(object sender, RoutedEventArgs e)
+    {
+        var gioco = await CompilaAsync();
+        if (gioco == null) return;
+        var interprete = Strumenti.TrovaInterprete(_impostazioni) ?? ChiediInterprete();
+        if (interprete == null) return;
+        try
+        {
+            Process.Start(new ProcessStartInfo(interprete) { ArgumentList = { gioco }, UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(gioco)! });
+            Stato("Buona avventura!");
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, "Impossibile avviare l'interprete:\n" + ex.Message, "Forgia", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    /// <summary>Genera e compila; restituisce il percorso del gioco .ulx o null.</summary>
+    private async Task<string?> CompilaAsync()
+    {
+        if (_compilazioneInCorso) return null;
+        var inform6 = Strumenti.Inform6();
+        if (inform6 == null)
+        {
+            MessageBox.Show(this, "Non trovo il compilatore Inform 6 (strumenti\\inform6.exe accanto a Forgia).", "Forgia", MessageBoxButton.OK, MessageBoxImage.Error);
+            return null;
+        }
+        if (!File.Exists(Path.Combine(Strumenti.CartellaMotore, "dnd_motore.h")))
+        {
+            MessageBox.Show(this, "Non trovo il motore D&D (cartella «motore» accanto a Forgia).", "Forgia", MessageBoxButton.OK, MessageBoxImage.Error);
+            return null;
+        }
+        _compilazioneInCorso = true;
+        Mouse.OverrideCursor = Cursors.Wait;
+        Stato("Compilazione in corso…");
+        try
+        {
+            var comp = new CompilatoreInform(inform6, Strumenti.CartellaMotore);
+            var dir = Strumenti.CartellaCompilazione(CompilatoreInform.NomeFile(_doc.Avventura.Titolo));
+            var r = await Task.Run(() => comp.CompilaAsync(_doc.Avventura, dir));
+            TestoOutput.Text = r.Output.Length > 0 ? r.Output : "(compilazione non eseguita: correggi prima gli errori)";
+            if (r.Codice != null) TestoCodice.Text = r.Codice.Testo;
+            MostraProblemi(r.Problemi, r.Messaggi);
+            if (r.Riuscita)
+            {
+                _ultimoGioco = r.PercorsoGioco;
+                var avvisi = r.Problemi.Count;
+                Stato($"Compilazione riuscita: {Path.GetFileName(r.PercorsoGioco)}" + (avvisi > 0 ? $" ({avvisi} avvisi)" : ""));
+                if (avvisi == 0) SchedeOutput.SelectedItem = SchedaOutput;
+                return r.PercorsoGioco;
+            }
+            Stato("La compilazione non è riuscita: guarda l'elenco errori.");
+            return null;
+        }
+        catch (Exception ex)
+        {
+            TestoOutput.Text = ex.ToString();
+            SchedeOutput.SelectedItem = SchedaOutput;
+            Stato("Errore durante la compilazione.");
+            return null;
+        }
+        finally
+        {
+            _compilazioneInCorso = false;
+            Mouse.OverrideCursor = null;
+        }
+    }
+
+    private void MostraCodice_Click(object sender, RoutedEventArgs e)
+    {
+        TestoCodice.Text = GeneratoreInform.Genera(_doc.Avventura).Testo;
+        SchedeOutput.SelectedItem = SchedaCodice;
+    }
+
+    private void SchedeOutput_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (e.OriginalSource != SchedeOutput) return;
+        if (SchedeOutput.SelectedItem == SchedaCodice) TestoCodice.Text = GeneratoreInform.Genera(_doc.Avventura).Testo;
+    }
+
+    private string? ChiediInterprete()
+    {
+        var r = MessageBox.Show(this,
+            "Per giocare serve un interprete Glulx, per esempio Gargoyle (gratuito):\n" +
+            "https://github.com/garglk/garglk/releases\n\n" +
+            "Se è già installato, scegli adesso il suo eseguibile (gargoyle.exe).\nVuoi sceglierlo?",
+            "Forgia", MessageBoxButton.YesNo, MessageBoxImage.Information);
+        return r == MessageBoxResult.Yes ? SceltaInterprete() : null;
+    }
+
+    private string? SceltaInterprete()
+    {
+        var dlg = new OpenFileDialog { Filter = "Programmi (*.exe)|*.exe", Title = "Scegli l'interprete (gargoyle.exe)" };
+        if (dlg.ShowDialog(this) != true) return null;
+        _impostazioni.Interprete = dlg.FileName;
+        _impostazioni.Salva();
+        return dlg.FileName;
+    }
+
+    private void Interprete_Click(object sender, RoutedEventArgs e)
+    {
+        var attuale = Strumenti.TrovaInterprete(_impostazioni);
+        if (attuale != null) Stato("Interprete attuale: " + attuale);
+        SceltaInterprete();
+    }
+
+    // ==================================================================
+    //  Aiuto
+    // ==================================================================
+
+    private void Guida_Click(object sender, RoutedEventArgs e) => MessageBox.Show(this,
+        "COME SI CREA UN'AVVENTURA\n\n" +
+        "• Stanze: tasto destro sulla mappa → Nuova stanza, oppure tasto destro su una stanza → Nuova stanza collegata → a nord/sud/…\n" +
+        "• Uscite: trascina il simbolo ⊕ di una stanza sopra un'altra. La direzione viene scelta dalla posizione: puoi cambiarla nelle Proprietà.\n" +
+        "• Porte: tasto destro su un'uscita → Aggiungi una porta. Nelle Proprietà scegli se è chiusa a chiave e quale chiave la apre.\n" +
+        "• Mostri, oggetti, trappole: trascinali dalla Casella degli strumenti sopra una stanza, o usa tasto destro → Aggiungi.\n" +
+        "• Per mettere oggetti in un forziere o addosso a un mostro: tasto destro sul forziere/mostro.\n" +
+        "• Clicca su un elemento per modificarlo nel pannello Proprietà; clicca su un punto vuoto per le impostazioni dell'avventura (titolo, introduzione, vittoria).\n" +
+        "• ▸ su una stanza mostra il suo contenuto. ★ = stanza iniziale, ⛺ = luogo sicuro, ☾ = buia, ♛ = obiettivo.\n\n" +
+        "F7 controlla gli errori, F6 compila, F5 compila e gioca.\n\n" +
+        "Forgia scrive il codice Inform 6 per te: puoi vederlo nella scheda «Codice Inform».",
+        "Guida rapida", MessageBoxButton.OK, MessageBoxImage.Information);
+
+    private void Informazioni_Click(object sender, RoutedEventArgs e) => MessageBox.Show(this,
+        "Forgia " + typeof(MainWindow).Assembly.GetName().Version?.ToString(3) + "\n" +
+        "Editor visuale di avventure testuali con le regole di Dungeons & Dragons 2024.\n\n" +
+        "Genera codice Inform 6 (libreria 6/11 + INFIT 2.5) per il motore di «Le Segrete di Rocca Corvina» e lo compila in un gioco Glulx.\n\n" +
+        "Contiene materiale dal System Reference Document 5.2.1 di Wizards of the Coast LLC, con licenza CC-BY-4.0.",
+        "Informazioni su Forgia", MessageBoxButton.OK, MessageBoxImage.Information);
+}

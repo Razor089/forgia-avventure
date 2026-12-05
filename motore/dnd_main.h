@@ -1,0 +1,199 @@
+! ==========================================================================
+!  dnd_main.h  -  Punti d'ingresso della libreria Inform e comandi generici
+!                 del motore D&D (va incluso dopo dnd_mondo.h)
+! ==========================================================================
+
+[ DrawStatusLine width;
+    if (gg_statuswin == 0) return;
+    if (location == nothing || parent(player) == nothing) return;
+    StatusLineHeight(gg_statuswin_size);
+    MoveCursor(1, 1);
+    width = ScreenWidth();
+    spaces width;
+    MoveCursor(1, 2);
+    print (name) location;
+    if (width > 70 && p_class) {
+        MoveCursor(1, width - 42);
+        print "PF ", p_hp, "/", p_maxhp;
+        if (p_temphp) print "+", p_temphp;
+        print "  CA ", PlayerAC(), "  Liv ", p_level;
+        if (in_combat) print "  [COMBATTIMENTO]";
+        else if (sneaking) print "  [FURTIVO]";
+    }
+    MainWindow();
+];
+
+[ TimePasses;
+    if (deadflag) return;
+    if (location ~= last_room) {
+        last_room = location; turns_in_room = 0;
+        if (location provides arrival) location.arrival(); else ArrivalStealth();
+        TrapArrival();
+        if (deadflag) return;
+        WaryGreeting();
+    } else {
+        turns_in_room++;
+        if (location provides room_turn) location.room_turn();
+        if (deadflag) return;
+        WaryTick();
+        if ((~~in_combat) && DormantHere() && turns_in_room >= 3) WakeDormant(0);
+    }
+    if (deadflag) return;
+    if ((~~in_combat) && ActiveHostilesHere()) StartCombat();
+];
+
+[ GamePreRoutine  o t;
+    if (in_combat) {
+        switch (action) {
+          ##Wait, ##Sleep: PassSub(); rtrue;
+          ##Go:
+            if (noun == 0) rfalse;
+            o = location.(noun.door_dir);
+            if (o == 0) rfalse;
+            if (OpportunityAttacks()) rtrue;
+            if (deadflag) rtrue;
+            print "Ti sottrai al combattimento e fuggi!^";
+            AbortCombat();
+            rfalse;
+        }
+    }
+    if (action == ##Open && noun has door && noun has locked) return LockedDoor(noun, 0);
+    if (action == ##Go && in_combat == 0 && noun ofclass CompassDirection) {
+        t = TrapHere();
+        if (t && t.trap_dir == noun.door_dir) { if (~~PassTrap(t)) rtrue; if (deadflag) rtrue; }
+        o = location.(noun.door_dir);
+        if (o ofclass Routine) o = 0;
+        if (o && o has door && o hasnt open) {
+            if (o has locked) { if (LockedDoor(o, 1)) rtrue; }
+            else { give o open; print "(Prima apri ", (the) o, ")^"; }
+        }
+    }
+    if (action == ##ThrowAt && second ofclass Mostro) {
+        if ((noun ofclass Arma && (noun.wprops & WP_LANCIO)) || noun provides lancio_speciale)
+            return ThrowAttack(noun, second);
+    }
+    rfalse;
+];
+
+[ AbortCombat  o;
+    in_combat = 0;
+    p_cond = p_cond & (~PC_SCHIVATA) & (~PC_IRRUENTO) & (~PC_DISIMPEGNO) & (~PC_SCUDO) & (~PC_MIRA) & (~PC_NASCOSTO) & (~PC_IRA);
+    if (conc_spell) EndConcentration(1);
+    spirit_weapon = 0; cannon_hp = 0;
+    objectloop (o ofclass Mostro) { o.mdist = 30; o.mcond = 0; o.vex_t = 0; o.trac_t = 0; }
+    last_room = 0;
+];
+
+[ DeathMessage;
+    if (deadflag == 3) print "Hai vinto";
+];
+
+[ AfterLife;
+    if (deadflag == 1) {
+        print "^Il tuo eroe è caduto.^";
+        print "Puoi RICOMINCIARE, CARICARE una partita salvata o ANNULLARE l'ultima mossa.^";
+    }
+];
+
+! Porta chiusa a chiave: usa da solo l'unica chiave, chiede quale se ne hai
+! più d'una, oppure spiega le alternative. moving: per il comando di movimento
+[ LockedDoor door moving  k cnt last;
+    objectloop (k in player) if (k ofclass Chiave) { cnt++; last = k; }
+    if (cnt == 1) {
+        print "(con ", (the) last, ")^";
+        <Unlock door last>;
+        if (door has open && moving) rfalse;
+        rtrue;
+    }
+    if (cnt > 1) "", (The) door, " è chiusa a chiave. Quale chiave vuoi usare? (APRI ", (the) door, " CON ...)";
+    print (The) door, " è chiusa a chiave e non hai la chiave.";
+    if (strumenti_scasso in player) print " Puoi provare a SCASSINARLA con gli strumenti da scasso";
+    else print " Puoi cercare la chiave";
+    " o tentare di SFONDARLA.";
+];
+
+[ UseSub  o;
+    if (noun ofclass Pozione) <<Drink noun>>;
+    if (noun provides lancio_speciale) "Contro chi? (LANCIA ", (the) noun, " CONTRO ...)";
+    if (noun ofclass Chiave || noun == strumenti_scasso) {
+        objectloop (o ofclass Object) if (o has lockable && o has locked && TestScope(o)) <<UseOn noun o>>;
+        "Qui non c'è niente da aprire.";
+    }
+    if (noun provides usa) return noun.usa();
+    "Non sai bene come usare ", (the) noun, ".";
+];
+
+[ UseOnSub;
+    if (second has lockable) {
+        if (noun ofclass Chiave || noun == strumenti_scasso) <<Unlock second noun>>;
+    }
+    if (second ofclass Mostro && (noun provides lancio_speciale || (noun ofclass Arma && noun.wprops & WP_LANCIO)))
+        <<ThrowAt noun second>>;
+    if (noun ofclass Pozione) <<Drink noun>>;
+    "Non succede niente.";
+];
+
+[ StairsDownSub;
+    if (location.d_to) <<Go d_obj>>;
+    "Qui non ci sono scale che scendono.";
+];
+
+[ StairsUpSub;
+    if (location.u_to) <<Go u_obj>>;
+    "Qui non ci sono scale da salire.";
+];
+
+[ TalkToSub;
+    if (SocialTalk(noun)) rtrue;
+    if (noun == 0) "Qui non c'è nessuno con cui parlare.";
+    print_ret (The) noun, " non ha niente da dirti.";
+];
+
+[ BribeSub; if (BribeWary()) rtrue; "Nessuno qui accetta il tuo denaro."; ];
+
+[ PickLockSub;
+    if (strumenti_scasso notin player) "Ti servono degli strumenti da scasso.";
+    <<Unlock noun strumenti_scasso>>;
+];
+
+[ BreakObjSub;
+    if (noun provides spezza) return noun.spezza();
+    <<Attack noun>>;
+];
+
+[ HelpSub;
+    print "^COME SI GIOCA^
+    Scrivi comandi in italiano: GUARDA, ESAMINA <cosa>, PRENDI, INVENTARIO, NORD/SUD/EST/OVEST (N/S/E/O),
+    SU/GIÙ, APRI, LEGGI, PREMI... Il gioco segue le regole di D&D 2024: i dadi vengono tirati e mostrati.^^
+    PERSONAGGIO: SCHEDA (caratteristiche, privilegi, risorse), INCANTESIMI, CONDIZIONI.^
+    RIPOSO: RIPOSA (riposo breve: spendi Dadi vita, max 2) e RIPOSO LUNGO (solo in un luogo sicuro, una volta).^^
+    COMBATTIMENTO (a turni, in ordine di iniziativa). Nel tuo turno hai un'AZIONE, un'AZIONE BONUS,
+    una REAZIONE e 9 metri di movimento. Le distanze sono indicate per ogni nemico.^
+      Azioni: ATTACCA <nemico> [CON <arma>], LANCIA <oggetto> CONTRO <nemico> (armi da lancio, acqua santa, fuoco dell'alchimista),
+      LANCIA <incantesimo> [CONTRO <nemico>], SCHIVATI, DISIMPEGNATI, SCATTA, NASCONDITI,
+      SPINGI <nemico> (lo butti a terra), USA/BEVI <oggetto>.^
+      Movimento: attaccando in mischia ti avvicini da solo; ARRETRA per allontanarti (attacchi di opportunità
+      se non ti sei disimpegnato); fuggire da un'uscita interrompe il combattimento.^
+      PASSA (o P, o ASPETTA) termina il turno. IMPUGNA <arma> cambia arma (gratis).^^
+    AZIONI BONUS (una per turno, prima o dopo l'azione). Per tutti: BEVI una pozione.
+    Per classe: IRA (barbaro); RECUPERA ENERGIE (guerriero); NASCONDITI, DISIMPEGNATI, SCATTA con l'Azione
+    scaltra e MIRA (ladro, dal 2° e 3° livello); IMPONI LE MANI e Punizione divina dopo un colpo (paladino);
+    SPARA con il cannone (artefice, 3° livello); SCATTA con l'Impeto di adrenalina (orco). Incantesimi
+    bonus: Parola guaritrice, Scudo della fede, Favore divino, Arma spirituale, Ristorare inferiore.^
+    Scrivi BONUS per vedere quelle del tuo personaggio.^";
+    print "^Le tue: "; PrintBonusOptions(0); print ".^";
+    print "^
+    PRIVILEGI: IRA, IRRUENTO (barbaro); RECUPERA ENERGIE, AZIONE IMPETUOSA (guerriero);
+    MIRA e Azione scaltra automatica su NASCONDITI/DISIMPEGNATI/SCATTA (ladro); IMPONI LE MANI,
+    ARMA SACRA, SENSO DIVINO (paladino; la Punizione divina ti viene proposta quando colpisci);
+    SCINTILLA DIVINA [CONTRO <nemico>], SCACCIA NON MORTI, PRESERVA VITA (chierico);
+    CREA CANNONE, SPARA [CONTRO <nemico>] (artefice); SOFFIA [CONTRO <nemico>] (dragonide);
+    PADRONEGGIA <arma> (dopo un riposo lungo). Scudo è una reazione: ti viene proposto quando vieni colpito.^
+    SLOT <n> fa usare al prossimo incantesimo uno slot di livello n.^^
+    ESPLORAZIONE: NASCONDITI fuori dal combattimento ti fa muovere FURTIVAMENTE (SCOPERTO per smettere);
+    INTIMIDISCI, PERSUADI, INGANNA, PAGA <creatura>; SCASSINA <porta>; SFONDA <porta>; DISINNESCA (trappole);
+    APRI <porta> (usa da sola la chiave giusta); SALI/SCENDI LE SCALE; SPEZZA <oggetto>; PERQUISISCI <nemico sconfitto> per prendere quello che aveva addosso.^^
+    AVANZAMENTO: sali di livello raggiungendo traguardi (combattimenti vinti, enigmi, trappole, incontri risolti
+    con astuzia): 2° livello dopo 2 traguardi, 3° dopo 4.^
+    SALVA e CARICA funzionano in ogni momento. ANNULLA torna indietro di una mossa.^";
+];

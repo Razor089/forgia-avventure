@@ -1,0 +1,181 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Palette "Dungeons & Dragons": cuoio scuro, oro, rosso drago, pergamena -->
+    <Color x:Key="ColoreFondo">#FF1B1512</Color>
+    <Color x:Key="ColorePannello">#FF2A211B</Color>
+    <Color x:Key="ColoreOro">#FFC9A24A</Color>
+    <Color x:Key="ColoreRosso">#FF8E1B1B</Color>
+    <Color x:Key="ColorePergamena">#FFF1E3C3</Color>
+    <Color x:Key="ColorePergamenaScura">#FFE2CC9A</Color>
+    <Color x:Key="ColoreInchiostro">#FF2B1D12</Color>
+    <Color x:Key="ColoreTestoChiaro">#FFEADBB8</Color>
+
+    <SolidColorBrush x:Key="Fondo" Color="{StaticResource ColoreFondo}" />
+    <SolidColorBrush x:Key="Pannello" Color="{StaticResource ColorePannello}" />
+    <SolidColorBrush x:Key="Oro" Color="{StaticResource ColoreOro}" />
+    <SolidColorBrush x:Key="Rosso" Color="{StaticResource ColoreRosso}" />
+    <SolidColorBrush x:Key="Pergamena" Color="{StaticResource ColorePergamena}" />
+    <SolidColorBrush x:Key="PergamenaScura" Color="{StaticResource ColorePergamenaScura}" />
+    <SolidColorBrush x:Key="Inchiostro" Color="{StaticResource ColoreInchiostro}" />
+    <SolidColorBrush x:Key="TestoChiaro" Color="{StaticResource ColoreTestoChiaro}" />
+
+    <FontFamily x:Key="FontTitoli">Georgia</FontFamily>
+    <FontFamily x:Key="FontTesto">Palatino Linotype, Book Antiqua, Georgia</FontFamily>
+    <FontFamily x:Key="FontCodice">Cascadia Mono, Consolas</FontFamily>
+
+    <!-- Intestazione dei pannelli (come le schede di Visual Studio) -->
+    <Style x:Key="IntestazionePannello" TargetType="Border">
+        <Setter Property="Background">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#FF5E1212" Offset="0" />
+                    <GradientStop Color="#FF3A0C0C" Offset="1" />
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="BorderBrush" Value="{StaticResource Oro}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Padding" Value="8,4" />
+    </Style>
+
+    <Style x:Key="TitoloPannello" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontTitoli}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{StaticResource Oro}" />
+    </Style>
+
+    <Style x:Key="CornicePannello" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{StaticResource Oro}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Background" Value="{StaticResource Pergamena}" />
+        <Setter Property="Margin" Value="2" />
+    </Style>
+
+    <!-- Pulsanti della barra degli strumenti -->
+    <Style x:Key="PulsanteBarra" TargetType="Button">
+        <Setter Property="Foreground" Value="{StaticResource Inchiostro}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontTesto}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Padding" Value="8,3" />
+        <Setter Property="Margin" Value="2,0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="b" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="3" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="b" Property="Background" Value="#40C9A24A" />
+                            <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Oro}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="b" Property="Background" Value="#80C9A24A" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Pulsante principale (Compila / Gioca) -->
+    <Style x:Key="PulsanteRosso" TargetType="Button" BasedOn="{StaticResource PulsanteBarra}">
+        <Setter Property="Foreground" Value="{StaticResource TestoChiaro}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="b" Background="{StaticResource Rosso}" BorderBrush="{StaticResource Oro}" BorderThickness="1" CornerRadius="3" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="b" Property="Background" Value="#FFB02525" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Voci della casella degli strumenti (trascinabili sulla mappa) -->
+    <Style x:Key="VoceStrumenti" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource PergamenaScura}" />
+        <Setter Property="BorderBrush" Value="#80705030" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="Padding" Value="6,3" />
+        <Setter Property="Margin" Value="4,2" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="BorderBrush" Value="{StaticResource Rosso}" />
+                <Setter Property="Background" Value="#FFF6EBD2" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="EtichettaCampo" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontTesto}" />
+        <Setter Property="Foreground" Value="#FF5A3E24" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Margin" Value="0,6,0,1" />
+    </Style>
+
+    <Style x:Key="SezioneProprieta" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontTitoli}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{StaticResource Rosso}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Margin" Value="0,12,0,2" />
+    </Style>
+
+    <Style TargetType="TextBox">
+        <Setter Property="FontFamily" Value="{StaticResource FontTesto}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Background" Value="#FFFFFBF0" />
+        <Setter Property="BorderBrush" Value="#FFB89A66" />
+        <Setter Property="Padding" Value="3,2" />
+    </Style>
+
+    <Style TargetType="ComboBox">
+        <Setter Property="FontFamily" Value="{StaticResource FontTesto}" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <Style TargetType="CheckBox">
+        <Setter Property="FontFamily" Value="{StaticResource FontTesto}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{StaticResource Inchiostro}" />
+        <Setter Property="Margin" Value="0,5,0,0" />
+    </Style>
+
+    <Style TargetType="Menu">
+        <Setter Property="Background" Value="{StaticResource PergamenaScura}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontTesto}" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <Style TargetType="GridSplitter">
+        <Setter Property="Background" Value="{StaticResource Fondo}" />
+    </Style>
+
+    <Style TargetType="TreeViewItem">
+        <Setter Property="FontFamily" Value="{StaticResource FontTesto}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="IsExpanded" Value="True" />
+    </Style>
+
+    <Style TargetType="TabItem">
+        <Setter Property="FontFamily" Value="{StaticResource FontTesto}" />
+    </Style>
+</ResourceDictionary>

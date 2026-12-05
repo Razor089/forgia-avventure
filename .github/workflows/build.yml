@@ -1,0 +1,76 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sorgenti di Inform 6.44
+        uses: actions/checkout@v4
+        with:
+          repository: DavidKinder/Inform6
+          ref: v6.44
+          path: inform6-src
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Compila il compilatore Inform 6 (MSVC)
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set VSDIR=%%i
+          call "%VSDIR%\VC\Auxiliary\Build\vcvars64.bat"
+          cd inform6-src
+          cl /nologo /O2 /Fe:inform6.exe *.c
+          if not exist inform6.exe exit /b 1
+          mkdir ..\strumenti
+          copy inform6.exe ..\strumenti\
+
+      - name: Compila la soluzione
+        run: dotnet build Forgia.sln -c Release
+
+      - name: Verifiche (genera e compila le avventure di prova)
+        shell: bash
+        run: dotnet run --project tests/Forgia.Verifiche -c Release --no-build -- strumenti/inform6.exe motore out
+
+      - name: Pubblica Forgia per Windows
+        run: dotnet publish src/Forgia.App/Forgia.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o pub/Forgia
+
+      - name: Prepara il pacchetto
+        shell: bash
+        run: |
+          mkdir -p pub/Forgia/strumenti
+          cp strumenti/inform6.exe pub/Forgia/strumenti/
+          cp inform6-src/*icen* pub/Forgia/strumenti/ 2>/dev/null || true
+          cp LEGGIMI.txt pub/Forgia/
+          test -f pub/Forgia/motore/dnd_motore.h
+          test -f pub/Forgia/esempi/cripta_del_bosco.forgia
+          cd pub && 7z a -tzip ../Forgia-windows.zip Forgia > /dev/null
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Forgia-windows
+          path: Forgia-windows.zip
+
+      - name: Allega alla release
+        if: github.event_name == 'release'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSIONE="${{ github.event.release.tag_name }}"
+          cp Forgia-windows.zip "Forgia-${VERSIONE}-windows.zip"
+          gh release upload "$VERSIONE" "Forgia-${VERSIONE}-windows.zip" --clobber

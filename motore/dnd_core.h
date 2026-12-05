@@ -1,0 +1,432 @@
+! ==========================================================================
+!  dnd_core.h  -  Nucleo regole D&D 5.5 (2024): dadi, caratteristiche,
+!                 abilità, prove, tiri salvezza, stato del personaggio
+! ==========================================================================
+
+Attribute sicuro;      ! stanza dove si può fare un riposo lungo
+Attribute dormiente;   ! mostro immobile finché non viene provocato
+Attribute pacifico;    ! creatura non ostile con cui si può parlare
+
+Default LONG_RESTS_MAX 1;
+
+! Proprietà opzionali che le stanze e gli oggetti dei giochi possono definire
+Property arrival;     ! routine chiamata quando il PG entra nella stanza
+Property room_turn;   ! routine chiamata a ogni turno nella stanza
+Property cleared;     ! routine chiamata quando un combattimento nella stanza finisce
+Property on_wake;     ! routine chiamata quando i mostri dormienti si animano
+Property magehand;    ! effetto dell'incantesimo Mano magica nella stanza
+Property usa;         ! effetto del comando USA su un oggetto
+Property spezza;      ! effetto del comando SPEZZA su un oggetto
+Property lancio_speciale; ! effetto quando l'oggetto viene lanciato contro un mostro
+
+Class Chiave;
+
+! --- Caratteristiche ------------------------------------------------------
+Constant FOR = 0; Constant DES = 1; Constant COS = 2;
+Constant INT = 3; Constant SAG = 4; Constant CAR = 5;
+
+! --- Abilità (indice -> caratteristica in sk_abil) -----------------------
+Constant SK_ACROBAZIA = 0;   Constant SK_ADDESTRARE = 1; Constant SK_ARCANO = 2;
+Constant SK_ATLETICA = 3;    Constant SK_FURTIVITA = 4;  Constant SK_INDAGARE = 5;
+Constant SK_INGANNO = 6;     Constant SK_INTIMIDIRE = 7; Constant SK_INTRATTENERE = 8;
+Constant SK_INTUIZIONE = 9;  Constant SK_MEDICINA = 10;  Constant SK_NATURA = 11;
+Constant SK_PERCEZIONE = 12; Constant SK_PERSUASIONE = 13; Constant SK_RAPIDITA = 14;
+Constant SK_RELIGIONE = 15;  Constant SK_SOPRAVVIVENZA = 16; Constant SK_STORIA = 17;
+Constant NUM_SKILLS = 18;
+
+Array sk_abil --> DES SAG INT FOR DES INT CAR CAR CAR SAG SAG INT SAG CAR DES INT SAG INT;
+
+! --- Classi, specie, background ------------------------------------------
+Constant CL_BARBARO = 1; Constant CL_CHIERICO = 2; Constant CL_GUERRIERO = 3;
+Constant CL_LADRO = 4;   Constant CL_MAGO = 5;     Constant CL_PALADINO = 6;
+Constant CL_ARTEFICE = 7;
+
+Constant SP_UMANO = 1; Constant SP_ELFO = 2; Constant SP_NANO = 3;
+Constant SP_HALFLING = 4; Constant SP_DRAGONIDE = 5; Constant SP_ORCO = 6;
+
+Constant BG_ACCOLITO = 1; Constant BG_CONTADINO = 2; Constant BG_CRIMINALE = 3;
+Constant BG_SAGGIO = 4; Constant BG_SOLDATO = 5;
+
+Constant FT_NESSUNO = 0; Constant FT_AGGRESSORE = 1; Constant FT_ALLERTA = 2;
+Constant FT_ROBUSTO = 3; Constant FT_INIZ_CHIERICO = 4; Constant FT_INIZ_MAGO = 5;
+
+Constant ST_NESSUNO = 0; Constant ST_DIFESA = 1; Constant ST_DUELLARE = 2;
+Constant ST_TIRO = 3; Constant ST_ARMIGRANDI = 4;
+
+! --- Tipi di danno --------------------------------------------------------
+Constant DT_TAGLIENTE = 1; Constant DT_PERFORANTE = 2; Constant DT_CONTUNDENTE = 3;
+Constant DT_FUOCO = 4; Constant DT_FREDDO = 5; Constant DT_RADIANTE = 6;
+Constant DT_NECROTICO = 7; Constant DT_FORZA = 8; Constant DT_VELENO = 9;
+Constant DT_TUONO = 10; Constant DT_ACIDO = 11; Constant DT_FULMINE = 12;
+
+! --- Condizioni / stati del personaggio (bit in p_cond) ------------------
+Constant PC_PRONO = 1;        Constant PC_AVVELENATO = 2;  Constant PC_PRIVOSENSI = 4;
+Constant PC_SCHIVATA = 8;     Constant PC_IRA = 16;        Constant PC_IRRUENTO = 32;
+Constant PC_NASCOSTO = 64;    Constant PC_DISIMPEGNO = 128; Constant PC_SCUDO = 256;
+Constant PC_SCUDOFEDE = 512;  Constant PC_BENEDETTO = 1024; Constant PC_ARMAGICA = 2048;
+Constant PC_FAVORE = 4096;    Constant PC_PROTMALE = 8192; Constant PC_ARMASACRA = 16384;
+Constant PC_MIRA = 32768;     Constant PC_STABILE = 65536; Constant PC_PARALIZZATO = 131072;
+
+! --- Personaggio ----------------------------------------------------------
+Array pc_name -> 32;           ! nome del PG (byte 0 = lunghezza)
+Array abil --> 6;              ! punteggi di caratteristica
+Array sprof --> 6;             ! competenza nei tiri salvezza (0/1)
+Array skprof --> NUM_SKILLS;   ! 0 = nessuna, 1 = competenza, 2 = maestria
+Array slot_max --> 3;          ! slot incantesimo massimi per livello (1..2)
+Array slot_cur --> 3;          ! slot incantesimo rimasti
+
+Global p_class = 0;    Global p_species = 0;  Global p_bg = 0;
+Global p_feat = 0;     Global p_feat2 = 0;    Global p_style = 0;
+Global p_level = 1;    Global p_hp = 1;       Global p_maxhp = 1;
+Global p_temphp = 0;   Global p_hd = 1;       Global p_cond = 0;
+Global p_order = 0;    ! chierico: 1 = Protettore, 2 = Taumaturgo
+Global p_dragon = DT_FUOCO;
+Global p_inspiration = 0;
+Global p_trionfi = 0;
+Global p_gold = 15;
+
+! Risorse dei privilegi
+Global rage_left = 0;    Global sw_left = 0;      Global surge_left = 0;
+Global cd_left = 0;      Global loh_pool = 0;     Global smite_free = 0;
+Global arcrec_used = 0;  Global breath_left = 0;  Global adren_left = 0;
+Global relentless_used = 0; Global feat_free_spell = 0; Global cannon_free = 0;
+Global short_rests = 0;  Global long_rest_done = 0; Global guida_bonus = 0;
+Global aid_bonus = 0;    Global infuse_choice = 0; Global cannon_type = 0;
+Global cannon_hp = 0;    Global light_spell = 0; Global sneaking = 0;
+Global ds_succ = 0;      Global ds_fail = 0;      Global conc_spell = 0;
+Global favore_dmg = 0;
+! Stato del combattimento
+Global in_combat = 0;   Global combat_round = 0; Global cur_turn = 0; Global init_count = 0;
+Global t_action = 0;    Global t_bonus = 0;      Global t_reaction = 0; Global t_move = 0;
+Global t_attacked = 0;  Global t_sneak = 0;      Global t_savage = 0;   Global t_cleave = 0;
+Global t_frenzy = 0;    Global rage_ext = 0;     Global t_cannon = 0;   Global spirit_weapon = 0;
+Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_in_room = 0;   Global upcast_next = 0;  Global mastery_swap = 0;
+
+! --- Riconoscimento dei nomi composti -----------------------------------
+! Permette "martello da guerra", "fiala di acqua santa", "statua del santo
+! con la lanterna": le parole di collegamento contano solo se seguite da
+! un'altra parola del nome dell'oggetto.
+[ ParseNoun obj  w n f start;
+    if (obj.#name == 0) return -1;
+    start = wn;
+    for (::) {
+        w = NextWord();
+        if (w ~= 0 && WordInProperty(w, obj, name)) { n = n + f + 1; f = 0; continue; }
+        if (n > 0 && w == 'di' or 'da' or 'dello' or 'della' or 'dei' or 'degli' or 'con' or 'col'
+            or 'il' or 'lo' or 'la' or 'l^' or 'le' or 'gli' or 'sulle' or 'd^') { f++; continue; }
+        break;
+    }
+    if (n < 2) { wn = start; return -1; }
+    wn = start + n;
+    return n;
+];
+
+! --- Utilità per il testo ---------------------------------------------
+[ PrintAbilName a;
+    switch (a) {
+      FOR: print "Forza";        DES: print "Destrezza";  COS: print "Costituzione";
+      INT: print "Intelligenza"; SAG: print "Saggezza";   CAR: print "Carisma";
+    }
+];
+
+[ PrintAbilShort a;
+    switch (a) {
+      FOR: print "FOR"; DES: print "DES"; COS: print "COS";
+      INT: print "INT"; SAG: print "SAG"; CAR: print "CAR";
+    }
+];
+
+[ PrintSkillName s;
+    switch (s) {
+      SK_ACROBAZIA: print "Acrobazia";       SK_ADDESTRARE: print "Addestrare Animali";
+      SK_ARCANO: print "Arcano";             SK_ATLETICA: print "Atletica";
+      SK_FURTIVITA: print "Furtività";       SK_INDAGARE: print "Indagare";
+      SK_INGANNO: print "Inganno";           SK_INTIMIDIRE: print "Intimidire";
+      SK_INTRATTENERE: print "Intrattenere"; SK_INTUIZIONE: print "Intuizione";
+      SK_MEDICINA: print "Medicina";         SK_NATURA: print "Natura";
+      SK_PERCEZIONE: print "Percezione";     SK_PERSUASIONE: print "Persuasione";
+      SK_RAPIDITA: print "Rapidità di Mano"; SK_RELIGIONE: print "Religione";
+      SK_SOPRAVVIVENZA: print "Sopravvivenza"; SK_STORIA: print "Storia";
+    }
+];
+
+[ PrintClassName c;
+    switch (c) {
+      CL_BARBARO: print "Barbaro";    CL_CHIERICO: print "Chierico";
+      CL_GUERRIERO: print "Guerriero"; CL_LADRO: print "Ladro";
+      CL_MAGO: print "Mago";          CL_PALADINO: print "Paladino";
+      CL_ARTEFICE: print "Artefice";
+    }
+];
+
+[ PrintSubclassName;
+    switch (p_class) {
+      CL_BARBARO: print "Cammino del Berserker";
+      CL_CHIERICO: print "Dominio della Vita";
+      CL_GUERRIERO: print "Campione";
+      CL_LADRO: print "Furfante";
+      CL_MAGO: print "Evocatore";
+      CL_PALADINO: print "Giuramento di Devozione";
+      CL_ARTEFICE: print "Artigliere";
+    }
+];
+
+[ PrintSpeciesName s;
+    switch (s) {
+      SP_UMANO: print "Umano"; SP_ELFO: print "Elfo"; SP_NANO: print "Nano";
+      SP_HALFLING: print "Halfling"; SP_DRAGONIDE: print "Dragonide"; SP_ORCO: print "Orco";
+    }
+];
+
+[ PrintBgName b;
+    switch (b) {
+      BG_ACCOLITO: print "Accolito"; BG_CONTADINO: print "Contadino";
+      BG_CRIMINALE: print "Criminale"; BG_SAGGIO: print "Saggio"; BG_SOLDATO: print "Soldato";
+    }
+];
+
+[ PrintFeatName f;
+    switch (f) {
+      FT_AGGRESSORE: print "Aggressore Selvaggio"; FT_ALLERTA: print "Allerta";
+      FT_ROBUSTO: print "Robusto"; FT_INIZ_CHIERICO: print "Iniziato alla Magia (chierico)";
+      FT_INIZ_MAGO: print "Iniziato alla Magia (mago)";
+      default: print "nessuno";
+    }
+];
+
+[ PrintStyleName s;
+    switch (s) {
+      ST_DIFESA: print "Difesa"; ST_DUELLARE: print "Duellare";
+      ST_TIRO: print "Tiro"; ST_ARMIGRANDI: print "Combattere con Armi Grandi";
+      default: print "nessuno";
+    }
+];
+
+[ PrintDmgType t;
+    switch (t) {
+      DT_TAGLIENTE: print "taglienti"; DT_PERFORANTE: print "perforanti";
+      DT_CONTUNDENTE: print "contundenti"; DT_FUOCO: print "da fuoco";
+      DT_FREDDO: print "da freddo"; DT_RADIANTE: print "radianti";
+      DT_NECROTICO: print "necrotici"; DT_FORZA: print "da forza";
+      DT_VELENO: print "da veleno"; DT_TUONO: print "da tuono";
+      DT_ACIDO: print "da acido"; DT_FULMINE: print "da fulmine";
+    }
+];
+
+[ PrintSigned n; if (n >= 0) print "+"; print n; ];
+
+[ PrintPCName i;
+    for (i = 1 : i <= pc_name->0 : i++) print (char) pc_name->i;
+];
+
+! --- Dadi ---------------------------------------------------------------
+[ Roll n d  i t;
+    for (i = 0 : i < n : i++) t = t + random(d);
+    return t;
+];
+
+! Come Roll, ma con Combattere con Armi Grandi (1 e 2 contano come 3)
+[ RollGWF n d  i t r;
+    for (i = 0 : i < n : i++) { r = random(d); if (r < 3) r = 3; t = t + r; }
+    return t;
+];
+
+! Ritira gli 1 con la Fortuna halfling
+[ D20Player  r;
+    r = random(20);
+    if (r == 1 && p_species == SP_HALFLING) {
+        print "(Fortuna halfling: ritiri l'1) ";
+        r = random(20);
+    }
+    return r;
+];
+
+! adv > 0 vantaggio, < 0 svantaggio, 0 normale. Stampa i dadi.
+[ D20PlayerAdv adv  a b;
+    a = D20Player();
+    if (adv == 0) { print "d20 (", a, ")"; return a; }
+    b = D20Player();
+    if (adv > 0) { print "d20 con vantaggio (", a, ", ", b, ")"; if (b > a) return b; return a; }
+    print "d20 con svantaggio (", a, ", ", b, ")"; if (b < a) return b; return a;
+];
+
+[ D20Mon adv  a b;
+    a = random(20);
+    if (adv == 0) return a;
+    b = random(20);
+    if (adv > 0) { if (b > a) return b; return a; }
+    if (b < a) return b; return a;
+];
+
+! --- Valori derivati ------------------------------------------------------
+[ AbilMod a  s;
+    s = abil-->a;
+    if (s >= 10) return (s - 10) / 2;
+    return -((11 - s) / 2);
+];
+
+[ ProfBonus; return 2; ];   ! livelli 1-4
+
+[ SkillBonus s  b;
+    b = AbilMod(sk_abil-->s);
+    if (skprof-->s == 1) b = b + ProfBonus();
+    if (skprof-->s == 2) b = b + 2*ProfBonus();
+    ! Taumaturgo: bonus pari al mod. Saggezza a Arcano e Religione (min +1)
+    if (p_order == 2 && (s == SK_ARCANO || s == SK_RELIGIONE)) {
+        if (AbilMod(SAG) > 1) b = b + AbilMod(SAG); else b = b + 1;
+    }
+    return b;
+];
+
+[ SaveBonus a  b;
+    b = AbilMod(a);
+    if (sprof-->a) b = b + ProfBonus();
+    return b;
+];
+
+[ PassivePerception; return 10 + SkillBonus(SK_PERCEZIONE); ];
+
+[ HitDie;
+    switch (p_class) {
+      CL_BARBARO: return 12;
+      CL_GUERRIERO, CL_PALADINO: return 10;
+      CL_MAGO: return 6;
+      default: return 8;
+    }
+];
+
+[ SpellAbility;
+    switch (p_class) {
+      CL_CHIERICO: return SAG;
+      CL_MAGO, CL_ARTEFICE: return INT;
+      CL_PALADINO: return CAR;
+    }
+    ! Iniziato alla magia: usa la migliore tra INT, SAG, CAR
+    if (AbilMod(INT) >= AbilMod(SAG) && AbilMod(INT) >= AbilMod(CAR)) return INT;
+    if (AbilMod(SAG) >= AbilMod(CAR)) return SAG;
+    return CAR;
+];
+
+[ SpellDC; return 8 + ProfBonus() + AbilMod(SpellAbility()); ];
+[ SpellAttackBonus; return ProfBonus() + AbilMod(SpellAbility()); ];
+
+[ IsCaster;
+    if (p_class == CL_CHIERICO or CL_MAGO or CL_PALADINO or CL_ARTEFICE) rtrue;
+    rfalse;
+];
+
+! --- Ispirazione eroica e Mente tattica -------------------------------
+[ OfferReroll  ;
+    if (p_inspiration == 0) rfalse;
+    print "^[Hai l'Ispirazione eroica. Vuoi ritirare il dado? (sì/no)] ";
+    if (YesOrNo()) { p_inspiration = 0; rtrue; }
+    rfalse;
+];
+
+! --- Prova di abilità del PG ---------------------------------------------
+! Ritorna il totale ottenuto; stampa tutto. adv: vantaggio/svantaggio.
+[ CheckRoll s adv  r tot b;
+    b = SkillBonus(s);
+    if (p_cond & PC_AVVELENATO) adv--;
+    if ((p_cond & PC_IRA) && sk_abil-->s == FOR) adv++;
+    if (s == SK_ATLETICA && p_class == CL_GUERRIERO && p_level >= 3) adv++;
+    if (adv > 1) adv = 1; if (adv < -1) adv = -1;
+    print "[Prova di ", (PrintSkillName) s, ": ";
+    r = D20PlayerAdv(adv);
+    tot = r + b;
+    print " ", (PrintSigned) b;
+    if (guida_bonus) { guida_bonus = random(4); print " +", guida_bonus, " (Guida)"; tot = tot + guida_bonus; guida_bonus = 0; }
+    print " = ", tot, "]";
+    return tot;
+];
+
+[ SkillCheck s dc adv lore  tot extra;
+    tot = CheckRoll(s, adv);
+    if (tot >= dc) { print " Successo!^"; rtrue; }
+    print " Fallimento.";
+    if (lore) { new_line; rfalse; }
+    if (OfferReroll()) { new_line; tot = CheckRoll(s, adv); if (tot >= dc) { print " Successo!^"; rtrue; } print " Fallimento."; }
+    if (p_class == CL_GUERRIERO && p_level >= 2 && sw_left > 0) {
+        print "^[Mente tattica: spendere un uso di Recuperare energie per aggiungere 1d10? (sì/no)] ";
+        if (YesOrNo()) {
+            extra = random(10);
+            print "Aggiungi ", extra, ": totale ", tot + extra;
+            if (tot + extra >= dc) { sw_left--; print ". Successo!^"; rtrue; }
+            print ". Ancora un fallimento (l'uso non viene consumato).";
+        }
+    }
+    new_line; rfalse;
+];
+
+! --- Tiro salvezza del PG ---------------------------------------------
+! kind: 0 normale, DT_VELENO per effetti di veleno
+[ SaveRoll a adv kind  r b tot;
+    b = SaveBonus(a);
+    if ((p_cond & PC_IRA) && a == FOR) adv++;
+    if (a == DES && p_class == CL_BARBARO && p_level >= 2 && (p_cond & PC_PRIVOSENSI) == 0) adv++;
+    if (a == DES && (p_cond & PC_SCHIVATA)) adv++;
+    if (kind == DT_VELENO && p_species == SP_NANO) adv++;
+    if (adv > 1) adv = 1; if (adv < -1) adv = -1;
+    print "[Tiro salvezza su ", (PrintAbilName) a, ": ";
+    r = D20PlayerAdv(adv);
+    tot = r + b;
+    print " ", (PrintSigned) b;
+    if (p_cond & PC_BENEDETTO) { r = random(4); print " +", r, " (Benedizione)"; tot = tot + r; }
+    print " = ", tot, "]";
+    return tot;
+];
+
+[ PlayerSave a dc adv kind  tot;
+    if ((p_cond & PC_PRIVOSENSI) && (a == FOR || a == DES)) {
+        print "[Tiro salvezza su ", (PrintAbilName) a, ": fallito automaticamente perché sei privo di sensi]^";
+        rfalse;
+    }
+    tot = SaveRoll(a, adv, kind);
+    print " contro CD ", dc;
+    if (tot >= dc) { print ": riuscito!^"; rtrue; }
+    print ": fallito.";
+    if (OfferReroll()) { new_line; tot = SaveRoll(a, adv, kind); print " contro CD ", dc; if (tot >= dc) { print ": riuscito!^"; rtrue; } print ": fallito."; }
+    new_line; rfalse;
+];
+
+! --- Classe Armatura -----------------------------------------------------
+[ PlayerAC  ac dx arm o;
+    dx = AbilMod(DES);
+    arm = 0;
+    objectloop (o in player) if (o ofclass Armatura && o has worn) arm = o;
+    if (arm) {
+        ac = arm.ca_base;
+        if (arm.ca_dexmax == 0) dx = 0;
+        if (arm.ca_dexmax > 0 && dx > arm.ca_dexmax) dx = arm.ca_dexmax;
+        ac = ac + dx;
+        if (p_style == ST_DIFESA) ac++;
+        if (infuse_choice == 2) ac++;
+    } else {
+        ac = 10 + dx;
+        if (p_class == CL_BARBARO) ac = 10 + dx + AbilMod(COS);
+        if ((p_cond & PC_ARMAGICA) && 13 + dx > ac) ac = 13 + dx;
+    }
+    if (scudo_obj in player && scudo_obj has worn) {
+        ac = ac + 2;
+        if (infuse_choice == 2 && arm == 0) ac++;
+    }
+    if (p_cond & PC_SCUDO) ac = ac + 5;
+    if (p_cond & PC_SCUDOFEDE) ac = ac + 2;
+    return ac;
+];
+
+! --- Punti ferita --------------------------------------------------------
+[ HealPlayer n;
+    if (p_hp == 0 && n > 0) {
+        p_cond = p_cond & (~PC_PRIVOSENSI) & (~PC_STABILE);
+        ds_succ = 0; ds_fail = 0;
+        print "Riprendi conoscenza! ";
+    }
+    p_hp = p_hp + n;
+    if (p_hp > p_maxhp) p_hp = p_maxhp;
+];
+
+[ PrintHP;
+    print "PF ", p_hp, "/", p_maxhp;
+    if (p_temphp) print " (+", p_temphp, " temporanei)";
+];

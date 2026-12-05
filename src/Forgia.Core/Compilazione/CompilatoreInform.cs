@@ -1,0 +1,116 @@
+using System.Diagnostics;
+using System.Text;
+using System.Text.RegularExpressions;
+using Forgia.Core.Generazione;
+using Forgia.Core.Modello;
+using Forgia.Core.Validazione;
+
+namespace Forgia.Core.Compilazione;
+
+public sealed record MessaggioCompilatore(Gravita Gravita, string File, int Riga, string Testo, string? ElementoId, string? ElementoNome);
+
+public sealed class RisultatoCompilazione
+{
+    public bool Riuscita { get; init; }
+    public string? PercorsoGioco { get; init; }
+    public string? PercorsoSorgente { get; init; }
+    public CodiceGenerato? Codice { get; init; }
+    public List<Problema> Problemi { get; init; } = new();
+    public List<MessaggioCompilatore> Messaggi { get; init; } = new();
+    public string Output { get; init; } = "";
+}
+
+/// <summary>Genera il sorgente .inf e lo compila in un gioco Glulx (.ulx) con il compilatore Inform 6.</summary>
+public sealed partial class CompilatoreInform
+{
+    public string PercorsoInform6 { get; }
+    /// <summary>Cartella con dnd_motore.h e le sottocartelle inform611 e infit25.</summary>
+    public string CartellaMotore { get; }
+
+    public CompilatoreInform(string percorsoInform6, string cartellaMotore)
+    {
+        PercorsoInform6 = percorsoInform6;
+        CartellaMotore = cartellaMotore;
+    }
+
+    [GeneratedRegex("^\"(?<file>[^\"]+)\", line (?<riga>\\d+): (?<tipo>Fatal error|Error|Warning):\\s*(?<testo>.*)$")]
+    private static partial Regex RigaErrore();
+
+    public static string NomeFile(string titolo)
+    {
+        var sb = new StringBuilder();
+        foreach (var c in titolo.Normalize(NormalizationForm.FormD))
+            if (char.IsAsciiLetterOrDigit(c)) sb.Append(char.ToLowerInvariant(c));
+            else if (c == ' ' || c == '-' || c == '_') sb.Append('_');
+        var n = Regex.Replace(sb.ToString(), "_+", "_").Trim('_');
+        return n.Length == 0 ? "avventura" : n;
+    }
+
+    public async Task<RisultatoCompilazione> CompilaAsync(Avventura a, string cartellaUscita, CancellationToken ct = default)
+    {
+        var problemi = Validatore.Controlla(a);
+        if (problemi.Any(p => p.Gravita == Gravita.Errore))
+            return new RisultatoCompilazione { Riuscita = false, Problemi = problemi };
+
+        Directory.CreateDirectory(cartellaUscita);
+        var codice = GeneratoreInform.Genera(a);
+        var nome = NomeFile(a.Titolo);
+        var inf = Path.Combine(cartellaUscita, nome + ".inf");
+        var ulx = Path.Combine(cartellaUscita, nome + ".ulx");
+        await File.WriteAllTextAsync(inf, codice.Testo, new UTF8Encoding(false), ct);
+        if (File.Exists(ulx)) File.Delete(ulx);
+
+        string Dir(string d) => Path.GetFullPath(d).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        var psi = new ProcessStartInfo(PercorsoInform6)
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            WorkingDirectory = cartellaUscita,
+            StandardOutputEncoding = Encoding.UTF8,
+        };
+        foreach (var arg in new[]
+        {
+            "-G", "-Cu", "$DICT_WORD_SIZE=12", "+language_name=italian",
+            "+include_path=" + string.Join(',', Dir(cartellaUscita), Dir(CartellaMotore),
+                Dir(Path.Combine(CartellaMotore, "inform611")), Dir(Path.Combine(CartellaMotore, "infit25"))),
+            inf, ulx
+        }) psi.ArgumentList.Add(arg);
+
+        string output;
+        using (var proc = Process.Start(psi) ?? throw new InvalidOperationException("Impossibile avviare il compilatore Inform 6."))
+        {
+            var outTask = proc.StandardOutput.ReadToEndAsync(ct);
+            var errTask = proc.StandardError.ReadToEndAsync(ct);
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(TimeSpan.FromSeconds(120));
+            try { await proc.WaitForExitAsync(timeout.Token); }
+            catch (OperationCanceledException) { try { proc.Kill(true); } catch { } throw; }
+            output = await outTask + await errTask;
+        }
+
+        var messaggi = new List<MessaggioCompilatore>();
+        foreach (var riga in output.Split('\n'))
+        {
+            var m = RigaErrore().Match(riga.TrimEnd('\r'));
+            if (!m.Success) continue;
+            var file = m.Groups["file"].Value;
+            var gravita = m.Groups["tipo"].Value == "Warning" ? Gravita.Avviso : Gravita.Errore;
+            bool nostro = Path.GetFileName(file).Equals(Path.GetFileName(inf), StringComparison.OrdinalIgnoreCase);
+            if (gravita == Gravita.Avviso && !nostro) continue; // gli avvisi del motore non interessano l'autore
+            int n = int.Parse(m.Groups["riga"].Value);
+            var el = nostro ? codice.ElementoAllaRiga(n) : null;
+            messaggi.Add(new(gravita, Path.GetFileName(file), n, m.Groups["testo"].Value.Trim(), el?.Id, el?.Nome));
+        }
+        if (!output.Contains("line") && output.Contains("Fatal error", StringComparison.OrdinalIgnoreCase))
+            messaggi.Add(new(Gravita.Errore, "", 0, output.Trim(), null, null));
+
+        bool ok = File.Exists(ulx) && !messaggi.Any(x => x.Gravita == Gravita.Errore);
+        return new RisultatoCompilazione
+        {
+            Riuscita = ok, PercorsoGioco = ok ? ulx : null, PercorsoSorgente = inf, Codice = codice,
+            Problemi = problemi, Messaggi = messaggi, Output = output
+        };
+    }
+}

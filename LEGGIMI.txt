@@ -1,0 +1,38 @@
+FORGIA - Editor di avventure testuali con le regole di D&D 2024
+================================================================
+
+AVVIO
+  Scompatta la cartella dove vuoi e avvia Forgia.exe.
+  Non serve installare nient'altro per creare e compilare le avventure.
+
+PER GIOCARE LE AVVENTURE (tasto "Gioca" o F5)
+  Serve un interprete Glulx. Consigliato Gargoyle (gratuito):
+  https://github.com/garglk/garglk/releases
+  Forgia lo trova da solo se è installato nella posizione standard,
+  altrimenti te lo chiede la prima volta (Strumenti > Scegli l'interprete).
+
+PRIMI PASSI
+  1. File > Nuova dall'esempio: apre "La Cripta del Bosco", un'avventura completa.
+  2. Premi F5 per giocarla, poi guarda come è fatta.
+  3. Tasto destro sulla mappa o sulle stanze per aggiungere stanze, mostri,
+     oggetti e trappole; trascina gli elementi dalla Casella degli strumenti.
+  4. Clicca su un punto vuoto della mappa per impostare titolo, introduzione
+     e condizione di vittoria.
+  F1 apre la guida rapida.
+
+CONTENUTO DELLA CARTELLA
+  Forgia.exe       l'editor
+  motore\          il motore D&D in Inform 6 (con Inform Library 6/11 e INFIT 2.5)
+  strumenti\       il compilatore Inform 6.44 (licenza Artistic 2.0)
+  esempi\          avventure di esempio (.forgia)
+
+Le avventure si salvano in file .forgia (testo JSON). Il gioco compilato
+(.ulx) si può esportare da File > Esporta il gioco e condividere con chi ha
+un interprete Glulx.
+
+This work includes material from the System Reference Document 5.2.1
+("SRD 5.2.1") by Wizards of the Coast LLC, available at
+https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative
+Commons Attribution 4.0 International License, available at
+https://creativecommons.org/licenses/by/4.0/legalcode.
+Forgia non è affiliato a Wizards of the Coast.

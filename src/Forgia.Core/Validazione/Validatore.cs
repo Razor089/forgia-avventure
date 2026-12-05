@@ -1,0 +1,112 @@
+using Forgia.Core.Modello;
+
+namespace Forgia.Core.Validazione;
+
+public enum Gravita { Errore, Avviso }
+
+/// <summary>Un problema dell'avventura. ElementoId punta a stanza, collegamento o entità.</summary>
+public sealed record Problema(Gravita Gravita, string Messaggio, string? ElementoId = null)
+{
+    public string Icona => Gravita == Gravita.Errore ? "✖" : "⚠";
+}
+
+/// <summary>Controlla l'avventura prima di generare il codice: gli errori impediscono la compilazione.</summary>
+public static class Validatore
+{
+    public static List<Problema> Controlla(Avventura a)
+    {
+        var p = new List<Problema>();
+        void Err(string m, string? id = null) => p.Add(new(Gravita.Errore, m, id));
+        void Avv(string m, string? id = null) => p.Add(new(Gravita.Avviso, m, id));
+
+        if (string.IsNullOrWhiteSpace(a.Titolo)) Err("L'avventura non ha un titolo.");
+        if (a.Stanze.Count == 0) { Err("L'avventura non ha nessuna stanza."); return p; }
+        var inizio = a.TrovaStanza(a.StanzaInizialeId);
+        if (inizio == null) Err("Scegli la stanza da cui parte l'avventura (tasto destro su una stanza → Stanza iniziale).");
+
+        foreach (var s in a.Stanze)
+        {
+            if (string.IsNullOrWhiteSpace(s.Nome)) Err("Una stanza non ha nome.", s.Id);
+            if (string.IsNullOrWhiteSpace(s.Descrizione)) Avv($"La stanza «{s.Nome}» non ha una descrizione.", s.Id);
+
+            foreach (var g in a.UsciteDi(s).GroupBy(c => Avventura.DirezioneDa(c, s)).Where(g => g.Count() > 1))
+                Err($"La stanza «{s.Nome}» ha più uscite verso {g.Key.Nome()}.", s.Id);
+
+            foreach (var t in s.Contenuto.OfType<Trappola>())
+                if (!a.UsciteDi(s).Any(c => Avventura.DirezioneDa(c, s) == t.Direzione))
+                    Err($"La trappola «{t.Nome}» protegge l'uscita {t.Direzione.Nome()}, ma «{s.Nome}» non ha un'uscita in quella direzione.", t.Id);
+
+            if (s.Contenuto.OfType<Trappola>().GroupBy(t => t.Direzione).Any(g => g.Count() > 1))
+                Err($"La stanza «{s.Nome}» ha due trappole sulla stessa uscita.", s.Id);
+        }
+
+        foreach (var c in a.Collegamenti)
+        {
+            if (a.TrovaStanza(c.DaStanzaId) == null || a.TrovaStanza(c.AStanzaId) == null) { Err("Un collegamento punta a una stanza che non esiste più.", c.Id); continue; }
+            if (c.DaStanzaId == c.AStanzaId) Err("Un collegamento porta dalla stanza a se stessa.", c.Id);
+            if (c.Porta is { } porta)
+            {
+                if (string.IsNullOrWhiteSpace(porta.Nome)) Err("Una porta non ha nome.", c.Id);
+                if (porta.ChiaveId != null && a.TrovaEntita(porta.ChiaveId) is not Oggetto { Tipo: TipoOggetto.Chiave })
+                    Err($"La chiave della porta «{porta.Nome}» non esiste più.", c.Id);
+                if (porta.ChiusaAChiave && porta.ChiaveId == null)
+                    Avv($"La porta «{porta.Nome}» è chiusa a chiave ma non ha una chiave: si potrà solo scassinare o sfondare.", c.Id);
+            }
+        }
+
+        foreach (var e in a.TutteLeEntita())
+        {
+            if (string.IsNullOrWhiteSpace(e.Nome)) Err($"C'è un elemento ({e.Categoria}) senza nome.", e.Id);
+            else if (Generazione.TestoInform.ParoleDizionario(e.Nome, e.Sinonimi).Count == 0)
+                Err($"«{e.Nome}»: il giocatore non avrebbe parole per indicarlo. Aggiungi un sinonimo.", e.Id);
+
+            if (e is Oggetto { Tipo: TipoOggetto.Forziere } f && f.ChiaveId != null && a.TrovaEntita(f.ChiaveId) == null)
+                Err($"La chiave del forziere «{f.Nome}» non esiste più.", f.Id);
+            if (e is Mostro m)
+            {
+                if (m.PuntiFerita <= 0) Err($"«{m.Nome}» deve avere almeno 1 punto ferita.", m.Id);
+                if (m.Comportamento == Comportamento.Guardingo && string.IsNullOrWhiteSpace(m.Saluto))
+                    Avv($"«{m.Nome}» è guardingo: scrivi cosa dice quando ti vede (Saluto).", m.Id);
+            }
+        }
+
+        // Vittoria
+        var v = a.Vittoria;
+        switch (v.Tipo)
+        {
+            case TipoVittoria.RaggiungereStanza:
+                if (a.TrovaStanza(v.BersaglioId) is not { } sv) Err("Scegli la stanza da raggiungere per vincere (Avventura → Vittoria).");
+                else if (sv.Id == a.StanzaInizialeId) Err("La stanza della vittoria non può essere quella di partenza.");
+                break;
+            case TipoVittoria.PrendereOggetto:
+                if (a.TrovaEntita(v.BersaglioId) is not Oggetto ov) Err("Scegli l'oggetto da prendere per vincere (Avventura → Vittoria).");
+                else if (ov.Tipo is TipoOggetto.Monete or TipoOggetto.Scenario or TipoOggetto.Forziere)
+                    Err($"«{ov.Nome}» non si può prendere: scegli un altro oggetto per la vittoria.", ov.Id);
+                break;
+            case TipoVittoria.SconfiggereMostro:
+                if (a.TrovaEntita(v.BersaglioId) is not Mostro mv) Err("Scegli il mostro da sconfiggere per vincere (Avventura → Vittoria).");
+                else if (mv.Comportamento == Comportamento.Pacifico)
+                    Avv($"«{mv.Nome}» è pacifico: il giocatore dovrà provocarlo per poterlo sconfiggere.", mv.Id);
+                break;
+        }
+
+        // Raggiungibilità
+        if (inizio != null)
+        {
+            var visti = new HashSet<string> { inizio.Id };
+            var coda = new Queue<Stanza>(new[] { inizio });
+            while (coda.Count > 0)
+            {
+                var s = coda.Dequeue();
+                foreach (var c in a.Collegamenti.Where(c => c.DaStanzaId == s.Id || (!c.SoloAndata && c.AStanzaId == s.Id)))
+                {
+                    var altro = Avventura.AltroCapo(c, s);
+                    if (visti.Add(altro) && a.TrovaStanza(altro) is { } st) coda.Enqueue(st);
+                }
+            }
+            foreach (var s in a.Stanze.Where(s => !visti.Contains(s.Id)))
+                Avv($"La stanza «{s.Nome}» non è raggiungibile da quella iniziale.", s.Id);
+        }
+        return p;
+    }
+}

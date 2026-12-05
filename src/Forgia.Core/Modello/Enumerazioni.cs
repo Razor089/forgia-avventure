@@ -1,0 +1,73 @@
+namespace Forgia.Core.Modello;
+
+public enum Direzione { Nord, Sud, Est, Ovest, NordEst, NordOvest, SudEst, SudOvest, Su, Giu }
+
+public enum Genere { Maschile, Femminile }
+
+/// <summary>Tipi di danno nell'ordine delle costanti DT_* del motore (DT_TAGLIENTE = 1).</summary>
+public enum TipoDanno { Tagliente = 1, Perforante, Contundente, Fuoco, Freddo, Radiante, Necrotico, Forza, Veleno, Tuono, Acido, Fulmine }
+
+/// <summary>Caratteristiche nell'ordine delle costanti del motore (FOR = 0).</summary>
+public enum Caratteristica { Forza, Destrezza, Costituzione, Intelligenza, Saggezza, Carisma }
+
+public enum Comportamento
+{
+    /// <summary>Attacca appena vede il personaggio.</summary>
+    Ostile,
+    /// <summary>Non attacca subito: si può parlare, intimidire, persuadere, ingannare o pagare.</summary>
+    Guardingo,
+    /// <summary>Immobile finché il personaggio non si trattiene troppo o lo provoca (scheletri nelle nicchie...).</summary>
+    Dormiente,
+    /// <summary>Creatura amichevole con cui si può parlare.</summary>
+    Pacifico
+}
+
+public enum TipoOggetto
+{
+    Generico, Scenario, Arma, Armatura, Pozione, Chiave, Monete, AcquaSanta, FuocoAlchimista, Forziere
+}
+
+public enum TipoVittoria { PrendereOggetto, SconfiggereMostro, RaggiungereStanza }
+
+public static class DirezioniUtil
+{
+    public static readonly Direzione[] Tutte = Enum.GetValues<Direzione>();
+
+    public static Direzione Opposta(this Direzione d) => d switch
+    {
+        Direzione.Nord => Direzione.Sud, Direzione.Sud => Direzione.Nord,
+        Direzione.Est => Direzione.Ovest, Direzione.Ovest => Direzione.Est,
+        Direzione.NordEst => Direzione.SudOvest, Direzione.SudOvest => Direzione.NordEst,
+        Direzione.NordOvest => Direzione.SudEst, Direzione.SudEst => Direzione.NordOvest,
+        Direzione.Su => Direzione.Giu, _ => Direzione.Su
+    };
+
+    /// <summary>Nome italiano minuscolo ("nord", "su", "giù").</summary>
+    public static string Nome(this Direzione d) => d switch
+    {
+        Direzione.NordEst => "nord-est", Direzione.NordOvest => "nord-ovest",
+        Direzione.SudEst => "sud-est", Direzione.SudOvest => "sud-ovest",
+        Direzione.Giu => "giù", _ => d.ToString().ToLowerInvariant()
+    };
+
+    /// <summary>Proprietà Inform della direzione (n_to, ne_to, u_to...).</summary>
+    public static string ProprietaInform(this Direzione d) => d switch
+    {
+        Direzione.Nord => "n_to", Direzione.Sud => "s_to", Direzione.Est => "e_to", Direzione.Ovest => "w_to",
+        Direzione.NordEst => "ne_to", Direzione.NordOvest => "nw_to", Direzione.SudEst => "se_to",
+        Direzione.SudOvest => "sw_to", Direzione.Su => "u_to", _ => "d_to"
+    };
+
+    /// <summary>Direzione suggerita dalla posizione relativa di due blocchi sulla mappa (y verso il basso).</summary>
+    public static Direzione DaVettore(double dx, double dy)
+    {
+        var angolo = Math.Atan2(-dy, dx) * 180 / Math.PI; // 0 = est, 90 = nord
+        if (angolo < 0) angolo += 360;
+        int settore = (int)Math.Round(angolo / 45) % 8;
+        return settore switch
+        {
+            0 => Direzione.Est, 1 => Direzione.NordEst, 2 => Direzione.Nord, 3 => Direzione.NordOvest,
+            4 => Direzione.Ovest, 5 => Direzione.SudOvest, 6 => Direzione.Sud, _ => Direzione.SudEst
+        };
+    }
+}
