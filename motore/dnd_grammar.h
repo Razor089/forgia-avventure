@@ -139,3 +139,15 @@ Verb 'spezza' 'distruggi' 'frantuma'    * noun -> BreakObj;
 
 ! Routine che il gioco può definire
 Stub Epilogo 0;
+
+! --- Sottoclassi -------------------------------------------------------
+Verb 'voto' 'giura'                     * -> Voto * 'contro' noun -> Voto * noun -> Voto;
+Verb 'collera'                          * -> Collera * 'della' 'natura' -> Collera;
+Verb 'splendore'                        * -> Splendore * 'dell^' 'alba' -> Splendore;
+Verb 'duplicita' 'duplicità' 'duplicato' * -> Duplicita;
+Verb 'assalto'                          * -> Assalto * noun -> Assalto;
+Verb 'presagio' 'presagi'               * -> Presagio * number -> Presagio;
+Verb 'illusione'                        * -> Illusione * noun -> Illusione;
+Verb 'campo'                            * -> Campo * 'difensivo' -> Campo;
+Extend 'prega' first                    * -> Prega;
+Verb 'rinfodera' 'disarmati'           * -> Sheathe * held -> Sheathe;

@@ -238,6 +238,7 @@ Class Mostro
 [ PlayerResists t;
     if ((p_cond & PC_IRA) && (t == DT_TAGLIENTE or DT_PERFORANTE or DT_CONTUNDENTE)) rtrue;
     if (p_species == SP_NANO && t == DT_VELENO) rtrue;
+    if (ResisteSottoclasse(t)) rtrue;
     if (p_species == SP_DRAGONIDE && t == p_dragon) rtrue;
     rfalse;
 ];
@@ -249,6 +250,8 @@ Class Mostro
         print "Subisci danni mentre sei a terra: un fallimento nei tiri contro la morte! ";
         ds_fail++; CheckDeathSaves(); return;
     }
+    n = RiduzioneDanniSub(n);
+    if (n <= 0) { print "Non subisci danni. "; return; }
     if (p_temphp) {
         if (p_temphp >= n) { p_temphp = p_temphp - n; print "I punti ferita temporanei assorbono il colpo. "; return; }
         n = n - p_temphp; p_temphp = 0;
@@ -358,7 +361,7 @@ Class Mostro
     in_combat = 1; combat_round = 1; init_count = 0;
     print "^=== COMBATTIMENTO! Tiro per l'iniziativa ===^";
     adv = 0;
-    if (p_class == CL_GUERRIERO && p_level >= 3) adv = 1;    ! Atleta notevole
+    if (VantaggioIniziativa()) adv = 1;    ! Atleta notevole, Assassino
     print "Tu: ";
     r = D20PlayerAdv(adv);
     t = r + InitBonus();
@@ -400,7 +403,7 @@ Class Mostro
     if (p_cond & PC_IRA) { p_cond = p_cond & (~PC_IRA); print "La tua ira si placa.^"; }
     if (conc_spell) { print "Lasci svanire ", (name) conc_spell, ".^"; EndConcentration(1); }
     p_cond = p_cond & (~PC_FAVORE) & (~PC_ARMASACRA);
-    spirit_weapon = 0; cannon_hp = 0;
+    spirit_weapon = 0; cannon_hp = 0; vow_tgt = 0; duplicity_t = 0;
     if (p_cond & PC_PRONO) p_cond = p_cond & (~PC_PRONO);
     objectloop (o ofclass Mostro) { o.mcond = 0; o.vex_t = 0; o.trac_t = 0; }
     objectloop (o ofclass Arma)
@@ -452,6 +455,8 @@ Class Mostro
         p_cond = p_cond & (~PC_PRONO); t_move = 15;
         print "^(Ti rialzi da terra, spendendo metà del movimento.)";
     }
+    InizioTurnoSub();
+    if (ActiveHostilesHere() == 0) { EndCombat(); rfalse; }
     print "^^--- Round ", combat_round, ": è il tuo turno. ", (PrintHP) 0, ", CA ", PlayerAC();
     if (p_cond & PC_IRA) print ", in IRA";
     if (p_cond & PC_AVVELENATO) print ", AVVELENATO";
@@ -504,6 +509,7 @@ Class Mostro
         o = FirstHostile();
         if (o) { t_bonus = 0; SpiritWeaponAttack(o); }
     }
+    FineTurnoSub();
     ! Ira: termina se non è stata prolungata
     if (p_cond & PC_IRA) {
         if (rage_ext == 0) { p_cond = p_cond & (~PC_IRA); print "^La tua ira si esaurisce: in questo turno non hai attaccato.^"; }
@@ -570,7 +576,8 @@ Class Mostro
     if (p_class == CL_GUERRIERO && sw_left > 0 && p_hp < p_maxhp) rtrue;
     if (p_class == CL_LADRO && p_level >= 2) rtrue;
     if (p_class == CL_PALADINO && loh_pool > 0 && p_hp < p_maxhp) rtrue;
-    if (p_class == CL_CHIERICO && sp_parola has conosciuto && slot_cur-->1 + slot_cur-->2 > 0 && p_hp < p_maxhp) rtrue;
+    if (p_class == CL_CHIERICO && sp_parola has conosciuto && SlotAvailable(1) && p_hp < p_maxhp) rtrue;
+    if (HaBonusSub()) rtrue;
     if (p_class == CL_ARTEFICE && cannon_hp > 0 && t_cannon == 0) rtrue;
     if (p_species == SP_ORCO && adren_left > 0) rfalse;
     objectloop (o in player) if (o ofclass Pozione && p_hp < p_maxhp) rtrue;
@@ -605,8 +612,9 @@ Class Mostro
         n = BonusItem("IMPONI LE MANI", now, loh_pool > 0 && p_hp < p_maxhp, n);
         if (now == 0) { if (n) print ", "; print "Punizione divina (ti viene chiesta quando colpisci)"; n++; }
       CL_ARTEFICE:
-        if (p_level >= 3) n = BonusItem("SPARA (cannone occulto)", now, cannon_hp > 0 && t_cannon == 0, n);
+        if (p_level >= 3 && p_sub == 1) n = BonusItem("SPARA (cannone occulto)", now, cannon_hp > 0 && t_cannon == 0, n);
     }
+    n = OpzioniBonusSub(now, n);
     objectloop (o ofclass Incantesimo)
         if (o has conosciuto && o.sp_time == TM_BONUS) {
             if (now == 0 || (SlotAvailable(o.sp_lvl) && (p_cond & PC_IRA) == 0)) {
@@ -759,6 +767,7 @@ Class Mostro
     if (m.mcond & (MC_AVVELENATO | MC_PRONO)) adv--;
     if (m.mcond & MC_PROSC) { adv--; m.mcond = m.mcond & (~MC_PROSC); }
     if ((p_cond & PC_PROTMALE) && m has nonmorto) adv--;
+    if (BaglioreProtettivo(m)) adv--;
     if (adv > 1) adv = 1; if (adv < -1) adv = -1;
     r = D20Mon(adv);
     tot = r + bonus;
@@ -782,7 +791,9 @@ Class Mostro
     if (crit) print ": COLPO CRITICO! "; else print ": colpito! ";
     if (crit) n = n * 2;
     dmg = Roll(n, d) + db;
+    dmg_attack = 1;
     PlayerTakeDamage(dmg, t);
+    dmg_attack = 0;
     new_line;
 ];
 

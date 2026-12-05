@@ -20,21 +20,22 @@ Class Incantesimo
 
 ! --- Slot --------------------------------------------------------------
 [ SlotAvailable minl  l;
-    for (l = minl : l <= 2 : l++) if (slot_cur-->l > 0) rtrue;
+    for (l = minl : l <= 3 : l++) if (slot_cur-->l > 0) rtrue;
     rfalse;
 ];
 
 [ LowestSlot  l;
-    for (l = 1 : l <= 2 : l++) if (slot_cur-->l > 0) return l;
+    for (l = 1 : l <= 3 : l++) if (slot_cur-->l > 0) return l;
     return 0;
 ];
 
-[ SpendSlot l; if (l >= 1 && l <= 2 && slot_cur-->l > 0) slot_cur-->l = slot_cur-->l - 1; ];
+[ SpendSlot l; if (l >= 1 && l <= 3 && slot_cur-->l > 0) slot_cur-->l = slot_cur-->l - 1; ];
 
 [ PrintSlots;
     if (slot_max-->1 == 0) { print "nessuno"; return; }
     print "1° livello: ", slot_cur-->1, "/", slot_max-->1;
     if (slot_max-->2) print ", 2° livello: ", slot_cur-->2, "/", slot_max-->2;
+    if (slot_max-->3) print ", 3° livello: ", slot_cur-->3, "/", slot_max-->3;
 ];
 
 ! --- Scope per il comando LANCIA ------------------------------------
@@ -59,10 +60,11 @@ Class Incantesimo
     lvl = 0;
     if (sp.sp_lvl > 0) {
         if (sp == feat_spell && feat_free_spell) free = 1;
+        else if (BenedizioneGuerra(sp)) free = 2;
         else {
             if (upcast_next >= sp.sp_lvl && slot_cur-->upcast_next > 0) lvl = upcast_next;
             else {
-                for (l = sp.sp_lvl : l <= 2 : l++) if (slot_cur-->l > 0) { lvl = l; break; }
+                for (l = sp.sp_lvl : l <= 3 : l++) if (slot_cur-->l > 0) { lvl = l; break; }
             }
             if (lvl == 0) "Non hai slot incantesimo di livello sufficiente. (Riposa per recuperarli.)";
         }
@@ -80,19 +82,22 @@ Class Incantesimo
         if (sp.sp_time == TM_BONUS) { if (~~UseBonusAction()) rtrue; }
         else { if (~~UseAction()) rtrue; }
     }
-    if (free) { feat_free_spell = 0; lvl = sp.sp_lvl; print "(Lancio gratuito del talento) "; }
+    if (free == 2) { cd_left--; lvl = sp.sp_lvl; print "(Benedizione del dio della guerra) "; }
+    else if (free) { feat_free_spell = 0; lvl = sp.sp_lvl; print "(Lancio gratuito del talento) "; }
     else if (lvl) SpendSlot(lvl);
     upcast_next = 0;
-    if (sp.sp_conc) StartConcentration(sp, tgt);
+    if (sp.sp_conc && free ~= 2) StartConcentration(sp, tgt);
     print "Lanci ", (name) sp;
     if (lvl > sp.sp_lvl && sp.sp_lvl > 0) print " al ", lvl, "° livello";
     print ". ";
+    PreparaBonusIncantesimo(sp);
     sp.cast(tgt, lvl);
+    DopoIncantesimoSub(sp, lvl);
     AfterCombatCommand();
 ];
 
 [ UpcastSub;
-    if (noun < 1 || noun > 2) "Puoi scegliere slot di 1° o 2° livello.";
+    if (noun < 1 || noun > 3) "Puoi scegliere slot dal 1° al 3° livello.";
     if (slot_cur-->noun == 0) "Non hai slot di quel livello.";
     upcast_next = noun;
     "Il prossimo incantesimo userà uno slot di ", noun, "° livello (se possibile).";
@@ -128,21 +133,26 @@ Class Incantesimo
     }
     if (r == 1 || (tot < tgt.mac && crit == 0)) {
         if (r == 1) print ": 1 naturale, mancato automatico!"; else print ": mancato!";
-        if (p_class == CL_MAGO && p_level >= 3 && d > 0 && n == 1) {
+        if (p_class == CL_MAGO && p_sub == 1 && p_level >= 3 && d > 0 && n <= 2) {
             dmg = Roll(n, d) / 2;
             if (dmg > 0) { print " (Trucchetto potente) "; DamageMonster(tgt, dmg, t, 0); }
         }
         new_line; rfalse;
     }
     if (crit) { print ": CRITICO! "; n = n * 2; } else print ": colpito! ";
-    dmg = Roll(n, d);
+    dmg = Roll(n, d) + bonus_inc;
+    if (bonus_inc_once) bonus_inc = 0;
     DamageMonster(tgt, dmg, t, crit);
     new_line;
     rtrue;
 ];
 
+[ CantripDice; if (p_level >= 5) return 2; return 1; ];
+
 [ HealBonusLife lvl;
-    if (p_class == CL_CHIERICO && p_level >= 3) return 2 + lvl;
+    if (p_class == CL_CHIERICO && p_sub == 1 && p_level >= 6) return 4 + 2 * lvl;
+    if (p_class == CL_CHIERICO && p_sub == 1 && p_level >= 3) return 2 + lvl;
+    if (p_class == CL_ARTEFICE && p_sub == 2 && p_level >= 5) return AbilMod(INT);
     return 0;
 ];
 
@@ -159,7 +169,7 @@ Incantesimo sp_dardofuoco "Dardo di fuoco" Grimorio
        sp_desc "trucchetto, azione. Attacco con incantesimo a distanza: 1d10 danni da fuoco.",
        cast [ tgt;
            print "Un granello di fuoco sfreccia verso ", (the) tgt, ":";
-           SpellAttack(tgt, 1, 10, DT_FUOCO, 1);
+           SpellAttack(tgt, CantripDice(), 10, DT_FUOCO, 1);
        ];
 
 Incantesimo sp_raggiogelo "Raggio di gelo" Grimorio
@@ -168,7 +178,7 @@ Incantesimo sp_raggiogelo "Raggio di gelo" Grimorio
        sp_desc "trucchetto, azione. Attacco a distanza: 1d8 danni da freddo e la velocità del bersaglio cala di 3 metri.",
        cast [ tgt;
            print "Un raggio azzurrino colpisce ", (the) tgt, ":";
-           if (SpellAttack(tgt, 1, 8, DT_FREDDO, 1) && tgt.mhp > 0) tgt.mcond = tgt.mcond | MC_RALLENTATO;
+           if (SpellAttack(tgt, CantripDice(), 8, DT_FREDDO, 1) && tgt.mhp > 0) tgt.mcond = tgt.mcond | MC_RALLENTATO;
        ];
 
 Incantesimo sp_spruzzo "Spruzzo velenoso" Grimorio
@@ -177,7 +187,7 @@ Incantesimo sp_spruzzo "Spruzzo velenoso" Grimorio
        sp_desc "trucchetto, azione. Attacco a distanza: 1d12 danni da veleno.",
        cast [ tgt;
            print "Una nube di gas tossico investe ", (the) tgt, ":";
-           SpellAttack(tgt, 1, 12, DT_VELENO, 1);
+           SpellAttack(tgt, CantripDice(), 12, DT_VELENO, 1);
        ];
 
 Incantesimo sp_fiammasacra "Fiamma sacra" Grimorio
@@ -188,7 +198,7 @@ Incantesimo sp_fiammasacra "Fiamma sacra" Grimorio
            print "Una fiamma radiosa discende su ", (the) tgt, ". ";
            t_attacked = 1; give tgt ~ignaro;
            if (MonsterSave(tgt, DES, SpellDC(), 0)) { print "La evita.^"; return; }
-           n = Roll(1, 8);
+           n = Roll(CantripDice(), 8);
            DamageMonster(tgt, n, DT_RADIANTE, 0);
            new_line;
        ];
@@ -245,7 +255,7 @@ Incantesimo sp_manibruc "Mani brucianti" Grimorio
            objectloop (o ofclass Mostro)
                if (o in location && o has ostile && o.mhp > 0 && o.mdist <= 15) {
                    cnt++; give o ~ignaro;
-                   n = Roll(2 + lvl, 6);
+                   n = Roll(2 + lvl, 6) + bonus_inc;
                    if (MonsterSave(o, DES, SpellDC(), 0)) n = n / 2;
                    DamageMonster(o, n, DT_FUOCO, 0);
                    new_line;
@@ -299,7 +309,7 @@ Incantesimo sp_ondaton "Onda tonante" Grimorio
            objectloop (o ofclass Mostro)
                if (o in location && o has ostile && o.mhp > 0 && o.mdist <= 15) {
                    cnt++; give o ~ignaro;
-                   n = Roll(1 + lvl, 8);
+                   n = Roll(1 + lvl, 8) + bonus_inc;
                    if (MonsterSave(o, COS, SpellDC(), 0)) n = n / 2;
                    else { o.mdist = o.mdist + 10; print "Viene scagliato indietro! "; }
                    DamageMonster(o, n, DT_TUONO, 0);
@@ -483,49 +493,12 @@ Incantesimo sp_ristorare "Ristorare inferiore" Grimorio
         print "2° livello:^";
         objectloop (o ofclass Incantesimo) if (o has conosciuto && o.sp_lvl == 2) { print "  ", (name) o, " - "; print (string) o.sp_desc; new_line; }
     }
-    print "^Uso: LANCIA <incantesimo> [CONTRO <bersaglio>]. Per usare uno slot più alto: SLOT 2, poi LANCIA.^";
+    if (slot_max-->3 > 0) {
+        print "3° livello:^";
+        objectloop (o ofclass Incantesimo) if (o has conosciuto && o.sp_lvl == 3) { print "  ", (name) o, " - "; print (string) o.sp_desc; new_line; }
+    }
+    print "^Uso: LANCIA <incantesimo> [CONTRO <bersaglio>]. Per usare uno slot più alto: SLOT 2 (o 3), poi LANCIA.^";
 ];
 
 ! --- Assegnazione degli incantesimi per classe e livello -------------
-[ LearnSpells;
-    switch (p_class) {
-      CL_MAGO:
-        give sp_dardofuoco conosciuto; give sp_raggiogelo conosciuto; give sp_manomagica conosciuto;
-        give sp_dardoinc conosciuto; give sp_scudo conosciuto; give sp_sonno conosciuto;
-        give sp_manibruc conosciuto; give sp_armagica conosciuto; give sp_ondaton conosciuto;
-        give sp_unto conosciuto;
-        if (p_level >= 3) { give sp_raggiorov conosciuto; give sp_blocca conosciuto; }
-      CL_CHIERICO:
-        give sp_fiammasacra conosciuto; give sp_guida conosciuto; give sp_luce conosciuto;
-        give sp_curaferite conosciuto; give sp_parola conosciuto; give sp_dardotrac conosciuto;
-        give sp_benedizione conosciuto; give sp_scudofede conosciuto;
-        if (p_level >= 3) { give sp_armaspirit conosciuto; give sp_blocca conosciuto;
-                            give sp_aiuto conosciuto; give sp_ristorare conosciuto; }
-      CL_PALADINO:
-        give sp_curaferite conosciuto; give sp_benedizione conosciuto; give sp_favore conosciuto;
-        give sp_punizione conosciuto; give sp_scudofede conosciuto;
-        if (p_level >= 3) give sp_protmale conosciuto;
-      CL_ARTEFICE:
-        give sp_dardofuoco conosciuto; give sp_manomagica conosciuto;
-        give sp_curaferite conosciuto; give sp_falsavita conosciuto; give sp_unto conosciuto;
-        if (p_level >= 3) { give sp_scudo conosciuto; give sp_ondaton conosciuto; }
-    }
-    if (p_feat == FT_INIZ_CHIERICO || p_feat2 == FT_INIZ_CHIERICO) {
-        give sp_fiammasacra conosciuto; give sp_guida conosciuto; give sp_curaferite conosciuto;
-        if (feat_spell == 0) feat_spell = sp_curaferite;
-    }
-    if (p_feat == FT_INIZ_MAGO || p_feat2 == FT_INIZ_MAGO) {
-        give sp_dardofuoco conosciuto; give sp_manomagica conosciuto; give sp_dardoinc conosciuto;
-        if (feat_spell == 0) feat_spell = sp_dardoinc;
-    }
-];
 
-[ SetSlots;
-    slot_max-->1 = 0; slot_max-->2 = 0;
-    switch (p_class) {
-      CL_MAGO, CL_CHIERICO:
-        switch (p_level) { 1: slot_max-->1 = 2; 2: slot_max-->1 = 3; default: slot_max-->1 = 4; slot_max-->2 = 2; }
-      CL_PALADINO, CL_ARTEFICE:
-        switch (p_level) { 1, 2: slot_max-->1 = 2; default: slot_max-->1 = 3; }
-    }
-];

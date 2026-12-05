@@ -13,6 +13,7 @@ public sealed class Avventura : Osservabile
     private string _epilogo = "";
     private string? _stanzaInizialeId;
     private bool _mostraUscite = true;
+    private int _livelloIniziale = 1;
 
     public int VersioneFormato { get; set; } = 1;
     public string Titolo { get => _titolo; set => Set(ref _titolo, value); }
@@ -27,6 +28,8 @@ public sealed class Avventura : Osservabile
     public string? StanzaInizialeId { get => _stanzaInizialeId; set => Set(ref _stanzaInizialeId, value); }
     /// <summary>Aggiunge in fondo a ogni descrizione l'elenco delle uscite.</summary>
     public bool MostraUscite { get => _mostraUscite; set => Set(ref _mostraUscite, value); }
+    /// <summary>Livello con cui l'eroe inizia l'avventura (1-6): le scelte di sottoclasse vengono chieste alla creazione.</summary>
+    public int LivelloIniziale { get => _livelloIniziale; set => Set(ref _livelloIniziale, Math.Clamp(value, 1, 6)); }
 
     public CondizioneVittoria Vittoria { get; set; } = new();
     public ObservableCollection<Stanza> Stanze { get; set; } = new();

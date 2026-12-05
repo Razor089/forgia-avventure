@@ -178,7 +178,7 @@
     AZIONI BONUS (una per turno, prima o dopo l'azione). Per tutti: BEVI una pozione.
     Per classe: IRA (barbaro); RECUPERA ENERGIE (guerriero); NASCONDITI, DISIMPEGNATI, SCATTA con l'Azione
     scaltra e MIRA (ladro, dal 2° e 3° livello); IMPONI LE MANI e Punizione divina dopo un colpo (paladino);
-    SPARA con il cannone (artefice, 3° livello); SCATTA con l'Impeto di adrenalina (orco). Incantesimi
+    SPARA con il cannone (artefice artigliere, 3° livello); SCATTA con l'Impeto di adrenalina (orco). Incantesimi
     bonus: Parola guaritrice, Scudo della fede, Favore divino, Arma spirituale, Ristorare inferiore.^
     Scrivi BONUS per vedere quelle del tuo personaggio.^";
     print "^Le tue: "; PrintBonusOptions(0); print ".^";
@@ -188,12 +188,17 @@
     ARMA SACRA, SENSO DIVINO (paladino; la Punizione divina ti viene proposta quando colpisci);
     SCINTILLA DIVINA [CONTRO <nemico>], SCACCIA NON MORTI, PRESERVA VITA (chierico);
     CREA CANNONE, SPARA [CONTRO <nemico>] (artefice); SOFFIA [CONTRO <nemico>] (dragonide);
+    Sottoclassi (dal 3° livello): PREGA (zelota); SPLENDORE, DUPLICITÀ, ASSALTO (chierico della Luce, dell'Inganno,
+    della Guerra); ASSALTO, RINFODERA (lama dell'anima); PRESAGIO [1/2] (divinatore); ILLUSIONE <nemico> (illusionista);
+    COLLERA, VOTO <nemico> (paladino degli Antichi, di Vendetta); CAMPO, RINFODERA (artefice corazzato).
+    Manovre, Colpo psionico, Colpo guidato e simili ti vengono proposti durante l'attacco.^
     PADRONEGGIA <arma> (dopo un riposo lungo). Scudo è una reazione: ti viene proposto quando vieni colpito.^
-    SLOT <n> fa usare al prossimo incantesimo uno slot di livello n.^^
+    SLOT <n> fa usare al prossimo incantesimo uno slot di livello n (fino al 3°).^^
     ESPLORAZIONE: NASCONDITI fuori dal combattimento ti fa muovere FURTIVAMENTE (SCOPERTO per smettere);
     INTIMIDISCI, PERSUADI, INGANNA, PAGA <creatura>; SCASSINA <porta>; SFONDA <porta>; DISINNESCA (trappole);
     APRI <porta> (usa da sola la chiave giusta); SALI/SCENDI LE SCALE; SPEZZA <oggetto>; PERQUISISCI <nemico sconfitto> per prendere quello che aveva addosso.^^
     AVANZAMENTO: sali di livello raggiungendo traguardi (combattimenti vinti, enigmi, trappole, incontri risolti
-    con astuzia): 2° livello dopo 2 traguardi, 3° dopo 4.^
+    con astuzia): 2° livello dopo ", TRAG_L2, " traguardi, 3° dopo ", TRAG_L3, " (scegli la sottoclasse), 4° dopo ", TRAG_L4,
+    ", 5° dopo ", TRAG_L5, ", 6° dopo ", TRAG_L6, ".^
     SALVA e CARICA funzionano in ogni momento. ANNULLA torna indietro di una mossa.^";
 ];

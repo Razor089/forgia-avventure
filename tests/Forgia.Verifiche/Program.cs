@@ -38,6 +38,9 @@ Verifica(!problemi.Any(p => p.Gravita == Gravita.Errore), "l'esempio non ha erro
 var json = FileAvventura.Serializza(esempio);
 var ricaricata = FileAvventura.Deserializza(json);
 Verifica(FileAvventura.Serializza(ricaricata) == json, "JSON andata e ritorno");
+esempio.LivelloIniziale = 4;
+Verifica(FileAvventura.Deserializza(FileAvventura.Serializza(esempio)).LivelloIniziale == 4, "livello iniziale salvato");
+esempio.LivelloIniziale = 1;
 Verifica(ricaricata.TutteLeEntita().OfType<Mostro>().Count() == 5, "mostri ricaricati");
 Verifica(ricaricata.TrovaEntita(ricaricata.Vittoria.BersaglioId) is Oggetto, "bersaglio della vittoria ricaricato");
 
@@ -133,6 +136,11 @@ if (args.Length >= 3)
     vStanza.Vittoria.Tipo = TipoVittoria.RaggiungereStanza;
     vStanza.Vittoria.BersaglioId = vStanza.Stanze.First(s => s.Nome == "Magazzino dei banditi").Id;
     Verifica((await comp.CompilaAsync(vStanza, args[2])).Riuscita, "vittoria raggiungendo una stanza compila");
+    var vLivello = FileAvventura.Deserializza(json);
+    vLivello.Titolo = "Livello sei";
+    vLivello.LivelloIniziale = 6;
+    Verifica(GeneratoreInform.Genera(vLivello).Testo.Contains("Constant LIVELLO_INIZIALE = 6;"), "livello iniziale nel codice");
+    Verifica((await comp.CompilaAsync(vLivello, args[2])).Riuscita, "avventura con eroe di 6° livello compila");
 }
 
 Console.WriteLine($"\n{totali - falliti}/{totali} verifiche superate.");

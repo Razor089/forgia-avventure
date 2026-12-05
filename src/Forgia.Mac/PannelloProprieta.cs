@@ -75,6 +75,7 @@ public sealed class PannelloProprieta : ScrollViewer
         Testo("Autore", a, nameof(a.Autore));
         Scelta("Stanza iniziale", a, nameof(a.StanzaInizialeId), a.Stanze.Select(s => new Voce(s.Id, s.Nome)));
         Spunta("Elenca le uscite in fondo a ogni descrizione", a, nameof(a.MostraUscite));
+        Scelta("Livello iniziale dell'eroe", a, nameof(a.LivelloIniziale), new[] { new Voce(1, "1°"), new Voce(2, "2°"), new Voce(3, "3° (con sottoclasse)"), new Voce(4, "4°"), new Voce(5, "5° (Attacco extra, incantesimi di 3° livello)"), new Voce(6, "6°") });
         Sezione("Testi");
         Testo("Introduzione (prima della creazione del personaggio)", a, nameof(a.Introduzione), 5);
         Testo("Inizio (dopo la creazione del personaggio)", a, nameof(a.TestoInizio), 3);

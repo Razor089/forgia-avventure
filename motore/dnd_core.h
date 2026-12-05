@@ -73,8 +73,9 @@ Array pc_name -> 32;           ! nome del PG (byte 0 = lunghezza)
 Array abil --> 6;              ! punteggi di caratteristica
 Array sprof --> 6;             ! competenza nei tiri salvezza (0/1)
 Array skprof --> NUM_SKILLS;   ! 0 = nessuna, 1 = competenza, 2 = maestria
-Array slot_max --> 3;          ! slot incantesimo massimi per livello (1..2)
-Array slot_cur --> 3;          ! slot incantesimo rimasti
+Default LIVELLO_INIZIALE 1;   ! l'avventura può far partire l'eroe a un livello più alto (max 6)
+Array slot_max --> 4;          ! slot incantesimo massimi per livello (1..3)
+Array slot_cur --> 4;          ! slot incantesimo rimasti
 
 Global p_class = 0;    Global p_species = 0;  Global p_bg = 0;
 Global p_feat = 0;     Global p_feat2 = 0;    Global p_style = 0;
@@ -96,6 +97,13 @@ Global aid_bonus = 0;    Global infuse_choice = 0; Global cannon_type = 0;
 Global cannon_hp = 0;    Global light_spell = 0; Global sneaking = 0;
 Global ds_succ = 0;      Global ds_fail = 0;      Global conc_spell = 0;
 Global favore_dmg = 0;
+! Sottoclassi (dnd_sottoclassi.h)
+Global p_sub = 0;       Global sub_dice = 0;    Global sub_uses = 0;   Global wild_aspect = 0;
+Global ward_hp = 0;     Global ward_made = 0;   Global portent1 = 0;   Global portent2 = 0;
+Global portent_next = 0; Global vow_tgt = 0;    Global duplicity_t = 0; Global focus_used = 0;
+Global expert_div = 0;  Global t_fury = 0;      Global t_psi = 0;      Global t_assassin = 0;
+Global dmg_attack = 0;  Global bonus_inc = 0;   Global bonus_inc_once = 0; Global seconda_lama = 0;
+Global elisir_ca = 0;   Global elisir_rimasti = 0;
 ! Stato del combattimento
 Global in_combat = 0;   Global combat_round = 0; Global cur_turn = 0; Global init_count = 0;
 Global t_action = 0;    Global t_bonus = 0;      Global t_reaction = 0; Global t_move = 0;
@@ -160,17 +168,6 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
     }
 ];
 
-[ PrintSubclassName;
-    switch (p_class) {
-      CL_BARBARO: print "Cammino del Berserker";
-      CL_CHIERICO: print "Dominio della Vita";
-      CL_GUERRIERO: print "Campione";
-      CL_LADRO: print "Furfante";
-      CL_MAGO: print "Evocatore";
-      CL_PALADINO: print "Giuramento di Devozione";
-      CL_ARTEFICE: print "Artigliere";
-    }
-];
 
 [ PrintSpeciesName s;
     switch (s) {
@@ -235,6 +232,7 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
 
 ! Ritira gli 1 con la Fortuna halfling
 [ D20Player  r;
+    if (portent_next) { r = portent_next; portent_next = 0; print "(Presagio) "; return r; }
     r = random(20);
     if (r == 1 && p_species == SP_HALFLING) {
         print "(Fortuna halfling: ritiri l'1) ";
@@ -245,6 +243,7 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
 
 ! adv > 0 vantaggio, < 0 svantaggio, 0 normale. Stampa i dadi.
 [ D20PlayerAdv adv  a b;
+    if (portent_next) { a = portent_next; portent_next = 0; print "d20 (presagio: ", a, ")"; return a; }
     a = D20Player();
     if (adv == 0) { print "d20 (", a, ")"; return a; }
     b = D20Player();
@@ -267,7 +266,14 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
     return -((11 - s) / 2);
 ];
 
-[ ProfBonus; return 2; ];   ! livelli 1-4
+
+[ SaveBonus a  b;
+    b = AbilMod(a);
+    if (sprof-->a) b = b + ProfBonus();
+    b = b + SaveBonusSottoclasse(a);
+    return b;
+];
+
 
 [ SkillBonus s  b;
     b = AbilMod(sk_abil-->s);
@@ -277,12 +283,6 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
     if (p_order == 2 && (s == SK_ARCANO || s == SK_RELIGIONE)) {
         if (AbilMod(SAG) > 1) b = b + AbilMod(SAG); else b = b + 1;
     }
-    return b;
-];
-
-[ SaveBonus a  b;
-    b = AbilMod(a);
-    if (sprof-->a) b = b + ProfBonus();
     return b;
 ];
 
@@ -300,7 +300,7 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
 [ SpellAbility;
     switch (p_class) {
       CL_CHIERICO: return SAG;
-      CL_MAGO, CL_ARTEFICE: return INT;
+      CL_MAGO, CL_ARTEFICE, CL_GUERRIERO, CL_LADRO: return INT;
       CL_PALADINO: return CAR;
     }
     ! Iniziato alla magia: usa la migliore tra INT, SAG, CAR
@@ -314,6 +314,7 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
 
 [ IsCaster;
     if (p_class == CL_CHIERICO or CL_MAGO or CL_PALADINO or CL_ARTEFICE) rtrue;
+    if ((p_class == CL_GUERRIERO or CL_LADRO) && p_sub == 3 && p_level >= 3) rtrue;
     rfalse;
 ];
 
@@ -331,7 +332,9 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
     b = SkillBonus(s);
     if (p_cond & PC_AVVELENATO) adv--;
     if ((p_cond & PC_IRA) && sk_abil-->s == FOR) adv++;
-    if (s == SK_ATLETICA && p_class == CL_GUERRIERO && p_level >= 3) adv++;
+    if (s == SK_ATLETICA && p_class == CL_GUERRIERO && p_level >= 3 && p_sub == 1) adv++;
+    if (s == SK_ATLETICA && p_class == CL_PALADINO && p_level >= 3 && p_sub == 2) adv++;
+    if (s == SK_FURTIVITA && p_class == CL_CHIERICO && p_level >= 3 && p_sub == 3) adv++;
     if (adv > 1) adv = 1; if (adv < -1) adv = -1;
     print "[Prova di ", (PrintSkillName) s, ": ";
     r = D20PlayerAdv(adv);
@@ -388,6 +391,7 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
     if (tot >= dc) { print ": riuscito!^"; rtrue; }
     print ": fallito.";
     if (OfferReroll()) { new_line; tot = SaveRoll(a, adv, kind); print " contro CD ", dc; if (tot >= dc) { print ": riuscito!^"; rtrue; } print ": fallito."; }
+    if (RitentaTiroSalvezza()) { new_line; tot = SaveRoll(a, adv, kind) + 2; print " +2 = ", tot, " contro CD ", dc; if (tot >= dc) { print ": riuscito!^"; rtrue; } print ": fallito."; }
     new_line; rfalse;
 ];
 
@@ -404,6 +408,7 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
         if (p_style == ST_DIFESA) ac++;
         if (infuse_choice == 2) ac++;
     } else {
+        if (p_class == CL_ARTEFICE && p_sub == 3 && p_level >= 3) ac = 14 + (dx > 2) * 2 + (dx <= 2) * dx;
         ac = 10 + dx;
         if (p_class == CL_BARBARO) ac = 10 + dx + AbilMod(COS);
         if ((p_cond & PC_ARMAGICA) && 13 + dx > ac) ac = 13 + dx;
@@ -413,6 +418,7 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
         if (infuse_choice == 2 && arm == 0) ac++;
     }
     if (p_cond & PC_SCUDO) ac = ac + 5;
+    if (elisir_ca) ac++;
     if (p_cond & PC_SCUDOFEDE) ac = ac + 2;
     return ac;
 ];

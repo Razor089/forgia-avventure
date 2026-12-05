@@ -3,7 +3,12 @@
 ! ==========================================================================
 
 [ WeaponAbility w;
-    if (w == 0) return FOR;
+    if (w == 0) {
+        if (p_class == CL_ARTEFICE && p_sub == 3 && p_level >= 3) return INT;
+        if (p_class == CL_LADRO && p_sub == 4 && p_level >= 3 && AbilMod(DES) > AbilMod(FOR)) return DES;
+        return FOR;
+    }
+    if (p_class == CL_ARTEFICE && p_sub == 4 && p_level >= 3 && AbilMod(INT) > AbilMod(FOR) && AbilMod(INT) > AbilMod(DES)) return INT;
     if (w.wprops & WP_DISTANZA) return DES;
     if ((w.wprops & WP_ACCURATA) && AbilMod(DES) > AbilMod(FOR)) return DES;
     return FOR;
@@ -55,7 +60,7 @@
     rtrue;
 ];
 
-[ FightSub  tgt w ranged;
+[ FightSub  tgt w ranged i;
     tgt = noun;
     if (tgt == 0 || tgt == player) tgt = FirstHostile();
     if (tgt == 0) "Non c'è nessuno da attaccare, qui.";
@@ -75,6 +80,15 @@
     if (~~ranged) { if (~~MoveToTarget(tgt)) rtrue; }
     t_action--;
     PlayerWeaponAttack(tgt, w, 0);
+    for (i = AttacchiExtra() : i > 0 && deadflag == 0 && p_hp > 0 : i--) {
+        if (tgt.mhp <= 0 || tgt notin location) {
+            tgt = FirstHostile();
+            if (tgt == 0) break;
+            if (~~ranged) { if (tgt.mdist > 5 && tgt.mdist - 5 > t_move) break; MoveToTarget(tgt); }
+        }
+        print "^(Attacco extra) ";
+        PlayerWeaponAttack(tgt, w, 0);
+    }
     AfterCombatCommand();
 ];
 
@@ -119,6 +133,7 @@
     if (tgt.mcond & (MC_PRIVOSENSI | MC_PARALIZZATO)) adv++;
     if (tgt.vex_t) { adv++; tgt.vex_t = 0; }
     if (tgt.trac_t) { adv++; tgt.trac_t = 0; }
+    adv = adv + AdvSottoclasse(tgt);
     if (p_cond & PC_PRONO) adv--;
     if (p_cond & PC_AVVELENATO) adv--;
     if (melee == 0 && AnyEngagedActive()) adv--;
@@ -130,14 +145,14 @@
     give tgt ~ignaro;
     print "Attacchi ", (the) tgt;
     if (w) { if (thrown) print " lanciando "; else print " con "; print (the) w; }
-    else print " a mani nude";
+    else NomeArmaNaturale();
     print ": ";
     r = D20PlayerAdv(adv);
     tot = r + hit;
     print " ", (PrintSigned) hit;
     if (p_cond & PC_BENEDETTO) { b = random(4); print " +", b, " (Benedizione)"; tot = tot + b; }
     print " = ", tot, " contro CA ", tgt.mac;
-    crt = 20; if (p_class == CL_GUERRIERO && p_level >= 3) crt = 19;
+    crt = CritRange();
     if (r >= crt) crit = 1;
     if (r == 1 || (tot < tgt.mac && crit == 0)) {
         if (crit == 0 && r ~= 1 && OfferRerollAttack()) {
@@ -145,6 +160,10 @@
             print " ", (PrintSigned) hit, " = ", tot;
             if (r >= crt) crit = 1;
         }
+    }
+    if (r ~= 1 && tot < tgt.mac && crit == 0) {
+        b = BonusMancato(tgt.mac - tot);
+        if (b) { tot = tot + b; print " = ", tot; }
     }
     if (r == 1 || (tot < tgt.mac && crit == 0)) {
         if (r == 1) print ": 1 naturale, mancato automatico!^"; else print ": mancato!^";
@@ -159,7 +178,7 @@
     if (crit) print ": COLPO CRITICO!^"; else print ": colpito!^";
     ! --- danni
     if (w) { n = w.dmg_n; d = w.dmg_d; if ((w.wprops & WP_VERSATILE) && UsingTwoHands(w)) d = w.vers_d; }
-    else { n = 0; d = 0; }
+    else { d = ArmaNaturaleD(); if (seconda_lama) d = 4; n = (d > 0); }
     if (crit) n = n * 2;
     two = (p_style == ST_ARMIGRANDI && melee && UsingTwoHands(w));
     if (two) dmg = RollGWF(n, d); else dmg = Roll(n, d);
@@ -169,28 +188,29 @@
         print "(Aggressore selvaggio: ", dmg, " e ", dmg2, ") ";
         if (dmg2 > dmg) dmg = dmg2;
     }
-    if (w) dmg = dmg + mod; else dmg = 1 + mod;
+    if (w || n) dmg = dmg + mod; else dmg = 1 + mod;
     if (w && w has infusa) dmg++;
     if (p_style == ST_DUELLARE && melee && w && (~~UsingTwoHands(w))) dmg = dmg + 2;
     if ((p_cond & PC_IRA) && ab == FOR) { dmg = dmg + 2; print "(+2 ira) "; }
     ! Attacco furtivo
-    if (p_class == CL_LADRO && t_sneak == 0 && adv > 0 && w && (w.wprops & (WP_ACCURATA | WP_DISTANZA))) {
-        s = 1; if (p_level >= 3) s = 2;
+    if (p_class == CL_LADRO && t_sneak == 0 && adv > 0 && ((w && (w.wprops & (WP_ACCURATA | WP_DISTANZA))) || (w == 0 && n > 0))) {
+        s = SneakDice();
         if (crit) s = s * 2;
         b = Roll(s, 6);
         print "(Attacco furtivo +", b, ") ";
         dmg = dmg + b; t_sneak = 1;
     }
     ! Frenesia del berserker
-    if (p_class == CL_BARBARO && p_level >= 3 && (p_cond & PC_IRA) && (p_cond & PC_IRRUENTO) && t_frenzy == 0 && ab == FOR) {
+    if (p_class == CL_BARBARO && p_sub == 1 && p_level >= 3 && (p_cond & PC_IRA) && (p_cond & PC_IRRUENTO) && t_frenzy == 0 && ab == FOR) {
         s = 2; if (crit) s = 4;
         b = Roll(s, 6);
         print "(Frenesia +", b, ") ";
         dmg = dmg + b; t_frenzy = 1;
     }
+    dmg = dmg + DanniExtraSub(tgt, crit, melee, ab, dmg);
     if (dmg < 1) dmg = 1;
     if (w) DamageMonster(tgt, dmg, w.dmg_t, crit);
-    else DamageMonster(tgt, dmg, DT_CONTUNDENTE, crit);
+    else DamageMonster(tgt, dmg, TipoArmaNaturale(), crit);
     if (p_cond & PC_FAVORE && tgt.mhp > 0) {
         print "(Favore divino) "; DamageMonster(tgt, Roll(1 + crit, 4), DT_RADIANTE, crit);
     }
@@ -212,6 +232,7 @@
             print "La tua arma si accende di luce sacra! ";
             DamageMonster(tgt, smite, DT_RADIANTE, crit);
             new_line;
+            DopoPunizione();
         }
     }
     if (tgt.mhp > 0) new_line;
@@ -232,6 +253,7 @@
             print "(Spinta: scaraventi ", (the) tgt, " a 3 metri da te.)^";
         }
     }
+    DopoColpoSub(tgt);
     if (HasMasteryOn(w) && w.mastery == MA_DOPPIO && t_cleave == 0 && melee) CleaveAttack(tgt, w, mod);
 ];
 
@@ -293,6 +315,7 @@
     if (~~in_combat) "Non sei in combattimento.";
     if (~~CanAct()) rtrue;
     if (p_class == CL_LADRO && p_level >= 2 && t_bonus) { t_bonus = 0; print "(Azione scaltra) "; }
+    else if (AquilaInIra() && t_bonus) { t_bonus = 0; print "(Spirito dell'aquila) "; }
     else if (~~UseAction()) rtrue;
     p_cond = p_cond | PC_DISIMPEGNO;
     print "Ti disimpegni: per il resto del turno puoi allontanarti senza subire attacchi di opportunità.^";
@@ -303,6 +326,7 @@
     if (~~in_combat) "Non sei in combattimento: puoi muoverti liberamente.";
     if (~~CanAct()) rtrue;
     if (p_class == CL_LADRO && p_level >= 2 && t_bonus) { t_bonus = 0; print "(Azione scaltra) "; }
+    else if (AquilaInIra() && t_bonus) { t_bonus = 0; print "(Spirito dell'aquila) "; }
     else if (p_species == SP_ORCO && adren_left > 0 && t_bonus) { t_bonus = 0; adren_left--; p_temphp = ProfBonus();
         print "(Impeto di adrenalina: ottieni ", ProfBonus(), " PF temporanei) "; }
     else if (~~UseAction()) rtrue;
@@ -402,6 +426,7 @@
     print "Un ruggito primordiale ti esplode dal petto: entri in IRA! (Resistenza ai danni contundenti,
            perforanti e taglienti; +2 ai danni con attacchi basati sulla Forza; vantaggio alle prove e ai TS
            su Forza.) Ire rimaste: ", rage_left, ".^";
+    InizioIraSub();
     AfterCombatCommand();
 ];
 
@@ -525,7 +550,9 @@
             cnt++;
             if (~~MonsterSave(o, SAG, SpellDC(), 0)) {
                 o.mcond = o.mcond | MC_SCACCIATO; o.mdist = 30;
-                print (The) o, " è scacciato e fugge terrorizzato!^";
+                print (The) o, " è scacciato e fugge terrorizzato!";
+                if (p_level >= 5) { print " "; DamageMonster(o, Roll(WisMod1(), 8), DT_RADIANTE, 0); }
+                new_line;
             } else print (The) o, " resiste al potere divino.^";
         }
     if (cnt == 0) print "Ma qui non ci sono non morti da scacciare.^";
@@ -533,7 +560,7 @@
 ];
 
 [ PreserveLifeSub  n;
-    if (p_class ~= CL_CHIERICO || p_level < 3) "Non possiedi Preservare la vita.";
+    if (p_class ~= CL_CHIERICO || p_sub ~= 1 || p_level < 3) "Non possiedi Preservare la vita.";
     if (cd_left == 0) "Hai esaurito gli usi di Incanalare divinità.";
     if (p_hp * 2 >= p_maxhp) "Preservare la vita può riportarti al massimo a metà dei tuoi punti ferita.";
     if (~~UseAction()) rtrue;
@@ -546,7 +573,7 @@
 ];
 
 [ SacredWeaponSub;
-    if (p_class ~= CL_PALADINO || p_level < 3) "Non possiedi Arma sacra.";
+    if (p_class ~= CL_PALADINO || p_sub ~= 1 || p_level < 3) "Non possiedi Arma sacra.";
     if (cd_left == 0) "Hai esaurito gli usi di Incanalare divinità.";
     if (arma_impugnata == 0) "Non impugni un'arma.";
     if (in_combat && t_attacked) {}
@@ -566,7 +593,7 @@
 
 ! --- Artefice: Cannone occulto -------------------------------------
 [ CannonCreateSub  s;
-    if (p_class ~= CL_ARTEFICE || p_level < 3) "Solo un artefice artigliere di 3° livello può creare un cannone occulto.";
+    if (p_class ~= CL_ARTEFICE || p_sub ~= 1 || p_level < 3) "Solo un artefice artigliere di 3° livello può creare un cannone occulto.";
     if (cannon_hp > 0) "Il tuo cannone occulto è già attivo.";
     if (cannon_free == 0) {
         if (~~SlotAvailable(1)) "Non hai slot incantesimo per creare un altro cannone.";

@@ -334,13 +334,40 @@ per esempio <i>calice tesoro</i>, così funzionano anche <span class="cmd">prend
   <tr><th style="width:28%">Campo</th><th>Uso</th></tr>
   <tr><td>Titolo, sottotitolo, autore</td><td>Appaiono all'avvio del gioco.</td></tr>
   <tr><td>Stanza iniziale</td><td>Dove comincia l'avventura (la ★ sulla mappa).</td></tr>
+  <tr><td>Livello iniziale dell'eroe</td><td>Da 1 a 6. Con un livello più alto il gioco fa salire l'eroe subito dopo la creazione e gli chiede
+      le scelte dei livelli intermedi (sottoclasse al 3°, spirito animale, forma del cannone…). Utile per avventure contro mostri forti.</td></tr>
   <tr><td>Introduzione</td><td>Testo letto prima della creazione del personaggio: l'incarico, la minaccia, il luogo.</td></tr>
   <tr><td>Inizio</td><td>Testo letto dopo la creazione del personaggio, subito prima della prima stanza.</td></tr>
   <tr><td>Epilogo</td><td>Testo letto alla vittoria, prima del riepilogo del personaggio.</td></tr>
   <tr><td>Vittoria</td><td>Il giocatore vince quando <b>prende un oggetto</b>, <b>sconfigge un mostro</b> o <b>raggiunge una stanza</b>. Scegli l'obiettivo (♛ sulla mappa).</td></tr>
 </table>
 <p>Il personaggio sale di livello con i <b>traguardi</b>: ogni stanza in cui si vince un combattimento o si risolve un incontro con le parole
-vale un traguardo; il 2° livello arriva a 2 traguardi, il 3° a 4. Tienine conto per dosare la difficoltà: al 1° livello un ogre è quasi imbattibile.</p>
+vale un traguardo. Il 2° livello arriva a 2 traguardi, il 3° a 4, il 4° a 7, il 5° a 10 e il 6° (il massimo) a 13.
+Tienine conto per dosare la difficoltà: al 1° livello un ogre è quasi imbattibile, al 5° l'eroe attacca due volte e il mago lancia Palla di fuoco.</p>
+<h3>Cosa ottiene l'eroe salendo di livello</h3>
+<table>
+  <tr><th style="width:14%">Livello</th><th>Novità</th></tr>
+  <tr><td>3°</td><td>La <b>sottoclasse</b>, scelta fra quattro (vedi sotto). Slot di 2° livello per mago e chierico.</td></tr>
+  <tr><td>4°</td><td>+2 alla caratteristica principale (il resto va alla Costituzione). Un uso in più di Recuperare energie per il guerriero.</td></tr>
+  <tr><td>5°</td><td>Bonus di competenza +3. <b>Attacco extra</b> per barbaro, guerriero, paladino, artefice corazzato e fabbro da battaglia.
+      Incantesimi di 3° livello (Palla di fuoco, Fulmine, Spiriti guardiani) per mago e chierico, di 2° per paladino e artefice.
+      Trucchetti con due dadi di danno, Attacco furtivo 3d6 e Schivata prodigiosa per il ladro.</td></tr>
+  <tr><td>6°</td><td>Il secondo privilegio della sottoclasse. Quarta ira, terzo uso di Incanalare divinità, Aura di protezione del paladino,
+      altre due Maestrie per il ladro, un secondo aumento di caratteristica per il guerriero.</td></tr>
+</table>
+<h3>Le sottoclassi</h3>
+<table>
+  <tr><th style="width:14%">Classe</th><th>Sottoclassi</th></tr>
+  <tr><td>Barbaro</td><td>Berserker (Frenesia), Cuore selvaggio (orso o aquila), Albero del mondo (PF temporanei, rami che trascinano), Zelota (Furia divina, PREGA)</td></tr>
+  <tr><td>Chierico</td><td>Vita (cure potenziate), Luce (SPLENDORE, Bagliore protettivo), Inganno (DUPLICITÀ), Guerra (ASSALTO, Colpo guidato)</td></tr>
+  <tr><td>Guerriero</td><td>Campione (critico 19-20), Maestro di battaglia (manovre), Cavaliere mistico (incantesimi da mago), Guerriero psionico (Colpo psionico, Campo protettivo)</td></tr>
+  <tr><td>Ladro</td><td>Furfante, Assassino (primo round devastante), Mistificatore arcano (incantesimi da mago), Lama dell'anima (lame psichiche, RINFODERA e ASSALTO)</td></tr>
+  <tr><td>Mago</td><td>Evocatore (Trucchetto potente), Abiuratore (scudo arcano), Divinatore (PRESAGIO), Illusionista (ILLUSIONE)</td></tr>
+  <tr><td>Paladino</td><td>Devozione (ARMA SACRA), Gloria (Punizione ispiratrice), Antichi (COLLERA della natura), Vendetta (VOTO di inimicizia)</td></tr>
+  <tr><td>Artefice</td><td>Artigliere (cannone occulto), Alchimista (elisir sperimentali), Corazzato (guanti tonanti, CAMPO), Fabbro da battaglia (Difensore d'acciaio)</td></tr>
+</table>
+<p>I privilegi pensati per un gruppo sono adattati a un eroe solitario; la scheda (<span class="cmd">scheda</span>) mostra sempre quelli attivi.
+I privilegi a scelta (manovre, Colpo guidato, Schivata prodigiosa, Campo protettivo…) vengono proposti dal gioco al momento giusto con una domanda sì/no.</p>
 
 <!-- ================================================================= -->
 <h2 id="compilare">11. Controllare, compilare e giocare</h2>
@@ -413,7 +440,9 @@ background e abilità. Poi si scrivono comandi in italiano; <span class="cmd">ai
   <tr><th style="width:26%">Situazione</th><th>Comandi</th></tr>
   <tr><td>Esplorare</td><td><span class="cmd">guarda</span>, <span class="cmd">esamina altare</span>, <span class="cmd">prendi chiave</span>, <span class="cmd">inventario</span>,
       <span class="cmd">nord</span> / <span class="cmd">n</span>, <span class="cmd">su</span>, <span class="cmd">giù</span>, <span class="cmd">apri porta</span>, <span class="cmd">accendi fiaccola</span></td></tr>
-  <tr><td>Personaggio</td><td><span class="cmd">scheda</span>, <span class="cmd">incantesimi</span>, <span class="cmd">condizioni</span>, <span class="cmd">bonus</span></td></tr>
+  <tr><td>Personaggio</td><td><span class="cmd">scheda</span>, <span class="cmd">incantesimi</span>, <span class="cmd">condizioni</span>, <span class="cmd">bonus</span>, <span class="cmd">slot 3</span> (il prossimo incantesimo usa uno slot di 3° livello)</td></tr>
+  <tr><td>Sottoclasse</td><td><span class="cmd">voto orco</span>, <span class="cmd">splendore</span>, <span class="cmd">presagio 1</span>, <span class="cmd">illusione</span>, <span class="cmd">assalto</span>,
+      <span class="cmd">rinfodera</span>, <span class="cmd">prega</span>, <span class="cmd">campo</span>… (<span class="cmd">aiuto</span> le elenca per sottoclasse)</td></tr>
   <tr><td>Combattere</td><td><span class="cmd">attacca goblin</span>, <span class="cmd">lancia dardo di fuoco contro scheletro</span>, <span class="cmd">lancia acqua santa contro zombi</span>,
       <span class="cmd">schivati</span>, <span class="cmd">disimpegnati</span>, <span class="cmd">scatta</span>, <span class="cmd">arretra</span>, <span class="cmd">bevi pozione</span>, <span class="cmd">passa</span></td></tr>
   <tr><td>Parlare</td><td><span class="cmd">parla con bandito</span>, <span class="cmd">intimidisci</span>, <span class="cmd">persuadi</span>, <span class="cmd">inganna</span>, <span class="cmd">paga</span></td></tr>

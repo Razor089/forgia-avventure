@@ -119,6 +119,7 @@ public sealed class GeneratoreInform
         R("Include \"VerbLib\";");
         R("Include \"Replace\";");
         R();
+        if (_a.LivelloIniziale > 1) R($"Constant LIVELLO_INIZIALE = {_a.LivelloIniziale};");
         R("Include \"dnd_motore.h\";");
         R();
     }

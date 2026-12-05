@@ -366,115 +366,26 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
     LearnSpells();
     SetSlots();
     FullRestore();
+    if (LIVELLO_INIZIALE > 1) {
+        while (p_level < LIVELLO_INIZIALE && p_level < LIVELLO_MAX) LevelUp();
+        p_trionfi = TraguardiPer(p_level);
+        FullRestore();
+    }
     print "^^Ecco il tuo eroe:^";
     SheetSub();
     print "^(Scrivi AIUTO in qualsiasi momento per l'elenco dei comandi e delle regole.)^";
 ];
 
 ! Ripristina tutte le risorse (riposo lungo)
-[ FullRestore;
-    p_hp = p_maxhp; p_hd = p_level; p_temphp = 0;
-    slot_cur-->1 = slot_max-->1; slot_cur-->2 = slot_max-->2;
-    if (p_level >= 3) rage_left = 3; else rage_left = 2;
-    sw_left = 2; if (p_level >= 2) surge_left = 1;
-    if (p_class == CL_CHIERICO && p_level >= 2) cd_left = 2;
-    if (p_class == CL_PALADINO && p_level >= 3) cd_left = 2;
-    loh_pool = 5 * p_level;
-    if (p_class == CL_PALADINO && p_level >= 2) smite_free = 1;
-    arcrec_used = 0;
-    breath_left = ProfBonus(); adren_left = ProfBonus();
-    relentless_used = 0;
-    if (feat_spell) feat_free_spell = 1;
-    if (p_class == CL_ARTEFICE && p_level >= 3) cannon_free = 1;
-    short_rests = 2;
-    if (p_species == SP_UMANO) p_inspiration = 1;
-    p_cond = p_cond & (~PC_AVVELENATO);
-];
 
 ! --- Avanzamento (traguardi) ------------------------------------------
-[ AddTriumph;
-    p_trionfi++;
-    if (p_level == 1 && p_trionfi >= 2) LevelUp();
-    else if (p_level == 2 && p_trionfi >= 4) LevelUp();
-];
 
-[ LevelUp  h i sk;
-    p_level++;
-    h = HPPerLevel();
-    p_maxhp = p_maxhp + h; p_hp = p_hp + h; p_hd++;
-    print "^^****************************************^";
-    print "*  SALI AL ", p_level, "° LIVELLO!  (+", h, " PF massimi) *^";
-    print "****************************************^";
-    switch (p_class) {
-      CL_BARBARO:
-        if (p_level == 2) print "Ottieni Attacco irruento (scrivi IRRUENTO prima di attaccare) e Percezione del pericolo
-             (vantaggio ai TS su Destrezza).^";
-        if (p_level == 3) {
-            rage_left++;
-            print "Ottieni una terza ira e la sottoclasse: ", (PrintSubclassName) 0, ". Frenesia: quando attacchi
-                 irruentemente mentre sei in ira, il primo colpo del turno infligge 2d6 danni extra.^";
-            print "Conoscenza primordiale: ottieni una competenza in più.^";
-            AutoSkill();
-        }
-      CL_CHIERICO:
-        if (p_level == 2) { cd_left = 2; print "Ottieni Incanalare divinità (2 usi): SCINTILLA DIVINA (cura o danni) e SCACCIA NON MORTI.^"; }
-        if (p_level == 3) print "Ottieni la sottoclasse ", (PrintSubclassName) 0, ": Discepolo della vita (le tue cure
-             guariscono 2 + livello dello slot PF in più) e PRESERVA VITA. Impari incantesimi di 2° livello:
-             Arma spirituale, Aiuto, Blocca persone, Ristorare inferiore.^";
-      CL_GUERRIERO:
-        if (p_level == 2) { surge_left = 1; print "Ottieni Azione impetuosa (AZIONE IMPETUOSA: un'azione extra una volta per riposo) e
-             Mente tattica (puoi spendere Recuperare energie per ritentare una prova fallita).^"; }
-        if (p_level == 3) print "Ottieni la sottoclasse ", (PrintSubclassName) 0, ": Critico migliorato (critico con 19 o 20)
-             e Atleta notevole (vantaggio a iniziativa e Atletica).^";
-      CL_LADRO:
-        if (p_level == 2) print "Ottieni Azione scaltra: NASCONDITI, DISIMPEGNATI e SCATTA come azione bonus.^";
-        if (p_level == 3) print "L'Attacco furtivo sale a 2d6. Ottieni Mira stabile (MIRA: vantaggio al prossimo attacco)
-             e la sottoclasse ", (PrintSubclassName) 0, " (Mani veloci, Lavoro al secondo piano).^";
-      CL_MAGO:
-        if (p_level == 2) {
-            print "Diventi uno Studioso: ottieni Maestria in ";
-            if (skprof-->SK_ARCANO) { skprof-->SK_ARCANO = 2; print "Arcano"; }
-            else if (skprof-->SK_STORIA) { skprof-->SK_STORIA = 2; print "Storia"; }
-            else { skprof-->SK_INDAGARE = 2; print "Indagare"; }
-            print ".^";
-        }
-        if (p_level == 3) print "Ottieni la sottoclasse ", (PrintSubclassName) 0, ": Trucchetto potente (i trucchetti
-             che mancano infliggono comunque metà danni). Impari Raggio rovente e Blocca persone.^";
-      CL_PALADINO:
-        if (p_level == 2) {
-            smite_free = 1;
-            print "Ottieni Punizione del paladino (una Punizione divina gratuita per riposo lungo) e uno stile di combattimento:^1) Difesa (+1 CA)^2) Duellare (+2 danni con arma a una mano)^3) Combattere con Armi Grandi^";
-            i = ReadNumber(1, 3);
-            switch (i) { 1: p_style = ST_DIFESA; 2: p_style = ST_DUELLARE; 3: p_style = ST_ARMIGRANDI; }
-        }
-        if (p_level == 3) { cd_left = 2; print "Ottieni Incanalare divinità (2 usi): SENSO DIVINO e la sottoclasse ",
-             (PrintSubclassName) 0, ": ARMA SACRA (+Carisma ai tiri per colpire). Impari Protezione dal bene e dal male.^"; }
-      CL_ARTEFICE:
-        if (p_level == 2) {
-            print "Ottieni Infondere negli oggetti. Scegli un'infusione:^1) Arma potenziata (+1 a colpire e ai danni con ",
-                  (the) arma_impugnata, ")^2) Difesa potenziata (+1 alla CA)^";
-            infuse_choice = ReadNumber(1, 2);
-            if (infuse_choice == 1 && arma_impugnata) give arma_impugnata infusa;
-        }
-        if (p_level == 3) {
-            print "Ottieni la sottoclasse ", (PrintSubclassName) 0, " e il Cannone occulto. Scegli la sua forma:^1) Lanciafiamme (2d8 fuoco ai nemici vicini)^2) Balista di forza (attacco 2d8 forza)^3) Protettore (PF temporanei)^";
-            cannon_type = ReadNumber(1, 3); cannon_free = 1;
-            print "Usa CREA CANNONE (azione) e poi SPARA (azione bonus). Impari anche Scudo e Onda tonante.^";
-        }
-    }
-    sk = 0;
-    SetSlots();
-    for (i = 1 : i <= 2 : i++) { slot_cur-->i = slot_max-->i; }
-    LearnSpells();
-    if (p_class == CL_PALADINO) loh_pool = 5 * p_level;
-    print "(Scrivi SCHEDA per vedere il personaggio aggiornato.)^";
-];
 
 ! --- Scheda del personaggio ---------------------------------------------
 [ SheetSub  i o n;
     print "^============================================^";
     PrintPCName(); print " - ", (PrintSpeciesName) p_species, " ", (PrintClassName) p_class, " di ", p_level, "° livello";
-    if (p_level >= 3) print " (", (PrintSubclassName) 0, ")";
+    if (p_level >= 3 && p_sub) print " (", (PrintSubclassName) 0, ")";
     print "^Background: ", (PrintBgName) p_bg, ". Talento d'origine: ", (PrintFeatName) p_feat;
     if (p_feat2) print ", ", (PrintFeatName) p_feat2;
     print "^============================================^";
@@ -509,24 +420,21 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
     switch (p_class) {
       CL_BARBARO: print "  Ira: ", rage_left, " usi (IRA). Difesa senza armatura.";
                   if (p_level >= 2) print " Attacco irruento (IRRUENTO). Percezione del pericolo.";
-                  if (p_level >= 3) print " Frenesia.";
       CL_CHIERICO: print "  Ordine divino: "; if (p_order == 1) print "Protettore."; else print "Taumaturgo.";
                   if (p_level >= 2) print " Incanalare divinità: ", cd_left, " usi (SCINTILLA DIVINA, SCACCIA NON MORTI";
-                  if (p_level >= 3) print ", PRESERVA VITA"; if (p_level >= 2) print ").";
+                  if (p_level >= 2) print ").";
       CL_GUERRIERO: print "  Recuperare energie: ", sw_left, " usi (RECUPERA ENERGIE).";
                   if (p_level >= 2) print " Azione impetuosa: ", surge_left, " (AZIONE IMPETUOSA). Mente tattica.";
-                  if (p_level >= 3) print " Critico migliorato (19-20). Atleta notevole.";
-      CL_LADRO:   print "  Attacco furtivo: "; if (p_level >= 3) print "2d6."; else print "1d6.";
+      CL_LADRO:   print "  Attacco furtivo: ", SneakDice(), "d6.";
                   if (p_level >= 2) print " Azione scaltra."; if (p_level >= 3) print " Mira stabile (MIRA).";
       CL_MAGO:    print "  Recupero arcano: "; if (arcrec_used) print "usato."; else print "disponibile (durante un riposo breve).";
       CL_PALADINO: print "  Imposizione delle mani: ", loh_pool, " PF (IMPONI LE MANI).";
                   if (p_level >= 2) { print " Punizione gratuita: "; if (smite_free) print "sì."; else print "usata."; }
-                  if (p_level >= 3) print " Incanalare divinità: ", cd_left, " usi (ARMA SACRA, SENSO DIVINO).";
+                  if (p_level >= 3) print " Incanalare divinità: ", cd_left, " usi (SENSO DIVINO e il privilegio del giuramento).";
       CL_ARTEFICE: print "  Strumenti da inventore.";
                   if (infuse_choice == 1) print " Infusione: Arma potenziata."; if (infuse_choice == 2) print " Infusione: Difesa potenziata.";
-                  if (p_level >= 3) { print " Cannone occulto ("; switch (cannon_type) { 1: print "Lanciafiamme"; 2: print "Balista"; 3: print "Protettore"; }
-                      print "): "; if (cannon_hp) print "attivo."; else if (cannon_free) print "creazione gratuita disponibile."; else print "richiede uno slot."; }
     }
+    PrivilegiSottoclasse();
     print "^  Specie: ";
     switch (p_species) {
       SP_UMANO: print "Ispirazione eroica "; if (p_inspiration) print "(disponibile)."; else print "(usata).";
@@ -572,11 +480,12 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
     }
     if (n) print "Spendi ", n, " Dadi vita e recuperi ", tot, " PF. ";
     print (PrintHP) 0, ". ";
-    if (p_class == CL_BARBARO) { if (p_level >= 3) n = 3; else n = 2; if (rage_left < n) { rage_left++; print "Recuperi un uso di Ira. "; } }
-    if (p_class == CL_GUERRIERO) { if (sw_left < 2) { sw_left++; print "Recuperi un uso di Recuperare energie. "; }
+    if (p_class == CL_BARBARO) { n = RageMax(); if (rage_left < n) { rage_left++; print "Recuperi un uso di Ira. "; } }
+    if (p_class == CL_GUERRIERO) { if (sw_left < 2 + (p_level >= 4)) { sw_left++; print "Recuperi un uso di Recuperare energie. "; }
                                    if (p_level >= 2) surge_left = 1; }
-    if (p_class == CL_CHIERICO && p_level >= 2 && cd_left < 2) { cd_left++; print "Recuperi un uso di Incanalare divinità. "; }
+    if (p_class == CL_CHIERICO && p_level >= 2 && cd_left < CDMax()) { cd_left++; print "Recuperi un uso di Incanalare divinità. "; }
     if (p_class == CL_PALADINO && p_level >= 3 && cd_left < 2) { cd_left++; print "Recuperi un uso di Incanalare divinità. "; }
+    RecuperoBreveSottoclasse();
     if (p_species == SP_ORCO) adren_left = ProfBonus();
     if (p_class == CL_MAGO && arcrec_used == 0) {
         l = (p_level + 1) / 2;
