@@ -30,6 +30,9 @@ public sealed class Oggetto : Entita
     public int CdScasso { get => _cdScasso; set => Set(ref _cdScasso, value); }
     /// <summary>Pozione di guarigione superiore (4d4+4 invece di 2d4+2).</summary>
     public bool Superiore { get => _superiore; set => Set(ref _superiore, value); }
+    private bool _saleDiLivello;
+    /// <summary>Prenderlo fa salire di livello (tappa).</summary>
+    public bool SaleDiLivello { get => _saleDiLivello; set => Set(ref _saleDiLivello, value); }
 
     public int DanniN { get => _danniN; set => Set(ref _danniN, value); }
     public int DanniD { get => _danniD; set => Set(ref _danniD, value); }
@@ -126,6 +129,9 @@ public sealed class Mostro : Entita
     public bool Morale { get => _morale; set => Set(ref _morale, value); }
     /// <summary>Tempra non morta (zombi).</summary>
     public bool TempraNonMorta { get => _tempraNonMorta; set => Set(ref _tempraNonMorta, value); }
+    private bool _saleDiLivello;
+    /// <summary>Sconfiggerlo fa salire di livello (tappa).</summary>
+    public bool SaleDiLivello { get => _saleDiLivello; set => Set(ref _saleDiLivello, value); }
     /// <summary>Maschere di bit: 1 &lt;&lt; TipoDanno.</summary>
     public int Resistenze { get => _resistenze; set => Set(ref _resistenze, value); }
     public int Vulnerabilita { get => _vulnerabilita; set => Set(ref _vulnerabilita, value); }

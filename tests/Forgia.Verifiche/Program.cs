@@ -136,6 +136,18 @@ if (args.Length >= 3)
     vStanza.Vittoria.Tipo = TipoVittoria.RaggiungereStanza;
     vStanza.Vittoria.BersaglioId = vStanza.Stanze.First(s => s.Nome == "Magazzino dei banditi").Id;
     Verifica((await comp.CompilaAsync(vStanza, args[2])).Riuscita, "vittoria raggiungendo una stanza compila");
+    var vTappe = FileAvventura.Deserializza(json);
+    vTappe.Titolo = "Avanzamento a tappe";
+    vTappe.Avanzamento = Avanzamento.Tappe;
+    Verifica(Validatore.Controlla(vTappe).Any(p => p.Messaggio.Contains("a tappe")), "avviso: tappe senza punti di salita");
+    vTappe.Stanze.First(s => s.Nome == "Sala delle tombe").SaleDiLivello = LivelloStanza.QuandoSuperata;
+    vTappe.TutteLeEntita().OfType<Mostro>().First(m => m.Modello == "bandit").SaleDiLivello = true;
+    var codiceTappe = GeneratoreInform.Genera(vTappe).Testo;
+    Verifica(codiceTappe.Contains("Constant AVANZAMENTO = 1;") && codiceTappe.Contains("livello_su 2") && codiceTappe.Contains("livello_su 1"), "tappe nel codice");
+    Verifica((await comp.CompilaAsync(vTappe, args[2])).Riuscita, "avventura a tappe compila");
+    var vSoglie = FileAvventura.Deserializza(json);
+    vSoglie.Traguardi3 = 1;
+    Verifica(Validatore.Controlla(vSoglie).Any(p => p.Gravita == Gravita.Errore && p.Messaggio.Contains("soglie")), "errore: soglie non crescenti");
     var vLivello = FileAvventura.Deserializza(json);
     vLivello.Titolo = "Livello sei";
     vLivello.LivelloIniziale = 6;

@@ -120,6 +120,9 @@ public sealed class GeneratoreInform
         R("Include \"Replace\";");
         R();
         if (_a.LivelloIniziale > 1) R($"Constant LIVELLO_INIZIALE = {_a.LivelloIniziale};");
+        if (_a.Avanzamento != Avanzamento.Traguardi) R($"Constant AVANZAMENTO = {(int)_a.Avanzamento};");
+        if (!_a.SoglieTraguardi.SequenceEqual(new[] { 2, 4, 7, 10, 13 }))
+            for (int l = 2; l <= 6; l++) R($"Constant TRAG_L{l} = {_a.SoglieTraguardi[l - 2]};");
         R("Include \"dnd_motore.h\";");
         R();
     }
@@ -142,6 +145,8 @@ public sealed class GeneratoreInform
         }
         if (s.Sicura) desc += (desc.Length > 0 ? "^^" : "") + "(Questo è un luogo sicuro: puoi fare un RIPOSO LUNGO.)";
         parti.Add($"description \"{desc}\"");
+        if (s.Traguardi != 1) parti.Add($"traguardi {s.Traguardi}");
+        if (s.SaleDiLivello != LivelloStanza.Mai) parti.Add($"livello_su {(s.SaleDiLivello == LivelloStanza.AllArrivo ? 1 : 2)}");
 
         foreach (var c in _a.UsciteDi(s))
         {
@@ -265,8 +270,13 @@ public sealed class GeneratoreInform
                 if (o.ChiusoAChiave) attr.Add("locked");
                 break;
         }
-        if (_a.Vittoria.Tipo == TipoVittoria.PrendereOggetto && _a.Vittoria.BersaglioId == o.Id && o.Tipo != TipoOggetto.Monete)
-            parti.Add("after [; Take: Victory(); rtrue; ]");
+        bool vinceQui = _a.Vittoria.Tipo == TipoVittoria.PrendereOggetto && _a.Vittoria.BersaglioId == o.Id && o.Tipo != TipoOggetto.Monete;
+        if (o.SaleDiLivello && o.Tipo is not (TipoOggetto.Scenario or TipoOggetto.Monete or TipoOggetto.Forziere))
+        {
+            parti.Add("livello_su 1");
+            parti.Add("after [; Take: if (self.livello_su) { self.livello_su = 0; SaliDiLivello(); }" + (vinceQui ? " Victory(); rtrue;" : "") + " ]");
+        }
+        else if (vinceQui) parti.Add("after [; Take: Victory(); rtrue; ]");
         Scrivi(classe, o, genitore, parti, attr);
     }
 
@@ -284,6 +294,7 @@ public sealed class GeneratoreInform
             p.Add($"r_name {Virgolettata(m.NomeAttaccoDistanza)}, r_bonus {m.BonusDistanza}, r_n {m.DanniDistanzaN}, r_d {m.DanniDistanzaD}, r_dmg {m.BonusDanniDistanza}, r_type {TipoDannoInform(m.TipoDannoDistanza)}");
         if (m.FugaAgile || m.Morale || m.TempraNonMorta) p.Add($"mfuga_agile {B(m.FugaAgile)}, mmorale {B(m.Morale)}, mfortitude {B(m.TempraNonMorta)}");
         if (!string.IsNullOrWhiteSpace(m.Resti)) p.Add($"mresti {Virgolettata(m.Resti)}");
+        if (m.SaleDiLivello) p.Add("livello_su 1");
 
         void Testo(string prop, string t) { if (!string.IsNullOrWhiteSpace(t)) p.Add($"{prop} {Virgolettata(t)}"); }
         if (m.Comportamento is Comportamento.Guardingo or Comportamento.Pacifico)

@@ -190,6 +190,7 @@ Class Mostro
 [ PowerOfTwo t  r i; r = 1; for (i = 0 : i < t : i++) r = r * 2; return r; ];
 
 [ KillMonster m;
+    if (m.livello_su) { m.livello_su = 0; SaliDiLivello(); }
     if (m.mdeath) m.mdeath();
     else print "^", (The) m, " crolla a terra, sconfitt", (genderandnumber) m, "!";
     new_line;
@@ -399,6 +400,7 @@ Class Mostro
 [ EndCombat  o;
     in_combat = 0;
     print "^=== Il combattimento è finito. ===^";
+    while (livelli_in_attesa > 0) { livelli_in_attesa--; SaliDiLivello(); }
     p_cond = p_cond & (~PC_SCHIVATA) & (~PC_IRRUENTO) & (~PC_DISIMPEGNO) & (~PC_SCUDO) & (~PC_MIRA) & (~PC_NASCOSTO);
     if (p_cond & PC_IRA) { p_cond = p_cond & (~PC_IRA); print "La tua ira si placa.^"; }
     if (conc_spell) { print "Lasci svanire ", (name) conc_spell, ".^"; EndConcentration(1); }

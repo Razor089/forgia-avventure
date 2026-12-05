@@ -341,9 +341,27 @@ per esempio <i>calice tesoro</i>, così funzionano anche <span class="cmd">prend
   <tr><td>Epilogo</td><td>Testo letto alla vittoria, prima del riepilogo del personaggio.</td></tr>
   <tr><td>Vittoria</td><td>Il giocatore vince quando <b>prende un oggetto</b>, <b>sconfigge un mostro</b> o <b>raggiunge una stanza</b>. Scegli l'obiettivo (♛ sulla mappa).</td></tr>
 </table>
-<p>Il personaggio sale di livello con i <b>traguardi</b>: ogni stanza in cui si vince un combattimento o si risolve un incontro con le parole
-vale un traguardo. Il 2° livello arriva a 2 traguardi, il 3° a 4, il 4° a 7, il 5° a 10 e il 6° (il massimo) a 13.
-Tienine conto per dosare la difficoltà: al 1° livello un ogre è quasi imbattibile, al 5° l'eroe attacca due volte e il mago lancia Palla di fuoco.</p>
+<h3>Avanzamento di livello</h3>
+<p>Nelle proprietà dell'avventura, sezione <b>Avanzamento di livello</b>, scegli come sale l'eroe (al massimo fino al 6° livello):</p>
+<table>
+  <tr><th style="width:24%">Modalità</th><th>Come funziona</th></tr>
+  <tr><td><b>A traguardi</b> (predefinita)</td><td>Ogni stanza <b>superata</b> (combattimento vinto o incontro risolto con le parole) dà i traguardi
+      indicati nella stanza, di solito 1; ogni trappola disinnescata o scavalcata ne dà 1. Le cinque caselle dicono quanti traguardi servono
+      per il 2°, 3°, 4°, 5° e 6° livello (predefinite: 2, 4, 7, 10, 13).</td></tr>
+  <tr><td><b>A tappe</b></td><td>L'eroe sale solo nei punti che scegli tu (la <i>milestone</i> della Guida del DM): vedi sotto.</td></tr>
+  <tr><td><b>Livello fisso</b></td><td>L'eroe resta al livello iniziale per tutta l'avventura.</td></tr>
+</table>
+<p>Le <b>tappe</b> si impostano sugli elementi e funzionano anche nella modalità a traguardi:</p>
+<ul>
+  <li><b>Stanza → Avanzamento → Fa salire di livello</b>: <i>appena l'eroe entra</i> (per esempio arrivando in città dopo il viaggio) oppure <i>quando è superata</i>.
+      Nella stessa sezione, <b>Traguardi quando è superata</b> dice quanti traguardi vale la stanza (0 = nessuno, 2 per uno scontro duro…).</li>
+  <li><b>Mostro → Sconfiggerlo fa salire di livello</b>: tipico per un boss intermedio.</li>
+  <li><b>Oggetto → Prenderlo fa salire di livello</b>: per un manufatto o una reliquia che cambia l'eroe.</li>
+</ul>
+<p>Se la salita arriva durante un combattimento, il gioco la applica appena lo scontro finisce. <b>Controlla</b> avvisa se con i traguardi disponibili
+l'eroe non può arrivare al 2° livello, o se hai scelto le tappe senza impostarne nessuna. Nella Cripta del Bosco d'esempio ogni stanza vale 1 traguardo,
+la sala delle tombe 2: l'eroe affronta il ghoul al 3° livello.</p>
+<p>Tienine conto per dosare la difficoltà: al 1° livello un ogre è quasi imbattibile, al 5° l'eroe attacca due volte e il mago lancia Palla di fuoco.</p>
 <h3>Cosa ottiene l'eroe salendo di livello</h3>
 <table>
   <tr><th style="width:14%">Livello</th><th>Novità</th></tr>
@@ -440,6 +458,9 @@ background e abilità. Poi si scrivono comandi in italiano; <span class="cmd">ai
   <tr><th style="width:26%">Situazione</th><th>Comandi</th></tr>
   <tr><td>Esplorare</td><td><span class="cmd">guarda</span>, <span class="cmd">esamina altare</span>, <span class="cmd">prendi chiave</span>, <span class="cmd">inventario</span>,
       <span class="cmd">nord</span> / <span class="cmd">n</span>, <span class="cmd">su</span>, <span class="cmd">giù</span>, <span class="cmd">apri porta</span>, <span class="cmd">accendi fiaccola</span></td></tr>
+  <tr><td>Regole</td><td><span class="cmd">info</span> (elenco), <span class="cmd">info ira</span>, <span class="cmd">info attacco furtivo</span>, <span class="cmd">info palla di fuoco</span>,
+      <span class="cmd">info prono</span>, <span class="cmd">info vantaggio</span>, <span class="cmd">info privilegi</span>: spiega in ogni momento caratteristiche, abilità,
+      privilegi, sottoclassi, incantesimi, armi che si portano, condizioni e regole. Con <span class="cmd">info</span> da solo si vedono anche i privilegi del proprio eroe.</td></tr>
   <tr><td>Personaggio</td><td><span class="cmd">scheda</span>, <span class="cmd">incantesimi</span>, <span class="cmd">condizioni</span>, <span class="cmd">bonus</span>, <span class="cmd">slot 3</span> (il prossimo incantesimo usa uno slot di 3° livello)</td></tr>
   <tr><td>Sottoclasse</td><td><span class="cmd">voto orco</span>, <span class="cmd">splendore</span>, <span class="cmd">presagio 1</span>, <span class="cmd">illusione</span>, <span class="cmd">assalto</span>,
       <span class="cmd">rinfodera</span>, <span class="cmd">prega</span>, <span class="cmd">campo</span>… (<span class="cmd">aiuto</span> le elenca per sottoclasse)</td></tr>

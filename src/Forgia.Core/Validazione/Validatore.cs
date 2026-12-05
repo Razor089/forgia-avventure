@@ -13,6 +13,11 @@ public sealed record Problema(Gravita Gravita, string Messaggio, string? Element
 /// <summary>Controlla l'avventura prima di generare il codice: gli errori impediscono la compilazione.</summary>
 public static class Validatore
 {
+    /// <summary>Stanze, mostri e oggetti che fanno salire di livello.</summary>
+    public static IEnumerable<string> TappeDiLivello(Avventura a) =>
+        a.Stanze.Where(s => s.SaleDiLivello != LivelloStanza.Mai).Select(s => s.Id)
+         .Concat(a.TutteLeEntita().Where(e => e is Mostro { SaleDiLivello: true } or Oggetto { SaleDiLivello: true }).Select(e => e.Id));
+
     public static List<Problema> Controlla(Avventura a)
     {
         var p = new List<Problema>();
@@ -39,6 +44,20 @@ public static class Validatore
             if (s.Contenuto.OfType<Trappola>().GroupBy(t => t.Direzione).Any(g => g.Count() > 1))
                 Err($"La stanza «{s.Nome}» ha due trappole sulla stessa uscita.", s.Id);
         }
+
+        var soglie = a.SoglieTraguardi;
+        if (a.Avanzamento == Avanzamento.Traguardi)
+        {
+            if (soglie[0] < 1 || soglie.Zip(soglie.Skip(1)).Any(x => x.Second <= x.First))
+                Err("Le soglie dei traguardi per i livelli devono crescere (per esempio 2, 4, 7, 10, 13).");
+            int disponibili = a.Stanze.Sum(s => s.Traguardi) + a.Stanze.Sum(s => s.Contenuto.OfType<Trappola>().Count());
+            if (disponibili < soglie[0] && !TappeDiLivello(a).Any())
+                Avv($"Nell'avventura ci sono al massimo {disponibili} traguardi: l'eroe non arriverà mai al 2° livello ({soglie[0]} traguardi).");
+        }
+        if (a.Avanzamento == Avanzamento.Tappe && !TappeDiLivello(a).Any())
+            Avv("L'avanzamento è «a tappe» ma nessuna stanza, mostro o oggetto fa salire di livello: l'eroe resterà al livello iniziale.");
+        if (a.Avanzamento == Avanzamento.Fisso && TappeDiLivello(a).Any())
+            Avv("Il livello è fisso: le tappe «sale di livello» impostate su stanze, mostri o oggetti non avranno effetto.");
 
         foreach (var c in a.Collegamenti)
         {

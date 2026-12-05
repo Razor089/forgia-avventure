@@ -17,6 +17,7 @@ Property on_wake;     ! routine chiamata quando i mostri dormienti si animano
 Property magehand;    ! effetto dell'incantesimo Mano magica nella stanza
 Property usa;         ! effetto del comando USA su un oggetto
 Property spezza;      ! effetto del comando SPEZZA su un oggetto
+Property livello_su;   ! stanza: 1 all'arrivo, 2 quando è superata; mostro/oggetto: 1 = fa salire di livello
 Property lancio_speciale; ! effetto quando l'oggetto viene lanciato contro un mostro
 
 Class Chiave;
@@ -103,7 +104,7 @@ Global ward_hp = 0;     Global ward_made = 0;   Global portent1 = 0;   Global po
 Global portent_next = 0; Global vow_tgt = 0;    Global duplicity_t = 0; Global focus_used = 0;
 Global expert_div = 0;  Global t_fury = 0;      Global t_psi = 0;      Global t_assassin = 0;
 Global dmg_attack = 0;  Global bonus_inc = 0;   Global bonus_inc_once = 0; Global seconda_lama = 0;
-Global elisir_ca = 0;   Global elisir_rimasti = 0;
+Global elisir_ca = 0;   Global elisir_rimasti = 0; Global livelli_in_attesa = 0;
 ! Stato del combattimento
 Global in_combat = 0;   Global combat_round = 0; Global cur_turn = 0; Global init_count = 0;
 Global t_action = 0;    Global t_bonus = 0;      Global t_reaction = 0; Global t_move = 0;

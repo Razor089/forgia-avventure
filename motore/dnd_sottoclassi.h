@@ -100,13 +100,48 @@ Default TRAG_L5 10; Default TRAG_L6 13;
 Constant LIVELLO_MAX = 6;
 
 [ TraguardiPer l;
-    switch (l) { 2: return TRAG_L2; 3: return TRAG_L3; 4: return TRAG_L4; 5: return TRAG_L5; }
+    switch (l) {
+      1: return 0; 2: return TRAG_L2; 3: return TRAG_L3; 4: return TRAG_L4; 5: return TRAG_L5; }
     return TRAG_L6;
 ];
 
-[ AddTriumph;
-    p_trionfi++;
-    while (p_level < LIVELLO_MAX && p_trionfi >= TraguardiPer(p_level + 1)) LevelUp();
+! Come si sale di livello (l'avventura può definire la costante prima di includere il motore):
+!   0 = traguardi: ogni stanza superata, trappola o incontro risolto vale traguardi; si sale alle soglie TRAG_L2..TRAG_L6
+!   1 = tappe: si sale solo nei punti scelti dall'autore (SaliDiLivello(), proprietà livello_su)
+!   2 = livello fisso: l'eroe resta al LIVELLO_INIZIALE
+! In tutti i casi le stanze, i mostri e gli oggetti con livello_su fanno salire di livello (tranne col livello fisso).
+Default AVANZAMENTO 0;
+
+
+[ AddTriumph n;
+    if (n == 0) n = 1;
+    p_trionfi = p_trionfi + n;
+    if (AVANZAMENTO ~= 0) return;
+    while (p_level + livelli_in_attesa < LIVELLO_MAX && p_trionfi >= TraguardiPer(p_level + livelli_in_attesa + 1)) {
+        if (in_combat) livelli_in_attesa++; else LevelUp();
+    }
+];
+
+! Fa salire subito di un livello (durante un combattimento, appena finisce)
+[ SaliDiLivello;
+    if (AVANZAMENTO == 2 || p_level + livelli_in_attesa >= LIVELLO_MAX) rfalse;
+    if (in_combat) { livelli_in_attesa++; rtrue; }
+    LevelUp();
+    if (p_trionfi < TraguardiPer(p_level)) p_trionfi = TraguardiPer(p_level);
+    rtrue;
+];
+
+[ StanzaSuperata st;
+    if (st.traguardi) AddTriumph(st.traguardi);
+    if (st.livello_su == 2) { st.livello_su = 0; SaliDiLivello(); }
+];
+
+[ StatoAvanzamento;
+    if (AVANZAMENTO == 2) { print "Livello fisso per questa avventura."; return; }
+    if (AVANZAMENTO == 1) { print "Sali di livello nei momenti chiave dell'avventura."; return; }
+    print "Traguardi raggiunti: ", p_trionfi;
+    if (p_level < LIVELLO_MAX) print " (", p_level + 1, "° livello a ", TraguardiPer(p_level + 1), ").";
+    else print " (livello massimo).";
 ];
 
 [ ProfBonus; if (p_level >= 5) return 3; return 2; ];
@@ -1002,4 +1037,14 @@ Incantesimo sp_spiriti "Spiriti guardiani" Grimorio
     arma_impugnata = 0;
     if (ArmaNaturaleD()) { print ". Ora combatti"; NomeArmaNaturale(); ". (IMPUGNA <arma> per riprenderla.)"; }
     ". Ora combatti a mani nude. (IMPUGNA <arma> per riprenderla.)";
+];
+
+[ AiutoAvanzamento;
+    switch (AVANZAMENTO) {
+      0: print "sali di livello raggiungendo traguardi (combattimenti vinti, enigmi, trappole, incontri risolti
+         con astuzia): 2° livello dopo ", TRAG_L2, " traguardi, 3° dopo ", TRAG_L3, " (scegli la sottoclasse), 4° dopo ", TRAG_L4,
+         ", 5° dopo ", TRAG_L5, ", 6° dopo ", TRAG_L6, ".";
+      1: print "in questa avventura sali di livello nei momenti chiave della storia.";
+      2: print "in questa avventura l'eroe resta al suo livello.";
+    }
 ];

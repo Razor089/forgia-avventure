@@ -27,6 +27,7 @@
     if (deadflag) return;
     if (location ~= last_room) {
         last_room = location; turns_in_room = 0;
+        if (location ofclass Stanza && location.livello_su == 1) { location.livello_su = 0; SaliDiLivello(); }
         if (location provides arrival) location.arrival(); else ArrivalStealth();
         TrapArrival();
         if (deadflag) return;
@@ -197,8 +198,8 @@
     ESPLORAZIONE: NASCONDITI fuori dal combattimento ti fa muovere FURTIVAMENTE (SCOPERTO per smettere);
     INTIMIDISCI, PERSUADI, INGANNA, PAGA <creatura>; SCASSINA <porta>; SFONDA <porta>; DISINNESCA (trappole);
     APRI <porta> (usa da sola la chiave giusta); SALI/SCENDI LE SCALE; SPEZZA <oggetto>; PERQUISISCI <nemico sconfitto> per prendere quello che aveva addosso.^^
-    AVANZAMENTO: sali di livello raggiungendo traguardi (combattimenti vinti, enigmi, trappole, incontri risolti
-    con astuzia): 2° livello dopo ", TRAG_L2, " traguardi, 3° dopo ", TRAG_L3, " (scegli la sottoclasse), 4° dopo ", TRAG_L4,
-    ", 5° dopo ", TRAG_L5, ", 6° dopo ", TRAG_L6, ".^
+    AVANZAMENTO: "; AiutoAvanzamento(); print "^
+    INFO <argomento> spiega una caratteristica, un'abilità, un privilegio, un incantesimo, una condizione o una regola
+    (INFO da solo per l'elenco).^
     SALVA e CARICA funzionano in ogni momento. ANNULLA torna indietro di una mossa.^";
 ];

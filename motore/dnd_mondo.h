@@ -10,8 +10,8 @@
 ! ==================================================================
 Class Stanza
   with cant_go "Non puoi andare da quella parte.",
-       done 0,
-       cleared [; if (self.done == 0) { self.done = 1; AddTriumph(); } ],
+       done 0, traguardi 1, livello_su 0,
+       cleared [; if (self.done == 0) { self.done = 1; StanzaSuperata(self); } ],
   has  light;
 
 ! ==================================================================
@@ -81,7 +81,7 @@ Class Stanza
 ];
 
 [ SocialResolved;
-    if (location ofclass Stanza && location.done == 0) { location.done = 1; AddTriumph(); }
+    if (location ofclass Stanza && location.done == 0) { location.done = 1; StanzaSuperata(location); }
 ];
 
 ! how: 1 = intimiditi (fuggono), 2 = persuasi/pagati, 3 = ingannati

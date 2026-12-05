@@ -435,6 +435,7 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
                   if (infuse_choice == 1) print " Infusione: Arma potenziata."; if (infuse_choice == 2) print " Infusione: Difesa potenziata.";
     }
     PrivilegiSottoclasse();
+    print "^  (Scrivi INFO seguito dal nome per sapere cosa fa un privilegio, un incantesimo o una regola.)";
     print "^  Specie: ";
     switch (p_species) {
       SP_UMANO: print "Ispirazione eroica "; if (p_inspiration) print "(disponibile)."; else print "(usata).";
@@ -445,7 +446,7 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
       SP_ORCO: print "Impeto di adrenalina: ", adren_left, " usi (SCATTA). Tenacia implacabile: "; if (relentless_used) print "usata."; else print "pronta.";
     }
     if (IsCaster() || feat_spell) { print "^  Slot incantesimo: "; PrintSlots(); print " (INCANTESIMI per l'elenco)."; }
-    print "^Traguardi raggiunti: ", p_trionfi, ". Riposi brevi disponibili: ", short_rests, ". Oro: ", p_gold, " mo.^";
+    print "^"; StatoAvanzamento(); print " Riposi brevi disponibili: ", short_rests, ". Oro: ", p_gold, " mo.^";
     PrintPlayerConds();
 ];
 

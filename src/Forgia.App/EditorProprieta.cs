@@ -69,7 +69,7 @@ public sealed class EditorProprieta : ScrollViewer
     {
         if (sender != null) _doc.ValoreCambiato(sender, e);
         // Alcune scelte cambiano i campi da mostrare
-        if (e.PropertyName is nameof(Mostro.Comportamento) or nameof(CondizioneVittoria.Tipo) or nameof(Oggetto.ChiusoAChiave))
+        if (e.PropertyName is nameof(Mostro.Comportamento) or nameof(CondizioneVittoria.Tipo) or nameof(Oggetto.ChiusoAChiave) or nameof(Avventura.Avanzamento))
             PianificaMostra();
     }
 
@@ -92,6 +92,16 @@ public sealed class EditorProprieta : ScrollViewer
         Testo("Introduzione (prima della creazione del personaggio)", a, nameof(a.Introduzione), righe: 5);
         Testo("Inizio (dopo la creazione del personaggio)", a, nameof(a.TestoInizio), righe: 3);
         Testo("Epilogo (quando il giocatore vince)", a, nameof(a.Epilogo), righe: 4);
+
+        Sezione("Avanzamento di livello");
+        Scelta("L'eroe sale di livello…", a, nameof(a.Avanzamento), new[] { new Voce(Avanzamento.Traguardi, "a traguardi (stanze superate, trappole, incontri risolti)"), new Voce(Avanzamento.Tappe, "a tappe (solo nei punti che scegli tu)"), new Voce(Avanzamento.Fisso, "livello fisso (l'eroe non sale mai)") });
+        if (a.Avanzamento == Avanzamento.Traguardi)
+        {
+            Numeri(("2°", a, nameof(a.Traguardi2)), ("3°", a, nameof(a.Traguardi3)), ("4°", a, nameof(a.Traguardi4)), ("5°", a, nameof(a.Traguardi5)), ("6°", a, nameof(a.Traguardi6)));
+            Nota("Traguardi necessari per ogni livello. Ogni stanza superata (combattimento vinto o incontro risolto con le parole) dà i traguardi scritti nella stanza, di solito 1; ogni trappola superata ne dà 1.");
+        }
+        if (a.Avanzamento != Avanzamento.Fisso)
+            Nota("Tappe: una stanza, un mostro o un oggetto possono far salire subito di livello (proprietà «Sale di livello»). Valgono in entrambe le modalità.");
 
         Sezione("Vittoria");
         Scelta("Il giocatore vince quando…", a.Vittoria, nameof(CondizioneVittoria.Tipo), new[]
@@ -124,6 +134,10 @@ public sealed class EditorProprieta : ScrollViewer
         Testo("Testo del primo ingresso (facoltativo)", s, nameof(s.TestoPrimoIngresso), righe: 3);
         Spunta("Luogo sicuro: si può fare un riposo lungo", s, nameof(s.Sicura));
         Spunta("Buia: serve una fonte di luce (la fiaccola)", s, nameof(s.Buia));
+
+        Sezione("Avanzamento");
+        Numeri(("Traguardi quando è superata", s, nameof(s.Traguardi)));
+        Scelta("Fa salire di livello", s, nameof(s.SaleDiLivello), new[] { new Voce(LivelloStanza.Mai, "no"), new Voce(LivelloStanza.AllArrivo, "appena l'eroe entra"), new Voce(LivelloStanza.QuandoSuperata, "quando è superata") });
 
         Sezione("Uscite");
         var uscite = _doc.Avventura.UsciteDi(s).ToList();
@@ -289,6 +303,8 @@ public sealed class EditorProprieta : ScrollViewer
                 Nota("Per usarla, sceglila come chiave di una porta o di un forziere.");
                 break;
         }
+        if (o.Tipo is not (TipoOggetto.Scenario or TipoOggetto.Monete or TipoOggetto.Forziere))
+            Spunta("Prenderlo fa salire di livello (tappa)", o, nameof(o.SaleDiLivello));
         FondoEntita(o);
     }
 
@@ -371,6 +387,7 @@ public sealed class EditorProprieta : ScrollViewer
 
         Sezione("Morte");
         Testo("Cosa succede quando muore (facoltativo)", m, nameof(m.TestoMorte), righe: 2);
+        Spunta("Sconfiggerlo fa salire di livello (tappa)", m, nameof(m.SaleDiLivello));
         Testo("Come appare il corpo («giace a terra, privo di vita»)", m, nameof(m.Resti));
         Pulsante("✚  Dagli un oggetto (si troverà perquisendolo)…", null).Click += (s, _) => ApriMenuAggiungi((Button)s, m);
         FondoEntita(m);

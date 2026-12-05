@@ -42,6 +42,12 @@ public static class Esempi
         radura.TestoPrimoIngresso = "Il vento porta odore di fumo: qualcuno è accampato qui vicino.";
         a.StanzaInizialeId = radura.Id;
 
+        // Avanzamento: ogni stanza superata vale 1 traguardo (la sala delle tombe, lo scontro più duro, ne vale 2)
+        // e anche la trappola del corridoio ne dà uno. Con le soglie 2 e 4 l'eroe arriva al ghoul di 3° livello.
+        a.Avanzamento = Avanzamento.Traguardi;
+        a.Traguardi2 = 2; a.Traguardi3 = 4; a.Traguardi4 = 7; a.Traguardi5 = 10; a.Traguardi6 = 13;
+        tombe.Traguardi = 2;
+
         Collega(a, radura, Direzione.Nord, ingresso);
         var portaMag = Collega(a, ingresso, Direzione.Est, magazzino);
         portaMag.Porta = new Porta { Nome = "porta del magazzino", Descrizione = "Una porta di assi sconnesse." };

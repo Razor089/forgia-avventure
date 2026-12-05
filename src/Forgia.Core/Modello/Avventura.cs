@@ -14,6 +14,8 @@ public sealed class Avventura : Osservabile
     private string? _stanzaInizialeId;
     private bool _mostraUscite = true;
     private int _livelloIniziale = 1;
+    private Avanzamento _avanzamento;
+    private int _trag2 = 2, _trag3 = 4, _trag4 = 7, _trag5 = 10, _trag6 = 13;
 
     public int VersioneFormato { get; set; } = 1;
     public string Titolo { get => _titolo; set => Set(ref _titolo, value); }
@@ -30,6 +32,14 @@ public sealed class Avventura : Osservabile
     public bool MostraUscite { get => _mostraUscite; set => Set(ref _mostraUscite, value); }
     /// <summary>Livello con cui l'eroe inizia l'avventura (1-6): le scelte di sottoclasse vengono chieste alla creazione.</summary>
     public int LivelloIniziale { get => _livelloIniziale; set => Set(ref _livelloIniziale, Math.Clamp(value, 1, 6)); }
+    /// <summary>Traguardi: si sale alle soglie TraguardiPerLivelloN. Tappe: solo nei punti scelti. Fisso: mai.</summary>
+    public Avanzamento Avanzamento { get => _avanzamento; set => Set(ref _avanzamento, value); }
+    public int Traguardi2 { get => _trag2; set => Set(ref _trag2, Math.Max(0, value)); }
+    public int Traguardi3 { get => _trag3; set => Set(ref _trag3, Math.Max(0, value)); }
+    public int Traguardi4 { get => _trag4; set => Set(ref _trag4, Math.Max(0, value)); }
+    public int Traguardi5 { get => _trag5; set => Set(ref _trag5, Math.Max(0, value)); }
+    public int Traguardi6 { get => _trag6; set => Set(ref _trag6, Math.Max(0, value)); }
+    [JsonIgnore] public int[] SoglieTraguardi => new[] { Traguardi2, Traguardi3, Traguardi4, Traguardi5, Traguardi6 };
 
     public CondizioneVittoria Vittoria { get; set; } = new();
     public ObservableCollection<Stanza> Stanze { get; set; } = new();
@@ -96,6 +106,8 @@ public sealed class Stanza : Osservabile
     private bool _sicura, _buia, _espansa;
     private int _larghezzaMappa, _altezzaMappa;
     private Ambiente _ambiente;
+    private int _traguardi = 1;
+    private LivelloStanza _saleDiLivello;
 
     public string Id { get; set; } = NuovoId.Genera("st");
     public string Nome { get => _nome; set => Set(ref _nome, value); }
@@ -119,6 +131,10 @@ public sealed class Stanza : Osservabile
     /// <summary>Profondità della mappa in quadretti (0 = automatica).</summary>
     public int AltezzaMappa { get => _altezzaMappa; set => Set(ref _altezzaMappa, Math.Clamp(value, 0, 60)); }
     public Ambiente Ambiente { get => _ambiente; set => Set(ref _ambiente, value); }
+    /// <summary>Traguardi assegnati quando la stanza è superata (combattimento vinto o incontro risolto).</summary>
+    public int Traguardi { get => _traguardi; set => Set(ref _traguardi, Math.Clamp(value, 0, 10)); }
+    /// <summary>La stanza fa salire subito di livello (tappa).</summary>
+    public LivelloStanza SaleDiLivello { get => _saleDiLivello; set => Set(ref _saleDiLivello, value); }
     /// <summary>Arredi posizionati a mano. Se è vuota, la mappa li ricava dalla descrizione.</summary>
     public ObservableCollection<Arredo> Arredi { get; set; } = new();
 }

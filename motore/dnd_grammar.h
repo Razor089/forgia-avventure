@@ -151,3 +151,4 @@ Verb 'illusione'                        * -> Illusione * noun -> Illusione;
 Verb 'campo'                            * -> Campo * 'difensivo' -> Campo;
 Extend 'prega' first                    * -> Prega;
 Verb 'rinfodera' 'disarmati'           * -> Sheathe * held -> Sheathe;
+Verb 'info' 'spiega' 'spiegami'           * -> InfoList * 'su'/'sul'/'sulla'/'sullo'/'sui'/'sugli'/'sulle' topic -> Info * topic -> Info;

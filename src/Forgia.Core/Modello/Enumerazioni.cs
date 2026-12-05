@@ -29,6 +29,12 @@ public enum TipoOggetto
 
 public enum TipoVittoria { PrendereOggetto, SconfiggereMostro, RaggiungereStanza }
 
+/// <summary>Come sale di livello l'eroe (costante AVANZAMENTO del motore).</summary>
+public enum Avanzamento { Traguardi, Tappe, Fisso }
+
+/// <summary>Quando una stanza fa salire di livello (proprietà livello_su del motore).</summary>
+public enum LivelloStanza { Mai, AllArrivo, QuandoSuperata }
+
 public static class DirezioniUtil
 {
     public static readonly Direzione[] Tutte = Enum.GetValues<Direzione>();
