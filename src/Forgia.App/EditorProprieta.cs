@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Media;
+using Forgia.Core.Editor;
 using Forgia.Core.Catalogo;
 using Forgia.Core.Modello;
 

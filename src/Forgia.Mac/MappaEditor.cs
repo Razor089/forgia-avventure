@@ -1,0 +1,508 @@
+using System.Globalization;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Media;
+using Forgia.Core.Catalogo;
+using Forgia.Core.Editor;
+using Forgia.Core.Modello;
+
+namespace Forgia.Mac;
+
+/// <summary>
+/// La mappa dell'avventura: blocchi delle stanze e linee delle uscite, disegnati interamente in Render.
+/// Trascina i blocchi, trascina ⊕ su un'altra stanza per collegarle, rotella o pinza per lo zoom,
+/// trascina lo sfondo per spostarti, tasto destro per i menu.
+/// </summary>
+public sealed class MappaEditor : Control
+{
+    private const double Larghezza = 210, AltezzaTitolo = 28, AltezzaGettone = 22;
+
+    private readonly Documento _doc;
+    private readonly AzioniMac _azioni;
+    private double _zoom = 1, _ox = 40, _oy = 40;
+
+    private sealed record Gettone(Entita Entita, Rect Area, int Livello);
+    private sealed record Blocco(Stanza Stanza, Rect Area, Rect Freccia, Rect Maniglia, List<Gettone> Gettoni);
+    private sealed record Linea(Collegamento Coll, Point A, Point B, List<Rect> Etichette);
+    private readonly List<Blocco> _blocchi = new();
+    private readonly List<Linea> _linee = new();
+
+    // stato del mouse
+    private Stanza? _trascinata;
+    private Point _inizioMouse, _inizioStanza;
+    private bool _spostata, _panoramica;
+    private Stanza? _collegaDa;
+    private Point _puntoCollega;
+
+    public MappaEditor(Documento doc, AzioniMac azioni)
+    {
+        _doc = doc;
+        _azioni = azioni;
+        ClipToBounds = true;
+        Focusable = true;
+        _doc.SelezioneCambiata += InvalidateVisual;
+    }
+
+    public void Aggiorna() => InvalidateVisual();
+
+    // ==================================================================
+    //  Impaginazione (coordinate del mondo)
+    // ==================================================================
+
+    private static FormattedText Testo(string s, double dim, IBrush colore, bool grassetto = false, FontFamily? font = null, double maxL = double.PositiveInfinity) =>
+        new(s, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+            new Typeface(font ?? Tema.Testo, FontStyle.Normal, grassetto ? FontWeight.Bold : FontWeight.Normal), dim, colore)
+        { MaxTextWidth = maxL, Trimming = TextTrimming.CharacterEllipsis };
+
+    private void Impagina()
+    {
+        _blocchi.Clear();
+        _linee.Clear();
+        var a = _doc.Avventura;
+        foreach (var s in a.Stanze)
+        {
+            double h = AltezzaTitolo;
+            var gettoni = new List<Gettone>();
+            if (s.Espansa)
+            {
+                double y = s.Y + AltezzaTitolo + 4;
+                if (!string.IsNullOrWhiteSpace(s.Descrizione)) y += 44;
+                void Aggiungi(Entita e, int liv)
+                {
+                    gettoni.Add(new Gettone(e, new Rect(s.X + 8 + liv * 14, y, Larghezza - 16 - liv * 14, AltezzaGettone - 2), liv));
+                    y += AltezzaGettone;
+                    foreach (var f in e.Figli()) Aggiungi(f, liv + 1);
+                }
+                foreach (var e in s.Contenuto) Aggiungi(e, 0);
+                h = y - s.Y + 6 + (s.Contenuto.Count == 0 ? 18 : 0);
+            }
+            else h += 26;
+            var area = new Rect(s.X, s.Y, Larghezza, h);
+            _blocchi.Add(new Blocco(s, area, new Rect(s.X, s.Y, 22, AltezzaTitolo), new Rect(s.X + Larghezza - 24, s.Y, 24, AltezzaTitolo), gettoni));
+        }
+        foreach (var c in a.Collegamenti)
+        {
+            var ba = _blocchi.FirstOrDefault(b => b.Stanza.Id == c.DaStanzaId);
+            var bb = _blocchi.FirstOrDefault(b => b.Stanza.Id == c.AStanzaId);
+            if (ba == null || bb == null) continue;
+            var ca = ba.Area.Center; var cb = bb.Area.Center;
+            _linee.Add(new Linea(c, Bordo(ba.Area, ca, cb), Bordo(bb.Area, cb, ca), new List<Rect>()));
+        }
+    }
+
+    private static Point Bordo(Rect r, Point centro, Point verso)
+    {
+        double dx = verso.X - centro.X, dy = verso.Y - centro.Y;
+        if (Math.Abs(dx) < 0.001 && Math.Abs(dy) < 0.001) return centro;
+        double tx = Math.Abs(dx) > 0.001 ? (r.Width / 2) / Math.Abs(dx) : double.MaxValue;
+        double ty = Math.Abs(dy) > 0.001 ? (r.Height / 2) / Math.Abs(dy) : double.MaxValue;
+        double t = Math.Min(Math.Min(tx, ty), 1);
+        return new Point(centro.X + dx * t, centro.Y + dy * t);
+    }
+
+    private static Point Lungo(Point a, Point b, double t) => new(a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t);
+
+    // ==================================================================
+    //  Disegno
+    // ==================================================================
+
+    public override void Render(DrawingContext dc)
+    {
+        Impagina();
+        dc.FillRectangle(Tema.Fondo, new Rect(Bounds.Size));
+        // griglia di sfondo
+        var penGriglia = new Pen(new SolidColorBrush(Color.FromArgb(0x30, 0xC9, 0xA2, 0x4A)), 1);
+        double passo = 40 * _zoom;
+        for (double x = ((_ox % passo) + passo) % passo; x < Bounds.Width; x += passo) dc.DrawLine(penGriglia, new Point(x, 0), new Point(x, Bounds.Height));
+        for (double y = ((_oy % passo) + passo) % passo; y < Bounds.Height; y += passo) dc.DrawLine(penGriglia, new Point(0, y), new Point(Bounds.Width, y));
+
+        var sel = _doc.Selezione;
+        using (dc.PushTransform(Matrix.CreateScale(_zoom, _zoom) * Matrix.CreateTranslation(_ox, _oy)))
+        {
+            foreach (var l in _linee) DisegnaLinea(dc, l, ReferenceEquals(sel, l.Coll));
+            foreach (var b in _blocchi) DisegnaBlocco(dc, b, sel);
+            if (_collegaDa != null)
+            {
+                var b = _blocchi.First(x => x.Stanza == _collegaDa);
+                dc.DrawLine(new Pen(Tema.Rosso, 3, new DashStyle(new double[] { 3, 2 }, 0)), b.Area.Center, _puntoCollega);
+            }
+        }
+        var aiuto = Testo("Tasto destro: nuova stanza e menu  ·  Trascina ⊕ su un'altra stanza per collegarle  ·  Rotella: zoom  ·  Trascina lo sfondo per spostarti",
+            12, new SolidColorBrush(Color.FromArgb(0xA0, 0xEA, 0xDB, 0xB8)), maxL: Math.Max(50, Bounds.Width - 20));
+        dc.DrawText(aiuto, new Point(10, Bounds.Height - aiuto.Height - 8));
+    }
+
+    private void DisegnaLinea(DrawingContext dc, Linea l, bool scelta)
+    {
+        var c = l.Coll;
+        var pen = new Pen(scelta ? Tema.Rosso : Tema.Oro, scelta ? 4 : 2.5, c.SoloAndata ? new DashStyle(new double[] { 4, 3 }, 0) : null);
+        dc.DrawLine(pen, l.A, l.B);
+        Etichetta(dc, l, Lungo(l.A, l.B, 0.22), c.Direzione.Nome(), false);
+        if (!c.SoloAndata) Etichetta(dc, l, Lungo(l.A, l.B, 0.78), c.Direzione.Opposta().Nome(), false);
+        else Etichetta(dc, l, Lungo(l.A, l.B, 0.85), "▶", false);
+        if (c.Porta != null) Etichetta(dc, l, Lungo(l.A, l.B, 0.5), (c.Porta.ChiusaAChiave ? "chiusa: " : "porta: ") + c.Porta.Nome, true);
+    }
+
+    private void Etichetta(DrawingContext dc, Linea l, Point p, string testo, bool porta)
+    {
+        var ft = Testo(testo, 11, Tema.TestoChiaro);
+        var r = new Rect(p.X - ft.Width / 2 - 6, p.Y - ft.Height / 2 - 1, ft.Width + 12, ft.Height + 2);
+        dc.DrawRectangle(porta ? Tema.Rosso : Tema.Fondo, new Pen(Tema.Oro, 1), r, 8, 8);
+        dc.DrawText(ft, new Point(r.X + 6, r.Y + 1));
+        l.Etichette.Add(r);
+    }
+
+    private void DisegnaBlocco(DrawingContext dc, Blocco b, object? sel)
+    {
+        var s = b.Stanza;
+        var a = _doc.Avventura;
+        bool scelta = ReferenceEquals(sel, s);
+        dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(0x70, 0, 0, 0)), null, b.Area.Translate(new Vector(3, 3)), 6, 6);
+        dc.DrawRectangle(Tema.Pergamena, new Pen(scelta ? Tema.Rosso : Tema.Oro, scelta ? 3 : 2), b.Area, 6, 6);
+        var titolo = new Rect(b.Area.X, b.Area.Y, b.Area.Width, AltezzaTitolo);
+        dc.DrawRectangle(Tema.RossoScuro, null, titolo.Deflate(new Thickness(2, 2, 2, 0)), 4, 4);
+        dc.DrawText(Testo(s.Espansa ? "▾" : "▸", 14, Tema.Oro, font: Tema.Simboli), new Point(b.Area.X + 7, b.Area.Y + 5));
+        dc.DrawText(Testo("⊕", 16, Tema.Oro, font: Tema.Simboli), new Point(b.Maniglia.X + 4, b.Area.Y + 3));
+
+        var distintivi = new List<string>();
+        if (a.StanzaInizialeId == s.Id) distintivi.Add("★");
+        if (s.Sicura) distintivi.Add("⛺");
+        if (s.Buia) distintivi.Add("☾");
+        if (a.Vittoria.Tipo == TipoVittoria.RaggiungereStanza && a.Vittoria.BersaglioId == s.Id) distintivi.Add("♛");
+        var dist = Testo(string.Join(" ", distintivi), 13, Tema.Oro, font: Tema.Simboli);
+        double xDist = b.Maniglia.X - dist.Width - 2;
+        dc.DrawText(dist, new Point(xDist, b.Area.Y + 6));
+        dc.DrawText(Testo(s.Nome, 14, Tema.TestoChiaro, true, Tema.Titoli, maxL: Math.Max(20, xDist - b.Area.X - 28)), new Point(b.Area.X + 24, b.Area.Y + 5));
+
+        if (s.Espansa)
+        {
+            double y = b.Area.Y + AltezzaTitolo + 4;
+            if (!string.IsNullOrWhiteSpace(s.Descrizione))
+            {
+                var d = Testo(s.Descrizione, 11.5, Tema.Inchiostro, maxL: Larghezza - 16);
+                d.MaxTextHeight = 42;
+                d.Trimming = TextTrimming.WordEllipsis;
+                dc.DrawText(d, new Point(b.Area.X + 8, y));
+            }
+            foreach (var g in b.Gettoni)
+            {
+                var (r, gg, bb) = Simboli.Colore(g.Entita);
+                bool gs = ReferenceEquals(sel, g.Entita);
+                dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(r, gg, bb)), gs ? new Pen(Brushes.Gold, 2) : null, g.Area, 3, 3);
+                dc.DrawText(Testo(TestoGettone(g.Entita), 12, Brushes.White, maxL: g.Area.Width - 10), new Point(g.Area.X + 5, g.Area.Y + 2));
+            }
+            if (s.Contenuto.Count == 0)
+                dc.DrawText(Testo("Vuota: tasto destro → Aggiungi", 11, Brushes.Gray), new Point(b.Area.X + 8, b.Area.Bottom - 22));
+        }
+        else
+        {
+            var riepilogo = string.Join("   ", s.Contenuto.SelectMany(e => e.ConDiscendenti()).GroupBy(Simboli.Simbolo)
+                .Select(g => g.Count() > 1 ? $"{g.Key}{g.Count()}" : g.Key));
+            dc.DrawText(Testo(riepilogo, 13, Tema.Inchiostro, font: Tema.Simboli), new Point(b.Area.X + 8, b.Area.Y + AltezzaTitolo + 4));
+        }
+    }
+
+    private string TestoGettone(Entita e)
+    {
+        var t = $"{Simboli.Simbolo(e)}  {e.Nome}";
+        if (e is Mostro m && m.Comportamento != Comportamento.Ostile)
+            t += m.Comportamento switch { Comportamento.Guardingo => "  (guardingo)", Comportamento.Dormiente => "  (dormiente)", _ => "  (pacifico)" };
+        if (e is Trappola tr) t += $"  ({tr.Direzione.Nome()})";
+        if (e is Oggetto { Tipo: TipoOggetto.Monete } mo) t += $"  ({mo.Valore} mo)";
+        var a = _doc.Avventura;
+        if (a.Vittoria.BersaglioId == e.Id && a.Vittoria.Tipo != TipoVittoria.RaggiungereStanza) t += "  ♛";
+        return t;
+    }
+
+    // ==================================================================
+    //  Interazione
+    // ==================================================================
+
+    private Point Mondo(Point schermo) => new((schermo.X - _ox) / _zoom, (schermo.Y - _oy) / _zoom);
+
+    private static double DistanzaSegmento(Point p, Point a, Point b)
+    {
+        var ab = b - a; var ap = p - a;
+        double l2 = ab.X * ab.X + ab.Y * ab.Y;
+        double t = l2 < 0.001 ? 0 : Math.Clamp((ap.X * ab.X + ap.Y * ab.Y) / l2, 0, 1);
+        var q = new Point(a.X + ab.X * t, a.Y + ab.Y * t);
+        return Math.Sqrt((p.X - q.X) * (p.X - q.X) + (p.Y - q.Y) * (p.Y - q.Y));
+    }
+
+    /// <summary>Cosa c'è sotto il punto (coordinate del mondo): blocco, gettone, linea.</summary>
+    private (Blocco? Blocco, Gettone? Gettone, Linea? Linea) Colpito(Point m)
+    {
+        for (int i = _blocchi.Count - 1; i >= 0; i--)
+        {
+            var b = _blocchi[i];
+            if (!b.Area.Contains(m)) continue;
+            return (b, b.Gettoni.FirstOrDefault(g => g.Area.Contains(m)), null);
+        }
+        foreach (var l in _linee)
+            if (l.Etichette.Any(r => r.Contains(m)) || DistanzaSegmento(m, l.A, l.B) < 7 / _zoom) return (null, null, l);
+        return (null, null, null);
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        Focus();
+        var schermo = e.GetPosition(this);
+        var m = Mondo(schermo);
+        var (blocco, gettone, linea) = Colpito(m);
+        bool destro = e.GetCurrentPoint(this).Properties.IsRightButtonPressed;
+
+        if (destro)
+        {
+            ContextMenu menu;
+            if (gettone != null) { _doc.Selezione = gettone.Entita; menu = MenuEntita(gettone.Entita); }
+            else if (blocco != null) { _doc.Selezione = blocco.Stanza; menu = MenuStanza(blocco.Stanza); }
+            else if (linea != null) { _doc.Selezione = linea.Coll; menu = MenuCollegamento(linea.Coll); }
+            else menu = MenuSfondo(m);
+            menu.Open(this);
+            e.Handled = true;
+            return;
+        }
+
+        if (gettone != null) { _doc.Selezione = gettone.Entita; e.Handled = true; return; }
+        if (blocco != null)
+        {
+            var s = blocco.Stanza;
+            if (blocco.Freccia.Contains(m) || e.ClickCount == 2) { s.Espansa = !s.Espansa; InvalidateVisual(); e.Handled = true; return; }
+            if (blocco.Maniglia.Contains(m)) { _collegaDa = s; _puntoCollega = m; e.Pointer.Capture(this); e.Handled = true; return; }
+            _doc.Selezione = s;
+            _trascinata = s;
+            _inizioMouse = schermo;
+            _inizioStanza = new Point(s.X, s.Y);
+            _spostata = false;
+            e.Pointer.Capture(this);
+            e.Handled = true;
+            return;
+        }
+        if (linea != null) { _doc.Selezione = linea.Coll; e.Handled = true; return; }
+        _panoramica = true;
+        _spostata = false;
+        _inizioMouse = schermo;
+        e.Pointer.Capture(this);
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        var p = e.GetPosition(this);
+        if (_trascinata != null)
+        {
+            var d = p - _inizioMouse;
+            if (!_spostata && Math.Abs(d.X) + Math.Abs(d.Y) < 4) return;
+            if (!_spostata) { _doc.Istantanea(); _spostata = true; }
+            _trascinata.X = Math.Round(_inizioStanza.X + d.X / _zoom);
+            _trascinata.Y = Math.Round(_inizioStanza.Y + d.Y / _zoom);
+            InvalidateVisual();
+        }
+        else if (_collegaDa != null) { _puntoCollega = Mondo(p); InvalidateVisual(); }
+        else if (_panoramica)
+        {
+            var d = p - _inizioMouse;
+            if (Math.Abs(d.X) + Math.Abs(d.Y) > 2) _spostata = true;
+            _ox += d.X; _oy += d.Y;
+            _inizioMouse = p;
+            InvalidateVisual();
+        }
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        e.Pointer.Capture(null);
+        if (_trascinata != null)
+        {
+            var s = _trascinata;
+            _trascinata = null;
+            if (_spostata) _doc.ValoreCambiato(s, new System.ComponentModel.PropertyChangedEventArgs(nameof(Stanza.X)));
+        }
+        else if (_collegaDa != null)
+        {
+            var da = _collegaDa;
+            _collegaDa = null;
+            var (b, _, _) = Colpito(Mondo(e.GetPosition(this)));
+            if (b != null && b.Stanza != da) _azioni.Collega(da, b.Stanza);
+            InvalidateVisual();
+        }
+        else if (_panoramica)
+        {
+            _panoramica = false;
+            if (!_spostata) _doc.Selezione = null;
+        }
+    }
+
+    protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
+    {
+        base.OnPointerWheelChanged(e);
+        Zoom(e.Delta.Y > 0 ? 1.12 : 1 / 1.12, e.GetPosition(this));
+        e.Handled = true;
+    }
+
+    public void Zoom(double fattore, Point? centro = null)
+    {
+        var c = centro ?? new Point(Bounds.Width / 2, Bounds.Height / 2);
+        double nuovo = Math.Clamp(_zoom * fattore, 0.25, 2.5);
+        _ox = c.X - (c.X - _ox) * nuovo / _zoom;
+        _oy = c.Y - (c.Y - _oy) * nuovo / _zoom;
+        _zoom = nuovo;
+        InvalidateVisual();
+    }
+
+    public void Centra()
+    {
+        Impagina();
+        if (_blocchi.Count == 0 || Bounds.Width < 10) { _ox = 40; _oy = 40; InvalidateVisual(); return; }
+        var r = _blocchi.Select(b => b.Area).Aggregate((x, y) => x.Union(y)).Inflate(60);
+        _zoom = Math.Clamp(Math.Min(Bounds.Width / r.Width, Bounds.Height / r.Height), 0.3, 1.2);
+        _ox = (Bounds.Width - r.Width * _zoom) / 2 - r.X * _zoom;
+        _oy = (Bounds.Height - r.Height * _zoom) / 2 - r.Y * _zoom;
+        InvalidateVisual();
+    }
+
+    public void MostraSelezione()
+    {
+        var stanza = _azioni.StanzaDi(_doc.Selezione);
+        if (stanza == null) return;
+        if (_doc.Selezione is Entita && !stanza.Espansa) stanza.Espansa = true;
+        Impagina();
+        var b = _blocchi.FirstOrDefault(x => x.Stanza == stanza);
+        if (b == null) return;
+        var sx = b.Area.X * _zoom + _ox; var sy = b.Area.Y * _zoom + _oy;
+        if (sx < 0 || sy < 0 || sx + b.Area.Width * _zoom > Bounds.Width || sy + b.Area.Height * _zoom > Bounds.Height)
+        {
+            _ox = Bounds.Width / 2 - b.Area.Center.X * _zoom;
+            _oy = Bounds.Height / 2 - b.Area.Center.Y * _zoom;
+        }
+        InvalidateVisual();
+    }
+
+    // ==================================================================
+    //  Menu contestuali
+    // ==================================================================
+
+    private static MenuItem Voce(string testo, Action? azione = null)
+    {
+        var mi = new MenuItem { Header = testo };
+        if (azione != null) mi.Click += (_, _) => azione();
+        return mi;
+    }
+
+    private ContextMenu MenuSfondo(Point m)
+    {
+        var menu = new ContextMenu();
+        menu.Items.Add(Voce("▢  Nuova stanza qui", () => _azioni.NuovaStanza(m.X - Larghezza / 2, m.Y - 14)));
+        menu.Items.Add(Voce("⌖  Inquadra tutta la mappa", Centra));
+        return menu;
+    }
+
+    private ContextMenu MenuStanza(Stanza s)
+    {
+        var menu = new ContextMenu();
+        var nuova = Voce("▢  Nuova stanza collegata");
+        foreach (var d in DirezioniUtil.Tutte.Where(d => !_doc.Avventura.UsciteDi(s).Any(c => Avventura.DirezioneDa(c, s) == d)))
+        {
+            var dir = d;
+            nuova.Items.Add(Voce("a " + dir.Nome(), () => _azioni.NuovaStanzaVerso(s, dir)));
+        }
+        menu.Items.Add(nuova);
+        var aggiungi = Voce("✚  Aggiungi");
+        foreach (var v in _azioni.VociAggiungi(s)) aggiungi.Items.Add(v);
+        menu.Items.Add(aggiungi);
+        var collega = Voce("⇄  Collega a");
+        foreach (var altra in _doc.Avventura.Stanze.Where(x => x != s))
+        {
+            var dest = altra;
+            collega.Items.Add(Voce(dest.Nome, () => _azioni.Collega(s, dest)));
+        }
+        collega.IsEnabled = collega.Items.Count > 0;
+        menu.Items.Add(collega);
+        menu.Items.Add(new Separator());
+        var iniziale = Voce("★  Stanza iniziale", () => _azioni.ImpostaIniziale(s));
+        iniziale.IsEnabled = _doc.Avventura.StanzaInizialeId != s.Id;
+        menu.Items.Add(iniziale);
+        menu.Items.Add(Voce(s.Espansa ? "▴  Comprimi" : "▾  Espandi", () => { s.Espansa = !s.Espansa; InvalidateVisual(); }));
+        menu.Items.Add(new Separator());
+        menu.Items.Add(Voce("✖  Elimina stanza", () => _azioni.Elimina(s)));
+        return menu;
+    }
+
+    public ContextMenu MenuEntita(Entita e)
+    {
+        var menu = new ContextMenu();
+        if (e is Mostro || e is Oggetto { Tipo: TipoOggetto.Forziere })
+        {
+            var dentro = Voce(e is Mostro ? "✚  Dagli un oggetto (bottino)" : "✚  Metti dentro");
+            foreach (var v in _azioni.VociAggiungi(e)) dentro.Items.Add(v);
+            menu.Items.Add(dentro);
+        }
+        menu.Items.Add(Voce("⧉  Duplica", () => _azioni.Duplica(e)));
+        menu.Items.Add(new Separator());
+        menu.Items.Add(Voce("✖  Elimina", () => _azioni.Elimina(e)));
+        return menu;
+    }
+
+    private ContextMenu MenuCollegamento(Collegamento c)
+    {
+        var menu = new ContextMenu();
+        menu.Items.Add(Voce(c.Porta == null ? "🚪  Aggiungi una porta" : "🚪  Togli la porta", () => _azioni.ImpostaPorta(c, c.Porta == null)));
+        menu.Items.Add(Voce(c.SoloAndata ? "⇄  Andata e ritorno" : "➝  Solo andata", () => _doc.Modifica(() => c.SoloAndata = !c.SoloAndata)));
+        menu.Items.Add(Voce("⇆  Inverti il verso", () => _doc.Modifica(() =>
+        {
+            (c.DaStanzaId, c.AStanzaId) = (c.AStanzaId, c.DaStanzaId);
+            c.Direzione = c.Direzione.Opposta();
+        })));
+        menu.Items.Add(new Separator());
+        menu.Items.Add(Voce("✖  Elimina uscita", () => _azioni.Elimina(c)));
+        return menu;
+    }
+}
+
+/// <summary>Operazioni dell'editor più i menu "Aggiungi" in versione Avalonia.</summary>
+public sealed class AzioniMac : Operazioni
+{
+    public AzioniMac(Documento doc) : base(doc) { }
+
+    private static MenuItem Voce(string testo, Action? azione = null)
+    {
+        var mi = new MenuItem { Header = testo };
+        if (azione != null) mi.Click += (_, _) => azione();
+        return mi;
+    }
+
+    public IEnumerable<MenuItem> VociAggiungi(object contenitore)
+    {
+        bool stanza = contenitore is Stanza;
+        if (stanza)
+        {
+            var mostri = Voce("☠  Mostro");
+            foreach (var m in Catalogo.Mostri)
+            {
+                var k = m.Chiave;
+                mostri.Items.Add(Voce($"{Maiuscola(m.Nome)}  (GS {m.GradoSfidaTesto})", () => Aggiungi(contenitore, Catalogo.CreaMostro(k))));
+            }
+            yield return mostri;
+        }
+        var armi = Voce("⚔  Arma");
+        foreach (var w in Catalogo.Armi) { var k = w.Chiave; armi.Items.Add(Voce(Maiuscola(w.Nome), () => Aggiungi(contenitore, Catalogo.CreaArma(k)))); }
+        yield return armi;
+        var armature = Voce("⛨  Armatura");
+        foreach (var w in Catalogo.Armature) { var k = w.Chiave; armature.Items.Add(Voce($"{Maiuscola(w.Nome)}  (CA {w.CaBase})", () => Aggiungi(contenitore, Catalogo.CreaArmatura(k)))); }
+        yield return armature;
+        foreach (var t in new[] { TipoOggetto.Generico, TipoOggetto.Pozione, TipoOggetto.Chiave, TipoOggetto.Monete, TipoOggetto.AcquaSanta, TipoOggetto.FuocoAlchimista })
+        {
+            var tipo = t;
+            yield return Voce($"{Simboli.Simbolo(tipo)}  {Simboli.NomeTipo(tipo)}", () => Aggiungi(contenitore, Catalogo.CreaOggetto(tipo)));
+        }
+        if (stanza)
+        {
+            yield return Voce($"{Simboli.Simbolo(TipoOggetto.Forziere)}  Forziere", () => Aggiungi(contenitore, Catalogo.CreaOggetto(TipoOggetto.Forziere)));
+            yield return Voce($"{Simboli.Simbolo(TipoOggetto.Scenario)}  Elemento di scena", () => Aggiungi(contenitore, Catalogo.CreaOggetto(TipoOggetto.Scenario)));
+            yield return Voce("⚠  Trappola", () => Aggiungi(contenitore, Catalogo.CreaTrappola()));
+        }
+    }
+}

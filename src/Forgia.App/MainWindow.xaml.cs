@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using Forgia.Core.Editor;
 using Forgia.Core.Catalogo;
 using Forgia.Core.Compilazione;
 using Forgia.Core.Generazione;

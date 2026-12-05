@@ -1,0 +1,35 @@
+FORGIA per macOS - Editor di avventure testuali con le regole di D&D 2024
+=========================================================================
+
+INSTALLAZIONE
+  1. Scompatta lo zip e trascina Forgia.app nella cartella Applicazioni.
+  2. Forgia non è firmata con un certificato Apple a pagamento, quindi al primo
+     avvio macOS la blocca. Per sbloccarla, una sola volta:
+       - apri il Terminale e scrivi:
+             xattr -dr com.apple.quarantine /Applications/Forgia.app
+       - oppure prova ad aprirla, poi vai in Impostazioni di Sistema >
+         Privacy e sicurezza e premi "Apri comunque" accanto a Forgia.
+  3. Avvia Forgia. Compilatore Inform e motore D&D sono già dentro l'app.
+
+QUALE ZIP
+  Forgia-...-mac-arm64.zip  per i Mac con chip Apple (M1, M2, M3, M4...)
+  Forgia-...-mac-x64.zip    per i Mac con processore Intel
+
+PER GIOCARE LE AVVENTURE (tasto "Gioca" o F5)
+  Serve un interprete Glulx, per esempio Gargoyle (gratuito):
+  https://github.com/garglk/garglk/releases
+  Forgia lo trova da solo in Applicazioni, altrimenti te lo chiede.
+
+DIFFERENZE RISPETTO ALLA VERSIONE WINDOWS
+  Gli elementi della Casella degli strumenti si aggiungono con un clic alla
+  stanza selezionata (non si trascinano). Le scorciatoie usano Cmd al posto di Ctrl.
+  Tutto il resto, compresi i file .forgia e le mappe da tavolo, è identico:
+  le avventure si scambiano tra Windows e Mac senza conversioni.
+
+Il manuale completo è Manuale.pdf (anche dal menu ? > Manuale).
+
+This work includes material from the System Reference Document 5.2.1
+("SRD 5.2.1") by Wizards of the Coast LLC, available at
+https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative
+Commons Attribution 4.0 International License, available at
+https://creativecommons.org/licenses/by/4.0/legalcode.

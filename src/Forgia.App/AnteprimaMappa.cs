@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using Forgia.Core.Editor;
 using Forgia.Core.Mappe;
 using Forgia.Core.Modello;
 using ColoreMappa = Forgia.Core.Mappe.Colore;

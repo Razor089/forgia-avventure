@@ -1,0 +1,240 @@
+using Forgia.Core.Catalogo;
+using Forgia.Core.Modello;
+
+namespace Forgia.Core.Editor;
+
+/// <summary>
+/// Operazioni di modifica dell'avventura, comuni a tutte le interfacce (Windows WPF e Mac Avalonia).
+/// Ogni operazione passa da <see cref="Documento.Modifica"/>, quindi si può annullare.
+/// </summary>
+public class Operazioni
+{
+    protected readonly Documento _doc;
+    public Operazioni(Documento doc) => _doc = doc;
+    protected Avventura A => _doc.Avventura;
+
+    public Stanza NuovaStanza(double x, double y, string nome = "Nuova stanza")
+    {
+        var s = new Stanza { Nome = NomeLibero(nome), X = x, Y = y };
+        _doc.Modifica(() =>
+        {
+            A.Stanze.Add(s);
+            A.StanzaInizialeId ??= s.Id;
+        });
+        _doc.Selezione = s;
+        return s;
+    }
+
+    /// <summary>Crea una stanza nella direzione indicata e la collega.</summary>
+    public Stanza NuovaStanzaVerso(Stanza da, Direzione d)
+    {
+        const double passo = 260;
+        var (dx, dy) = d switch
+        {
+            Direzione.Nord => (0.0, -passo * 0.7), Direzione.Sud => (0.0, passo * 0.7),
+            Direzione.Est => (passo, 0.0), Direzione.Ovest => (-passo, 0.0),
+            Direzione.NordEst => (passo, -passo * 0.7), Direzione.NordOvest => (-passo, -passo * 0.7),
+            Direzione.SudEst => (passo, passo * 0.7), Direzione.SudOvest => (-passo, passo * 0.7),
+            Direzione.Su => (passo * 0.5, -passo * 0.9), _ => (passo * 0.5, passo * 0.9)
+        };
+        var s = new Stanza { Nome = NomeLibero("Nuova stanza"), X = da.X + dx, Y = da.Y + dy };
+        _doc.Modifica(() =>
+        {
+            A.Stanze.Add(s);
+            A.Collegamenti.Add(new Collegamento { DaStanzaId = da.Id, AStanzaId = s.Id, Direzione = d });
+        });
+        _doc.Selezione = s;
+        return s;
+    }
+
+    public Collegamento? Collega(Stanza da, Stanza verso, Direzione? scelta = null)
+    {
+        if (da == verso) return null;
+        if (A.Collegamenti.Any(c => (c.DaStanzaId == da.Id && c.AStanzaId == verso.Id) || (c.DaStanzaId == verso.Id && c.AStanzaId == da.Id)))
+            return null;
+        var d = scelta ?? DirezioneLibera(da, verso);
+        var c = new Collegamento { DaStanzaId = da.Id, AStanzaId = verso.Id, Direzione = d };
+        _doc.Modifica(() => A.Collegamenti.Add(c));
+        _doc.Selezione = c;
+        return c;
+    }
+
+    /// <summary>La direzione suggerita dalla posizione dei blocchi; se è già usata, la più vicina libera.</summary>
+    protected Direzione DirezioneLibera(Stanza da, Stanza verso)
+    {
+        var usate = A.UsciteDi(da).Select(c => Avventura.DirezioneDa(c, da))
+            .Concat(A.UsciteDi(verso).Select(c => Avventura.DirezioneDa(c, verso).Opposta())).ToHashSet();
+        var base_ = DirezioniUtil.DaVettore(verso.X - da.X, verso.Y - da.Y);
+        Direzione[] giro = { Direzione.Nord, Direzione.NordEst, Direzione.Est, Direzione.SudEst, Direzione.Sud, Direzione.SudOvest, Direzione.Ovest, Direzione.NordOvest };
+        int i = Array.IndexOf(giro, base_);
+        foreach (var off in new[] { 0, 1, -1, 2, -2, 3, -3, 4 })
+        {
+            var d = giro[(i + off + 8) % 8];
+            if (!usate.Contains(d)) return d;
+        }
+        return usate.Contains(Direzione.Su) ? Direzione.Giu : Direzione.Su;
+    }
+
+    /// <summary>Aggiunge un'entità a una stanza, a un forziere o all'equipaggiamento di un mostro.</summary>
+    public void Aggiungi(object contenitore, Entita e)
+    {
+        _doc.Modifica(() =>
+        {
+            switch (contenitore)
+            {
+                case Stanza s: s.Contenuto.Add(e); s.Espansa = true; break;
+                case Oggetto { Tipo: TipoOggetto.Forziere } f when e is Oggetto o: f.Contenuto.Add(o); break;
+                case Mostro m when e is Oggetto o: m.Bottino.Add(o); break;
+            }
+            if (e is Trappola t && contenitore is Stanza st)
+            {
+                var uscita = A.UsciteDi(st).Select(c => Avventura.DirezioneDa(c, st)).Cast<Direzione?>().FirstOrDefault();
+                if (uscita != null) t.Direzione = uscita.Value;
+            }
+        });
+        _doc.Selezione = e;
+    }
+
+    public void Elimina(object? sel)
+    {
+        switch (sel)
+        {
+            case Stanza s: _doc.Modifica(() => A.RimuoviStanza(s)); break;
+            case Collegamento c: _doc.Modifica(() => A.Collegamenti.Remove(c)); break;
+            case Entita e: _doc.Modifica(() => A.RimuoviEntita(e)); break;
+            default: return;
+        }
+        _doc.Selezione = null;
+    }
+
+    public void Duplica(object? sel)
+    {
+        if (sel is not Entita e) return;
+        var contenitore = A.Contenitore(e);
+        if (contenitore == null) return;
+        var json = System.Text.Json.JsonSerializer.Serialize<Entita>(e, OpzioniCopia);
+        var copia = System.Text.Json.JsonSerializer.Deserialize<Entita>(json, OpzioniCopia)!;
+        foreach (var x in copia.ConDiscendenti()) x.Id = NuovoId.Genera("en");
+        Aggiungi(contenitore, copia);
+    }
+
+    private static readonly System.Text.Json.JsonSerializerOptions OpzioniCopia = new()
+    {
+        Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() }
+    };
+
+    public void ImpostaIniziale(Stanza s) => _doc.Modifica(() => A.StanzaInizialeId = s.Id);
+
+    public void ImpostaPorta(Collegamento c, bool presente) =>
+        _doc.Modifica(() => c.Porta = presente ? new Porta() : null);
+
+    protected string NomeLibero(string nome)
+    {
+        if (A.Stanze.All(s => s.Nome != nome)) return nome;
+        for (int i = 2; ; i++) if (A.Stanze.All(s => s.Nome != $"{nome} {i}")) return $"{nome} {i}";
+    }
+
+    public static string Maiuscola(string s) => s.Length == 0 ? s : char.ToUpper(s[0]) + s[1..];
+
+    /// <summary>Crea l'elemento corrispondente a un codice della casella strumenti ("mostro:goblin", "oggetto:Pozione"...).</summary>
+    public static Entita? CreaDaCodice(string codice)
+    {
+        var parti = codice.Split(':', 2);
+        return parti[0] switch
+        {
+            "mostro" => Catalogo.Catalogo.CreaMostro(parti[1]),
+            "arma" => Catalogo.Catalogo.CreaArma(parti[1]),
+            "armatura" => Catalogo.Catalogo.CreaArmatura(parti[1]),
+            "trappola" => Catalogo.Catalogo.CreaTrappola(),
+            "oggetto" => Catalogo.Catalogo.CreaOggetto(Enum.Parse<TipoOggetto>(parti[1])),
+            _ => null
+        };
+    }
+
+    /// <summary>Voci della casella strumenti: (simbolo, nome, codice) raggruppate.</summary>
+    public static IReadOnlyList<(string Gruppo, bool Aperto, (string Icona, string Nome, string Codice)[] Voci)> CasellaStrumenti() => new[]
+    {
+        ("Struttura", true, new[] { ("▢", "Stanza", "stanza") }),
+        ("Mostri", true, Catalogo.Catalogo.Mostri.Select(m => ("☠", $"{Maiuscola(m.Nome)}  ·  GS {m.GradoSfidaTesto}", "mostro:" + m.Chiave)).ToArray()),
+        ("Oggetti", true, new[] { TipoOggetto.Generico, TipoOggetto.Pozione, TipoOggetto.Chiave, TipoOggetto.Monete, TipoOggetto.Forziere,
+                                  TipoOggetto.AcquaSanta, TipoOggetto.FuocoAlchimista, TipoOggetto.Scenario }
+            .Select(t => (Simboli.Simbolo(t), Simboli.NomeTipo(t), "oggetto:" + t)).Append(("⚠", "Trappola", "trappola")).ToArray()),
+        ("Armi", false, Catalogo.Catalogo.Armi.Select(w => ("⚔", Maiuscola(w.Nome), "arma:" + w.Chiave)).ToArray()),
+        ("Armature", false, Catalogo.Catalogo.Armature.Select(w => ("⛨", $"{Maiuscola(w.Nome)}  ·  CA {w.CaBase}", "armatura:" + w.Chiave)).ToArray()),
+    };
+
+    /// <summary>Stanza che contiene (anche indirettamente) l'elemento selezionato.</summary>
+    public Stanza? StanzaDi(object? sel) => sel switch
+    {
+        Stanza s => s,
+        Entita e => A.Stanze.FirstOrDefault(s => s.Contenuto.SelectMany(x => x.ConDiscendenti()).Contains(e)),
+        Collegamento c => A.TrovaStanza(c.DaStanzaId),
+        _ => null
+    };
+
+    /// <summary>Aggiunge un arredo alla mappa da tavolo della stanza (gli arredi automatici diventano modificabili).</summary>
+    public void AggiungiArredo(Stanza stanza, TipoArredo t, int x = -1, int y = -1)
+    {
+        var p = Mappe.Pianta.Da(A, stanza, false);
+        _doc.Modifica(() =>
+        {
+            if (stanza.Arredi.Count == 0)
+                foreach (var g in Mappe.Pianta.GeneraArredi(A, stanza)) stanza.Arredi.Add(g);
+            var (l, a) = DimensioniArredo(t);
+            int px = x >= 0 && x < p.Larghezza ? x : (p.Larghezza - l) / 2;
+            int py = y >= 0 && y < p.Altezza ? y : (p.Altezza - a) / 2;
+            stanza.Arredi.Add(new Arredo { Tipo = t, X = Math.Clamp(px, 0, Math.Max(0, p.Larghezza - l)), Y = Math.Clamp(py, 0, Math.Max(0, p.Altezza - a)), Larghezza = l, Altezza = a });
+        });
+    }
+
+    public static (int L, int A) DimensioniArredo(TipoArredo t) => t switch
+    {
+        TipoArredo.Tavolo or TipoArredo.Panca or TipoArredo.Libreria or TipoArredo.Armadio or TipoArredo.Altare
+            or TipoArredo.Camino or TipoArredo.Rastrelliera => (2, 1),
+        TipoArredo.Letto or TipoArredo.Branda or TipoArredo.Sarcofago or TipoArredo.Bara or TipoArredo.Scale => (1, 2),
+        TipoArredo.Fontana or TipoArredo.Acqua or TipoArredo.Albero or TipoArredo.Gabbia or TipoArredo.Ragnatela or TipoArredo.Tenda => (2, 2),
+        TipoArredo.Tappeto => (3, 2),
+        TipoArredo.Carro => (2, 3),
+        _ => (1, 1)
+    };
+}
+
+/// <summary>Simboli, nomi e colori delle categorie, comuni alle interfacce.</summary>
+public static class Simboli
+{
+    public static string Simbolo(Entita e) => e switch
+    {
+        Mostro => "☠", Trappola => "⚠", Oggetto o => Simbolo(o.Tipo), _ => "◆"
+    };
+
+    public static string Simbolo(TipoOggetto t) => t switch
+    {
+        TipoOggetto.Arma => "⚔", TipoOggetto.Armatura => "⛨", TipoOggetto.Pozione => "⚗", TipoOggetto.Chiave => "⚷",
+        TipoOggetto.Monete => "⛀", TipoOggetto.AcquaSanta => "✚", TipoOggetto.FuocoAlchimista => "♨",
+        TipoOggetto.Forziere => "▣", TipoOggetto.Scenario => "⌂", _ => "◆"
+    };
+
+    public static string NomeTipo(TipoOggetto t) => t switch
+    {
+        TipoOggetto.Generico => "Oggetto", TipoOggetto.Pozione => "Pozione di guarigione", TipoOggetto.Chiave => "Chiave",
+        TipoOggetto.Monete => "Monete d'oro", TipoOggetto.AcquaSanta => "Acqua santa", TipoOggetto.FuocoAlchimista => "Fuoco dell'alchimista",
+        TipoOggetto.Forziere => "Forziere", TipoOggetto.Scenario => "Elemento di scena", TipoOggetto.Arma => "Arma",
+        TipoOggetto.Armatura => "Armatura", _ => t.ToString()
+    };
+
+    /// <summary>Colore del gettone sulla mappa (r, g, b).</summary>
+    public static (byte R, byte G, byte B) Colore(Entita e) => e switch
+    {
+        Mostro m => m.Comportamento switch
+        {
+            Comportamento.Pacifico => (0x2E, 0x6B, 0x3A),
+            Comportamento.Guardingo => (0xA0, 0x62, 0x10),
+            Comportamento.Dormiente => (0x55, 0x4A, 0x6E),
+            _ => (0x8E, 0x1B, 0x1B)
+        },
+        Trappola => (0x6A, 0x2C, 0x70),
+        Oggetto { Tipo: TipoOggetto.Arma or TipoOggetto.Armatura } => (0x4A, 0x55, 0x62),
+        Oggetto { Tipo: TipoOggetto.Chiave or TipoOggetto.Monete } => (0x8A, 0x6A, 0x12),
+        _ => (0x6B, 0x4A, 0x2B)
+    };
+}

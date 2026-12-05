@@ -82,3 +82,57 @@ jobs:
           cp Forgia-windows.zip "Forgia-${VERSIONE}-windows.zip"
           cp Manuale.pdf "Forgia-${VERSIONE}-manuale.pdf"
           gh release upload "$VERSIONE" "Forgia-${VERSIONE}-windows.zip" "Forgia-${VERSIONE}-manuale.pdf" --clobber
+
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sorgenti di Inform 6.44
+        uses: actions/checkout@v4
+        with:
+          repository: DavidKinder/Inform6
+          ref: v6.44
+          path: inform6-src
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Compila Inform 6 per macOS (universale arm64 + x86_64)
+        run: |
+          cd inform6-src
+          cc -O2 -arch arm64 -arch x86_64 -o inform6 *.c
+          mkdir -p ../strumenti-mac && cp inform6 ../strumenti-mac/
+
+      - name: Verifiche con il compilatore macOS
+        run: dotnet run --project tests/Forgia.Verifiche -c Release -- strumenti-mac/inform6 motore out
+
+      - name: Pubblica Forgia per macOS
+        run: |
+          for rid in osx-arm64 osx-x64; do
+            dotnet publish src/Forgia.Mac/Forgia.Mac.csproj -c Release -r $rid --self-contained true -o pub/$rid
+          done
+
+      - name: Genera il manuale PDF
+        run: scripts/manuale.sh Manuale.pdf "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+
+      - name: Crea le app
+        run: |
+          scripts/pacchetto-mac.sh pub/osx-arm64 strumenti-mac/inform6 arm64 Forgia-mac-arm64.zip
+          scripts/pacchetto-mac.sh pub/osx-x64 strumenti-mac/inform6 x64 Forgia-mac-x64.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Forgia-mac
+          path: Forgia-mac-*.zip
+
+      - name: Allega alla release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSIONE="${{ github.event.release.tag_name }}"
+          cp Forgia-mac-arm64.zip "Forgia-${VERSIONE}-mac-arm64.zip"
+          cp Forgia-mac-x64.zip "Forgia-${VERSIONE}-mac-x64.zip"
+          gh release upload "$VERSIONE" "Forgia-${VERSIONE}-mac-arm64.zip" "Forgia-${VERSIONE}-mac-x64.zip" --clobber

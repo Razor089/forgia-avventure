@@ -2,7 +2,7 @@ using System.ComponentModel;
 using Forgia.Core.Modello;
 using Forgia.Core.Salvataggio;
 
-namespace Forgia.App;
+namespace Forgia.Core.Editor;
 
 /// <summary>
 /// L'avventura aperta nell'editor: selezione corrente, stato "modificato" e annulla/ripeti
