@@ -8,6 +8,7 @@ using System.Windows.Media;
 using Forgia.Core.Catalogo;
 using Forgia.Core.Compilazione;
 using Forgia.Core.Generazione;
+using Forgia.Core.Mappe;
 using Forgia.Core.Modello;
 using Forgia.Core.Salvataggio;
 using Forgia.Core.Validazione;
@@ -43,6 +44,7 @@ public partial class MainWindow : Window
         _doc.StatoCambiato += AggiornaTitolo;
 
         Albero.SelectedItemChanged += Albero_SelectedItemChanged;
+        _proprieta.MappeRichieste += EsportaMappe;
         CostruisciStrumenti();
         PreviewKeyDown += Tasti;
         Closing += Chiusura;
@@ -531,6 +533,62 @@ public partial class MainWindow : Window
         {
             _compilazioneInCorso = false;
             Mouse.OverrideCursor = null;
+        }
+    }
+
+    // ==================================================================
+    //  Mappe da tavolo
+    // ==================================================================
+
+    private void MappeTavolo_Click(object sender, RoutedEventArgs e) => EsportaMappe(null);
+
+    /// <summary>Chiede le opzioni e salva il PDF delle mappe (di una stanza o di tutte).</summary>
+    private void EsportaMappe(Stanza? sola)
+    {
+        var selezionata = sola ?? _doc.Selezione as Stanza;
+        var scala = new RadioButton { Content = "Scala reale: 1 quadretto = 2,54 cm (per le miniature), su più fogli A4 da accostare", IsChecked = true, Margin = new Thickness(0, 4, 0, 0) };
+        var foglio = new RadioButton { Content = "Una stanza per foglio A4 (rimpicciolita)", Margin = new Thickness(0, 4, 0, 0) };
+        var segnalini = new CheckBox { Content = "Copia del master: segnalini di mostri, oggetti e trappole con legenda", IsChecked = true, Margin = new Thickness(0, 12, 0, 0) };
+        var tutte = new RadioButton { Content = $"Tutte le stanze ({_doc.Avventura.Stanze.Count})", GroupName = "quali", IsChecked = selezionata == null, Margin = new Thickness(0, 12, 0, 0) };
+        var una = new RadioButton { Content = selezionata != null ? $"Solo «{selezionata.Nome}»" : "Solo la stanza selezionata", GroupName = "quali", IsChecked = selezionata != null, IsEnabled = selezionata != null, Margin = new Thickness(0, 4, 0, 0) };
+        var ok = new Button { Content = "Crea PDF", IsDefault = true, Style = (Style)FindResource("PulsanteRosso"), Margin = new Thickness(0, 0, 6, 0) };
+        var annulla = new Button { Content = "Annulla", IsCancel = true, Style = (Style)FindResource("PulsanteBarra") };
+        var pulsanti = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
+        pulsanti.Children.Add(ok); pulsanti.Children.Add(annulla);
+        var sp = new StackPanel { Margin = new Thickness(16) };
+        sp.Children.Add(new TextBlock { Text = "Mappe da tavolo", FontFamily = (FontFamily)FindResource("FontTitoli"), FontSize = 18, FontWeight = FontWeights.Bold, Foreground = (Brush)FindResource("Rosso") });
+        sp.Children.Add(new TextBlock { Text = "Ogni stanza viene disegnata vista dall'alto, con la griglia da 1,5 m, le porte e gli arredi.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 6) });
+        foreach (var c in new UIElement[] { scala, foglio, segnalini, tutte, una, pulsanti }) sp.Children.Add(c);
+        var w = new Window
+        {
+            Title = "Mappe da tavolo", Content = sp, Owner = this, Width = 560, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = (Brush)FindResource("Pergamena"), FontFamily = (FontFamily)FindResource("FontTesto"),
+        };
+        ok.Click += (_, _) => w.DialogResult = true;
+        if (w.ShowDialog() != true) return;
+
+        var stanze = una.IsChecked == true && selezionata != null ? new List<Stanza> { selezionata } : _doc.Avventura.Stanze.ToList();
+        var nome = CompilatoreInform.NomeFile(una.IsChecked == true && selezionata != null ? selezionata.Nome : _doc.Avventura.Titolo + " mappe");
+        var dlg = new SaveFileDialog
+        {
+            Filter = "PDF (*.pdf)|*.pdf", FileName = nome + ".pdf",
+            InitialDirectory = _impostazioni.UltimaCartella ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+        };
+        if (dlg.ShowDialog(this) != true) return;
+        try
+        {
+            var opz = new OpzioniStampa
+            {
+                Modalita = scala.IsChecked == true ? ModalitaStampa.ScalaReale : ModalitaStampa.UnFoglio,
+                Segnalini = segnalini.IsChecked == true,
+            };
+            File.WriteAllBytes(dlg.FileName, EsportatoreMappe.Pdf(_doc.Avventura, stanze, opz));
+            Stato("Mappe salvate in " + dlg.FileName);
+            Process.Start(new ProcessStartInfo(dlg.FileName) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, "Impossibile creare il PDF:\n" + ex.Message, "Forgia", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 

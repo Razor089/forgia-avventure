@@ -60,6 +60,30 @@ Verifica(codice.Testo.Contains("has  ~light"), "stanza buia");
 Verifica(codice.Testo.Contains("Take: Victory()"), "vittoria sull'oggetto");
 Verifica(codice.ElementoAllaRiga(codice.Testo.Split('\n').ToList().FindIndex(r => r.StartsWith("Trappola")) + 1)?.Nome == "piastra a pressione", "mappa righe → elementi");
 
+Console.WriteLine("Mappe da tavolo");
+{
+    var arr = Forgia.Core.Mappe.Riconoscitore.Arredi("Un lungo tavolo di quercia e tre panche. Sei colonne reggono la volta; due statue.");
+    Verifica(arr.Any(x => x.Voce.Tipo == TipoArredo.Tavolo && x.Voce.L == 4), "riconosce il lungo tavolo");
+    Verifica(arr.Any(x => x.Voce.Tipo == TipoArredo.Colonna && x.Quanti == 6), "conta sei colonne");
+    Verifica(arr.Any(x => x.Voce.Tipo == TipoArredo.Statua && x.Quanti == 2), "conta due statue");
+    foreach (var st in esempio.Stanze)
+    {
+        var pianta = Forgia.Core.Mappe.Pianta.Da(esempio, st);
+        Verifica(pianta.Aperture.Count == esempio.UsciteDi(st).Count(), $"pianta «{st.Nome}» {pianta.Larghezza}x{pianta.Altezza}, {pianta.Arredi.Count} arredi");
+    }
+    var pdf = Forgia.Core.Mappe.EsportatoreMappe.Pdf(esempio, esempio.Stanze, new Forgia.Core.Mappe.OpzioniStampa());
+    Verifica(pdf.Length > 1000 && System.Text.Encoding.ASCII.GetString(pdf, 0, 5) == "%PDF-", "PDF scala reale");
+    var pdf2 = Forgia.Core.Mappe.EsportatoreMappe.Pdf(esempio, esempio.Stanze, new Forgia.Core.Mappe.OpzioniStampa { Modalita = Forgia.Core.Mappe.ModalitaStampa.UnFoglio });
+    if (args.Length >= 3)
+    {
+        Directory.CreateDirectory(args[2]);
+        File.WriteAllBytes(Path.Combine(args[2], "mappe_scala_reale.pdf"), pdf);
+        File.WriteAllBytes(Path.Combine(args[2], "mappe_un_foglio.pdf"), pdf2);
+        foreach (var st in esempio.Stanze)
+            File.WriteAllText(Path.Combine(args[2], "mappa_" + Forgia.Core.Compilazione.CompilatoreInform.NomeFile(st.Nome) + ".svg"), Forgia.Core.Mappe.EsportatoreMappe.Svg(esempio, st));
+    }
+}
+
 if (args.Length >= 3)
 {
     Console.WriteLine("Compilazione con Inform 6");

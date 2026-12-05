@@ -20,6 +20,8 @@ Scarica `Forgia-…-windows.zip` dall'ultima [release](https://github.com/Razor0
 | Titolo, introduzione, vittoria | clic su un punto vuoto della mappa |
 | Controlla / Compila / Gioca | F7 / F6 / F5 |
 
+**Mappe da tavolo**: per ogni stanza Forgia disegna la pianta vista dall'alto (griglia da 1,5 m, muri, porte, scale, arredi riconosciuti nella descrizione: tavoli, colonne, altari, sarcofagi, alberi, camini…) e la esporta in PDF, in scala reale per le miniature (1 quadretto = 2,54 cm, su più fogli A4 da accostare) oppure una stanza per foglio. La copia del master aggiunge segnalini numerati di mostri, oggetti e trappole con legenda. Gli arredi si possono spostare, ruotare e aggiungere dall'anteprima nel pannello Proprietà.
+
 I mostri hanno quattro comportamenti: **ostile** (attacca), **guardingo** (si può intimidire, persuadere, ingannare o pagare), **dormiente** (si anima se ti trattieni o lo provochi), **pacifico** (ci si parla). Le statistiche di bestiario, armi e armature vengono dall'SRD 5.2.1 e sono modificabili.
 
 ## Struttura

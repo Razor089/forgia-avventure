@@ -45,6 +45,8 @@
                 <MenuItem Header="C_ompila" InputGestureText="F6" Click="Compila_Click" />
                 <MenuItem Header="_Gioca" InputGestureText="F5" Click="Gioca_Click" />
                 <MenuItem Header="Mostra il codice _Inform" Click="MostraCodice_Click" />
+                <Separator />
+                <MenuItem Header="_Mappe da tavolo (PDF)…" Click="MappeTavolo_Click" />
             </MenuItem>
             <MenuItem Header="_Strumenti">
                 <MenuItem Header="Scegli l'_interprete per giocare…" Click="Interprete_Click" />
@@ -73,6 +75,8 @@
                     <Rectangle Width="1" Fill="{StaticResource Oro}" Margin="6,2" />
                     <Button Style="{StaticResource PulsanteBarra}" Content="▢  Nuova stanza" ToolTip="Aggiunge una stanza al centro della mappa" Click="NuovaStanza_Click" />
                     <Button Style="{StaticResource PulsanteBarra}" Content="⌖  Inquadra" ToolTip="Inquadra tutta la mappa (Ctrl+0)" Click="Inquadra_Click" />
+                    <Rectangle Width="1" Fill="{StaticResource Oro}" Margin="6,2" />
+                    <Button Style="{StaticResource PulsanteBarra}" Content="🖨  Mappe da tavolo" ToolTip="Esporta in PDF le mappe delle stanze viste dall'alto, da stampare e usare al tavolo" Click="MappeTavolo_Click" />
                 </StackPanel>
             </DockPanel>
         </Border>

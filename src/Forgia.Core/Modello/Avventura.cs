@@ -91,6 +91,8 @@ public sealed class Stanza : Osservabile
     private string _testoPrimoIngresso = "";
     private double _x, _y;
     private bool _sicura, _buia, _espansa;
+    private int _larghezzaMappa, _altezzaMappa;
+    private Ambiente _ambiente;
 
     public string Id { get; set; } = NuovoId.Genera("st");
     public string Nome { get => _nome; set => Set(ref _nome, value); }
@@ -107,6 +109,15 @@ public sealed class Stanza : Osservabile
     public bool Espansa { get => _espansa; set => Set(ref _espansa, value); }
 
     public ObservableCollection<Entita> Contenuto { get; set; } = new();
+
+    // --- Mappa da tavolo ---
+    /// <summary>Larghezza della mappa in quadretti da 1,5 m (0 = automatica).</summary>
+    public int LarghezzaMappa { get => _larghezzaMappa; set => Set(ref _larghezzaMappa, Math.Clamp(value, 0, 60)); }
+    /// <summary>Profondità della mappa in quadretti (0 = automatica).</summary>
+    public int AltezzaMappa { get => _altezzaMappa; set => Set(ref _altezzaMappa, Math.Clamp(value, 0, 60)); }
+    public Ambiente Ambiente { get => _ambiente; set => Set(ref _ambiente, value); }
+    /// <summary>Arredi posizionati a mano. Se è vuota, la mappa li ricava dalla descrizione.</summary>
+    public ObservableCollection<Arredo> Arredi { get; set; } = new();
 }
 
 public sealed class Collegamento : Osservabile

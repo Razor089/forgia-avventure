@@ -149,7 +149,49 @@ public sealed class EditorProprieta : ScrollViewer
         }
         if (_doc.Avventura.StanzaInizialeId != s.Id)
             Pulsante("★  Fai partire l'avventura da qui", () => _azioni.ImpostaIniziale(s));
+
+        MostraMappaDaTavolo(s);
     }
+
+    private void MostraMappaDaTavolo(Stanza s)
+    {
+        Sezione("Mappa da tavolo");
+        var anteprima = new AnteprimaMappa(_doc, s) { Margin = new Thickness(0, 4, 0, 2) };
+        _pannello.Children.Add(anteprima);
+        // la mappa cambia con descrizione, uscite e contenuto
+        PropertyChangedEventHandler h = (_, e) => { if (e.PropertyName is nameof(Stanza.Descrizione) or nameof(Stanza.Nome) or nameof(Stanza.LarghezzaMappa) or nameof(Stanza.AltezzaMappa) or nameof(Stanza.Ambiente)) anteprima.Aggiorna(); };
+        s.PropertyChanged += h;
+        anteprima.Unloaded += (_, _) => s.PropertyChanged -= h;
+        Nota(s.Arredi.Count == 0
+            ? "Gli arredi sono ricavati dalla descrizione (tavoli, colonne, altari, alberi…). Trascinane uno o aggiungine altri per sistemarli a mano."
+            : "Arredi sistemati a mano: trascinali per spostarli, tasto destro per ruotarli o toglierli.");
+        Numeri(("Larghezza (quadretti)", s, nameof(s.LarghezzaMappa)), ("Profondità (quadretti)", s, nameof(s.AltezzaMappa)));
+        Nota("0 = automatica. Un quadretto = 1,5 m.");
+        Scelta("Ambiente", s, nameof(s.Ambiente), new[]
+        {
+            new Voce(Ambiente.Automatico, "automatico (dalla descrizione)"), new Voce(Ambiente.Pietra, "pietra (dungeon)"),
+            new Voce(Ambiente.Legno, "legno"), new Voce(Ambiente.Grotta, "grotta"), new Voce(Ambiente.Esterno, "all'aperto"),
+        });
+        var segn = new CheckBox { Content = "Mostra i segnalini di mostri e oggetti", IsChecked = true };
+        segn.Click += (_, _) => { anteprima.Segnalini = segn.IsChecked == true; anteprima.Aggiorna(); };
+        _pannello.Children.Add(segn);
+        var aggiungi = Pulsante("✚  Aggiungi un arredo…", null);
+        aggiungi.Click += (_, _) =>
+        {
+            var menu = new ContextMenu { PlacementTarget = aggiungi, Placement = PlacementMode.Bottom };
+            var radice = AnteprimaMappa.VociNuovoArredo(_doc, s);
+            var voci = radice.Items.Cast<object>().ToList();
+            radice.Items.Clear();
+            foreach (var v in voci) menu.Items.Add(v);
+            menu.IsOpen = true;
+        };
+        if (s.Arredi.Count > 0)
+            Pulsante("↺  Torna agli arredi automatici", () => _doc.Modifica(() => s.Arredi.Clear()));
+        Pulsante("🖨  Esporta il PDF di questa stanza…", () => MappeRichieste?.Invoke(s));
+    }
+
+    /// <summary>Richiesta di esportare le mappe (null = tutte le stanze).</summary>
+    public event Action<Stanza?>? MappeRichieste;
 
     private void MostraCollegamento(Collegamento c)
     {
