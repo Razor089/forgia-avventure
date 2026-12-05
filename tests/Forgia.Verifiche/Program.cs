@@ -67,6 +67,7 @@ if (args.Length >= 3)
     var r = await comp.CompilaAsync(esempio, args[2]);
     foreach (var m in r.Messaggi) Console.WriteLine($"       {m.Gravita} {m.File}:{m.Riga} {m.Testo} [{m.ElementoNome}]");
     Verifica(r.Riuscita, "l'esempio compila: " + r.PercorsoGioco);
+    if (!r.Riuscita) Console.WriteLine(r.Output);
 
     // Un'avventura con tutto il catalogo, per verificare ogni modello
     var cat = Esempi.NuovaVuota();

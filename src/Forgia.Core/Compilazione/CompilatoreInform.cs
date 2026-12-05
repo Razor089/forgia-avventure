@@ -29,8 +29,8 @@ public sealed partial class CompilatoreInform
 
     public CompilatoreInform(string percorsoInform6, string cartellaMotore)
     {
-        PercorsoInform6 = percorsoInform6;
-        CartellaMotore = cartellaMotore;
+        PercorsoInform6 = Path.GetFullPath(percorsoInform6);
+        CartellaMotore = Path.GetFullPath(cartellaMotore);
     }
 
     [GeneratedRegex("^\"(?<file>[^\"]+)\", line (?<riga>\\d+): (?<tipo>Fatal error|Error|Warning):\\s*(?<testo>.*)$")]
@@ -52,6 +52,7 @@ public sealed partial class CompilatoreInform
         if (problemi.Any(p => p.Gravita == Gravita.Errore))
             return new RisultatoCompilazione { Riuscita = false, Problemi = problemi };
 
+        cartellaUscita = Path.GetFullPath(cartellaUscita);
         Directory.CreateDirectory(cartellaUscita);
         var codice = GeneratoreInform.Genera(a);
         var nome = NomeFile(a.Titolo);
@@ -72,7 +73,7 @@ public sealed partial class CompilatoreInform
         };
         foreach (var arg in new[]
         {
-            "-G", "-Cu", "$DICT_WORD_SIZE=12", "+language_name=italian",
+            "-G", "-E0", "-Cu", "$DICT_WORD_SIZE=12", "+language_name=italian",
             "+include_path=" + string.Join(',', Dir(cartellaUscita), Dir(CartellaMotore),
                 Dir(Path.Combine(CartellaMotore, "inform611")), Dir(Path.Combine(CartellaMotore, "infit25"))),
             inf, ulx
