@@ -25,6 +25,7 @@ CONTENUTO DELLA CARTELLA
   motore\          il motore D&D in Inform 6 (con Inform Library 6/11 e INFIT 2.5)
   strumenti\       il compilatore Inform 6.44 (licenza Artistic 2.0)
   esempi\          avventure di esempio (.forgia)
+  Manuale.pdf      il manuale d'uso (anche dal menu ? > Manuale)
 
 Le avventure si salvano in file .forgia (testo JSON). Il gioco compilato
 (.ulx) si può esportare da File > Esporta il gioco e condividere con chi ha

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Forgia — Manuale d'uso</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 20mm 17mm;
+          @bottom-center { content: "Forgia {{VERSIONE}} — manuale d'uso · pagina " counter(page); font: 8.5pt Georgia, serif; color: #7a6e60; } }
+  @page :first { @bottom-center { content: none; } }
+  :root { --rosso: #8e1b1b; --oro: #c9a24a; --inchiostro: #2b1d12; --pergamena: #f6eedb; }
+  body { font: 10.5pt/1.5 "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; color: var(--inchiostro); margin: 0; }
+  h1, h2, h3 { font-family: Georgia, serif; color: var(--rosso); line-height: 1.2; }
+  h2 { font-size: 17pt; border-bottom: 2px solid var(--oro); padding-bottom: 3px; margin: 0 0 10px; break-before: page; }
+  h3 { font-size: 12.5pt; margin: 16px 0 4px; break-after: avoid; }
+  p { margin: 5px 0 8px; }
+  ul, ol { margin: 4px 0 10px; padding-left: 22px; }
+  li { margin: 2px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 9.8pt; break-inside: avoid; }
+  th, td { border: 1px solid #d4c4a0; padding: 4px 7px; text-align: left; vertical-align: top; }
+  th { background: var(--pergamena); font-family: Georgia, serif; }
+  kbd { font: 9pt Consolas, monospace; background: #fff; border: 1px solid #b9a77f; border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; }
+  code, .cmd { font: 9.5pt Consolas, "Courier New", monospace; background: #f3ecdc; padding: 0 3px; border-radius: 2px; }
+  .nota { background: var(--pergamena); border-left: 4px solid var(--oro); padding: 6px 10px; margin: 8px 0 12px; break-inside: avoid; }
+  .attenzione { background: #f8e4e0; border-left: 4px solid var(--rosso); padding: 6px 10px; margin: 8px 0 12px; break-inside: avoid; }
+  figure { margin: 10px 0 14px; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; border: 1px solid #b9a77f; }
+  figcaption { font-size: 9pt; color: #6b5a44; font-style: italic; margin-top: 3px; }
+  .schermata { position: relative; display: inline-block; }
+  .num { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #1f5fa8;
+         color: white; font: bold 11pt/20px Georgia, serif; text-align: center; border: 2px solid white; box-shadow: 0 0 2px #000; }
+  .copertina { height: 247mm; display: flex; flex-direction: column; justify-content: center; text-align: center;
+               background: radial-gradient(ellipse at center, #2a211b 0%, #1b1512 75%); color: #eadbb8; border: 3px double var(--oro); }
+  .copertina h1 { color: var(--oro); font-size: 46pt; margin: 0 0 4px; letter-spacing: 3px; }
+  .copertina .sotto { font-size: 15pt; font-style: italic; margin-bottom: 30px; }
+  .copertina .ver { font-size: 11pt; color: #c9b88f; }
+  .copertina .drago { font-size: 64pt; color: var(--rosso); margin-bottom: 10px; }
+  .indice { columns: 2; column-gap: 24px; font-size: 10pt; }
+  .indice a { color: var(--inchiostro); text-decoration: none; }
+  .indice li { break-inside: avoid; }
+  .passi li { margin-bottom: 6px; }
+  a { color: var(--rosso); }
+</style>
+</head>
+<body>
+
+<section class="copertina">
+  <div class="drago">⚔</div>
+  <h1>FORGIA</h1>
+  <div class="sotto">Editor di avventure testuali con le regole di Dungeons &amp; Dragons 2024</div>
+  <div>Manuale d'uso</div>
+  <div class="ver" style="margin-top:40px">Versione {{VERSIONE}} · {{DATA}}</div>
+</section>
+
+<h2 id="indice" style="break-before: page">Indice</h2>
+<ol class="indice">
+  <li><a href="#intro">Che cos'è Forgia</a></li>
+  <li><a href="#installare">Installazione e primo avvio</a></li>
+  <li><a href="#interfaccia">L'interfaccia</a></li>
+  <li><a href="#primaavventura">La prima avventura in dieci minuti</a></li>
+  <li><a href="#stanze">Stanze</a></li>
+  <li><a href="#uscite">Uscite, porte e chiavi</a></li>
+  <li><a href="#mostri">Mostri e personaggi</a></li>
+  <li><a href="#oggetti">Oggetti, forzieri e tesori</a></li>
+  <li><a href="#trappole">Trappole</a></li>
+  <li><a href="#avventura">Titolo, introduzione e vittoria</a></li>
+  <li><a href="#compilare">Controllare, compilare e giocare</a></li>
+  <li><a href="#mappe">Mappe da tavolo</a></li>
+  <li><a href="#giocatori">Come si gioca (per i giocatori)</a></li>
+  <li><a href="#tasti">Scorciatoie da tastiera</a></li>
+  <li><a href="#problemi">Problemi frequenti</a></li>
+  <li><a href="#crediti">Crediti e licenze</a></li>
+</ol>
+
+<!-- ================================================================= -->
+<h2 id="intro">1. Che cos'è Forgia</h2>
+<p>Forgia è un editor visuale per creare <b>avventure testuali</b> in cui un solo eroe esplora un dungeon con le regole di
+<b>Dungeons &amp; Dragons 2024</b>: creazione del personaggio, prove di abilità, iniziativa, azioni e azioni bonus,
+padronanze delle armi, incantesimi, trappole, mostri con cui si può trattare.</p>
+<p>Non serve saper programmare. Disegni la mappa a blocchi, ci metti dentro mostri, oggetti e trappole scegliendoli da un catalogo,
+scrivi le descrizioni, e Forgia scrive per te il codice <b>Inform 6</b> e lo compila in un gioco (<code>.ulx</code>) che si gioca con un
+interprete come Gargoyle. Il motore di regole è lo stesso di <i>Le Segrete di Rocca Corvina</i>.</p>
+<p>Le stesse stanze possono diventare <b>mappe da tavolo</b> in PDF, viste dall'alto e in scala per le miniature, da usare nelle sessioni dal vivo.</p>
+
+<h3>Cosa serve</h3>
+<ul>
+  <li>Windows 10 o 11 a 64 bit. Non serve installare .NET né Inform: tutto è nella cartella di Forgia.</li>
+  <li>Per <i>giocare</i> le avventure, un interprete Glulx: consigliato <b>Gargoyle</b>, gratuito
+      (<a href="https://github.com/garglk/garglk/releases">github.com/garglk/garglk/releases</a>).</li>
+</ul>
+
+<!-- ================================================================= -->
+<h2 id="installare">2. Installazione e primo avvio</h2>
+<ol class="passi">
+  <li>Scarica <code>Forgia-…-windows.zip</code> dall'ultima release:
+      <a href="https://github.com/Razor089/forgia-avventure/releases">github.com/Razor089/forgia-avventure/releases</a>.</li>
+  <li>Scompatta lo zip in una cartella a tua scelta (per esempio <code>Documenti\Forgia</code>). Non serve installare nulla.</li>
+  <li>Avvia <b>Forgia.exe</b>. La prima volta Windows SmartScreen potrebbe avvisare che il programma non è firmato:
+      scegli <i>Ulteriori informazioni → Esegui comunque</i>.</li>
+  <li>Installa Gargoyle se vuoi provare le avventure con il tasto <b>Gioca</b>.</li>
+</ol>
+
+<h3>Contenuto della cartella</h3>
+<table>
+  <tr><th>Elemento</th><th>A cosa serve</th></tr>
+  <tr><td><code>Forgia.exe</code></td><td>L'editor.</td></tr>
+  <tr><td><code>motore\</code></td><td>Il motore D&amp;D in Inform 6 e le librerie (Inform Library 6/11, INFIT 2.5 per l'italiano). Non modificarlo.</td></tr>
+  <tr><td><code>strumenti\inform6.exe</code></td><td>Il compilatore Inform 6.44.</td></tr>
+  <tr><td><code>esempi\</code></td><td>Avventure di esempio da aprire e studiare.</td></tr>
+  <tr><td><code>Manuale.pdf</code></td><td>Questo manuale (anche dal menu <b>? → Manuale</b>).</td></tr>
+</table>
+
+<div class="nota"><b>Da dove cominciare.</b> Apri <b>File → Nuova dall'esempio</b>: si carica <i>La Cripta del Bosco</i>, un'avventura completa con
+sei stanze, banditi con cui trattare, scheletri dormienti, una trappola, una porta chiusa a chiave e un ghoul. Premi <kbd>F5</kbd> per giocarla,
+poi guarda come è costruita.</div>
+
+<!-- ================================================================= -->
+<h2 id="interfaccia">3. L'interfaccia</h2>
+<p>La finestra è organizzata come Visual Studio: pannelli ai lati, il lavoro al centro, i messaggi in basso.</p>
+<figure>
+  <div class="schermata">
+    <img src="img/interfaccia.png" alt="Finestra di Forgia">
+    <span class="num" style="left:3%;top:5%">1</span>
+    <span class="num" style="left:19%;top:8.5%">2</span>
+    <span class="num" style="left:79%;top:8.5%">3</span>
+    <span class="num" style="left:13%;top:12.6%">4</span>
+    <span class="num" style="left:15%;top:55.9%">5</span>
+    <span class="num" style="left:36%;top:12.6%">6</span>
+    <span class="num" style="left:92%;top:12.6%">7</span>
+    <span class="num" style="left:36%;top:76.5%">8</span>
+    <span class="num" style="left:60%;top:98.8%">9</span>
+  </div>
+  <figcaption>La finestra principale con l'esempio «La Cripta del Bosco»</figcaption>
+</figure>
+<table>
+  <tr><th style="width:6%">#</th><th style="width:24%">Area</th><th>A cosa serve</th></tr>
+  <tr><td>1</td><td>Menu</td><td>File, modifica, visualizzazione, comandi dell'avventura, strumenti e aiuto.</td></tr>
+  <tr><td>2</td><td>Barra degli strumenti</td><td>Nuova, Apri, Salva, Annulla/Ripeti, Nuova stanza, Inquadra la mappa, Mappe da tavolo.</td></tr>
+  <tr><td>3</td><td>Controlla, Compila, Gioca</td><td>Cerca errori, genera il gioco, aprilo nell'interprete.</td></tr>
+  <tr><td>4</td><td>Esplora avventura</td><td>Albero di stanze, contenuti e uscite. Un clic seleziona l'elemento anche sulla mappa.</td></tr>
+  <tr><td>5</td><td>Casella degli strumenti</td><td>Stanze, mostri, oggetti, armi, armature e trappole da trascinare sulla mappa.</td></tr>
+  <tr><td>6</td><td>Mappa</td><td>Il cuore dell'editor: un blocco per stanza, le linee sono le uscite.</td></tr>
+  <tr><td>7</td><td>Proprietà</td><td>Tutti i dettagli dell'elemento selezionato. Con nulla selezionato mostra le impostazioni dell'avventura.</td></tr>
+  <tr><td>8</td><td>Elenco errori, Output, Codice Inform</td><td>Problemi trovati, messaggi del compilatore e il codice generato (solo lettura).</td></tr>
+  <tr><td>9</td><td>Barra di stato</td><td>Ultimo messaggio e conteggio di stanze, uscite, mostri, oggetti e trappole.</td></tr>
+</table>
+
+<h3>Muoversi sulla mappa</h3>
+<ul>
+  <li><b>Rotella del mouse</b>: zoom verso il puntatore. <kbd>Ctrl</kbd>+<kbd>0</kbd> inquadra tutta la mappa.</li>
+  <li><b>Trascina lo sfondo</b> per spostare la vista; un clic sullo sfondo deseleziona e mostra le proprietà dell'avventura.</li>
+  <li><b>Trascina un blocco</b> dall'intestazione per spostare la stanza. La posizione serve solo a te: nel gioco contano le uscite.</li>
+  <li><b>▸</b> nell'intestazione (o doppio clic) apre il blocco e mostra descrizione e contenuto; chiuso mostra solo le icone.</li>
+  <li><b>Tasto destro</b> su sfondo, stanza, uscita o elemento apre il menu con le azioni possibili.</li>
+</ul>
+
+<h3>I simboli dei blocchi</h3>
+<table>
+  <tr><th>Simbolo</th><th>Significato</th><th>Simbolo</th><th>Significato</th></tr>
+  <tr><td>★</td><td>Stanza da cui parte l'avventura</td><td>⊕</td><td>Maniglia per creare un'uscita</td></tr>
+  <tr><td>⛺</td><td>Luogo sicuro (riposo lungo)</td><td>☾</td><td>Stanza buia</td></tr>
+  <tr><td>♛</td><td>Obiettivo della vittoria</td><td>🔒 / 🚪</td><td>Porta chiusa a chiave / porta</td></tr>
+</table>
+<p>Nei blocchi aperti i contenuti sono colorati: rosso i mostri ostili, arancione i guardinghi, viola i dormienti e le trappole,
+verde i pacifici, grigio armi e armature, oro chiavi e monete, marrone gli altri oggetti.</p>
+
+<!-- ================================================================= -->
+<h2 id="primaavventura">4. La prima avventura in dieci minuti</h2>
+<p>Costruiamo una piccola avventura: una taverna, una cantina con un ratto gigante e un forziere, la vittoria quando si prende il tesoro.</p>
+<ol class="passi">
+  <li><b>File → Nuova avventura.</b> Compare una stanza «Ingresso». Cliccala e, nel pannello <b>Proprietà</b>, rinominala <i>Taverna del Cinghiale</i>
+      e scrivi la descrizione: <i>«Una sala fumosa con un lungo tavolo e due panche. Il camino è spento. Una botola nel pavimento scende in cantina.»</i></li>
+  <li><b>Tasto destro sulla stanza → Nuova stanza collegata → a giù.</b> Nasce una nuova stanza già collegata. Chiamala <i>Cantina</i> e descrivila:
+      <i>«Botti impolverate e casse rotte. Fa freddo.»</i> Spunta <b>Buia</b>.</li>
+  <li><b>Trascina «Ratto gigante»</b> dalla casella degli strumenti (gruppo <i>Mostri</i>) sopra la Cantina.</li>
+  <li><b>Trascina «Forziere»</b> (gruppo <i>Oggetti</i>) sulla Cantina. Poi <b>tasto destro sul forziere → Metti dentro → Oggetto</b>:
+      chiamalo <i>coppa d'oro</i>, genere femminile, con una descrizione.</li>
+  <li><b>Clicca un punto vuoto</b> della mappa: il pannello Proprietà mostra l'avventura. Scrivi titolo, introduzione ed epilogo.
+      In <b>Vittoria</b> scegli <i>«prende un oggetto»</i> e come obiettivo la <i>coppa d'oro</i>.</li>
+  <li>Premi <kbd>F7</kbd> (<b>Controlla</b>): l'elenco errori deve essere vuoto o contenere solo avvisi (⚠).</li>
+  <li>Premi <kbd>F5</kbd> (<b>Gioca</b>): Forgia compila e apre il gioco in Gargoyle. Crea il personaggio, accendi la fiaccola in cantina
+      (<span class="cmd">accendi fiaccola</span>), sconfiggi il ratto, apri il forziere e prendi la coppa.</li>
+  <li><b>File → Salva</b> (<kbd>Ctrl</kbd>+<kbd>S</kbd>): l'avventura viene salvata in un file <code>.forgia</code>.</li>
+</ol>
+
+<!-- ================================================================= -->
+<h2 id="stanze">5. Stanze</h2>
+<h3>Creare stanze</h3>
+<ul>
+  <li><b>Tasto destro sullo sfondo → Nuova stanza qui</b>, oppure il pulsante <b>Nuova stanza</b>, oppure trascina <b>Stanza</b> dalla casella strumenti.</li>
+  <li><b>Tasto destro su una stanza → Nuova stanza collegata → a nord / sud / …</b> crea la stanza e l'uscita in un colpo solo
+      (compaiono solo le direzioni ancora libere).</li>
+</ul>
+<h3>Proprietà della stanza</h3>
+<table>
+  <tr><th style="width:28%">Campo</th><th>Uso</th></tr>
+  <tr><td>Nome</td><td>Il titolo che il giocatore vede entrando («Sala delle tombe»).</td></tr>
+  <tr><td>Descrizione</td><td>Ciò che il personaggio vede. Gli <i>elementi di scena</i> vanno citati qui; mostri e oggetti vengono elencati
+      dal gioco da soli. Una riga vuota crea un nuovo paragrafo. Se l'opzione dell'avventura è attiva, alla fine il gioco aggiunge
+      l'elenco delle uscite («Uscite: nord, est (porta)»).</td></tr>
+  <tr><td>Testo del primo ingresso</td><td>Compare solo la prima volta che si entra (un rumore, un odore, un presentimento).</td></tr>
+  <tr><td>Luogo sicuro</td><td>Si può fare un <b>riposo lungo</b>. Di solito la stanza iniziale.</td></tr>
+  <tr><td>Buia</td><td>Senza luce non si vede nulla: il personaggio deve accendere la fiaccola (la ha sempre nell'equipaggiamento).</td></tr>
+  <tr><td>Mappa da tavolo</td><td>Anteprima e impostazioni della mappa stampabile: vedi il capitolo <a href="#mappe">Mappe da tavolo</a>.</td></tr>
+</table>
+<p>Con il tasto destro si può anche impostare la <b>stanza iniziale</b> (★), espandere o comprimere il blocco ed eliminare la stanza
+(le sue uscite vengono eliminate con lei).</p>
+
+<!-- ================================================================= -->
+<h2 id="uscite">6. Uscite, porte e chiavi</h2>
+<h3>Creare un'uscita</h3>
+<p>Trascina il simbolo <b>⊕</b> di una stanza sopra un'altra stanza. Forgia sceglie la direzione dalla posizione dei blocchi
+(un blocco più in alto è a nord, a destra è a est…) e, se è già occupata, la più vicina libera. In alternativa usa
+<b>tasto destro → Collega a</b>.</p>
+<p>Sulla linea compaiono due etichette: vicino a ogni stanza, la direzione con cui se ne esce (per esempio <i>est</i> da una parte, <i>ovest</i> dall'altra).</p>
+<h3>Proprietà dell'uscita</h3>
+<ul>
+  <li><b>Direzione</b>: nord, sud, est, ovest, le quattro diagonali, su e giù. Il ritorno usa sempre la direzione opposta.</li>
+  <li><b>Solo andata</b>: si passa in un verso solo (uno scivolo, un crollo alle spalle). La linea diventa tratteggiata.</li>
+  <li><b>Inverti il verso</b> (menu dell'uscita): scambia le due stanze.</li>
+</ul>
+<h3>Porte</h3>
+<p><b>Tasto destro sull'uscita → Aggiungi una porta</b>, oppure la casella <i>C'è una porta</i> nelle proprietà. Per ogni porta puoi indicare
+nome, genere, descrizione, se è <b>chiusa a chiave</b> e <b>quale chiave</b> la apre.</p>
+<ul>
+  <li>Il giocatore apre la porta con <span class="cmd">apri porta</span> o semplicemente andando in quella direzione: se ha la chiave giusta viene usata da sola.</li>
+  <li>Senza chiave può <b>scassinarla</b> con gli strumenti da scasso (prova di Rapidità di mano, <i>CD scassinare</i>) o <b>sfondarla</b>
+      (prova di Atletica, <i>CD sfondare</i>; se fallisce si fa male).</li>
+  <li>La chiave è un oggetto di tipo <i>Chiave</i>: mettila in una stanza, in un forziere o addosso a un mostro.</li>
+</ul>
+<div class="nota">Una porta chiusa a chiave senza chiave non è un errore, ma Forgia lo segnala con un avviso: si potrà solo scassinare o sfondare.</div>
+
+<!-- ================================================================= -->
+<h2 id="mostri">7. Mostri e personaggi</h2>
+<p>Trascina un mostro dalla casella strumenti su una stanza, oppure <b>tasto destro sulla stanza → Aggiungi → Mostro</b>.
+Il catalogo contiene creature del System Reference Document 5.2.1 con statistiche già pronte:</p>
+<table>
+  <tr><th>Mostro</th><th>GS</th><th>Note</th><th>Mostro</th><th>GS</th><th>Note</th></tr>
+  <tr><td>Goblin</td><td>1/4</td><td>Fuga agile, arco</td><td>Scheletro</td><td>1/4</td><td>Non morto, vulnerabile ai contundenti</td></tr>
+  <tr><td>Capo dei goblin</td><td>1</td><td>Due attacchi</td><td>Zombi</td><td>1/4</td><td>Tempra non morta</td></tr>
+  <tr><td>Coboldo</td><td>1/8</td><td></td><td>Ghoul</td><td>1</td><td>Non morto, due attacchi</td></tr>
+  <tr><td>Bandito</td><td>1/8</td><td>Balestra</td><td>Ratto gigante</td><td>1/8</td><td></td></tr>
+  <tr><td>Cultista</td><td>1/8</td><td></td><td>Lupo</td><td>1/4</td><td>Veloce</td></tr>
+  <tr><td>Guardia</td><td>1/8</td><td>Lancia</td><td>Ragno gigante</td><td>1</td><td></td></tr>
+  <tr><td>Popolano</td><td>0</td><td>Pacifico</td><td>Ogre</td><td>2</td><td>Un «capo»: molto pericoloso al 1° livello</td></tr>
+</table>
+<p>Tutte le statistiche si possono cambiare: rinominare un bandito in «capo dei banditi» e alzargli i punti ferita crea un nuovo avversario.</p>
+
+<h3>Comportamento</h3>
+<table>
+  <tr><th style="width:22%">Comportamento</th><th>Cosa succede nel gioco</th></tr>
+  <tr><td><b>Ostile</b></td><td>Attacca appena vede il personaggio. Se il personaggio entra nascosto (<span class="cmd">nasconditi</span>) può coglierlo di sorpresa.</td></tr>
+  <tr><td><b>Guardingo</b></td><td>Non attacca subito: dice il suo <i>saluto</i> e aspetta. Il giocatore può <b>parlare, intimidire, persuadere, ingannare</b> o <b>pagare</b>.
+      Se la prova riesce il mostro racconta le <i>informazioni</i> (o fugge, se intimidito); se fallisce dice il testo <i>ira</i> e attacca.
+      Se il giocatore aspetta troppo senza fare nulla, perde la pazienza.</td></tr>
+  <tr><td><b>Dormiente</b></td><td>Resta immobile (scheletri nelle nicchie, statue viventi). Si anima se il personaggio si trattiene nella stanza o lo provoca;
+      attaccandolo per primo lo si coglie di sorpresa.</td></tr>
+  <tr><td><b>Pacifico</b></td><td>Personaggio amichevole: quando gli si parla dice il testo <i>Se gli riparli dopo</i>. Si può comunque attaccare.</td></tr>
+</table>
+<h3>Statistiche</h3>
+<p>PF, CA, velocità e <b>distanza iniziale</b> (in piedi: 30 piedi = 9 metri), Percezione passiva (serve contro la furtività), iniziativa,
+grado sfida (da 2 in su il mostro è un capo), modificatori dei tiri salvezza. L'<b>attacco in mischia</b> ha nome (con l'articolo:
+«la scimitarra»), bonus, dadi, bonus ai danni, tipo di danno e numero di attacchi; l'<b>attacco a distanza</b> è facoltativo.</p>
+<p><b>Tratti</b>: non morto (sensibile all'acqua santa e a Scacciare non morti), umanoide, fuga agile, fugge se resta solo, tempra non morta.
+Nella sezione a scomparsa si impostano resistenze, vulnerabilità e immunità ai tipi di danno.</p>
+<h3>Morte e bottino</h3>
+<p>Puoi scrivere cosa succede quando muore e come appare il corpo. Gli oggetti dati al mostro (<b>tasto destro → Dagli un oggetto</b>)
+si trovano perquisendo il corpo (<span class="cmd">perquisisci goblin</span>): monete, chiavi, armi…</p>
+
+<!-- ================================================================= -->
+<h2 id="oggetti">8. Oggetti, forzieri e tesori</h2>
+<table>
+  <tr><th style="width:24%">Tipo</th><th>Uso nel gioco</th></tr>
+  <tr><td>Oggetto</td><td>Qualsiasi cosa si possa prendere ed esaminare (una lettera, un idolo, la corona dell'obiettivo).</td></tr>
+  <tr><td>Elemento di scena</td><td>Fisso e non elencato: va citato nella descrizione della stanza. Si può esaminare (un altare, una statua, un affresco).</td></tr>
+  <tr><td>Arma</td><td>Dal catalogo (pugnale, spada lunga, ascia bipenne, arco lungo…). Il gioco ne descrive da solo danni, proprietà e padronanza.</td></tr>
+  <tr><td>Armatura</td><td>Dal catalogo, da cuoio (CA 11) ad armatura completa (CA 18), con le regole di competenza.</td></tr>
+  <tr><td>Pozione di guarigione</td><td>2d4+2 PF, o 4d4+4 se <i>superiore</i>. Berla è un'azione bonus.</td></tr>
+  <tr><td>Chiave</td><td>Apre la porta o il forziere a cui è associata.</td></tr>
+  <tr><td>Monete d'oro</td><td>Quando si prendono si aggiungono all'oro del personaggio (utile per pagare i guardinghi).</td></tr>
+  <tr><td>Acqua santa</td><td>Si lancia contro un non morto: 2d8 danni radianti se fallisce un tiro salvezza su Destrezza.</td></tr>
+  <tr><td>Fuoco dell'alchimista</td><td>Si lancia contro un nemico: 1d4 danni da fuoco e continua a bruciare.</td></tr>
+  <tr><td>Forziere</td><td>Contenitore, anche chiuso a chiave (chiave o scasso). <b>Tasto destro → Metti dentro</b> per riempirlo.</td></tr>
+</table>
+<p>Per ogni oggetto: <b>nome senza articolo</b> («spada arrugginita»), <b>genere</b> e <b>plurale</b> (servono per frasi corrette come «la prendi» / «li prendi»),
+<b>nome proprio</b> (niente articolo, per «Excalibur»), <b>sinonimi</b> (altre parole con cui il giocatore può indicarlo) e descrizione.</p>
+<div class="nota"><b>Sinonimi.</b> Il gioco riconosce l'oggetto da tutte le parole del nome e dei sinonimi. Per una «coppa d'oro» aggiungi
+per esempio <i>calice tesoro</i>, così funzionano anche <span class="cmd">prendi calice</span> e <span class="cmd">esamina tesoro</span>.</div>
+<p><b>Duplica</b> (<kbd>Ctrl</kbd>+<kbd>D</kbd>) crea una copia dell'elemento selezionato nello stesso posto: comodo per tre goblin uguali.</p>
+
+<!-- ================================================================= -->
+<h2 id="trappole">9. Trappole</h2>
+<p>Una trappola protegge <b>un'uscita</b> della stanza: scatta quando il personaggio prova a passare da quella parte.</p>
+<ul>
+  <li><b>CD scoprirla</b>: il personaggio la nota con la Percezione passiva entrando, o cercandola (<span class="cmd">cerca trappole</span>, prova di Indagare).</li>
+  <li><b>CD disinnescarla</b>: <span class="cmd">disinnesca trappola</span> (Rapidità di mano). Se il personaggio passa senza disinnescarla
+      può provare a scavalcarla con una prova di Acrobazia.</li>
+  <li><b>Tiro salvezza</b>: caratteristica e CD per evitarla, dadi e tipo di danno; <b>CD veleno</b> se avvelena (0 = niente veleno).</li>
+  <li><b>Testi</b>: cosa si legge quando viene scoperta e quando scatta.</li>
+</ul>
+<div class="attenzione">La trappola deve proteggere un'uscita che esiste davvero: se cambi le uscite della stanza, <b>Controlla</b> segnala l'errore.</div>
+
+<!-- ================================================================= -->
+<h2 id="avventura">10. Titolo, introduzione e vittoria</h2>
+<p>Clicca un punto vuoto della mappa (o <b>Avventura → Proprietà dell'avventura</b>):</p>
+<table>
+  <tr><th style="width:28%">Campo</th><th>Uso</th></tr>
+  <tr><td>Titolo, sottotitolo, autore</td><td>Appaiono all'avvio del gioco.</td></tr>
+  <tr><td>Stanza iniziale</td><td>Dove comincia l'avventura (la ★ sulla mappa).</td></tr>
+  <tr><td>Introduzione</td><td>Testo letto prima della creazione del personaggio: l'incarico, la minaccia, il luogo.</td></tr>
+  <tr><td>Inizio</td><td>Testo letto dopo la creazione del personaggio, subito prima della prima stanza.</td></tr>
+  <tr><td>Epilogo</td><td>Testo letto alla vittoria, prima del riepilogo del personaggio.</td></tr>
+  <tr><td>Vittoria</td><td>Il giocatore vince quando <b>prende un oggetto</b>, <b>sconfigge un mostro</b> o <b>raggiunge una stanza</b>. Scegli l'obiettivo (♛ sulla mappa).</td></tr>
+</table>
+<p>Il personaggio sale di livello con i <b>traguardi</b>: ogni stanza in cui si vince un combattimento o si risolve un incontro con le parole
+vale un traguardo; il 2° livello arriva a 2 traguardi, il 3° a 4. Tienine conto per dosare la difficoltà: al 1° livello un ogre è quasi imbattibile.</p>
+
+<!-- ================================================================= -->
+<h2 id="compilare">11. Controllare, compilare e giocare</h2>
+<table>
+  <tr><th style="width:24%">Comando</th><th>Cosa fa</th></tr>
+  <tr><td><b>Controlla</b> <kbd>F7</kbd></td><td>Cerca i problemi senza compilare. <b>✖ Errori</b> (impediscono la compilazione): manca la stanza iniziale o la vittoria,
+      due uscite nella stessa direzione, una chiave eliminata… <b>⚠ Avvisi</b>: stanze senza descrizione o irraggiungibili, guardinghi senza saluto…</td></tr>
+  <tr><td><b>Compila</b> <kbd>F6</kbd></td><td>Genera il codice Inform e lo compila nel gioco <code>.ulx</code>.</td></tr>
+  <tr><td><b>Gioca</b> <kbd>F5</kbd></td><td>Compila e apre il gioco nell'interprete.</td></tr>
+  <tr><td>File → Esporta il gioco</td><td>Salva il file <code>.ulx</code> dove vuoi, per condividerlo: si gioca con qualsiasi interprete Glulx.</td></tr>
+  <tr><td>Codice Inform</td><td>La scheda in basso mostra il codice generato, utile per curiosità o per imparare Inform. Non va modificato: Forgia lo riscrive ogni volta.</td></tr>
+</table>
+<p><b>Doppio clic su un problema</b> nell'elenco errori seleziona l'elemento interessato e lo mostra sulla mappa. Anche gli errori del compilatore
+vengono ricondotti, quando possibile, all'elemento che li ha causati.</p>
+<h3>L'interprete</h3>
+<p>Forgia cerca Gargoyle nelle cartelle di installazione standard. Se non lo trova te lo chiede la prima volta; puoi cambiarlo da
+<b>Strumenti → Scegli l'interprete</b>. I giochi compilati restano in <code>%LocalAppData%\Forgia\compilazione</code>
+(<b>File → Apri la cartella di compilazione</b>).</p>
+
+<!-- ================================================================= -->
+<h2 id="mappe">12. Mappe da tavolo</h2>
+<p>Per ogni stanza Forgia disegna una mappa vista dall'alto, da stampare e usare al tavolo con le miniature: griglia da 1,5 m (5 piedi),
+muri, porte nel lato giusto, scale per su e giù, arredi e, nella copia del master, i segnalini.</p>
+<figure>
+  <img src="img/mappa_esempio.png" alt="Mappa della Sala delle tombe" style="width:78%">
+  <figcaption>La Sala delle tombe: nicchie riconosciute nella descrizione, due scheletri (1, 2), l'acqua santa (A), porta chiusa a chiave a est</figcaption>
+</figure>
+<h3>Come viene costruita</h3>
+<ul>
+  <li><b>Arredi</b>: Forgia li ricava dalla <b>descrizione</b> e dai nomi degli elementi di scena, riconoscendo circa 35 tipi: tavoli, panche,
+      sedie, letti, brande, librerie, armadi, casse, botti, forzieri, altari, sarcofagi, bare, colonne, statue, troni, camini, falò, bracieri,
+      pozzi, fontane, acqua, tappeti, macerie, ossa, alberi, cespugli, rocce, scale, botole, nicchie, gabbie, rastrelliere, ragnatele, carri, tende.
+      Capisce le quantità: «sei colonne», «file di brande», «un lungo tavolo».</li>
+  <li><b>Ambiente</b>: pietra, legno, grotta o all'aperto, dedotto dalle parole della descrizione (radura, taverna, caverna…).</li>
+  <li><b>Dimensioni</b>: dedotte dal tipo di luogo (corridoio, cella, sala, navata…) e da quanto c'è dentro.</li>
+</ul>
+<h3>Si aggiorna da sola?</h3>
+<p>Sì. Finché non tocchi gli arredi a mano, la mappa viene ricalcolata <b>ogni volta</b> dalla descrizione: l'anteprima nel pannello Proprietà
+cambia mentre scrivi e il PDF usa sempre lo stato attuale. Non c'è nessun pulsante da premere.</p>
+<p>Appena sposti, aggiungi o togli un arredo, gli arredi diventano <b>tuoi</b>: da quel momento la descrizione non li cambia più
+(dimensioni, ambiente, porte e segnalini continuano invece ad aggiornarsi). <b>Torna agli arredi automatici</b> ripristina il calcolo dalla descrizione.</p>
+<h3>Modificare la mappa</h3>
+<ul>
+  <li>Nell'anteprima: <b>trascina</b> un arredo per spostarlo; <b>tasto destro</b> per ruotarlo, ingrandirlo, rimpicciolirlo, scriverci un'etichetta o toglierlo;
+      tasto destro su un quadretto vuoto per aggiungere un arredo lì.</li>
+  <li><b>Larghezza</b> e <b>profondità</b> in quadretti (0 = automatica) e <b>ambiente</b> si impostano sotto l'anteprima.</li>
+</ul>
+<h3>Esportare il PDF</h3>
+<p>Pulsante <b>🖨 Mappe da tavolo</b> nella barra, <b>Avventura → Mappe da tavolo (PDF)</b>, oppure <b>Esporta il PDF di questa stanza</b> nelle proprietà della stanza. Si sceglie:</p>
+<table>
+  <tr><th style="width:30%">Opzione</th><th>Risultato</th></tr>
+  <tr><td><b>Scala reale</b></td><td>1 quadretto = 2,54 cm, la scala delle miniature. Ogni stanza ha una <b>pagina di montaggio</b> con la mappa intera
+      e la divisione in fogli numerati, poi i fogli A4 con segni di taglio e i numeri dei fogli vicini.</td></tr>
+  <tr><td><b>Una stanza per foglio</b></td><td>Ogni stanza rimpicciolita su un A4: comoda da tenere dietro lo schermo del master.</td></tr>
+  <tr><td><b>Copia del master</b></td><td>Aggiunge i segnalini: cerchi rossi numerati per i mostri, rombi con lettera per gli oggetti, una X sull'uscita
+      con la trappola, e la legenda con PF e CA. Toglila per la copia da mostrare ai giocatori.</td></tr>
+</table>
+<figure>
+  <img src="img/montaggio.png" alt="Pagina di montaggio" style="width:62%">
+  <figcaption>Pagina di montaggio in scala reale: la radura divisa in quattro fogli</figcaption>
+</figure>
+<div class="attenzione"><b>Stampa al 100%.</b> Per la scala reale stampa con «Dimensioni effettive» (non «Adatta alla pagina»), poi rifila i margini
+lungo i segni e accosta i fogli seguendo i numeri.</div>
+
+<!-- ================================================================= -->
+<h2 id="giocatori">13. Come si gioca (per i giocatori)</h2>
+<p>All'inizio il gioco guida la creazione del personaggio: classe (barbaro, chierico, guerriero, ladro, mago, paladino, artefice), specie,
+background e abilità. Poi si scrivono comandi in italiano; <span class="cmd">aiuto</span> li elenca tutti.</p>
+<table>
+  <tr><th style="width:26%">Situazione</th><th>Comandi</th></tr>
+  <tr><td>Esplorare</td><td><span class="cmd">guarda</span>, <span class="cmd">esamina altare</span>, <span class="cmd">prendi chiave</span>, <span class="cmd">inventario</span>,
+      <span class="cmd">nord</span> / <span class="cmd">n</span>, <span class="cmd">su</span>, <span class="cmd">giù</span>, <span class="cmd">apri porta</span>, <span class="cmd">accendi fiaccola</span></td></tr>
+  <tr><td>Personaggio</td><td><span class="cmd">scheda</span>, <span class="cmd">incantesimi</span>, <span class="cmd">condizioni</span>, <span class="cmd">bonus</span></td></tr>
+  <tr><td>Combattere</td><td><span class="cmd">attacca goblin</span>, <span class="cmd">lancia dardo di fuoco contro scheletro</span>, <span class="cmd">lancia acqua santa contro zombi</span>,
+      <span class="cmd">schivati</span>, <span class="cmd">disimpegnati</span>, <span class="cmd">scatta</span>, <span class="cmd">arretra</span>, <span class="cmd">bevi pozione</span>, <span class="cmd">passa</span></td></tr>
+  <tr><td>Parlare</td><td><span class="cmd">parla con bandito</span>, <span class="cmd">intimidisci</span>, <span class="cmd">persuadi</span>, <span class="cmd">inganna</span>, <span class="cmd">paga</span></td></tr>
+  <tr><td>Furtività e trappole</td><td><span class="cmd">nasconditi</span>, <span class="cmd">cerca trappole</span>, <span class="cmd">disinnesca trappola</span>,
+      <span class="cmd">scassina porta</span>, <span class="cmd">sfonda porta</span></td></tr>
+  <tr><td>Dopo lo scontro</td><td><span class="cmd">perquisisci goblin</span>, <span class="cmd">riposa</span> (riposo breve), <span class="cmd">riposo lungo</span> (solo in un luogo sicuro)</td></tr>
+  <tr><td>Partita</td><td><span class="cmd">salva</span>, <span class="cmd">carica</span>, <span class="cmd">annulla</span></td></tr>
+</table>
+<p>Tutti i tiri di dado sono mostrati, con vantaggio, svantaggio e modificatori, come al tavolo.</p>
+
+<!-- ================================================================= -->
+<h2 id="tasti">14. Scorciatoie da tastiera</h2>
+<table>
+  <tr><th>Tasti</th><th>Azione</th><th>Tasti</th><th>Azione</th></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>Nuova avventura</td><td><kbd>F7</kbd></td><td>Controlla</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>Apri</td><td><kbd>F6</kbd></td><td>Compila</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Salva</td><td><kbd>F5</kbd></td><td>Compila e gioca</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Annulla / Ripeti</td><td><kbd>F1</kbd></td><td>Guida rapida</td></tr>
+  <tr><td><kbd>Canc</kbd></td><td>Elimina l'elemento selezionato</td><td><kbd>Ctrl</kbd>+<kbd>0</kbd></td><td>Inquadra tutta la mappa</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>Duplica</td><td><kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>Ctrl</kbd>+<kbd>-</kbd></td><td>Zoom</td></tr>
+</table>
+<p>Mentre si scrive in un campo di testo, <kbd>Ctrl</kbd>+<kbd>Z</kbd> e <kbd>Canc</kbd> agiscono sul testo e non sulla mappa.</p>
+
+<!-- ================================================================= -->
+<h2 id="problemi">15. Problemi frequenti</h2>
+<table>
+  <tr><th style="width:36%">Problema</th><th>Soluzione</th></tr>
+  <tr><td>«Non trovo il compilatore Inform 6»</td><td>La cartella <code>strumenti</code> deve stare accanto a <code>Forgia.exe</code>. Scompatta di nuovo lo zip completo.</td></tr>
+  <tr><td>Gioca non apre niente</td><td>Installa Gargoyle o scegli l'interprete da <b>Strumenti → Scegli l'interprete</b>.</td></tr>
+  <tr><td>Nel gioco «Non vedi niente del genere»</td><td>Il giocatore ha usato una parola che non è nel nome: aggiungila ai <b>sinonimi</b>.</td></tr>
+  <tr><td>Una stanza è irraggiungibile</td><td>Manca un'uscita, oppure le uscite sono «solo andata» nel verso sbagliato (<b>Inverti il verso</b>).</td></tr>
+  <tr><td>La mappa da tavolo non ha un arredo citato</td><td>La parola non è nel dizionario o non c'era spazio: aggiungilo a mano dall'anteprima.</td></tr>
+  <tr><td>Il PDF in scala reale non combacia</td><td>È stato stampato con «Adatta alla pagina». Ristampa al 100%.</td></tr>
+  <tr><td>Ho rovinato qualcosa</td><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> annulla fino a 200 modifiche. Il file <code>.forgia</code> è testo (JSON) leggibile.</td></tr>
+</table>
+
+<!-- ================================================================= -->
+<h2 id="crediti">16. Crediti e licenze</h2>
+<ul>
+  <li>Forgia e il motore D&amp;D: Nemo (Davide). Sorgenti: <a href="https://github.com/Razor089/forgia-avventure">github.com/Razor089/forgia-avventure</a>.</li>
+  <li>Compilatore Inform 6 di Graham Nelson e David Kinder (Artistic License 2.0); Inform Library 6/11 © Graham Nelson; INFIT 2.5 © Giovanni Riccardi.</li>
+  <li>This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at
+      https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License,
+      available at https://creativecommons.org/licenses/by/4.0/legalcode.</li>
+  <li>Forgia non è affiliato a Wizards of the Coast. <i>Dungeons &amp; Dragons</i> è un marchio di Wizards of the Coast LLC.</li>
+</ul>
+<p style="margin-top:30px;font-size:9pt;color:#7a6e60">Questo manuale si genera da <code>docs/manuale/manuale.html</code> a ogni release:
+per aggiornarlo modifica quel file insieme alle nuove funzioni.</p>
+
+</body>
+</html>

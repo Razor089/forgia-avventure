@@ -49,9 +49,14 @@ jobs:
       - name: Pubblica Forgia per Windows
         run: dotnet publish src/Forgia.App/Forgia.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o pub/Forgia
 
+      - name: Genera il manuale PDF
+        shell: bash
+        run: scripts/manuale.sh Manuale.pdf "/c/Program Files/Google/Chrome/Application/chrome.exe"
+
       - name: Prepara il pacchetto
         shell: bash
         run: |
+          cp Manuale.pdf pub/Forgia/
           mkdir -p pub/Forgia/strumenti
           cp strumenti/inform6.exe pub/Forgia/strumenti/
           cp inform6-src/*icen* pub/Forgia/strumenti/ 2>/dev/null || true
@@ -63,7 +68,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Forgia-windows
-          path: Forgia-windows.zip
+          path: |
+            Forgia-windows.zip
+            Manuale.pdf
 
       - name: Allega alla release
         if: github.event_name == 'release'
@@ -73,4 +80,5 @@ jobs:
         run: |
           VERSIONE="${{ github.event.release.tag_name }}"
           cp Forgia-windows.zip "Forgia-${VERSIONE}-windows.zip"
-          gh release upload "$VERSIONE" "Forgia-${VERSIONE}-windows.zip" --clobber
+          cp Manuale.pdf "Forgia-${VERSIONE}-manuale.pdf"
+          gh release upload "$VERSIONE" "Forgia-${VERSIONE}-windows.zip" "Forgia-${VERSIONE}-manuale.pdf" --clobber

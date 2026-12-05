@@ -52,6 +52,7 @@
                 <MenuItem Header="Scegli l'_interprete per giocare…" Click="Interprete_Click" />
             </MenuItem>
             <MenuItem Header="_?">
+                <MenuItem Header="_Manuale (PDF)" Click="Manuale_Click" />
                 <MenuItem Header="_Guida rapida" InputGestureText="F1" Click="Guida_Click" />
                 <MenuItem Header="_Informazioni su Forgia" Click="Informazioni_Click" />
             </MenuItem>

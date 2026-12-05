@@ -634,6 +634,14 @@ public partial class MainWindow : Window
     //  Aiuto
     // ==================================================================
 
+    private void Manuale_Click(object sender, RoutedEventArgs e)
+    {
+        var pdf = Path.Combine(Strumenti.CartellaApp, "Manuale.pdf");
+        var dove = File.Exists(pdf) ? pdf : "https://github.com/Razor089/forgia-avventure/releases/latest";
+        try { Process.Start(new ProcessStartInfo(dove) { UseShellExecute = true }); }
+        catch (Exception ex) { MessageBox.Show(this, "Impossibile aprire il manuale:\n" + ex.Message, "Forgia"); }
+    }
+
     private void Guida_Click(object sender, RoutedEventArgs e) => MessageBox.Show(this,
         "COME SI CREA UN'AVVENTURA\n\n" +
         "• Stanze: tasto destro sulla mappa → Nuova stanza, oppure tasto destro su una stanza → Nuova stanza collegata → a nord/sud/…\n" +

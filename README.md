@@ -8,6 +8,8 @@ Disegni la mappa a blocchi (una stanza per blocco, le uscite sono le linee tra i
 
 Scarica `Forgia-…-windows.zip` dall'ultima [release](https://github.com/Razor089/forgia-avventure/releases), scompattalo e avvia `Forgia.exe`. Non serve installare .NET né Inform: compilatore e motore sono nella cartella. Per giocare serve un interprete Glulx, per esempio [Gargoyle](https://github.com/garglk/garglk/releases).
 
+Il manuale d'uso (`Manuale.pdf`) è nello zip e tra i file di ogni release; si genera da [`docs/manuale/manuale.html`](docs/manuale/manuale.html) con `scripts/manuale.sh`, quindi va aggiornato insieme alle nuove funzioni.
+
 **File → Nuova dall'esempio** apre *La Cripta del Bosco*, un'avventura completa da giocare (F5) e smontare.
 
 | Cosa | Come |
