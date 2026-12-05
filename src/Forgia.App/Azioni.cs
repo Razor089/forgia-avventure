@@ -68,6 +68,8 @@ public sealed class Azioni : Operazioni
         {
             yield return Voce($"{Icone.Simbolo(TipoOggetto.Forziere)}  Forziere", () => Aggiungi(contenitore, Catalogo.CreaOggetto(TipoOggetto.Forziere)));
             yield return Voce($"{Icone.Simbolo(TipoOggetto.Scenario)}  Elemento di scena", () => Aggiungi(contenitore, Catalogo.CreaOggetto(TipoOggetto.Scenario)));
+            yield return Voce($"{Icone.Simbolo(TipoOggetto.Meccanismo)}  Meccanismo (enigma)", () => Aggiungi(contenitore, Catalogo.CreaOggetto(TipoOggetto.Meccanismo)));
+            yield return Voce($"{Icone.Simbolo(TipoOggetto.Fulcro)}  Fulcro magico (sigillo)", () => Aggiungi(contenitore, Catalogo.CreaOggetto(TipoOggetto.Fulcro)));
             yield return Voce("⚠  Trappola", () => Aggiungi(contenitore, Catalogo.CreaTrappola()));
         }
     }

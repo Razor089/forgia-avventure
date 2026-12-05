@@ -24,8 +24,31 @@ public enum Comportamento
 
 public enum TipoOggetto
 {
-    Generico, Scenario, Arma, Armatura, Pozione, Chiave, Monete, AcquaSanta, FuocoAlchimista, Forziere
+    Generico, Scenario, Arma, Armatura, Pozione, Chiave, Monete, AcquaSanta, FuocoAlchimista, Forziere,
+    /// <summary>Leva, statua, pulsante: fa parte di un enigma a sequenza della stanza.</summary>
+    Meccanismo,
+    /// <summary>Sigillo, idolo, cristallo: si spezza colpendolo o con una prova; indebolisce un mostro legato.</summary>
+    Fulcro
 }
+
+/// <summary>Abilità nell'ordine delle costanti SK_* del motore.</summary>
+public enum Abilita
+{
+    Acrobazia, AddestrareAnimali, Arcano, Atletica, Furtivita, Indagare, Inganno, Intimidire, Intrattenere,
+    Intuizione, Medicina, Natura, Percezione, Persuasione, RapiditaDiMano, Religione, Sopravvivenza, Storia
+}
+
+public static class AbilitaNomi
+{
+    public static string Nome(this Abilita a) => a switch
+    {
+        Abilita.AddestrareAnimali => "Addestrare animali", Abilita.Furtivita => "Furtività", Abilita.RapiditaDiMano => "Rapidità di mano",
+        _ => a.ToString()
+    };
+}
+
+/// <summary>Con quale azione il giocatore tenta la prova di abilità su un oggetto.</summary>
+public enum AzioneProva { Nessuna, Raccogliere, Calarsi, Esaminare }
 
 public enum TipoVittoria { PrendereOggetto, SconfiggereMostro, RaggiungereStanza }
 

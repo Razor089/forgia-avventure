@@ -30,6 +30,9 @@ public sealed class Avventura : Osservabile
     public string? StanzaInizialeId { get => _stanzaInizialeId; set => Set(ref _stanzaInizialeId, value); }
     /// <summary>Aggiunge in fondo a ogni descrizione l'elenco delle uscite.</summary>
     public bool MostraUscite { get => _mostraUscite; set => Set(ref _mostraUscite, value); }
+    private string _codiceAggiuntivo = "";
+    /// <summary>Codice Inform aggiunto in fondo al gioco (routine, oggetti, grammatica: per utenti esperti).</summary>
+    public string CodiceAggiuntivo { get => _codiceAggiuntivo; set => Set(ref _codiceAggiuntivo, value); }
     /// <summary>Livello con cui l'eroe inizia l'avventura (1-6): le scelte di sottoclasse vengono chieste alla creazione.</summary>
     public int LivelloIniziale { get => _livelloIniziale; set => Set(ref _livelloIniziale, Math.Clamp(value, 1, 6)); }
     /// <summary>Traguardi: si sale alle soglie TraguardiPerLivelloN. Tappe: solo nei punti scelti. Fisso: mai.</summary>
@@ -135,6 +138,40 @@ public sealed class Stanza : Osservabile
     public int Traguardi { get => _traguardi; set => Set(ref _traguardi, Math.Clamp(value, 0, 10)); }
     /// <summary>La stanza fa salire subito di livello (tappa).</summary>
     public LivelloStanza SaleDiLivello { get => _saleDiLivello; set => Set(ref _saleDiLivello, value); }
+    private string _testoSuperata = "";
+    /// <summary>Testo quando la stanza è superata (combattimento vinto o incontro risolto).</summary>
+    public string TestoSuperata { get => _testoSuperata; set => Set(ref _testoSuperata, value); }
+    private string _usciteBloccate = "";
+    /// <summary>Una riga per uscita finta: «sud: Non puoi tornare senza la Reliquia.»</summary>
+    public string UsciteBloccate { get => _usciteBloccate; set => Set(ref _usciteBloccate, value); }
+    private string? _enigmaUscitaId;
+    /// <summary>Uscita che si apre risolvendo l'enigma dei meccanismi della stanza.</summary>
+    public string? EnigmaUscitaId { get => _enigmaUscitaId; set => Set(ref _enigmaUscitaId, value); }
+    private string _enigmaChiusa = "";
+    /// <summary>Cosa si legge provando a passare prima di risolvere l'enigma.</summary>
+    public string EnigmaChiusa { get => _enigmaChiusa; set => Set(ref _enigmaChiusa, value); }
+    private string _enigmaRisolto = "";
+    /// <summary>Testo quando l'enigma è risolto.</summary>
+    public string EnigmaRisolto { get => _enigmaRisolto; set => Set(ref _enigmaRisolto, value); }
+    private string _enigmaErrore = "";
+    /// <summary>Testo quando si sbaglia l'ordine (tutto torna come prima).</summary>
+    public string EnigmaErrore { get => _enigmaErrore; set => Set(ref _enigmaErrore, value); }
+    private string _enigmaDopo = "";
+    /// <summary>Frase aggiunta alla descrizione dopo la soluzione.</summary>
+    public string EnigmaDopo { get => _enigmaDopo; set => Set(ref _enigmaDopo, value); }
+    private int _indizioCd;
+    /// <summary>Percezione passiva necessaria per notare i mostri dormienti (0 = niente indizio).</summary>
+    public int IndizioCd { get => _indizioCd; set => Set(ref _indizioCd, value); }
+    private string _indizioTesto = "";
+    public string IndizioTesto { get => _indizioTesto; set => Set(ref _indizioTesto, value); }
+    private Direzione? _uscitaSorvegliata;
+    /// <summary>Uscita sorvegliata dai mostri dormienti: si passa solo di soppiatto.</summary>
+    public Direzione? UscitaSorvegliata { get => _uscitaSorvegliata; set => Set(ref _uscitaSorvegliata, value); }
+    private int _cdSorvegliata = 12;
+    public int CdSorvegliata { get => _cdSorvegliata; set => Set(ref _cdSorvegliata, value); }
+    private string _codiceAggiuntivo = "";
+    /// <summary>Proprietà Inform aggiunte alla stanza (per utenti esperti).</summary>
+    public string CodiceAggiuntivo { get => _codiceAggiuntivo; set => Set(ref _codiceAggiuntivo, value); }
     /// <summary>Arredi posizionati a mano. Se è vuota, la mappa li ricava dalla descrizione.</summary>
     public ObservableCollection<Arredo> Arredi { get; set; } = new();
 }

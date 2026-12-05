@@ -110,9 +110,8 @@ public static class Esempi
     }
 
     /// <summary>
-    /// «Le Segrete di Rocca Corvina» rifatta con l'editor. Rispetto all'originale scritta a mano in Inform mancano le parti
-    /// che richiedono codice su misura: l'enigma delle statue (qui la cripta si apre con una chiave nascosta in sacrestia),
-    /// il Sigillo Nero, gli incantesimi di Fratello Malvo, le erbe e la discesa nel pozzo.
+    /// «Le Segrete di Rocca Corvina», l'avventura da cui è nato Forgia, ricostruita con l'editor:
+    /// enigma delle statue, Sigillo Nero, incantesimi di Fratello Malvo, erbe, pozzo e diario compresi.
     /// </summary>
     public static Avventura RoccaCorvina()
     {
@@ -126,50 +125,53 @@ public static class Esempi
                            "che nessuno dovrebbe leggere: Fratello Malvo.\n\nIl borgomastro ha offerto una ricompensa, ma nessuno ha avuto " +
                            "il coraggio di salire. Nessuno, tranne te.",
             TestoInizio = "Il sole sta tramontando quando raggiungi il sentiero che porta al monastero...",
-            Epilogo = "Sollevi la Reliquia di San Corvo dall'altare: un tepore dolce ti risale lungo le braccia. Risali le scale, " +
-                      "attraversi la navata silenziosa e scendi verso Pietrabianca. All'alba le campane del villaggio suonano a festa.",
+            Epilogo = "Sollevi la Reliquia di San Corvo. Un tepore dolce ti risale lungo le braccia, e per un attimo ti sembra di sentire " +
+                      "un battito d'ali sopra la tua testa.\n\nRisali le scale, attraversi la navata silenziosa e il cortile, e scendi lungo il sentiero " +
+                      "verso Pietrabianca. All'alba le campane del villaggio suonano a festa: la Reliquia è tornata, e la notte di Fratello Malvo è finita per sempre.",
         };
 
+        // --- Stanze
         var sentiero = Stanza(a, "Sentiero sotto il monastero", 400, 520,
             "Il sentiero di pietra si arrampica tra rovi e ginepri fino alle mura del monastero di Rocca Corvina, abbandonato da trent'anni. " +
-            "Un portale ad arco, senza più battenti, si apre a nord sul cortile.", sicura: true);
+            "Un portale ad arco, senza più battenti, si apre a nord sul cortile. A sud, la valle e il villaggio di Pietrabianca, dove ti aspettano " +
+            "notizie della Reliquia rubata.", sicura: true);
+        sentiero.UsciteBloccate = "sud: Non puoi tornare a Pietrabianca senza la Reliquia di San Corvo.";
         var cortile = Stanza(a, "Cortile in rovina", 400, 360,
             "Erbacce crescono tra le lastre sconnesse del cortile. A nord si erge la facciata della chiesa, con il rosone in frantumi. " +
-            "A est una porta conduce al refettorio, da cui provengono voci rauche; a ovest un arco basso porta al giardino delle erbe.");
+            "A est una porta conduce al refettorio, da cui provengono voci rauche; a ovest un arco basso porta al giardino delle erbe. " +
+            "A sud, il portale verso il sentiero.");
+        cortile.TestoSuperata = "Il cortile è libero.";
         var refettorio = Stanza(a, "Refettorio", 640, 360,
             "Un lungo tavolo di quercia, sfregiato da coltellate, occupa la sala. Ossa di pollo e boccali rovesciati ingombrano il pavimento. " +
-            "Il camino è freddo.");
+            "Il camino è freddo. Una porta a nord conduce al dormitorio dei monaci; a ovest torni al cortile.");
         var dormitorio = Stanza(a, "Dormitorio dei monaci", 760, 200,
             "File di brande sfondate, coperte ammuffite e un forte odore di goblin. In fondo, il letto del priore è stato trasformato " +
-            "in un trono di pellicce. Una rastrelliera è appesa alla parete.");
+            "in un trono di pellicce. Una rastrelliera è appesa alla parete: guardaci, potrebbe esserci qualcosa di utile. L'unica uscita è a sud.");
         var giardino = Stanza(a, "Giardino delle erbe", 160, 360,
             "Le aiuole che un tempo i monaci curavano con amore sono diventate una giungla di salvia, ruta e malva selvatica. " +
-            "Al centro c'è un vecchio pozzo di pietra.");
+            "Al centro c'è un vecchio pozzo di pietra. L'arco a est riporta al cortile.");
         var navata = Stanza(a, "Navata della chiesa", 400, 200,
-            "La luce filtra dal rosone spezzato e disegna macchie colorate sul pavimento. In fondo alla navata c'è l'altare di pietra; " +
-            "dietro, una botola di ferro chiude la scala che scende alla cripta.");
+            "La luce filtra dal rosone spezzato e disegna macchie colorate sul pavimento. In fondo alla navata c'è l'altare di pietra, " +
+            "con un'iscrizione incisa sul fronte. Lungo l'abside si ergono tre statue: un santo che regge una lanterna, una santa con un libro " +
+            "aperto e un monaco con il dito sulle labbra.");
         var sacrestia = Stanza(a, "Sacrestia", 560, 60,
             "Una stanzetta silenziosa, protetta da una porta robusta. Armadi di legno scuro, un inginocchiatoio e un'aria di quiete " +
-            "che i goblin non sono riusciti a guastare.", sicura: true);
+            "che i goblin non sono riusciti a guastare. È un buon posto per un RIPOSO LUNGO.", sicura: true);
         var cripta = Stanza(a, "Cripta superiore", 300, 40,
             "Una volta a botte, bassa e soffocante. Lungo le pareti si aprono decine di nicchie colme di ossa; in due nicchie più grandi " +
-            "giacciono due scheletri quasi intatti, con armi arrugginite tra le mani.", buia: true);
+            "giacciono due scheletri quasi intatti, con armi arrugginite tra le mani. Una scala sale alla navata; a nord, uno stretto corridoio " +
+            "prosegue tra le ossa.");
         var ossario = Stanza(a, "Corridoio dell'ossario", 300, -120,
             "Un corridoio stretto, con le pareti fatte di teschi e femori incastrati nella calce. Il pavimento è lastricato di pietre quadrate. " +
-            "A nord si vede una luce verdastra; a est una porta socchiusa.", buia: true);
+            "A nord il corridoio prosegue verso una luce verdastra; a est una porta socchiusa; a sud torni alla cripta.");
         var laboratorio = Stanza(a, "Laboratorio del necromante", 540, -120,
-            "Candele nere illuminano un tavolo ingombro di alambicchi, ossa etichettate e pergamene. Su un leggio c'è un diario rilegato in pelle scura.");
+            "Candele nere illuminano un tavolo ingombro di alambicchi, ossa etichettate e pergamene. Su un leggio c'è un diario rilegato " +
+            "in pelle scura. L'uscita è a ovest.");
         var sala = Stanza(a, "Sala del Sigillo", 300, -280,
             "Una sala circolare illuminata da fiamme verdi che ardono senza consumare nulla. Al centro, su un altare d'ossidiana, " +
-            "è inciso il Sigillo Nero.");
+            "è inciso il Sigillo Nero. L'unica uscita è a sud.");
         a.StanzaInizialeId = sentiero.Id;
-        cortile.TestoPrimoIngresso = "Su un muretto, un goblin con un arco tiene d'occhio il portale.";
-        sala.TestoPrimoIngresso = "Un uomo magro, avvolto in un saio nero sbrindellato, si volta verso di te: \"Un eroe! Che tempismo. " +
-                                  "Mi serviva proprio un ultimo corpo per il rito.\" Dal buio avanza barcollando uno zombi.";
-
-        // Avanzamento a traguardi: cortile, refettorio, dormitorio, cripta e trappola valgono un traguardo ciascuno,
-        // quindi l'eroe affronta Fratello Malvo al 3° livello.
-        a.Avanzamento = Avanzamento.Traguardi;
+        a.Avanzamento = Avanzamento.Traguardi;   // cortile, refettorio, dormitorio, enigma, cripta, trappola: Malvo si affronta al 3° livello
 
         Collega(a, sentiero, Direzione.Nord, cortile);
         Collega(a, cortile, Direzione.Est, refettorio);
@@ -177,16 +179,18 @@ public static class Esempi
         Collega(a, cortile, Direzione.Ovest, giardino);
         Collega(a, cortile, Direzione.Nord, navata);
         var portaSacrestia = Collega(a, navata, Direzione.Est, sacrestia);
-        var botola = Collega(a, navata, Direzione.Giu, cripta);
+        var scala = Collega(a, navata, Direzione.Giu, cripta);
         Collega(a, cripta, Direzione.Nord, ossario);
         Collega(a, ossario, Direzione.Est, laboratorio);
         Collega(a, ossario, Direzione.Nord, sala);
 
-        // --- Cortile e refettorio: goblin
+        // --- Cortile: la sentinella
         var sentinella = Goblin("goblin di sentinella", "goblin sentinella", "Una creaturina verdastra dalle orecchie a punta, con un arco corto e una scimitarra arrugginita.", 30, conArco: true);
+        sentinella.Grido = "Il goblin di sentinella ti vede e balza in piedi: \"Intruso! INTRUSO!\"";
         sentinella.Bottino.Add(Monete(3));
         cortile.Contenuto.Add(sentinella);
 
+        // --- Refettorio: due goblin con cui trattare
         var grasso = Goblin("goblin grasso", "goblin grasso", "Un goblin panciuto con un coltellaccio da cucina e una cotta di cuoio troppo stretta.", 20, conArco: false);
         grasso.NomeAttacco = "il coltellaccio";
         grasso.Comportamento = Comportamento.Guardingo;
@@ -195,8 +199,9 @@ public static class Esempi
         grasso.Fuga = "I goblin si guardano, impallidiscono, e se la danno a gambe dalla finestra.";
         grasso.Informazioni = "\"Va bene, va bene\" borbotta il goblin grasso. \"Noi siamo pagati per stare qui, mica per morire. Il capo, Grisk, " +
                               "dorme di là, nel dormitorio: ha lui la chiave della sacrestia. Il prete pazzo, Malvo, sta giù nella cripta con i suoi " +
-                              "morti che camminano. La botola dietro l'altare la apre una chiave che il priore teneva in sacrestia.\"";
-        grasso.Parla = "\"Te l'abbiamo già detto: Grisk di là, Malvo giù nella cripta. Ora lasciaci giocare.\"";
+                              "morti che camminano. Sotto l'altare della chiesa c'è un passaggio, ma si apre solo con il trucco delle statue: " +
+                              "prima la luce, dice lui, sempre prima la luce...\" I due tornano ai loro dadi, ignorandoti.";
+        grasso.Parla = "\"Te l'abbiamo già detto: Grisk di là, Malvo giù nella cripta. E prima la luce. Ora lasciaci giocare.\"";
         grasso.CdIntimidire = 13; grasso.CdPersuadere = 15; grasso.CdIngannare = 13; grasso.Prezzo = 10;
         grasso.TestoMorte = "Il goblin grasso stramazza sul tavolo, rovesciando l'ultimo boccale.";
         grasso.Bottino.Add(Monete(4));
@@ -205,120 +210,221 @@ public static class Esempi
         smilzo.Bottino.Add(Monete(2));
         refettorio.Contenuto.Add(grasso);
         refettorio.Contenuto.Add(smilzo);
-        refettorio.Contenuto.Add(new Oggetto { Tipo = TipoOggetto.Scenario, Nome = "dadi d'osso", Plurale = true, Sinonimi = "dadi dado osso", Descrizione = "Tre dadi d'osso, truccati. Tipico." });
+        refettorio.Contenuto.Add(Scena("dadi d'osso", "dadi dado osso", "Tre dadi d'osso, truccati. Tipico.", plurale: true));
 
         // --- Dormitorio: Grisk
         var grisk = Catalogo.CreaMostro("goblin_boss");
-        grisk.Nome = "Grisk"; grisk.NomeProprio = true; grisk.Sinonimi = "capo goblin";
+        grisk.Nome = "Grisk"; grisk.NomeProprio = true; grisk.Sinonimi = "grisk capo goblin";
         grisk.Descrizione = "Un goblin muscoloso, con un elmo cornuto e due scimitarre alla cintola. Porta una chiave al collo.";
-        grisk.PuntiFerita = 21; grisk.ClasseArmatura = 17; grisk.Distanza = 20; grisk.GradoSfida = 1;
+        Statistiche(grisk, pf: 21, ca: 17, distanza: 20, pp: 9, iniziativa: 2, gs: 1, 0, 2, 0, 0, -1, 0);
         grisk.NomeAttacco = "la scimitarra"; grisk.BonusAttacco = 4; grisk.DanniN = 1; grisk.DanniD = 6; grisk.BonusDanni = 2;
         grisk.TipoDanno = TipoDanno.Tagliente; grisk.NumeroAttacchi = 2;
         grisk.NomeAttaccoDistanza = "un giavellotto"; grisk.BonusDistanza = 4; grisk.DanniDistanzaN = 1; grisk.DanniDistanzaD = 6; grisk.BonusDanniDistanza = 2;
+        grisk.TipoDannoDistanza = TipoDanno.Perforante;
+        grisk.Grido = "Un goblin più grosso degli altri, con un elmo cornuto, si alza dal trono di pellicce: \"Io sono GRISK! E tu sei MORTO!\"";
+        grisk.Sfida = "batte le scimitarre una contro l'altra e ruggisce una sfida, gonfiando il petto. (Perde il turno a pavoneggiarsi!)";
         grisk.TestoMorte = "Grisk crolla con un ultimo ringhio. Al collo porta ancora una grossa chiave di ferro.";
         var chiaveSacrestia = new Oggetto { Tipo = TipoOggetto.Chiave, Nome = "chiave di ferro", Genere = Genere.Femminile, Sinonimi = "chiave ferro",
                                             Descrizione = "Una grossa chiave di ferro con un corvo inciso sull'impugnatura." };
         grisk.Bottino.Add(chiaveSacrestia);
-        var borsa = Monete(25); borsa.Nome = "borsa di monete"; borsa.Genere = Genere.Femminile; borsa.Plurale = false;
+        var borsa = Monete(25); borsa.Nome = "borsa di monete"; borsa.Genere = Genere.Femminile; borsa.Plurale = false; borsa.Sinonimi = "borsa cuoio";
+        borsa.Descrizione = "Una borsa di cuoio piena di monete: 25 mo.";
         grisk.Bottino.Add(borsa);
         dormitorio.Contenuto.Add(grisk);
+        dormitorio.Contenuto.Add(Scena("rastrelliera", "rastrelliera", "Una rastrelliera di legno su cui era appeso un martello da guerra.", femminile: true));
         var martello = Catalogo.CreaArma("martello");
-        martello.Descrizione = "Un martello da guerra appeso alla rastrelliera.";
+        martello.Descrizione = "Un martello da guerra, pesante e ben bilanciato.";
         dormitorio.Contenuto.Add(martello);
 
-        // --- Giardino
-        giardino.Contenuto.Add(new Oggetto { Tipo = TipoOggetto.Scenario, Nome = "pozzo", Sinonimi = "pozzo fondo corda",
-            Descrizione = "Un pozzo profondo una decina di metri, con una vecchia corda marcita. Qualcuno ci ha lasciato accanto una fiala d'argento." });
+        // --- Giardino: erbe e pozzo (prove di abilità)
+        var erbe = Scena("erbe medicinali", "erbe erba salvia ruta malva aiuole aiuola",
+            "Tra le erbacce riconosci piante medicinali... o almeno ti sembra. (Prova a RACCOGLIERE le erbe.)", femminile: true, plurale: true);
+        erbe.ProvaAzione = AzioneProva.Raccogliere; erbe.ProvaAbilita = Abilita.Natura; erbe.ProvaAbilita2 = Abilita.Medicina; erbe.ProvaCd = 12;
+        erbe.ProvaSuccesso = "Ti chini tra le aiuole e raccogli malva e achillea, che pesti in un impiastro curativo (USA IMPIASTRO per curarti di 2d4+2 PF).";
+        erbe.ProvaFallimento = "Le piante si somigliano tutte: non ti fidi a usarle.";
+        var impiastro = Catalogo.CreaOggetto(TipoOggetto.Pozione);
+        impiastro.Nome = "impiastro di erbe"; impiastro.Genere = Genere.Maschile; impiastro.Sinonimi = "impiastro erbe";
+        impiastro.Descrizione = "Un impasto verde e profumato, avvolto in una foglia. Cura 2d4+2 PF (USA IMPIASTRO).";
+        erbe.Contenuto.Add(impiastro); erbe.ProvaPremioId = impiastro.Id;
+        giardino.Contenuto.Add(erbe);
+        var pozzo = Scena("pozzo", "pozzo fondo corda",
+            "Un pozzo profondo una decina di metri, con una vecchia corda marcita. Sul fondo, tra il fango, qualcosa luccica: una fiala d'argento? " +
+            "(Puoi SCENDERE NEL POZZO, o recuperarla con la magia.)");
+        pozzo.ProvaAzione = AzioneProva.Calarsi; pozzo.ProvaAbilita = Abilita.Atletica; pozzo.ProvaCd = 12;
+        pozzo.ProvaSuccesso = "Ti cali lungo le pareti viscide del pozzo, raggiungi il fondo, afferri la fiala d'argento e risali con fatica. Fatto!";
+        pozzo.ProvaFallimento = "Ti cali lungo le pareti viscide, ma la pietra è troppo scivolosa: cadi sul fondo fangoso!";
+        pozzo.ProvaDanniN = 1; pozzo.ProvaDanniD = 6; pozzo.ProvaPremioSempre = true; pozzo.ProvaManoMagica = true;
         var fiala = Catalogo.CreaOggetto(TipoOggetto.Pozione);
-        fiala.Nome = "fiala d'argento"; fiala.Genere = Genere.Femminile; fiala.Superiore = true; fiala.Sinonimi = "fiala argento pozione";
-        fiala.Descrizione = "Una fiala d'argento sigillata con la cera: una pozione di guarigione superiore.";
-        giardino.Contenuto.Add(fiala);
+        fiala.Nome = "fiala d'argento"; fiala.Genere = Genere.Femminile; fiala.Superiore = true; fiala.Sinonimi = "fiala argento pozione superiore";
+        fiala.Descrizione = "Una fiala d'argento sigillata con la cera: una pozione di guarigione superiore (4d4+4 PF).";
+        pozzo.Contenuto.Add(fiala); pozzo.ProvaPremioId = fiala.Id;
+        giardino.Contenuto.Add(pozzo);
 
-        // --- Navata e sacrestia
-        navata.Contenuto.Add(new Oggetto { Tipo = TipoOggetto.Scenario, Nome = "altare", Sinonimi = "altare pietra",
-            Descrizione = "Un blocco di pietra grigia. Sul fronte è incisa una preghiera: «Prima la luce, poi la parola, infine il silenzio»." });
+        // --- Navata: l'enigma delle statue apre la scala sotto l'altare
+        navata.EnigmaUscitaId = scala.Id;
+        navata.EnigmaChiusa = "L'altare blocca ogni passaggio verso il basso.";
+        navata.EnigmaDopo = "L'altare è scivolato di lato, rivelando una scala che scende nel buio.";
+        navata.EnigmaRisolto = "Un rombo profondo scuote la chiesa! L'altare scivola di lato con un gemito di pietra, rivelando una scala che scende nell'oscurità della cripta.";
+        navata.EnigmaErrore = "Un clangore di catene: tutte le statue tornano nella posizione originale.";
+        navata.Contenuto.Add(Scena("altare", "altare pietra", "Un blocco di pietra grigia. Sul fronte è incisa un'iscrizione (LEGGI ISCRIZIONE). Pesa tonnellate: non si muove di un millimetro."));
+        var iscrizione = Scena("iscrizione", "iscrizione scritta incisione",
+            "Le lettere, consumate, recitano: \"Prima viene la luce che scaccia la notte, poi la parola che la memoria custodisce, infine il silenzio che veglia sui morti.\"",
+            femminile: true);
+        iscrizione.ProvaAzione = AzioneProva.Esaminare; iscrizione.ProvaAbilita = Abilita.Religione; iscrizione.ProvaAbilita2 = Abilita.Storia; iscrizione.ProvaCd = 12;
+        iscrizione.ProvaSuccesso = "Ti soffermi sul significato. È una preghiera dei monaci di San Corvo, e i monasteri di questa regione nascondevano le cripte " +
+                                   "dietro meccanismi legati alle statue: luce, parola e silenzio sono le tre statue dell'abside. Forse vanno premute in quell'ordine.";
+        iscrizione.ProvaFallimento = "Ti soffermi sul significato, ma ti sfugge.";
+        navata.Contenuto.Add(iscrizione);
+        navata.Contenuto.Add(Scena("statue", "statue tre santi abside",
+            "Tre statue di pietra lungo l'abside: la statua del santo con la lanterna (San Lucerio), la statua della santa con il libro (Santa Memoria) " +
+            "e la statua del monaco con il dito sulle labbra. Alla base di ognuna la pietra è consumata, come se in passato fossero state spinte molte volte.",
+            femminile: true, plurale: true));
+        foreach (var (nome, sin, descr, ordine) in new[] {
+            ("statua del santo con la lanterna", "statua santo san lucerio lanterna luce", "San Lucerio solleva una lanterna di pietra verso il cielo.", 1),
+            ("statua della santa con il libro", "statua santa memoria libro parola", "Santa Memoria tiene aperto un libro di pietra su cui è incisa la parola VERBUM.", 2),
+            ("statua del monaco con il dito sulle labbra", "statua monaco fra dito labbra silenzio", "Un monaco incappucciato si porta un dito alle labbra, invitando al silenzio.", 3) })
+        {
+            var st = new Oggetto { Tipo = TipoOggetto.Meccanismo, Nome = nome, Genere = Genere.Femminile, Sinonimi = sin, Descrizione = descr, Ordine = ordine,
+                                   TestoAttivazione = $"Premi la {nome}: con uno scatto la statua ruota leggermente e resta inclinata." };
+            navata.Contenuto.Add(st);
+        }
+        portaSacrestia.Porta = new Porta { Nome = "porta della sacrestia", Genere = Genere.Femminile, Descrizione = "Una porta di quercia rinforzata con il ferro.",
+                                           ChiusaAChiave = true, ChiaveId = chiaveSacrestia.Id, CdScasso = 15, CdSfondare = 17 };
+
+        // --- Sacrestia
         var armadio = Catalogo.CreaOggetto(TipoOggetto.Forziere);
         armadio.Nome = "armadio"; armadio.Sinonimi = "armadio armadi"; armadio.Descrizione = "Armadi pieni di paramenti tarlati.";
         armadio.Contenuto.Add(Catalogo.CreaOggetto(TipoOggetto.AcquaSanta));
         armadio.Contenuto.Add(Catalogo.CreaOggetto(TipoOggetto.AcquaSanta));
         armadio.Contenuto.Add(Catalogo.CreaOggetto(TipoOggetto.Pozione));
-        var chiaveCripta = new Oggetto { Tipo = TipoOggetto.Chiave, Nome = "chiave della cripta", Genere = Genere.Femminile, Sinonimi = "chiave cripta argento",
-                                         Descrizione = "Una piccola chiave d'argento con l'immagine di un corvo." };
-        armadio.Contenuto.Add(chiaveCripta);
         sacrestia.Contenuto.Add(armadio);
         sacrestia.Contenuto.Add(new Oggetto { Tipo = TipoOggetto.Generico, Nome = "diario del priore", Sinonimi = "diario priore",
             Descrizione = "Le ultime pagine, scritte con mano tremante: \"...Fratello Malvo è stato cacciato. Studiava i libri proibiti nella cripta. " +
-                          "Ha giurato che sarebbe tornato a prendersi la Reliquia per un rito di risveglio. L'acqua santa che conserviamo qui " +
+                          "Ha giurato che sarebbe tornato a prendersi la Reliquia per usarla in un rito di risveglio. Che San Corvo ci protegga. " +
+                          "Il passaggio della cripta si apre come insegna la preghiera: luce, parola, silenzio. L'acqua santa che conserviamo qui " +
                           "brucia ogni creatura che non dovrebbe camminare.\"" });
-        portaSacrestia.Porta = new Porta { Nome = "porta della sacrestia", Genere = Genere.Femminile, Descrizione = "Una porta di quercia rinforzata con il ferro.",
-                                           ChiusaAChiave = true, ChiaveId = chiaveSacrestia.Id, CdScasso = 15, CdSfondare = 17 };
-        botola.Porta = new Porta { Nome = "botola di ferro", Genere = Genere.Femminile, Descrizione = "Una botola di ferro dietro l'altare, con un corvo in rilievo.",
-                                   ChiusaAChiave = true, ChiaveId = chiaveCripta.Id, CdScasso = 18, CdSfondare = 20 };
 
-        // --- Cripta: scheletri dormienti
-        foreach (var (nome, sin, pf, descr) in new[] {
-            ("scheletro arciere", "scheletro arciere", 13, "Uno scheletro con un arco corto e una spada corta arrugginita."),
-            ("scheletro monco", "scheletro monco", 9, "Uno scheletro a cui manca il braccio sinistro. Nel destro stringe una spada corta.") })
+        // --- Cripta: due scheletri dormienti che sorvegliano il corridoio
+        cripta.IndizioCd = 12;
+        cripta.IndizioTesto = "Nelle orbite dei due scheletri brilla una debolissima luce verde. Non sono semplici ossa...";
+        cripta.UscitaSorvegliata = Direzione.Nord; cripta.CdSorvegliata = 12;
+        var arciere = Catalogo.CreaMostro("skeleton");
+        arciere.Nome = "scheletro arciere"; arciere.Sinonimi = "scheletro arciere scheletri";
+        arciere.Descrizione = "Uno scheletro con un arco corto e una spada corta arrugginita.";
+        Statistiche(arciere, pf: 13, ca: 14, distanza: 20, pp: 9, iniziativa: 2, gs: 0, 0, 2, 2, -4, -1, -3);
+        arciere.NomeAttacco = "la spada corta"; arciere.BonusAttacco = 5; arciere.DanniN = 1; arciere.DanniD = 6; arciere.BonusDanni = 3; arciere.TipoDanno = TipoDanno.Perforante;
+        arciere.NumeroAttacchi = 1;
+        arciere.NomeAttaccoDistanza = "l'arco corto"; arciere.BonusDistanza = 5; arciere.DanniDistanzaN = 1; arciere.DanniDistanzaD = 6; arciere.BonusDanniDistanza = 3;
+        arciere.TipoDannoDistanza = TipoDanno.Perforante;
+        arciere.TestoMorte = "Lo scheletro si sfascia in un mucchio di ossa e polvere.";
+        arciere.Resti = "è ridotto a un mucchio di ossa e polvere";
+        var monco = Catalogo.CreaMostro("skeleton");
+        monco.Nome = "scheletro monco"; monco.Sinonimi = "scheletro monco scheletri";
+        monco.Descrizione = "Uno scheletro a cui manca il braccio sinistro. Nel destro stringe una spada corta.";
+        Statistiche(monco, pf: 9, ca: 14, distanza: 15, pp: 9, iniziativa: 2, gs: 0, 0, 2, 2, -4, -1, -3);
+        monco.NomeAttacco = "la spada corta"; monco.BonusAttacco = 5; monco.DanniN = 1; monco.DanniD = 6; monco.BonusDanni = 3; monco.TipoDanno = TipoDanno.Perforante;
+        monco.NumeroAttacchi = 1; monco.NomeAttaccoDistanza = "";
+        monco.TestoMorte = "Lo scheletro monco crolla, e il suo teschio rotola ai tuoi piedi.";
+        monco.Resti = "è ridotto a un mucchio di ossa";
+        foreach (var sch in new[] { arciere, monco })
         {
-            var sch = Catalogo.CreaMostro("skeleton");
-            sch.Nome = nome; sch.Sinonimi = sin + " scheletri"; sch.Descrizione = descr; sch.PuntiFerita = pf;
-            sch.Comportamento = Comportamento.Dormiente;
-            sch.Vulnerabilita = Catalogo.Bit(TipoDanno.Contundente); sch.Immunita = Catalogo.Bit(TipoDanno.Veleno);
-            sch.Resti = "è ridotto a un mucchio di ossa e polvere";
+            sch.Comportamento = Comportamento.Dormiente; sch.NonMorto = true;
+            sch.Resistenze = 0; sch.Vulnerabilita = Catalogo.Bit(TipoDanno.Contundente); sch.Immunita = Catalogo.Bit(TipoDanno.Veleno);
             cripta.Contenuto.Add(sch);
         }
 
-        // --- Ossario: trappola sulla via per la sala del Sigillo
+        // --- Ossario: piastra a pressione
         var piastra = Catalogo.CreaTrappola();
-        piastra.Nome = "piastra a pressione"; piastra.Genere = Genere.Femminile; piastra.Direzione = Direzione.Nord;
+        piastra.Nome = "piastra a pressione"; piastra.Genere = Genere.Femminile; piastra.Sinonimi = "piastra fori pietre"; piastra.Direzione = Direzione.Nord;
         piastra.CdPercezione = 13; piastra.CdDisinnesco = 13; piastra.CdTiroSalvezza = 13; piastra.TiroSalvezza = Caratteristica.Destrezza;
         piastra.DanniN = 2; piastra.DanniD = 4; piastra.TipoDanno = TipoDanno.Perforante; piastra.CdVeleno = 11;
         piastra.TestoTrovata = "Ti fermi di colpo: una lastra del pavimento è leggermente sollevata, e nei teschi della parete ci sono dei fori sospetti. Una trappola!";
         piastra.TestoScatto = "La lastra si abbassa con un clic: dai fori tra i teschi schizzano dardi avvelenati!";
         ossario.Contenuto.Add(piastra);
 
-        // --- Laboratorio
-        laboratorio.Contenuto.Add(new Oggetto { Tipo = TipoOggetto.Generico, Nome = "diario di Malvo", Sinonimi = "diario malvo pergamene",
-            Descrizione = "Scrittura fitta e febbrile: \"...Il Sigillo Nero lega i morti alla mia volontà. Quando la Reliquia di San Corvo sarà fusa " +
-                          "nel sigillo, un esercito di ossa marcerà su Pietrabianca...\" Ora sai che cosa ti aspetta." });
+        // --- Laboratorio: il diario che rivela il punto debole del rito
+        laboratorio.Contenuto.Add(new Oggetto { Tipo = TipoOggetto.Generico, Nome = "diario di Malvo", Sinonimi = "diario malvo leggio pergamene",
+            Descrizione = "Scrittura fitta e febbrile: \"...Il Sigillo Nero sull'altare lega i morti alla mia volontà. Finché resta intatto, i miei servitori " +
+                          "si rialzeranno e il mio dardo d'ombra colpirà con tutta la forza della notte. Quando la Reliquia di San Corvo sarà fusa nel sigillo, " +
+                          "il rito sarà compiuto e un esercito di ossa marcerà su Pietrabianca...\"",
+            DaIspirazione = true, TestoIspirazione = "Ora sai che distruggere il Sigillo Nero lo indebolirebbe!" });
         laboratorio.Contenuto.Add(Catalogo.CreaOggetto(TipoOggetto.FuocoAlchimista));
         laboratorio.Contenuto.Add(Catalogo.CreaOggetto(TipoOggetto.Pozione));
 
-        // --- Sala del Sigillo: Fratello Malvo e i suoi zombi
+        // --- Sala del Sigillo: Fratello Malvo, il Sigillo Nero e i suoi zombi
         var malvo = Catalogo.CreaMostro("cultist_fanatic");
         malvo.Nome = "Fratello Malvo"; malvo.NomeProprio = true; malvo.Sinonimi = "malvo fratello necromante monaco prete";
         malvo.Descrizione = "Un ex monaco smunto, con un saio nero e le dita macchiate d'inchiostro e di sangue.";
-        malvo.PuntiFerita = 27; malvo.ClasseArmatura = 12; malvo.Distanza = 40; malvo.PercezionePassiva = 11; malvo.GradoSfida = 2;
+        Statistiche(malvo, pf: 27, ca: 12, distanza: 40, pp: 11, iniziativa: 2, gs: 2, -1, 2, 1, 4, 2, 0);
         malvo.NomeAttacco = "il pugnale"; malvo.BonusAttacco = 4; malvo.DanniN = 1; malvo.DanniD = 4; malvo.BonusDanni = 2; malvo.TipoDanno = TipoDanno.Perforante;
         malvo.NumeroAttacchi = 1;
         malvo.NomeAttaccoDistanza = "un dardo d'ombra"; malvo.BonusDistanza = 5; malvo.DanniDistanzaN = 2; malvo.DanniDistanzaD = 6; malvo.BonusDanniDistanza = 0;
         malvo.TipoDannoDistanza = TipoDanno.Necrotico;
+        malvo.IncantesimoUsi = 1; malvo.IncantesimoTs = Caratteristica.Costituzione; malvo.IncantesimoCd = 12;
+        malvo.IncantesimoDanniN = 2; malvo.IncantesimoDanniD = 6; malvo.IncantesimoTipo = TipoDanno.Veleno; malvo.IncantesimoAvvelena = true;
+        malvo.IncantesimoTesto = "punta l'indice verso di te: un raggio verde e nauseabondo (Raggio di infermità)!";
+        malvo.RitirataUsi = 2;
+        malvo.RitirataTesto = "arretra sibilando una formula (Passo nebbioso) e riappare dall'altra parte della sala.";
         malvo.TestoMorte = "Fratello Malvo barcolla, guarda incredulo la ferita e crolla sull'altare. \"Il rito... era quasi...\" Le fiamme verdi si spengono una dopo l'altra.";
         malvo.Bottino.Add(Monete(12));
         malvo.Bottino.Add(Catalogo.CreaOggetto(TipoOggetto.Pozione));
         malvo.Bottino.Add(new Oggetto { Tipo = TipoOggetto.Generico, Nome = "amuleto di ossidiana", Sinonimi = "amuleto ossidiana",
-            Descrizione = "Un amuleto di ossidiana inciso con le stesse rune del Sigillo Nero. Ora è freddo e spento." });
+            Descrizione = "Un amuleto di ossidiana inciso con le stesse rune del Sigillo Nero. Ora è freddo e spento: senza Malvo non è che un ninnolo inquietante." });
         sala.Contenuto.Add(malvo);
-        var z = Catalogo.CreaMostro("zombie");
-        z.Nome = "zombi"; z.Sinonimi = "zombi zombie morto cadavere";
-        z.Descrizione = "Un cadavere gonfio con il saio dei monaci, che avanza lentamente con le braccia tese.";
-        z.Resti = "giace immobile, finalmente in pace";
-        sala.Contenuto.Add(z);
-        sala.Contenuto.Add(new Oggetto { Tipo = TipoOggetto.Scenario, Nome = "Sigillo Nero", NomeProprio = true, Sinonimi = "sigillo nero altare ossidiana",
-            Descrizione = "Un cerchio di rune incise nell'ossidiana che pulsa di luce verde, come un cuore malato." });
-        sala.Contenuto.Add(new Oggetto { Tipo = TipoOggetto.Generico, Nome = "Reliquia di San Corvo", NomeProprio = true, Genere = Genere.Femminile,
-            Sinonimi = "reliquia drappo corvo reliquiario", Descrizione = "Un piccolo reliquiario d'argento a forma di corvo, avvolto in un drappo rosso." });
+        Mostro Zombi(string nome, string sin, string descr)
+        {
+            var z = Catalogo.CreaMostro("zombie");
+            z.Nome = nome; z.Sinonimi = sin; z.Descrizione = descr;
+            Statistiche(z, pf: 15, ca: 8, distanza: 20, pp: 8, iniziativa: -2, gs: 0, 1, -2, 3, -4, 0, -3);
+            z.Velocita = 20; z.NomeAttacco = "un pugno marcio"; z.BonusAttacco = 3; z.DanniN = 1; z.DanniD = 8; z.BonusDanni = 1; z.TipoDanno = TipoDanno.Contundente;
+            z.NumeroAttacchi = 1; z.NomeAttaccoDistanza = ""; z.NonMorto = true; z.TempraNonMorta = true;
+            z.Immunita = Catalogo.Bit(TipoDanno.Veleno); z.Resti = "giace immobile, finalmente in pace";
+            return z;
+        }
+        sala.Contenuto.Add(Zombi("zombi", "zombi zombie morto cadavere", "Un cadavere gonfio con il saio dei monaci, che avanza lentamente con le braccia tese."));
+        var zombi2 = Zombi("secondo zombi", "zombi zombie secondo morto cadavere", "Un altro cadavere rianimato, ancora coperto di polvere d'ossa.");
+        zombi2.InRiserva = true;
+        sala.Contenuto.Add(zombi2);
+        var sigillo = new Oggetto { Tipo = TipoOggetto.Fulcro, Nome = "Sigillo Nero", Sinonimi = "sigillo nero altare ossidiana rune",
+            Descrizione = "Un cerchio di rune incise nell'ossidiana che pulsa di luce verde, come un cuore malato. (Puoi ATTACCARE il sigillo, oppure " +
+                          "SPEZZARE IL SIGILLO con la forza o con la conoscenza arcana.)",
+            FulcroCa = 12, FulcroPf = 10, FulcroCd = 14, FulcroNonMorti = true, FulcroLegatoId = malvo.Id,
+            FulcroTesto = "Con un urlo di vetro che si spezza, il Sigillo Nero si spacca in due! Le fiamme verdi tremano.",
+            FulcroTestoLegato = "\"NO! Che cosa hai fatto?!\" grida Malvo. Il suo potere vacilla visibilmente." };
+        sala.Contenuto.Add(sigillo);
+        malvo.EvocaId = zombi2.Id; malvo.EvocaFulcroId = sigillo.Id;
+        malvo.EvocaTesto = "solleva le braccia e salmodia: dal mucchio di ossa nell'angolo si rialza un secondo zombi!";
+        sala.TestoPrimoIngresso = "Un uomo magro, avvolto in un saio nero sbrindellato, si volta verso di te. Ha gli occhi cerchiati e un sorriso storto. " +
+                                  "\"Un eroe! Che tempismo. Mi serviva proprio un ultimo corpo per il rito.\" Alza una mano scheletrica e dal buio avanza " +
+                                  "barcollando uno zombi. Sull'altare, il Sigillo Nero pulsa di luce verde a ogni passo del morto.";
+        sala.TestoSuperata = "La sala è silenziosa. Sull'altare, la Reliquia di San Corvo aspetta solo di essere presa.";
+        var reliquia = new Oggetto { Tipo = TipoOggetto.Generico, Nome = "Reliquia di San Corvo", Genere = Genere.Femminile,
+            Sinonimi = "reliquia drappo corvo reliquiario",
+            Descrizione = "Un piccolo reliquiario d'argento a forma di corvo, avvolto in un drappo rosso. Emana un tepore rassicurante.",
+            CustoditoDaId = malvo.Id, TestoCustodito = "Malvo ti si para davanti: prima devi sconfiggerlo!" };
+        sala.Contenuto.Add(reliquia);
 
-        a.Vittoria.Tipo = TipoVittoria.SconfiggereMostro;
-        a.Vittoria.BersaglioId = malvo.Id;
+        a.Vittoria.Tipo = TipoVittoria.PrendereOggetto;
+        a.Vittoria.BersaglioId = reliquia.Id;
         return a;
+    }
+
+    private static Oggetto Scena(string nome, string sinonimi, string descr, bool femminile = false, bool plurale = false) =>
+        new() { Tipo = TipoOggetto.Scenario, Nome = nome, Sinonimi = sinonimi, Descrizione = descr,
+                Genere = femminile ? Genere.Femminile : Genere.Maschile, Plurale = plurale };
+
+    private static void Statistiche(Mostro m, int pf, int ca, int distanza, int pp, int iniziativa, int gs, int tsFor, int tsDes, int tsCos, int tsInt, int tsSag, int tsCar)
+    {
+        m.PuntiFerita = pf; m.ClasseArmatura = ca; m.Distanza = distanza; m.PercezionePassiva = pp; m.Iniziativa = iniziativa; m.GradoSfida = gs;
+        m.TsForza = tsFor; m.TsDestrezza = tsDes; m.TsCostituzione = tsCos; m.TsIntelligenza = tsInt; m.TsSaggezza = tsSag; m.TsCarisma = tsCar;
+        m.Resistenze = 0; m.Vulnerabilita = 0; m.Immunita = 0;
     }
 
     private static Mostro Goblin(string nome, string sinonimi, string descr, int distanza, bool conArco)
     {
         var g = Catalogo.CreaMostro("goblin_warrior");
         g.Nome = nome; g.Sinonimi = sinonimi; g.Descrizione = descr;
-        g.PuntiFerita = 10; g.ClasseArmatura = 15; g.Distanza = distanza;
+        Statistiche(g, pf: 10, ca: 15, distanza: distanza, pp: 9, iniziativa: 2, gs: 0, -1, 2, 0, 0, -1, -1);
         g.NomeAttacco = "la scimitarra"; g.BonusAttacco = 4; g.DanniN = 1; g.DanniD = 6; g.BonusDanni = 2; g.TipoDanno = TipoDanno.Tagliente;
         g.NomeAttaccoDistanza = conArco ? "l'arco corto" : "";
         g.BonusDistanza = 4; g.DanniDistanzaN = 1; g.DanniDistanzaD = 6; g.BonusDanniDistanza = 2; g.TipoDannoDistanza = TipoDanno.Perforante;

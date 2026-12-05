@@ -194,6 +194,7 @@ Class Mostro
     if (m.mdeath) m.mdeath();
     else print "^", (The) m, " crolla a terra, sconfitt", (genderandnumber) m, "!";
     new_line;
+    FulcriDelMostro(m);
     give m ~ostile ~animate ~guardingo ~ignaro;
     give m morto container open;
     m.mcond = 0; m.vex_t = 0; m.trac_t = 0;

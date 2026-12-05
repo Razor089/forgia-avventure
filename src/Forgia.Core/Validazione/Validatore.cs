@@ -59,6 +59,49 @@ public static class Validatore
         if (a.Avanzamento == Avanzamento.Fisso && TappeDiLivello(a).Any())
             Avv("Il livello è fisso: le tappe «sale di livello» impostate su stanze, mostri o oggetti non avranno effetto.");
 
+        // Elementi avanzati
+        var mostri = a.TutteLeEntita().OfType<Mostro>().ToList();
+        foreach (var s in a.Stanze)
+        {
+            var mecc = s.Contenuto.OfType<Oggetto>().Where(o => o.Tipo == TipoOggetto.Meccanismo).ToList();
+            if (mecc.Count > 0)
+            {
+                if (!mecc.Select(m => m.Ordine).OrderBy(x => x).SequenceEqual(Enumerable.Range(1, mecc.Count)))
+                    Err($"I meccanismi di «{s.Nome}» devono avere gli ordini 1, 2, 3... senza buchi né doppioni.", s.Id);
+                if (s.EnigmaUscitaId == null) Avv($"«{s.Nome}» ha un enigma ma non hai scelto quale uscita si apre risolvendolo.", s.Id);
+            }
+            if (s.EnigmaUscitaId != null && !a.UsciteDi(s).Any(c => c.Id == s.EnigmaUscitaId))
+                Err($"L'uscita che l'enigma di «{s.Nome}» dovrebbe aprire non esiste più.", s.Id);
+            if (s.EnigmaUscitaId != null && mecc.Count == 0)
+                Err($"In «{s.Nome}» c'è un'uscita bloccata da un enigma, ma nessun meccanismo per risolverlo: il giocatore resterebbe bloccato.", s.Id);
+            var reali = a.UsciteDi(s).Select(c => Avventura.DirezioneDa(c, s)).ToHashSet();
+            foreach (var riga in (s.UsciteBloccate ?? "").Split('\n').Where(r => r.Trim().Length > 0))
+                if (!Generazione.GeneratoreInform.UsciteBloccate(new Stanza { UsciteBloccate = riga }).Any())
+                    Avv($"In «{s.Nome}» la riga «{riga.Trim()}» delle uscite bloccate non è nella forma «direzione: messaggio».", s.Id);
+            foreach (var (dir, _) in Generazione.GeneratoreInform.UsciteBloccate(s))
+                if (reali.Contains(dir)) Avv($"In «{s.Nome}» l'uscita {dir.Nome()} esiste davvero: il messaggio di uscita bloccata non verrà usato.", s.Id);
+            if (s.UscitaSorvegliata is { } sorv && !reali.Contains(sorv))
+                Err($"«{s.Nome}» sorveglia l'uscita {sorv.Nome()}, che non esiste.", s.Id);
+        }
+        foreach (var o in a.TutteLeEntita().OfType<Oggetto>())
+        {
+            if (o.Tipo == TipoOggetto.Fulcro && o.FulcroLegatoId != null && a.TrovaEntita(o.FulcroLegatoId) is not Mostro)
+                Err($"Il mostro legato a «{o.Nome}» non esiste più.", o.Id);
+            if (o.ProvaAzione != AzioneProva.Nessuna && o.ProvaPremioId != null && !o.Contenuto.Any(x => x.Id == o.ProvaPremioId))
+                Err($"Il premio della prova di «{o.Nome}» deve essere un oggetto messo dentro «{o.Nome}» (tasto destro → Metti dentro).", o.Id);
+            if (o.CustoditoDaId != null && a.TrovaEntita(o.CustoditoDaId) is not Mostro)
+                Err($"Il mostro che custodisce «{o.Nome}» non esiste più.", o.Id);
+        }
+        foreach (var m in mostri)
+        {
+            if (m.EvocaId != null && a.TrovaEntita(m.EvocaId) is not Mostro { InRiserva: true })
+                Err($"«{m.Nome}» evoca un mostro che non è «in riserva».", m.Id);
+            if (m.InRiserva && !mostri.Any(x => x.EvocaId == m.Id))
+                Avv($"«{m.Nome}» è in riserva ma nessun mostro lo evoca: non comparirà mai.", m.Id);
+            if (m.EvocaFulcroId != null && a.TrovaEntita(m.EvocaFulcroId) is not Oggetto { Tipo: TipoOggetto.Fulcro })
+                Err($"Il fulcro da cui dipende l'evocazione di «{m.Nome}» non esiste più.", m.Id);
+        }
+
         foreach (var c in a.Collegamenti)
         {
             if (a.TrovaStanza(c.DaStanzaId) == null || a.TrovaStanza(c.AStanzaId) == null) { Err("Un collegamento punta a una stanza che non esiste più.", c.Id); continue; }

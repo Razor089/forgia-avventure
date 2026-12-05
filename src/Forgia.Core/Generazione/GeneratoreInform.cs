@@ -133,31 +133,82 @@ public sealed class GeneratoreInform
         R($"Stanza {Id(s.Id)} {Virgolettata(s.Nome)}");
         var parti = new List<string>();
 
-        var desc = Stringa(s.Descrizione);
-        if (_a.MostraUscite)
+        // Uscita che si apre risolvendo l'enigma dei meccanismi della stanza
+        var enigma = s.EnigmaUscitaId == null ? null : _a.UsciteDi(s).FirstOrDefault(c => c.Id == s.EnigmaUscitaId);
+        bool haMeccanismi = s.Contenuto.OfType<Oggetto>().Any(o => o.Tipo == TipoOggetto.Meccanismo);
+
+        string ElencoUscite(bool conEnigma)
         {
             var uscite = _a.UsciteDi(s)
+                .Where(c => conEnigma || c != enigma)
                 .Select(c => (Dir: Modello.Avventura.DirezioneDa(c, s), c.Porta))
                 .OrderBy(u => u.Dir)
                 .Select(u => u.Dir.Nome() + (u.Porta != null ? $" ({Stringa(u.Porta.Nome)})" : ""))
                 .ToList();
-            if (uscite.Count > 0) desc += (desc.Length > 0 ? "^^" : "") + "Uscite: " + string.Join(", ", uscite) + ".";
+            return uscite.Count > 0 ? "Uscite: " + string.Join(", ", uscite) + "." : "";
         }
-        if (s.Sicura) desc += (desc.Length > 0 ? "^^" : "") + "(Questo è un luogo sicuro: puoi fare un RIPOSO LUNGO.)";
-        parti.Add($"description \"{desc}\"");
+        var coda = "";
+        if (s.Sicura) coda = "(Questo è un luogo sicuro: puoi fare un RIPOSO LUNGO.)";
+
+        if (enigma == null && string.IsNullOrWhiteSpace(s.EnigmaDopo))
+        {
+            var desc = Stringa(s.Descrizione);
+            var usc = _a.MostraUscite ? ElencoUscite(true) : "";
+            if (usc.Length > 0) desc += (desc.Length > 0 ? "^^" : "") + usc;
+            if (coda.Length > 0) desc += (desc.Length > 0 ? "^^" : "") + coda;
+            parti.Add($"description \"{desc}\"");
+        }
+        else
+        {
+            // descrizione che cambia quando l'enigma è risolto
+            var r = new List<string> { $"print \"{Stringa(s.Descrizione)}\";" };
+            if (!string.IsNullOrWhiteSpace(s.EnigmaDopo)) r.Add($"if (self.enigma_risolto) print \" {Stringa(s.EnigmaDopo)}\";");
+            if (_a.MostraUscite)
+            {
+                var chiuse = ElencoUscite(false); var aperte = ElencoUscite(true);
+                if (chiuse == aperte) { if (aperte.Length > 0) r.Add($"print \"^^{aperte}\";"); }
+                else r.Add($"if (self.enigma_risolto) print \"^^{aperte}\"; else print \"^^{chiuse}\";");
+            }
+            if (coda.Length > 0) r.Add($"print \"^^{coda}\";");
+            r.Add("new_line; rtrue;");
+            parti.Add("description [;\n           " + string.Join("\n           ", r) + "\n       ]");
+        }
         if (s.Traguardi != 1) parti.Add($"traguardi {s.Traguardi}");
         if (s.SaleDiLivello != LivelloStanza.Mai) parti.Add($"livello_su {(s.SaleDiLivello == LivelloStanza.AllArrivo ? 1 : 2)}");
+        if (!string.IsNullOrWhiteSpace(s.TestoSuperata)) parti.Add($"testo_superata {Virgolettata(s.TestoSuperata)}");
+        if (haMeccanismi)
+        {
+            if (!string.IsNullOrWhiteSpace(s.EnigmaRisolto)) parti.Add($"enigma_fine {Virgolettata(s.EnigmaRisolto)}");
+            if (!string.IsNullOrWhiteSpace(s.EnigmaErrore)) parti.Add($"enigma_err {Virgolettata(s.EnigmaErrore)}");
+        }
 
+        var direzioniUsate = new HashSet<Direzione>();
         foreach (var c in _a.UsciteDi(s))
         {
             var dir = Modello.Avventura.DirezioneDa(c, s);
+            direzioniUsate.Add(dir);
             var dest = c.Porta != null ? Id(c.Porta.Id) : Id(Modello.Avventura.AltroCapo(c, s));
-            parti.Add($"{dir.ProprietaInform()} {dest}");
+            if (c == enigma)
+            {
+                var chiusa = string.IsNullOrWhiteSpace(s.EnigmaChiusa) ? "Il passaggio è bloccato." : s.EnigmaChiusa;
+                parti.Add($"{dir.ProprietaInform()} [; if (self.enigma_risolto) return {dest}; {Virgolettata(chiusa)}; ]");
+            }
+            else if (s.UscitaSorvegliata == dir)
+                parti.Add($"{dir.ProprietaInform()} [; return UscitaSorvegliata(self, {dest}, {s.CdSorvegliata}); ]");
+            else parti.Add($"{dir.ProprietaInform()} {dest}");
         }
+        foreach (var (dir, msg) in UsciteBloccate(s))
+            if (direzioniUsate.Add(dir)) parti.Add($"{dir.ProprietaInform()} [; {Virgolettata(msg)}; ]");
+
+        // Mano magica: recupera il premio di una prova
+        var mano = s.Contenuto.OfType<Oggetto>().FirstOrDefault(o => o.ProvaManoMagica && o.ProvaPremioId != null && _ident.ContainsKey(o.ProvaPremioId));
+        if (mano != null) parti.Add($"magehand [; return ManoMagicaPremio({Id(mano.Id)}, {Id(mano.ProvaPremioId!)}); ]");
 
         var arrivo = new List<string>();
         if (!string.IsNullOrWhiteSpace(s.TestoPrimoIngresso))
             arrivo.Add($"if (self.visto == 0) {{ self.visto = 1; print \"^{Stringa(s.TestoPrimoIngresso)}^\"; }}");
+        if (s.IndizioCd > 0 && !string.IsNullOrWhiteSpace(s.IndizioTesto))
+            arrivo.Add($"IndizioPercezione(self, {s.IndizioCd}, {Virgolettata(s.IndizioTesto)});");
         if (_a.Vittoria.Tipo == TipoVittoria.RaggiungereStanza && _a.Vittoria.BersaglioId == s.Id)
             arrivo.Add("Victory(); return;");
         if (arrivo.Count > 0)
@@ -165,6 +216,7 @@ public sealed class GeneratoreInform
             if (!string.IsNullOrWhiteSpace(s.TestoPrimoIngresso)) parti.Add("visto 0");
             parti.Add("arrival [;\n           " + string.Join("\n           ", arrivo) + "\n           ArrivalStealth();\n       ]");
         }
+        if (!string.IsNullOrWhiteSpace(s.CodiceAggiuntivo)) parti.Add(s.CodiceAggiuntivo.Trim().TrimEnd(','));
 
         R("  with " + string.Join(",\n       ", parti));
         var attr = new List<string>();
@@ -172,6 +224,20 @@ public sealed class GeneratoreInform
         if (s.Buia) attr.Add("~light");
         R(attr.Count > 0 ? $"  has  {string.Join(' ', attr)};" : "  ;");
         R();
+    }
+
+    /// <summary>Le righe «direzione: messaggio» del campo Uscite bloccate.</summary>
+    public static IEnumerable<(Direzione Dir, string Messaggio)> UsciteBloccate(Stanza s)
+    {
+        foreach (var riga in (s.UsciteBloccate ?? "").Split('\n'))
+        {
+            var i = riga.IndexOf(':');
+            if (i <= 0) continue;
+            var nome = riga[..i].Trim().ToLowerInvariant();
+            var msg = riga[(i + 1)..].Trim();
+            var d = DirezioniUtil.Tutte.Where(x => SenzaAccenti(x.Nome()) == SenzaAccenti(nome) || x.ProprietaInform().StartsWith(nome + "_")).Cast<Direzione?>().FirstOrDefault();
+            if (d != null && msg.Length > 0) yield return (d.Value, msg);
+        }
     }
 
     private void ScriviPorta(Collegamento c)
@@ -198,13 +264,24 @@ public sealed class GeneratoreInform
         R();
     }
 
+    private static string SenzaAccenti(string t) =>
+        new string(t.Normalize(System.Text.NormalizationForm.FormD).Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark).ToArray()).ToLowerInvariant().Trim();
+
     private void ScriviEntita(Entita e, string genitore)
     {
         switch (e)
         {
-            case Mostro m: ScriviMostro(m, genitore); foreach (var b in m.Bottino) ScriviEntita(b, Id(m.Id)); break;
+            case Mostro m:
+                // un mostro in riserva non è nella stanza finché qualcuno non lo evoca
+                ScriviMostro(m, m.InRiserva ? "" : genitore);
+                foreach (var b in m.Bottino) ScriviEntita(b, Id(m.Id));
+                break;
             case Trappola t: ScriviTrappola(t, genitore); break;
-            case Oggetto o: ScriviOggetto(o, genitore); foreach (var f in o.Contenuto) ScriviEntita(f, Id(o.Id)); break;
+            case Oggetto o:
+                ScriviOggetto(o, genitore);
+                // il premio di una prova resta nascosto finché non si riesce
+                foreach (var f in o.Contenuto) ScriviEntita(f, f.Id == o.ProvaPremioId && o.ProvaAzione != AzioneProva.Nessuna ? "" : Id(o.Id));
+                break;
         }
     }
 
@@ -271,12 +348,63 @@ public sealed class GeneratoreInform
                 break;
         }
         bool vinceQui = _a.Vittoria.Tipo == TipoVittoria.PrendereOggetto && _a.Vittoria.BersaglioId == o.Id && o.Tipo != TipoOggetto.Monete;
+        var dopoPresa = new List<string>();
         if (o.SaleDiLivello && o.Tipo is not (TipoOggetto.Scenario or TipoOggetto.Monete or TipoOggetto.Forziere))
         {
             parti.Add("livello_su 1");
-            parti.Add("after [; Take: if (self.livello_su) { self.livello_su = 0; SaliDiLivello(); }" + (vinceQui ? " Victory(); rtrue;" : "") + " ]");
+            dopoPresa.Add("if (self.livello_su) { self.livello_su = 0; SaliDiLivello(); }");
         }
-        else if (vinceQui) parti.Add("after [; Take: Victory(); rtrue; ]");
+        if (vinceQui) dopoPresa.Add("Victory(); rtrue;");
+        if (dopoPresa.Count > 0) parti.Add("after [; Take: " + string.Join(" ", dopoPresa) + " ]");
+
+        // Meccanismi e fulcri
+        if (o.Tipo == TipoOggetto.Meccanismo)
+        {
+            classe = "Meccanismo";
+            parti.Add($"ordine {o.Ordine}");
+            if (!string.IsNullOrWhiteSpace(o.TestoAttivazione)) parti.Add($"testo_ok {Virgolettata(o.TestoAttivazione)}");
+        }
+        if (o.Tipo == TipoOggetto.Fulcro)
+        {
+            classe = "Fulcro";
+            parti.Add($"f_ca {o.FulcroCa}, f_pf {o.FulcroPf}, f_cd {o.FulcroCd}, f_nonmorti {B(o.FulcroNonMorti)}");
+            if (!string.IsNullOrWhiteSpace(o.FulcroTesto)) parti.Add($"f_testo {Virgolettata(o.FulcroTesto)}");
+            if (o.FulcroLegatoId != null && _ident.ContainsKey(o.FulcroLegatoId)) parti.Add($"f_legato {Id(o.FulcroLegatoId)}");
+            if (!string.IsNullOrWhiteSpace(o.FulcroTestoLegato)) parti.Add($"f_testo_legato {Virgolettata(o.FulcroTestoLegato)}");
+        }
+
+        // Prima di prendere/usare: oggetti custoditi e prove di abilità
+        var prima = new List<string>();
+        if (o.CustoditoDaId != null && _ident.ContainsKey(o.CustoditoDaId))
+        {
+            var testo = string.IsNullOrWhiteSpace(o.TestoCustodito) ? "Qualcuno te lo impedisce: prima devi sconfiggerlo!" : o.TestoCustodito;
+            prima.Add($"Take: if ({Id(o.CustoditoDaId)} in location && {Id(o.CustoditoDaId)}.mhp > 0) {Virgolettata(testo)};");
+        }
+        string? chiamataProva = null;
+        if (o.ProvaAzione != AzioneProva.Nessuna)
+        {
+            parti.Add("pr_fatta 0");
+            var premio = o.ProvaPremioId != null && _ident.ContainsKey(o.ProvaPremioId) ? Id(o.ProvaPremioId) : "0";
+            var ab2 = o.ProvaAbilita2.HasValue ? ((int)o.ProvaAbilita2.Value).ToString() : "(-1)";
+            chiamataProva = $"ProvaOggetto(self, {(int)o.ProvaAbilita}, {ab2}, {o.ProvaCd}, {StringaOZero(o.ProvaSuccesso)}, {StringaOZero(o.ProvaFallimento)}, " +
+                            $"{premio}, {B(o.ProvaPremioSempre)}, {o.ProvaDanniN}, {o.ProvaDanniD}, {B(o.ProvaAzione == AzioneProva.Esaminare)});";
+            if (o.ProvaAzione == AzioneProva.Raccogliere) prima.Add($"Take, Search, Pull: {chiamataProva} rtrue;");
+            if (o.ProvaAzione == AzioneProva.Calarsi) prima.Add($"Enter, Climb: {chiamataProva} rtrue;");
+        }
+        if (prima.Count > 0) parti.Add("before [;\n         " + string.Join("\n         ", prima) + "\n       ]");
+
+        // Descrizione con prova di conoscenza o Ispirazione alla prima lettura
+        bool provaLettura = o.ProvaAzione == AzioneProva.Esaminare;
+        if (provaLettura || o.DaIspirazione)
+        {
+            parti.RemoveAll(x => x.StartsWith("description "));
+            var corpo = new List<string> { $"print \"{Stringa(o.Descrizione)}\"; new_line;" };
+            if (provaLettura) corpo.Add($"if (self.pr_fatta == 0) {{ new_line; {chiamataProva} }}");
+            if (o.DaIspirazione) { parti.Add("isp_fatta 0"); corpo.Add($"DaIspirazione(self, {StringaOZero(o.TestoIspirazione)});"); }
+            corpo.Add("rtrue;");
+            parti.Add("description [;\n           " + string.Join("\n           ", corpo) + "\n       ]");
+        }
+        if (!string.IsNullOrWhiteSpace(o.CodiceAggiuntivo)) parti.Add(o.CodiceAggiuntivo.Trim().TrimEnd(','));
         Scrivi(classe, o, genitore, parti, attr);
     }
 
@@ -311,6 +439,34 @@ public sealed class GeneratoreInform
             if (vittoria) corpo += "Victory(); ";
             p.Add($"mdeath [; {corpo}]");
         }
+        if (!string.IsNullOrWhiteSpace(m.Grido)) p.Add($"grido {Virgolettata(m.Grido)}, grido_fatto 0");
+
+        // Abilità speciali: diventano la routine mturn del mostro
+        var turno = new List<string>();
+        if (!string.IsNullOrWhiteSpace(m.Sfida))
+        {
+            p.Add("ab_sfida 0");
+            turno.Add($"if (self.ab_sfida == 0 && self.mdist > 5) {{ self.ab_sfida = 1; print {Virgolettata(m.Sfida)}; new_line; rtrue; }}");
+        }
+        if (m.EvocaId != null && _ident.ContainsKey(m.EvocaId))
+        {
+            p.Add("ab_evoca 0");
+            var fulcro = m.EvocaFulcroId != null && _ident.ContainsKey(m.EvocaFulcroId) ? Id(m.EvocaFulcroId) : "0";
+            turno.Add($"if (self.ab_evoca == 0 && {Id(m.EvocaId)} notin location && FulcroIntegro({fulcro})) {{ self.ab_evoca = 1; AbEvoca(self, {Id(m.EvocaId)}, {StringaOZero(m.EvocaTesto)}); rtrue; }}");
+        }
+        if (m.RitirataUsi > 0)
+        {
+            p.Add("ab_rit 0");
+            turno.Add($"if (self.mdist <= 5) {{ if (self.ab_rit < {m.RitirataUsi} && random(3) == 1) {{ self.ab_rit++; AbRitirata(self, {StringaOZero(m.RitirataTesto)}); rtrue; }} rfalse; }}");
+        }
+        if (m.IncantesimoUsi > 0)
+        {
+            p.Add("ab_inc 0");
+            turno.Add($"if (self.ab_inc < {m.IncantesimoUsi}) {{ self.ab_inc++; AbIncantesimo(self, {StringaOZero(m.IncantesimoTesto)}, {CarInform(m.IncantesimoTs)}, {m.IncantesimoCd}, " +
+                      $"{m.IncantesimoDanniN}, {m.IncantesimoDanniD}, {TipoDannoInform(m.IncantesimoTipo)}, {B(m.IncantesimoAvvelena)}); rtrue; }}");
+        }
+        if (turno.Count > 0) p.Add("mturn [;\n           " + string.Join("\n           ", turno) + "\n           rfalse;\n       ]");
+        if (!string.IsNullOrWhiteSpace(m.CodiceAggiuntivo)) p.Add(m.CodiceAggiuntivo.Trim().TrimEnd(','));
 
         var attr = AttributiNome(m);
         attr.Add(m.Comportamento switch
@@ -358,7 +514,17 @@ public sealed class GeneratoreInform
         R();
         R("Include \"ItalianG\";");
         R("Include \"dnd_grammar.h\";");
+        if (!string.IsNullOrWhiteSpace(_a.CodiceAggiuntivo))
+        {
+            R();
+            R("! ==========================================================================");
+            R("!  CODICE AGGIUNTIVO DELL'AUTORE");
+            R("! ==========================================================================");
+            R(_a.CodiceAggiuntivo.Trim());
+        }
     }
+
+    private static string StringaOZero(string? t) => string.IsNullOrWhiteSpace(t) ? "0" : Virgolettata(t);
 
     private static int B(bool b) => b ? 1 : 0;
 

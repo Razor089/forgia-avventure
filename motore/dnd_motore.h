@@ -15,4 +15,5 @@ Include "dnd_char.h";
 Include "dnd_sottoclassi.h";
 Include "dnd_info.h";
 Include "dnd_mondo.h";
+Include "dnd_avanzati.h";
 Include "dnd_main.h";

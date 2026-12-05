@@ -448,9 +448,9 @@ public sealed class MappaEditor : Control
     public ContextMenu MenuEntita(Entita e)
     {
         var menu = new ContextMenu();
-        if (e is Mostro || e is Oggetto { Tipo: TipoOggetto.Forziere })
+        if (e is Mostro || e is Oggetto { Tipo: TipoOggetto.Forziere } || e is Oggetto { ProvaAzione: not AzioneProva.Nessuna })
         {
-            var dentro = Voce(e is Mostro ? "✚  Dagli un oggetto (bottino)" : "✚  Metti dentro");
+            var dentro = Voce(e is Mostro ? "✚  Dagli un oggetto (bottino)" : e is Oggetto { Tipo: TipoOggetto.Forziere } ? "✚  Metti dentro" : "✚  Metti dentro il premio della prova");
             foreach (var v in _azioni.VociAggiungi(e)) dentro.Items.Add(v);
             menu.Items.Add(dentro);
         }
@@ -529,6 +529,8 @@ public sealed class AzioniMac : Operazioni
         {
             yield return Voce($"{Simboli.Simbolo(TipoOggetto.Forziere)}  Forziere", () => Aggiungi(contenitore, Catalogo.CreaOggetto(TipoOggetto.Forziere)));
             yield return Voce($"{Simboli.Simbolo(TipoOggetto.Scenario)}  Elemento di scena", () => Aggiungi(contenitore, Catalogo.CreaOggetto(TipoOggetto.Scenario)));
+            yield return Voce($"{Simboli.Simbolo(TipoOggetto.Meccanismo)}  Meccanismo (enigma)", () => Aggiungi(contenitore, Catalogo.CreaOggetto(TipoOggetto.Meccanismo)));
+            yield return Voce($"{Simboli.Simbolo(TipoOggetto.Fulcro)}  Fulcro magico (sigillo)", () => Aggiungi(contenitore, Catalogo.CreaOggetto(TipoOggetto.Fulcro)));
             yield return Voce("⚠  Trappola", () => Aggiungi(contenitore, Catalogo.CreaTrappola()));
         }
     }

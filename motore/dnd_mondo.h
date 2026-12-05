@@ -11,6 +11,7 @@
 Class Stanza
   with cant_go "Non puoi andare da quella parte.",
        done 0, traguardi 1, livello_su 0,
+       testo_superata 0, enigma_passo 0, enigma_risolto 0, enigma_fine 0, enigma_err 0, indizio_fatto 0,
        cleared [; if (self.done == 0) { self.done = 1; StanzaSuperata(self); } ],
   has  light;
 

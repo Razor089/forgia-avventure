@@ -61,7 +61,8 @@ public sealed class PannelloProprieta : ScrollViewer
     private void Cambiato(object? sender, PropertyChangedEventArgs e)
     {
         if (sender != null) _doc.ValoreCambiato(sender, e);
-        if (e.PropertyName is nameof(Mostro.Comportamento) or nameof(CondizioneVittoria.Tipo) or nameof(Avventura.Avanzamento)) Pianifica();
+        if (e.PropertyName is nameof(Mostro.Comportamento) or nameof(CondizioneVittoria.Tipo) or nameof(Avventura.Avanzamento) or nameof(Oggetto.ProvaAzione)
+            or nameof(Oggetto.DaIspirazione) or nameof(Oggetto.CustoditoDaId) or nameof(Mostro.EvocaId) or nameof(Mostro.IncantesimoUsi) or nameof(Mostro.RitirataUsi) or nameof(Stanza.EnigmaUscitaId)) Pianifica();
     }
 
     // ==================================================================
@@ -90,6 +91,9 @@ public sealed class PannelloProprieta : ScrollViewer
         }
         if (a.Avanzamento != Avanzamento.Fisso)
             Nota("Tappe: una stanza, un mostro o un oggetto possono far salire subito di livello (proprietà «Sale di livello»). Valgono in entrambe le modalità.");
+
+        Sezione("Avanzate");
+        Testo("Codice Inform aggiunto in fondo al gioco (routine, oggetti, grammatica: per esperti)", a, nameof(a.CodiceAggiuntivo), 4);
         Sezione("Vittoria");
         Scelta("Il giocatore vince quando…", a.Vittoria, nameof(CondizioneVittoria.Tipo), new[]
         {
@@ -123,6 +127,26 @@ public sealed class PannelloProprieta : ScrollViewer
         Sezione("Avanzamento");
         Numeri(("Traguardi quando è superata", s, nameof(s.Traguardi)));
         Scelta("Fa salire di livello", s, nameof(s.SaleDiLivello), new[] { new Voce(LivelloStanza.Mai, "no"), new Voce(LivelloStanza.AllArrivo, "appena l'eroe entra"), new Voce(LivelloStanza.QuandoSuperata, "quando è superata") });
+
+        Sezione("Elementi speciali");
+        Testo("Testo quando la stanza è superata (facoltativo)", s, nameof(s.TestoSuperata), 2);
+        Testo("Uscite bloccate: una per riga, «sud: Non puoi tornare indietro.»", s, nameof(s.UsciteBloccate), 2);
+        Numeri(("Indizio: Percezione passiva (0 = no)", s, nameof(s.IndizioCd)));
+        Testo("Indizio sui mostri dormienti (chi ha la Percezione passiva sufficiente lo legge entrando)", s, nameof(s.IndizioTesto), 2);
+        Scelta("Uscita sorvegliata dai mostri dormienti (si passa solo di soppiatto)", s, nameof(s.UscitaSorvegliata), _doc.Avventura.UsciteDi(s).Select(c => new Voce(Avventura.DirezioneDa(c, s), Avventura.DirezioneDa(c, s).Nome())), "(nessuna)");
+        Numeri(("CD Furtività per passare", s, nameof(s.CdSorvegliata)));
+        if (s.EnigmaUscitaId != null || s.Contenuto.OfType<Oggetto>().Any(o => o.Tipo == TipoOggetto.Meccanismo))
+        {
+            Sezione("Enigma dei meccanismi");
+            Nota("I meccanismi ⚙ della stanza vanno attivati nell'ordine scritto in ciascuno. Risolto l'enigma, si apre l'uscita scelta qui.");
+            Scelta("Uscita che si apre", s, nameof(s.EnigmaUscitaId), _doc.Avventura.UsciteDi(s).Select(c => new Voce(c.Id, Avventura.DirezioneDa(c, s).Nome() + " → " + _doc.Avventura.TrovaStanza(Avventura.AltroCapo(c, s))?.Nome)), "(nessuna)");
+            Testo("Se si prova a passare prima", s, nameof(s.EnigmaChiusa), 2);
+            Testo("Quando l'enigma è risolto", s, nameof(s.EnigmaRisolto), 2);
+            Testo("Se si sbaglia l'ordine (tutto torna come prima)", s, nameof(s.EnigmaErrore), 2);
+            Testo("Frase aggiunta alla descrizione dopo la soluzione", s, nameof(s.EnigmaDopo), 2);
+        }
+        Sezione("Avanzate");
+        Testo("Codice Inform aggiuntivo (proprietà della stanza, per esperti)", s, nameof(s.CodiceAggiuntivo), 3);
 
         Sezione("Uscite");
         var uscite = _doc.Avventura.UsciteDi(s).ToList();
@@ -256,6 +280,45 @@ public sealed class PannelloProprieta : ScrollViewer
         }
         if (o.Tipo is not (TipoOggetto.Scenario or TipoOggetto.Monete or TipoOggetto.Forziere))
             Spunta("Prenderlo fa salire di livello (tappa)", o, nameof(o.SaleDiLivello));
+
+        if (o.Tipo == TipoOggetto.Meccanismo)
+        {
+            Sezione("Meccanismo");
+            Numeri(("Ordine nella sequenza", o, nameof(o.Ordine)));
+            Testo("Quando lo attivi al momento giusto", o, nameof(o.TestoAttivazione), 2);
+            Nota("Il giocatore lo attiva con PREMI, SPINGI, TIRA, GIRA o USA. Testi e uscita dell'enigma si impostano nella stanza.");
+        }
+        if (o.Tipo == TipoOggetto.Fulcro)
+        {
+            Sezione("Fulcro magico");
+            Numeri(("CA", o, nameof(o.FulcroCa)), ("PF", o, nameof(o.FulcroPf)), ("CD Arcano/Atletica", o, nameof(o.FulcroCd)));
+            Testo("Quando si spezza", o, nameof(o.FulcroTesto), 2);
+            Spunta("Spezzandolo, i non morti della stanza crollano", o, nameof(o.FulcroNonMorti));
+            Scelta("Mostro legato", o, nameof(o.FulcroLegatoId), _doc.Avventura.TutteLeEntita().OfType<Mostro>().Select(m => new Voce(m.Id, m.Nome)), "(nessuno)");
+            Testo("Cosa succede al mostro legato", o, nameof(o.FulcroTestoLegato), 2);
+            Nota("Si spezza colpendolo (CA e PF) o con una prova di Arcano o Atletica. Il mostro legato dimezza i dadi del suo attacco a distanza (e non evoca più, se la sua evocazione dipende dal fulcro); se muore, il fulcro si spezza da solo.");
+        }
+        Sezione("Prova di abilità");
+        Scelta("Il giocatore tenta una prova quando…", o, nameof(o.ProvaAzione), new[] { new Voce(AzioneProva.Nessuna, "nessuna prova"), new Voce(AzioneProva.Raccogliere, "lo raccoglie o lo fruga (PRENDI, CERCA, RACCOGLI)"), new Voce(AzioneProva.Calarsi, "ci entra o ci scende (SCENDI NEL…, ARRAMPICATI)"), new Voce(AzioneProva.Esaminare, "lo esamina o lo legge (prova di conoscenza)") });
+        if (o.ProvaAzione != AzioneProva.Nessuna)
+        {
+            Scelta("Abilità", o, nameof(o.ProvaAbilita), VociAbilita);
+            Scelta("oppure (si usa la migliore delle due)", o, nameof(o.ProvaAbilita2), VociAbilita, "(nessuna)");
+            Numeri(("CD", o, nameof(o.ProvaCd)), ("Danni se fallisce: dadi", o, nameof(o.ProvaDanniN)), ("facce", o, nameof(o.ProvaDanniD)));
+            Testo("Se riesce", o, nameof(o.ProvaSuccesso), 2);
+            Testo("Se fallisce", o, nameof(o.ProvaFallimento), 2);
+            Scelta("Premio (un oggetto messo dentro)", o, nameof(o.ProvaPremioId), o.Contenuto.Select(x => new Voce(x.Id, x.Nome)), "(nessuno)");
+            var premioBtn = Pulsante("✚  Metti dentro il premio…", null); premioBtn.Click += (_, _) => ApriMenu(premioBtn, _azioni.VociAggiungi(o));
+            Spunta("Il premio si ottiene anche fallendo", o, nameof(o.ProvaPremioSempre));
+            Spunta("Anche l'incantesimo Mano magica fa ottenere il premio", o, nameof(o.ProvaManoMagica));
+            Nota("La prova si tenta una volta sola. Il premio resta nascosto finché il giocatore non lo ottiene.");
+        }
+        Sezione("Altro");
+        Spunta("Esaminarlo la prima volta dà l'Ispirazione eroica", o, nameof(o.DaIspirazione));
+        if (o.DaIspirazione) Testo("Testo dell'Ispirazione", o, nameof(o.TestoIspirazione), 2);
+        Scelta("Non si può prendere finché è vivo", o, nameof(o.CustoditoDaId), _doc.Avventura.TutteLeEntita().OfType<Mostro>().Select(m => new Voce(m.Id, m.Nome)), "(nessuno)");
+        if (o.CustoditoDaId != null) Testo("Cosa succede se ci provi", o, nameof(o.TestoCustodito), 2);
+        Testo("Codice Inform aggiuntivo (proprietà dell'oggetto, per esperti)", o, nameof(o.CodiceAggiuntivo), 3);
         Fondo(o);
     }
 
@@ -318,6 +381,29 @@ public sealed class PannelloProprieta : ScrollViewer
         Sezione("Morte");
         Testo("Cosa succede quando muore (facoltativo)", m, nameof(m.TestoMorte), 2);
         Spunta("Sconfiggerlo fa salire di livello (tappa)", m, nameof(m.SaleDiLivello));
+
+        Sezione("Abilità speciali");
+        Testo("Grido quando ti vede (facoltativo)", m, nameof(m.Grido), 2);
+        Spunta("In riserva: compare solo quando un altro mostro lo evoca", m, nameof(m.InRiserva));
+        Testo("Sfida: al primo turno, se è lontano, fa questo e perde il turno", m, nameof(m.Sfida), 2);
+        Scelta("Evoca una volta il mostro in riserva", m, nameof(m.EvocaId), _doc.Avventura.TutteLeEntita().OfType<Mostro>().Where(x => x.InRiserva && x != m).Select(x => new Voce(x.Id, x.Nome)), "(nessuno)");
+        if (m.EvocaId != null)
+        {
+            Testo("Testo dell'evocazione", m, nameof(m.EvocaTesto), 2);
+            Scelta("…solo finché è intatto il fulcro", m, nameof(m.EvocaFulcroId), _doc.Avventura.TutteLeEntita().OfType<Oggetto>().Where(x => x.Tipo == TipoOggetto.Fulcro).Select(x => new Voce(x.Id, x.Nome)), "(sempre)");
+        }
+        Numeri(("Incantesimo con TS: usi", m, nameof(m.IncantesimoUsi)), ("CD", m, nameof(m.IncantesimoCd)), ("Dadi", m, nameof(m.IncantesimoDanniN)), ("Facce", m, nameof(m.IncantesimoDanniD)));
+        if (m.IncantesimoUsi > 0)
+        {
+            Scelta("Tiro salvezza su", m, nameof(m.IncantesimoTs), Enum.GetValues<Caratteristica>().Select(c => new Voce(c, c.ToString().ToLowerInvariant())));
+            Scelta("Tipo di danno", m, nameof(m.IncantesimoTipo), TipiDanno);
+            Spunta("Avvelena chi lo subisce", m, nameof(m.IncantesimoAvvelena));
+            Testo("Testo dell'incantesimo", m, nameof(m.IncantesimoTesto), 2);
+        }
+        Numeri(("Ritirata magica dalla mischia: usi", m, nameof(m.RitirataUsi)));
+        if (m.RitirataUsi > 0) Testo("Testo della ritirata", m, nameof(m.RitirataTesto), 2);
+        Nota("Ogni turno il mostro prova, in quest'ordine: sfida, evocazione, ritirata (se è in mischia, una volta su tre), incantesimo; altrimenti attacca normalmente.");
+        Testo("Codice Inform aggiuntivo (proprietà del mostro, per esperti)", m, nameof(m.CodiceAggiuntivo), 3);
         Testo("Come appare il corpo", m, nameof(m.Resti));
         var bottino = Pulsante("✚  Dagli un oggetto (si troverà perquisendolo)…", null);
         bottino.Click += (_, _) => ApriMenu(bottino, _azioni.VociAggiungi(m));
@@ -354,6 +440,7 @@ public sealed class PannelloProprieta : ScrollViewer
     private IEnumerable<Voce> Chiavi() => _doc.Avventura.TutteLeEntita().OfType<Oggetto>().Where(o => o.Tipo == TipoOggetto.Chiave)
         .Select(o => new Voce(o.Id, $"{o.Nome}  ({NomeStanza(o)})"));
 
+    private static readonly Voce[] VociAbilita = Enum.GetValues<Abilita>().Select(x => new Voce(x, x.Nome())).ToArray();
     private static readonly Voce[] Generi = { new(Genere.Maschile, "maschile"), new(Genere.Femminile, "femminile") };
     private static readonly Voce[] TipiDanno = Enum.GetValues<TipoDanno>().Select(t => new Voce(t, t.ToString().ToLowerInvariant())).ToArray();
 

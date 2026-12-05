@@ -143,6 +143,16 @@ if (args.Length >= 3)
     var rRocca = await comp.CompilaAsync(rocca, args[2]);
     foreach (var m in rRocca.Messaggi) Console.WriteLine($"       {m.Gravita} {m.File}:{m.Riga} {m.Testo} [{m.ElementoNome}]");
     Verifica(rRocca.Riuscita, "Rocca Corvina compila");
+    var codiceRocca = GeneratoreInform.Genera(rocca).Testo;
+    foreach (var (pezzo, cosa) in new[] { ("Meccanismo og_statua", "enigma delle statue"), ("Fulcro og_sigillo_nero", "Sigillo Nero"), ("AbEvoca(self, mo_secondo_zombi", "evocazione di Malvo"),
+                                          ("AbIncantesimo(self", "Raggio di infermità"), ("AbRitirata(self", "Passo nebbioso"), ("ProvaOggetto(self, 11, 10, 12", "raccolta delle erbe"),
+                                          ("UscitaSorvegliata(self", "scheletri che sorvegliano"), ("IndizioPercezione(self, 12", "indizio in cripta"), ("grido \"Un goblin più grosso", "grido di Grisk"),
+                                          ("ab_sfida", "sfida di Grisk"), ("DaIspirazione(self", "diario di Malvo"), ("if (self.enigma_risolto) return st_cripta_superiore", "scala dietro l'altare"),
+                                          ("s_to [; \"Non puoi tornare", "uscita bloccata del sentiero"), ("magehand [; return ManoMagicaPremio(og_pozzo", "Mano magica nel pozzo") })
+        Verifica(codiceRocca.Contains(pezzo), "Rocca Corvina: " + cosa);
+    var vEnigma = Esempi.RoccaCorvina();
+    vEnigma.Stanze.First(x => x.Nome.StartsWith("Navata")).Contenuto.OfType<Oggetto>().First(o => o.Tipo == TipoOggetto.Meccanismo).Ordine = 3;
+    Verifica(Validatore.Controlla(vEnigma).Any(p => p.Gravita == Gravita.Errore && p.Messaggio.Contains("ordini")), "errore: ordini dei meccanismi sbagliati");
     File.WriteAllText(Path.Combine(args[2], "rocca_corvina.forgia"), FileAvventura.Serializza(rocca));
     var vTappe = FileAvventura.Deserializza(json);
     vTappe.Titolo = "Avanzamento a tappe";

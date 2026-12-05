@@ -32,6 +32,7 @@
         TrapArrival();
         if (deadflag) return;
         WaryGreeting();
+        GridaMostri();
     } else {
         turns_in_room++;
         if (location provides room_turn) location.room_turn();

@@ -204,7 +204,7 @@ public partial class MainWindow : Window
         Gruppo("Struttura", true, ("▢", "Stanza", "stanza"));
         SezioneMostri();
         Gruppo("Oggetti", true,
-            new[] { TipoOggetto.Generico, TipoOggetto.Pozione, TipoOggetto.Chiave, TipoOggetto.Monete, TipoOggetto.Forziere,
+            new[] { TipoOggetto.Generico, TipoOggetto.Pozione, TipoOggetto.Chiave, TipoOggetto.Monete, TipoOggetto.Forziere, TipoOggetto.Meccanismo, TipoOggetto.Fulcro,
                     TipoOggetto.AcquaSanta, TipoOggetto.FuocoAlchimista, TipoOggetto.Scenario }
             .Select(t => (Icone.Simbolo(t), Icone.NomeTipo(t), "oggetto:" + t)).Append(("⚠", "Trappola", "trappola")).ToArray());
         Gruppo("Armi", false, Catalogo.Armi.Select(w => ("⚔", Azioni.Maiuscola(w.Nome), "arma:" + w.Chiave)).ToArray());

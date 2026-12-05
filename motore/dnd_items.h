@@ -113,12 +113,14 @@ Object scudo_obj "scudo"
 Class Pozione
   with heal_n 2, heal_d 4, heal_b 2,
        before [;
-         Drink:
+         Drink, Use, Eat, Rub:
            if (in_combat) { if (~~UseBonusAction()) rtrue; }
            remove self;
-           print "Bevi ", (the) self, " (azione bonus). ";
+           if (action == ##Drink) print "Bevi "; else print "Usi ";
+           print (the) self, " (azione bonus). ";
            HealPlayer(TiraMostra(self.heal_n, self.heal_d, self.heal_b));
-           print "Il liquido ti scalda le vene: ora hai ", (PrintHP) 0;
+           if (action == ##Drink) print "Il liquido ti scalda le vene: ora hai "; else print "Ti senti subito meglio: ora hai ";
+           print (PrintHP) 0;
            ".";
        ];
 

@@ -124,6 +124,10 @@ public static class Catalogo
         TipoOggetto.Forziere => new() { Tipo = tipo, Nome = "forziere", Genere = Genere.Maschile, Sinonimi = "baule cassa",
             Descrizione = "Un pesante forziere di legno rinforzato con bande di ferro." },
         TipoOggetto.Scenario => new() { Tipo = tipo, Nome = "statua", Genere = Genere.Femminile, Descrizione = "Una statua di pietra consumata dal tempo." },
+        TipoOggetto.Meccanismo => new() { Tipo = tipo, Nome = "leva", Genere = Genere.Femminile, Sinonimi = "leva", Ordine = 1,
+            Descrizione = "Una leva di ferro arrugginita, fissata alla parete." },
+        TipoOggetto.Fulcro => new() { Tipo = tipo, Nome = "sigillo", Genere = Genere.Maschile, Sinonimi = "sigillo rune",
+            Descrizione = "Un cerchio di rune che pulsa di luce malsana. (Puoi ATTACCARLO, oppure SPEZZARLO con la forza o con la conoscenza arcana.)" },
         _ => new() { Tipo = tipo, Nome = "oggetto", Genere = Genere.Maschile, Descrizione = "" },
     };
 

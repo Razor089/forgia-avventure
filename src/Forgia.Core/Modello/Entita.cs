@@ -57,10 +57,76 @@ public sealed class Oggetto : Entita
     public override IEnumerable<Entita> Figli() => Contenuto;
 
     [JsonIgnore]
+    private int _ordine = 1;
+    /// <summary>Meccanismo: posizione nella sequenza giusta (1 = il primo da attivare).</summary>
+    public int Ordine { get => _ordine; set => Set(ref _ordine, value); }
+    private string _testoAttivazione = "";
+    /// <summary>Meccanismo: cosa succede quando lo attivi al momento giusto.</summary>
+    public string TestoAttivazione { get => _testoAttivazione; set => Set(ref _testoAttivazione, value); }
+    private int _fulcroCa = 12;
+    public int FulcroCa { get => _fulcroCa; set => Set(ref _fulcroCa, value); }
+    private int _fulcroPf = 10;
+    public int FulcroPf { get => _fulcroPf; set => Set(ref _fulcroPf, value); }
+    private int _fulcroCd = 14;
+    /// <summary>Fulcro: CD della prova di Arcano o Atletica per spezzarlo a mani nude.</summary>
+    public int FulcroCd { get => _fulcroCd; set => Set(ref _fulcroCd, value); }
+    private string _fulcroTesto = "";
+    /// <summary>Fulcro: cosa succede quando si spezza.</summary>
+    public string FulcroTesto { get => _fulcroTesto; set => Set(ref _fulcroTesto, value); }
+    private string? _fulcroLegatoId;
+    /// <summary>Fulcro: mostro legato (si indebolisce quando il fulcro si spezza; se muore, il fulcro si spezza).</summary>
+    public string? FulcroLegatoId { get => _fulcroLegatoId; set => Set(ref _fulcroLegatoId, value); }
+    private string _fulcroTestoLegato = "";
+    public string FulcroTestoLegato { get => _fulcroTestoLegato; set => Set(ref _fulcroTestoLegato, value); }
+    private bool _fulcroNonMorti = true;
+    /// <summary>Fulcro: spezzandolo, i non morti della stanza crollano.</summary>
+    public bool FulcroNonMorti { get => _fulcroNonMorti; set => Set(ref _fulcroNonMorti, value); }
+    private AzioneProva _provaAzione;
+    /// <summary>Prova di abilità sull'oggetto.</summary>
+    public AzioneProva ProvaAzione { get => _provaAzione; set => Set(ref _provaAzione, value); }
+    private Abilita _provaAbilita = Abilita.Atletica;
+    public Abilita ProvaAbilita { get => _provaAbilita; set => Set(ref _provaAbilita, value); }
+    private Abilita? _provaAbilita2;
+    /// <summary>Seconda abilità: si usa la migliore delle due.</summary>
+    public Abilita? ProvaAbilita2 { get => _provaAbilita2; set => Set(ref _provaAbilita2, value); }
+    private int _provaCd = 12;
+    public int ProvaCd { get => _provaCd; set => Set(ref _provaCd, value); }
+    private string _provaSuccesso = "";
+    public string ProvaSuccesso { get => _provaSuccesso; set => Set(ref _provaSuccesso, value); }
+    private string _provaFallimento = "";
+    public string ProvaFallimento { get => _provaFallimento; set => Set(ref _provaFallimento, value); }
+    private string? _provaPremioId;
+    /// <summary>Oggetto contenuto che si ottiene riuscendo (resta nascosto fino ad allora).</summary>
+    public string? ProvaPremioId { get => _provaPremioId; set => Set(ref _provaPremioId, value); }
+    private bool _provaPremioSempre;
+    /// <summary>Il premio si ottiene anche fallendo.</summary>
+    public bool ProvaPremioSempre { get => _provaPremioSempre; set => Set(ref _provaPremioSempre, value); }
+    private int _provaDanniN;
+    public int ProvaDanniN { get => _provaDanniN; set => Set(ref _provaDanniN, value); }
+    private int _provaDanniD = 6;
+    public int ProvaDanniD { get => _provaDanniD; set => Set(ref _provaDanniD, value); }
+    private bool _provaManoMagica;
+    /// <summary>Anche l'incantesimo Mano magica fa ottenere il premio.</summary>
+    public bool ProvaManoMagica { get => _provaManoMagica; set => Set(ref _provaManoMagica, value); }
+    private bool _daIspirazione;
+    /// <summary>Esaminarlo (o leggerlo) la prima volta dà l'Ispirazione eroica.</summary>
+    public bool DaIspirazione { get => _daIspirazione; set => Set(ref _daIspirazione, value); }
+    private string _testoIspirazione = "";
+    public string TestoIspirazione { get => _testoIspirazione; set => Set(ref _testoIspirazione, value); }
+    private string? _custoditoDaId;
+    /// <summary>Non si può prendere finché questo mostro è vivo nella stanza.</summary>
+    public string? CustoditoDaId { get => _custoditoDaId; set => Set(ref _custoditoDaId, value); }
+    private string _testoCustodito = "";
+    public string TestoCustodito { get => _testoCustodito; set => Set(ref _testoCustodito, value); }
+    private string _codiceAggiuntivo = "";
+    /// <summary>Proprietà Inform aggiunte all'oggetto (per utenti esperti).</summary>
+    public string CodiceAggiuntivo { get => _codiceAggiuntivo; set => Set(ref _codiceAggiuntivo, value); }
+
     public override string Categoria => Tipo switch
     {
         TipoOggetto.Generico => "Oggetto", TipoOggetto.Scenario => "Elemento di scena",
         TipoOggetto.AcquaSanta => "Acqua santa", TipoOggetto.FuocoAlchimista => "Fuoco dell'alchimista",
+        TipoOggetto.Meccanismo => "Meccanismo", TipoOggetto.Fulcro => "Fulcro magico",
         _ => Tipo.ToString()
     };
 }
@@ -138,6 +204,48 @@ public sealed class Mostro : Entita
     public int Immunita { get => _immunita; set => Set(ref _immunita, value); }
 
     public string TestoMorte { get => _testoMorte; set => Set(ref _testoMorte, value); }
+    private string _grido = "";
+    /// <summary>Cosa grida quando ti vede (mostri ostili).</summary>
+    public string Grido { get => _grido; set => Set(ref _grido, value); }
+    private bool _inRiserva;
+    /// <summary>Non è nella stanza all'inizio: compare quando un altro mostro lo evoca.</summary>
+    public bool InRiserva { get => _inRiserva; set => Set(ref _inRiserva, value); }
+    private string _sfida = "";
+    /// <summary>Primo turno, se è lontano: questo testo e perde il turno (per esempio si pavoneggia).</summary>
+    public string Sfida { get => _sfida; set => Set(ref _sfida, value); }
+    private string? _evocaId;
+    /// <summary>Mostro in riserva che evoca una volta.</summary>
+    public string? EvocaId { get => _evocaId; set => Set(ref _evocaId, value); }
+    private string _evocaTesto = "";
+    public string EvocaTesto { get => _evocaTesto; set => Set(ref _evocaTesto, value); }
+    private string? _evocaFulcroId;
+    /// <summary>Evoca solo finché questo fulcro è intatto.</summary>
+    public string? EvocaFulcroId { get => _evocaFulcroId; set => Set(ref _evocaFulcroId, value); }
+    private int _incantesimoUsi;
+    /// <summary>Incantesimo con tiro salvezza: quante volte lo lancia (0 = nessuno).</summary>
+    public int IncantesimoUsi { get => _incantesimoUsi; set => Set(ref _incantesimoUsi, value); }
+    private string _incantesimoTesto = "";
+    public string IncantesimoTesto { get => _incantesimoTesto; set => Set(ref _incantesimoTesto, value); }
+    private Caratteristica _incantesimoTs = Caratteristica.Costituzione;
+    public Caratteristica IncantesimoTs { get => _incantesimoTs; set => Set(ref _incantesimoTs, value); }
+    private int _incantesimoCd = 12;
+    public int IncantesimoCd { get => _incantesimoCd; set => Set(ref _incantesimoCd, value); }
+    private int _incantesimoDanniN = 2;
+    public int IncantesimoDanniN { get => _incantesimoDanniN; set => Set(ref _incantesimoDanniN, value); }
+    private int _incantesimoDanniD = 6;
+    public int IncantesimoDanniD { get => _incantesimoDanniD; set => Set(ref _incantesimoDanniD, value); }
+    private TipoDanno _incantesimoTipo = TipoDanno.Veleno;
+    public TipoDanno IncantesimoTipo { get => _incantesimoTipo; set => Set(ref _incantesimoTipo, value); }
+    private bool _incantesimoAvvelena;
+    public bool IncantesimoAvvelena { get => _incantesimoAvvelena; set => Set(ref _incantesimoAvvelena, value); }
+    private int _ritirataUsi;
+    /// <summary>Quando è in mischia, a volte si allontana con la magia (0 = mai).</summary>
+    public int RitirataUsi { get => _ritirataUsi; set => Set(ref _ritirataUsi, value); }
+    private string _ritirataTesto = "";
+    public string RitirataTesto { get => _ritirataTesto; set => Set(ref _ritirataTesto, value); }
+    private string _codiceAggiuntivo = "";
+    /// <summary>Proprietà Inform aggiunte al mostro (per utenti esperti).</summary>
+    public string CodiceAggiuntivo { get => _codiceAggiuntivo; set => Set(ref _codiceAggiuntivo, value); }
     /// <summary>Come appare il corpo ("è ridotto a un mucchio di ossa").</summary>
     public string Resti { get => _resti; set => Set(ref _resti, value); }
 

@@ -84,6 +84,8 @@ public class Operazioni
             {
                 case Stanza s: s.Contenuto.Add(e); s.Espansa = true; break;
                 case Oggetto { Tipo: TipoOggetto.Forziere } f when e is Oggetto o: f.Contenuto.Add(o); break;
+                // premio di una prova di abilità: resta nascosto finché il giocatore non riesce
+                case Oggetto p when e is Oggetto o && p.ProvaAzione != AzioneProva.Nessuna: p.Contenuto.Add(o); p.ProvaPremioId ??= o.Id; break;
                 case Mostro m when e is Oggetto o: m.Bottino.Add(o); break;
             }
             if (e is Trappola t && contenitore is Stanza st)
@@ -180,7 +182,7 @@ public class Operazioni
     public static IReadOnlyList<(string Gruppo, bool Aperto, (string Icona, string Nome, string Codice)[] Voci)> CasellaStrumenti() => new[]
     {
         ("Struttura", true, new[] { ("▢", "Stanza", "stanza") }),
-        ("Oggetti", true, new[] { TipoOggetto.Generico, TipoOggetto.Pozione, TipoOggetto.Chiave, TipoOggetto.Monete, TipoOggetto.Forziere,
+        ("Oggetti", true, new[] { TipoOggetto.Generico, TipoOggetto.Pozione, TipoOggetto.Chiave, TipoOggetto.Monete, TipoOggetto.Forziere, TipoOggetto.Meccanismo, TipoOggetto.Fulcro,
                                   TipoOggetto.AcquaSanta, TipoOggetto.FuocoAlchimista, TipoOggetto.Scenario }
             .Select(t => (Simboli.Simbolo(t), Simboli.NomeTipo(t), "oggetto:" + t)).Append(("⚠", "Trappola", "trappola")).ToArray()),
         ("Armi", false, Catalogo.Catalogo.Armi.Select(w => ("⚔", Maiuscola(w.Nome), "arma:" + w.Chiave)).ToArray()),
@@ -235,7 +237,7 @@ public static class Simboli
     {
         TipoOggetto.Arma => "⚔", TipoOggetto.Armatura => "⛨", TipoOggetto.Pozione => "⚗", TipoOggetto.Chiave => "⚷",
         TipoOggetto.Monete => "⛀", TipoOggetto.AcquaSanta => "✚", TipoOggetto.FuocoAlchimista => "♨",
-        TipoOggetto.Forziere => "▣", TipoOggetto.Scenario => "⌂", _ => "◆"
+        TipoOggetto.Forziere => "▣", TipoOggetto.Scenario => "⌂", TipoOggetto.Meccanismo => "⚙", TipoOggetto.Fulcro => "✶", _ => "◆"
     };
 
     public static string NomeTipo(TipoOggetto t) => t switch
@@ -243,6 +245,7 @@ public static class Simboli
         TipoOggetto.Generico => "Oggetto", TipoOggetto.Pozione => "Pozione di guarigione", TipoOggetto.Chiave => "Chiave",
         TipoOggetto.Monete => "Monete d'oro", TipoOggetto.AcquaSanta => "Acqua santa", TipoOggetto.FuocoAlchimista => "Fuoco dell'alchimista",
         TipoOggetto.Forziere => "Forziere", TipoOggetto.Scenario => "Elemento di scena", TipoOggetto.Arma => "Arma",
+        TipoOggetto.Meccanismo => "Meccanismo (enigma)", TipoOggetto.Fulcro => "Fulcro magico (sigillo)",
         TipoOggetto.Armatura => "Armatura", _ => t.ToString()
     };
 

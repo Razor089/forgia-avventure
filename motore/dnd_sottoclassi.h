@@ -132,6 +132,7 @@ Default AVANZAMENTO 0;
 ];
 
 [ StanzaSuperata st;
+    if (st.testo_superata) { new_line; print (string) st.testo_superata; new_line; }
     if (st.traguardi) AddTriumph(st.traguardi);
     if (st.livello_su == 2) { st.livello_su = 0; SaliDiLivello(); }
 ];
