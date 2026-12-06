@@ -8,8 +8,11 @@ public sealed class Impostazioni
 {
     public string? Interprete { get; set; }
     public string? UltimaCartella { get; set; }
-    /// <summary>Disegna senza la scheda video (attivato da solo se il rendering hardware cade).</summary>
-    public bool RenderingSoftware { get; set; }
+    /// <summary>
+    /// Disegna con la scheda video (Direct3D). Spento di serie: su alcuni sistemi d3d9.dll
+    /// fa cadere WPF durante il ridimensionamento, e per l'editor il disegno software basta.
+    /// </summary>
+    public bool UsaSchedaVideo { get; set; }
 
     private static string Percorso => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Forgia", "impostazioni.json");
 

@@ -676,8 +676,8 @@ Su Mac si usa <kbd>Cmd</kbd> al posto di <kbd>Ctrl</kbd>; Ripeti è anche <kbd>C
   <tr><td>La mappa da tavolo non ha un arredo citato</td><td>La parola non è nel dizionario o non c'era spazio: aggiungilo a mano dall'anteprima.</td></tr>
   <tr><td>Il PDF in scala reale non combacia</td><td>È stato stampato con «Adatta alla pagina». Ristampa al 100%.</td></tr>
   <tr><td>Mac: «Forgia è danneggiata» o «non può essere aperta»</td><td>È il blocco di macOS per le app non firmate: vedi «Su Mac» nel capitolo 2 (comando <code>xattr</code>).</td></tr>
-  <tr><td>Windows: Forgia si blocca o si chiude ridimensionando la finestra</td><td>Di solito è il driver della scheda video. Forgia se ne accorge da sola e passa al disegno senza scheda video;
-      puoi attivarlo anche a mano da <b>Strumenti → Disegno senza scheda video</b>, oppure avviando <code>Forgia.exe --software</code>.</td></tr>
+  <tr><td>Windows: Forgia si blocca o si chiude ridimensionando la finestra</td><td>È Direct3D (<code>d3d9.dll</code>) che cade nel driver o nel sistema. Dalla versione 0.9.1 Forgia disegna di serie
+      <b>senza</b> scheda video; se hai attivato <b>Strumenti → Disegna con la scheda video</b>, spegnilo (oppure avvia <code>Forgia.exe --software</code>).</td></tr>
   <tr><td>Un errore imprevisto</td><td>I dettagli tecnici finiscono in <code>%AppData%\Forgia\errori.log</code> (su Mac nella cartella delle impostazioni di Forgia):
       allegalo quando segnali il problema.</td></tr>
   <tr><td>Ho rovinato qualcosa</td><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> annulla fino a 200 modifiche. Il file <code>.forgia</code> è testo (JSON) leggibile.</td></tr>

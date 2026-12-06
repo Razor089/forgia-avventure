@@ -51,8 +51,8 @@
             </MenuItem>
             <MenuItem Header="_Strumenti" ToolTip="Bestiario personale e interprete">
                 <MenuItem Header="_Bestiario personale (mostri personalizzati)…" ToolTip="Crea e modifica i tuoi mostri, disponibili in tutte le avventure" Click="Bestiario_Click" />
-                <MenuItem x:Name="VoceRenderingSoftware" Header="_Disegno senza scheda video (più compatibile)" IsCheckable="True" Click="RenderingSoftware_Click"
-                          ToolTip="Se Forgia si blocca o si chiude ridimensionando la finestra, attiva questa voce: il disegno non usa la scheda video" />
+                <MenuItem x:Name="VoceSchedaVideo" Header="_Disegna con la scheda video (sperimentale)" IsCheckable="True" Click="SchedaVideo_Click"
+                          ToolTip="Usa Direct3D per disegnare l'editor (dal prossimo avvio). Su alcuni sistemi fa chiudere Forgia quando si ridimensiona la finestra: lascialo spento se succede" />
                 <MenuItem Header="Scegli l'_interprete per giocare…" ToolTip="Indica quale programma usare per giocare (per esempio Gargoyle)" Click="Interprete_Click" />
             </MenuItem>
             <MenuItem Header="_?" ToolTip="Manuale e informazioni">

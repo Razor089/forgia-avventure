@@ -31,8 +31,10 @@ public partial class App : Application
     {
         AppDomain.CurrentDomain.UnhandledException += (_, a) => Registra("AppDomain (fatale)", a.ExceptionObject as Exception);
         TaskScheduler.UnobservedTaskException += (_, a) => { Registra("Task", a.Exception); a.SetObserved(); };
-        if (Impostazioni.Carica().RenderingSoftware || e.Args.Contains("--software"))
-            System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
+        // Di serie si disegna senza scheda video: Direct3D 9 (d3d9.dll) su alcuni sistemi
+        // fa cadere il processo in modo nativo, senza eccezioni intercettabili.
+        bool gpu = (Impostazioni.Carica().UsaSchedaVideo || e.Args.Contains("--gpu")) && !e.Args.Contains("--software");
+        if (!gpu) System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
         base.OnStartup(e);
     }
 
@@ -54,9 +56,9 @@ public partial class App : Application
             // al disegno software (più lento ma sicuro) e lo si ricorda per le prossime volte.
             System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
             var imp = (MainWindow as MainWindow)?.Impostazioni ?? Impostazioni.Carica();
-            if (!imp.RenderingSoftware)
+            if (imp.UsaSchedaVideo)
             {
-                imp.RenderingSoftware = true;
+                imp.UsaSchedaVideo = false;
                 imp.Salva();
             }
             return;

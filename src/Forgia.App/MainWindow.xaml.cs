@@ -58,7 +58,7 @@ public partial class MainWindow : Window
         if (argomenti.Length > 1 && File.Exists(argomenti[1])) Loaded += (_, _) => ApriFile(argomenti[1]);
         if (argomenti.Length > 2 && argomenti[1] == "--autotest") Loaded += (_, _) => Autotest(argomenti[2]);
 
-        VoceRenderingSoftware.IsChecked = _impostazioni.RenderingSoftware;
+        VoceSchedaVideo.IsChecked = _impostazioni.UsaSchedaVideo;
         _proprieta.Mostra();
         AggiornaAlbero();
         AggiornaTitolo();
@@ -711,13 +711,13 @@ public partial class MainWindow : Window
         return dlg.FileName;
     }
 
-    private void RenderingSoftware_Click(object sender, RoutedEventArgs e)
+    private void SchedaVideo_Click(object sender, RoutedEventArgs e)
     {
-        _impostazioni.RenderingSoftware = VoceRenderingSoftware.IsChecked;
+        _impostazioni.UsaSchedaVideo = VoceSchedaVideo.IsChecked;
         _impostazioni.Salva();
-        System.Windows.Media.RenderOptions.ProcessRenderMode = _impostazioni.RenderingSoftware
-            ? System.Windows.Interop.RenderMode.SoftwareOnly : System.Windows.Interop.RenderMode.Default;
-        Stato(_impostazioni.RenderingSoftware ? "Disegno senza scheda video attivo." : "Disegno con la scheda video attivo.");
+        Stato(_impostazioni.UsaSchedaVideo
+            ? "Disegno con la scheda video: vale dal prossimo avvio. Se Forgia si chiude ridimensionando la finestra, disattivalo."
+            : "Disegno senza scheda video: vale dal prossimo avvio.");
     }
 
     private void Interprete_Click(object sender, RoutedEventArgs e)
