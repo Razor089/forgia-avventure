@@ -82,12 +82,23 @@ public partial class MainWindow
             WindowState = WindowState.Normal; Width = 1600; Height = 1000;
             _doc.Carica(Esempi.CriptaDelBosco(), null);
             await Attendi(); _mappa.Centra(); await Attendi();
-            // per il manuale: 1424×850 anche se lo schermo della CI è più piccolo
+            // per il manuale: 1424×850, disegnata fuori dalla finestra (lo schermo della CI è più piccolo)
             var radice = (FrameworkElement)Content;
-            radice.Width = 1424; radice.Height = 850;
-            await Attendi(); _mappa.Centra(); await Attendi();
-            Fotografa(Path.Combine(cartella, "0-cripta.png"));
-            radice.Width = double.NaN; radice.Height = double.NaN;
+            Content = null;
+            var ospite = new System.Windows.Controls.Border { Child = radice, Background = (System.Windows.Media.Brush)FindResource("TexCuoio") };
+            ospite.Measure(new Size(1424, 850));
+            ospite.Arrange(new Rect(0, 0, 1424, 850));
+            ospite.UpdateLayout();
+            _mappa.Centra();
+            await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ContextIdle);
+            ospite.Measure(new Size(1424, 850)); ospite.Arrange(new Rect(0, 0, 1424, 850)); ospite.UpdateLayout();
+            var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(1424, 850, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+            rtb.Render(ospite);
+            var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+            enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
+            using (var f = File.Create(Path.Combine(cartella, "0-cripta.png"))) enc.Save(f);
+            ospite.Child = null;
+            Content = radice;
             _doc.Carica(Esempi.RoccaCorvina(), null);
             await Attendi(); _mappa.Centra(); await Attendi();
             Fotografa(Path.Combine(cartella, "1-avventura.png"));
