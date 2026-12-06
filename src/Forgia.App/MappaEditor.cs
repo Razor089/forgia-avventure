@@ -57,10 +57,13 @@ public sealed class MappaEditor : Grid
         _suggerimento = new TextBlock
         {
             Text = "Tasto destro: nuova stanza e menu  ·  Trascina ⊕ su un'altra stanza per collegarle  ·  Rotella: zoom  ·  Trascina lo sfondo per spostarti",
-            Foreground = new SolidColorBrush(Color.FromArgb(0xA0, 0xEA, 0xDB, 0xB8)),
+            Foreground = new SolidColorBrush(Color.FromArgb(0xD0, 0xEA, 0xDB, 0xB8)),
+            Background = new SolidColorBrush(Color.FromArgb(0xB0, 0x14, 0x0A, 0x04)),
+            Padding = new Thickness(8, 3, 8, 4),
             FontFamily = new FontFamily("Palatino Linotype"),
-            Margin = new Thickness(10, 0, 10, 8),
+            Margin = new Thickness(8, 0, 8, 8),
             VerticalAlignment = VerticalAlignment.Bottom,
+            HorizontalAlignment = HorizontalAlignment.Left,
             IsHitTestVisible = false,
             TextWrapping = TextWrapping.Wrap,
         };

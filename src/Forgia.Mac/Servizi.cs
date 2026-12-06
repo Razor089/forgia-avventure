@@ -89,7 +89,7 @@ public static class Dialoghi
         var w = new Window
         {
             Title = titolo, Width = 480, SizeToContent = SizeToContent.Height, CanResize = false,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = Tema.Pergamena,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = Tema.TexPergamena,
         };
         var riga = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Spacing = 8, Margin = new Thickness(0, 16, 0, 0) };
         foreach (var p in pulsanti.Length == 0 ? new[] { "OK" } : pulsanti)
@@ -122,7 +122,7 @@ public static class Dialoghi
         var w = new Window
         {
             Title = "Forgia", SizeToContent = SizeToContent.WidthAndHeight, CanResize = false,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = Tema.Pergamena,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = Tema.TexPergamena,
         };
         ok.Click += (_, _) => { risultato = tb.Text ?? ""; w.Close(); };
         annulla.Click += (_, _) => w.Close();

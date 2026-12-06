@@ -28,7 +28,7 @@ public sealed class FinestraBestiario : Window
         Title = "Bestiario personale";
         Width = 1000; Height = 760; MinWidth = 760; MinHeight = 500;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        Background = Tema.Fondo;
+        Background = Tema.TexCuoio;
         FontFamily = Tema.Testo;
 
         var proprieta = new PannelloProprieta(_doc, _azioni, this);
@@ -76,18 +76,14 @@ public sealed class FinestraBestiario : Window
 
     private Stanza Stanza => _doc.Avventura.Stanze[0];
 
-    private static Border Pannello(string titolo, Control contenuto)
+    private static Control Pannello(string titolo, Control contenuto)
     {
         var dp = new DockPanel();
-        var testa = new Border
-        {
-            Background = Tema.RossoScuro, BorderBrush = Tema.Oro, BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(8, 4),
-            Child = new TextBlock { Text = titolo, FontFamily = Tema.Titoli, FontWeight = FontWeight.Bold, Foreground = Tema.Oro },
-        };
+        var testa = Tema.Intestazione(new TextBlock { Text = titolo });
         DockPanel.SetDock(testa, Dock.Top);
         dp.Children.Add(testa);
         dp.Children.Add(contenuto);
-        return new Border { BorderBrush = Tema.Oro, BorderThickness = new Thickness(1), Background = Tema.Pergamena, Margin = new Thickness(2), Child = dp };
+        return Tema.Cornice(dp);
     }
 
     private void Filtra()

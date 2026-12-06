@@ -1,0 +1,361 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Tema "tomo del Master" per Avalonia: le stesse texture e gli stessi colori dell'editor Windows.
+         Ridefinisce i pennelli del tema Fluent e dà ai pulsanti un tema d'ottone tutto suo. -->
+
+    <!-- Texture piastrellabili (scripts/texture.py) -->
+    <ImageBrush x:Key="TexCuoio" Source="avares://Forgia/Risorse/cuoio.png" TileMode="Tile" DestinationRect="0,0,256,256" Stretch="None" />
+    <ImageBrush x:Key="TexCuoioRosso" Source="avares://Forgia/Risorse/cuoio_rosso.png" TileMode="Tile" DestinationRect="0,0,256,256" Stretch="None" />
+    <ImageBrush x:Key="TexLegno" Source="avares://Forgia/Risorse/legno.png" TileMode="Tile" DestinationRect="0,0,512,256" Stretch="None" />
+    <ImageBrush x:Key="TexOttone" Source="avares://Forgia/Risorse/ottone.png" TileMode="Tile" DestinationRect="0,0,512,64" Stretch="None" />
+    <ImageBrush x:Key="TexPergamena" Source="avares://Forgia/Risorse/pergamena.png" TileMode="Tile" DestinationRect="0,0,512,512" Stretch="None" />
+
+    <LinearGradientBrush x:Key="OttoneLucido" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFFBEDB4" Offset="0" />
+        <GradientStop Color="#FFE9C766" Offset="0.42" />
+        <GradientStop Color="#FFC49332" Offset="0.5" />
+        <GradientStop Color="#FFD8AC4C" Offset="0.85" />
+        <GradientStop Color="#FFEBCB78" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="OttoneAcceso" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFFFF6D0" Offset="0" />
+        <GradientStop Color="#FFF6DA80" Offset="0.42" />
+        <GradientStop Color="#FFD9A63C" Offset="0.5" />
+        <GradientStop Color="#FFE8BE5A" Offset="0.85" />
+        <GradientStop Color="#FFF8DC8C" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="OttonePremuto" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFA77A26" Offset="0" />
+        <GradientStop Color="#FFC4953A" Offset="0.5" />
+        <GradientStop Color="#FFE0BC62" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SmussoOro" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#FFFFF0B0" Offset="0" />
+        <GradientStop Color="#FFD7AE4E" Offset="0.35" />
+        <GradientStop Color="#FF8A6420" Offset="0.7" />
+        <GradientStop Color="#FF5C3E0E" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SmussoOroInverso" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#FF5C3E0E" Offset="0" />
+        <GradientStop Color="#FF8A6420" Offset="0.3" />
+        <GradientStop Color="#FFD7AE4E" Offset="0.65" />
+        <GradientStop Color="#FFFFF0B0" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Lucentezza" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#B0FFFFFF" Offset="0" />
+        <GradientStop Color="#30FFFFFF" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="OmbraInterna" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#55000000" Offset="0" />
+        <GradientStop Color="#00000000" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="NastroRosso" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFB43030" Offset="0" />
+        <GradientStop Color="#FF8E1B1B" Offset="0.5" />
+        <GradientStop Color="#FF6A1010" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="GemmaRossa" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFE25A4A" Offset="0" />
+        <GradientStop Color="#FFB82424" Offset="0.48" />
+        <GradientStop Color="#FF7C0E0E" Offset="0.52" />
+        <GradientStop Color="#FFA81C1C" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="GemmaRossaAccesa" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFFF7A66" Offset="0" />
+        <GradientStop Color="#FFD63434" Offset="0.48" />
+        <GradientStop Color="#FF961616" Offset="0.52" />
+        <GradientStop Color="#FFC82828" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BordoIncassato" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FF5C4024" Offset="0" />
+        <GradientStop Color="#FFA88A5A" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="CampoChiaro" Color="#FFFFFAEC" />
+    <SolidColorBrush x:Key="InchiostroPennello" Color="#FF2B1D12" />
+    <SolidColorBrush x:Key="RossoPennello" Color="#FF8E1B1B" />
+    <SolidColorBrush x:Key="OroPennello" Color="#FFC9A24A" />
+
+    <!-- ==================================================================
+         Pennelli del tema Fluent ridefiniti
+         ================================================================== -->
+    <Color x:Key="SystemAccentColor">#FF8E1B1B</Color>
+    <Color x:Key="SystemAccentColorDark1">#FF7A1616</Color>
+    <Color x:Key="SystemAccentColorDark2">#FF661212</Color>
+    <Color x:Key="SystemAccentColorLight1">#FFA82A2A</Color>
+    <Color x:Key="SystemAccentColorLight2">#FFC04040</Color>
+    <CornerRadius x:Key="ControlCornerRadius">3</CornerRadius>
+    <CornerRadius x:Key="OverlayCornerRadius">4</CornerRadius>
+
+    <!-- campi di testo incassati nella pergamena -->
+    <SolidColorBrush x:Key="TextControlBackground" Color="#FFFFFAEC" />
+    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#FFFFFAEC" />
+    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FFFFFAEC" />
+    <LinearGradientBrush x:Key="TextControlBorderBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FF5C4024" Offset="0" />
+        <GradientStop Color="#FFA88A5A" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#FF8E1B1B" />
+    <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#FFC9A24A" />
+    <SolidColorBrush x:Key="TextControlForeground" Color="#FF2B1D12" />
+    <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#FF2B1D12" />
+    <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#FF2B1D12" />
+    <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#FFB8862E" />
+    <Thickness x:Key="TextControlBorderThemeThicknessFocused">2</Thickness>
+
+    <!-- tendine -->
+    <SolidColorBrush x:Key="ComboBoxBackground" Color="#FFFFFAEC" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#FFFFFAEC" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#FFFFFAEC" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundFocused" Color="#FFFFFAEC" />
+    <LinearGradientBrush x:Key="ComboBoxBorderBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FF5C4024" Offset="0" />
+        <GradientStop Color="#FFA88A5A" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#FF8E1B1B" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#FFC9A24A" />
+    <SolidColorBrush x:Key="ComboBoxForeground" Color="#FF2B1D12" />
+    <ImageBrush x:Key="ComboBoxDropDownBackground" Source="avares://Forgia/Risorse/pergamena.png" TileMode="Tile" DestinationRect="0,0,512,512" Stretch="None" />
+    <LinearGradientBrush x:Key="ComboBoxDropDownBorderBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#FFFFF0B0" Offset="0" />
+        <GradientStop Color="#FFD7AE4E" Offset="0.35" />
+        <GradientStop Color="#FF8A6420" Offset="0.7" />
+        <GradientStop Color="#FF5C3E0E" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ComboBoxItemBackgroundPointerOver" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFB43030" Offset="0" />
+        <GradientStop Color="#FF8E1B1B" Offset="0.5" />
+        <GradientStop Color="#FF6A1010" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ComboBoxItemBackgroundSelected" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFB43030" Offset="0" />
+        <GradientStop Color="#FF8E1B1B" Offset="0.5" />
+        <GradientStop Color="#FF6A1010" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFB43030" Offset="0" />
+        <GradientStop Color="#FF8E1B1B" Offset="0.5" />
+        <GradientStop Color="#FF6A1010" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="ComboBoxItemForegroundPointerOver" Color="#FFFFF2D0" />
+    <SolidColorBrush x:Key="ComboBoxItemForegroundSelected" Color="#FFFFF2D0" />
+    <SolidColorBrush x:Key="ComboBoxItemForegroundSelectedPointerOver" Color="#FFFFF2D0" />
+    <SolidColorBrush x:Key="ComboBoxDropDownGlyphForeground" Color="#FF5C3E0E" />
+
+    <!-- caselle di spunta -->
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUnchecked" Color="#FFFFFAEC" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" Color="#FFFFFAEC" />
+    <LinearGradientBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FF5C4024" Offset="0" />
+        <GradientStop Color="#FFA88A5A" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#FF8E1B1B" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#FFFFFAEC" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#FFFFFAEC" />
+    <LinearGradientBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FF5C4024" Offset="0" />
+        <GradientStop Color="#FFA88A5A" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#FF8E1B1B" />
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#FF8E1B1B" />
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#FF8E1B1B" />
+    <SolidColorBrush x:Key="CheckBoxForegroundUnchecked" Color="#FF2B1D12" />
+    <SolidColorBrush x:Key="CheckBoxForegroundChecked" Color="#FF2B1D12" />
+
+    <!-- menu e menu contestuali: fogli di pergamena con cornice d'oro -->
+    <ImageBrush x:Key="MenuFlyoutPresenterBackground" Source="avares://Forgia/Risorse/pergamena.png" TileMode="Tile" DestinationRect="0,0,512,512" Stretch="None" />
+    <LinearGradientBrush x:Key="MenuFlyoutPresenterBorderBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#FFFFF0B0" Offset="0" />
+        <GradientStop Color="#FFD7AE4E" Offset="0.35" />
+        <GradientStop Color="#FF8A6420" Offset="0.7" />
+        <GradientStop Color="#FF5C3E0E" Offset="1" />
+    </LinearGradientBrush>
+    <Thickness x:Key="MenuFlyoutPresenterBorderThemeThickness">2</Thickness>
+    <LinearGradientBrush x:Key="MenuFlyoutItemBackgroundPointerOver" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFB43030" Offset="0" />
+        <GradientStop Color="#FF8E1B1B" Offset="0.5" />
+        <GradientStop Color="#FF6A1010" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="MenuFlyoutItemBackgroundPressed" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFB43030" Offset="0" />
+        <GradientStop Color="#FF8E1B1B" Offset="0.5" />
+        <GradientStop Color="#FF6A1010" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="MenuFlyoutItemForegroundPointerOver" Color="#FFFFF2D0" />
+    <SolidColorBrush x:Key="MenuFlyoutItemForegroundPressed" Color="#FFFFF2D0" />
+    <SolidColorBrush x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundPointerOver" Color="#FFF3DC8E" />
+    <SolidColorBrush x:Key="MenuFlyoutItemForeground" Color="#FF2B1D12" />
+    <SolidColorBrush x:Key="MenuFlyoutSubItemChevron" Color="#FF2B1D12" />
+
+    <!-- suggerimenti -->
+    <ImageBrush x:Key="ToolTipBackground" Source="avares://Forgia/Risorse/pergamena.png" TileMode="Tile" DestinationRect="0,0,512,512" Stretch="None" />
+    <LinearGradientBrush x:Key="ToolTipBorderBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#FFFFF0B0" Offset="0" />
+        <GradientStop Color="#FFD7AE4E" Offset="0.35" />
+        <GradientStop Color="#FF8A6420" Offset="0.7" />
+        <GradientStop Color="#FF5C3E0E" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="ToolTipForeground" Color="#FF2B1D12" />
+    <Thickness x:Key="ToolTipBorderThemeThickness">1.5</Thickness>
+
+    <!-- schede, albero, elenchi -->
+    <LinearGradientBrush x:Key="TabItemHeaderSelectedPipeFill" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#FFFFF0B0" Offset="0" />
+        <GradientStop Color="#FFD7AE4E" Offset="0.35" />
+        <GradientStop Color="#FF8A6420" Offset="0.7" />
+        <GradientStop Color="#FF5C3E0E" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="TabItemHeaderForegroundSelected" Color="#FF8E1B1B" />
+    <SolidColorBrush x:Key="TabItemHeaderForegroundUnselected" Color="#FF5A3E24" />
+    <SolidColorBrush x:Key="TabItemHeaderForegroundUnselectedPointerOver" Color="#FF8E1B1B" />
+    <LinearGradientBrush x:Key="TreeViewItemBackgroundSelected" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFB43030" Offset="0" />
+        <GradientStop Color="#FF8E1B1B" Offset="0.5" />
+        <GradientStop Color="#FF6A1010" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="TreeViewItemBackgroundSelectedPointerOver" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFB43030" Offset="0" />
+        <GradientStop Color="#FF8E1B1B" Offset="0.5" />
+        <GradientStop Color="#FF6A1010" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="TreeViewItemBackgroundPointerOver" Color="#30C9A24A" />
+    <SolidColorBrush x:Key="TreeViewItemForegroundSelected" Color="#FFFFF2D0" />
+    <SolidColorBrush x:Key="TreeViewItemForegroundSelectedPointerOver" Color="#FFFFF2D0" />
+    <LinearGradientBrush x:Key="ListBoxItemBackgroundSelected" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFB43030" Offset="0" />
+        <GradientStop Color="#FF8E1B1B" Offset="0.5" />
+        <GradientStop Color="#FF6A1010" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ListBoxItemBackgroundSelectedPointerOver" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFB43030" Offset="0" />
+        <GradientStop Color="#FF8E1B1B" Offset="0.5" />
+        <GradientStop Color="#FF6A1010" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="ListBoxItemBackgroundPointerOver" Color="#30C9A24A" />
+    <SolidColorBrush x:Key="ListBoxItemForegroundSelected" Color="#FFFFF2D0" />
+    <SolidColorBrush x:Key="ListBoxItemForegroundSelectedPointerOver" Color="#FFFFF2D0" />
+
+    <!-- barre di scorrimento d'ottone, sempre visibili -->
+    <LinearGradientBrush x:Key="ScrollBarThumbFill" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFFBEDB4" Offset="0" />
+        <GradientStop Color="#FFE9C766" Offset="0.42" />
+        <GradientStop Color="#FFC49332" Offset="0.5" />
+        <GradientStop Color="#FFD8AC4C" Offset="0.85" />
+        <GradientStop Color="#FFEBCB78" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ScrollBarThumbFillPointerOver" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFFFF6D0" Offset="0" />
+        <GradientStop Color="#FFF6DA80" Offset="0.42" />
+        <GradientStop Color="#FFD9A63C" Offset="0.5" />
+        <GradientStop Color="#FFE8BE5A" Offset="0.85" />
+        <GradientStop Color="#FFF8DC8C" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ScrollBarThumbFillPressed" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFA77A26" Offset="0" />
+        <GradientStop Color="#FFC4953A" Offset="0.5" />
+        <GradientStop Color="#FFE0BC62" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ScrollBarThumbBackground" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFFBEDB4" Offset="0" />
+        <GradientStop Color="#FFE9C766" Offset="0.42" />
+        <GradientStop Color="#FFC49332" Offset="0.5" />
+        <GradientStop Color="#FFD8AC4C" Offset="0.85" />
+        <GradientStop Color="#FFEBCB78" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ScrollBarThumbBackgroundColor" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFFBEDB4" Offset="0" />
+        <GradientStop Color="#FFE9C766" Offset="0.42" />
+        <GradientStop Color="#FFC49332" Offset="0.5" />
+        <GradientStop Color="#FFD8AC4C" Offset="0.85" />
+        <GradientStop Color="#FFEBCB78" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="ScrollBarTrackFill" Color="#40000000" />
+    <SolidColorBrush x:Key="ScrollBarTrackFillPointerOver" Color="#50000000" />
+    <SolidColorBrush x:Key="ScrollBarButtonArrowForeground" Color="#FF5C3E0E" />
+
+    <!-- ==================================================================
+         Pulsanti d'ottone sbalzato (e la gemma rossa con la classe "gemma")
+         ================================================================== -->
+    <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+        <Setter Property="Foreground" Value="#FF2B1D12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Padding" Value="10,3,10,4" />
+        <Setter Property="MinHeight" Value="26" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border CornerRadius="5" Background="#50000000" Margin="0,1,0,-1" />
+                    <Border Name="corpo" CornerRadius="5" Background="{DynamicResource OttoneLucido}" BorderBrush="#FF4A300C" BorderThickness="1">
+                        <Border Name="filo" CornerRadius="4" BorderBrush="#90FFF8DC" BorderThickness="1,1,0,0" />
+                    </Border>
+                    <Border Name="riflesso" CornerRadius="4,4,8,8" Margin="2,2,2,0" VerticalAlignment="Top" Height="10"
+                            Background="{DynamicResource Lucentezza}" Opacity="0.55" IsHitTestVisible="False" />
+                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Padding="{TemplateBinding Padding}" Foreground="{TemplateBinding Foreground}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#corpo">
+            <Setter Property="Background" Value="{DynamicResource OttoneAcceso}" />
+            <Setter Property="BorderBrush" Value="#FF6A1010" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#corpo">
+            <Setter Property="Background" Value="{DynamicResource OttonePremuto}" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#riflesso">
+            <Setter Property="Opacity" Value="0.15" />
+        </Style>
+        <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="RenderTransform" Value="translateY(1px)" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+        <Style Selector="^.voce">
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="MinHeight" Value="22" />
+            <Setter Property="Padding" Value="7,3" />
+        </Style>
+        <Style Selector="^.voce /template/ Border#corpo">
+            <Setter Property="Background">
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                    <GradientStop Color="#FFF6EBD0" Offset="0" />
+                    <GradientStop Color="#FFE6D1A2" Offset="1" />
+                </LinearGradientBrush>
+            </Setter>
+            <Setter Property="BorderBrush" Value="#FF9C7A44" />
+            <Setter Property="CornerRadius" Value="4" />
+        </Style>
+        <Style Selector="^.voce /template/ Border#riflesso">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^.voce:pointerover /template/ Border#corpo">
+            <Setter Property="Background">
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                    <GradientStop Color="#FFFFF8E4" Offset="0" />
+                    <GradientStop Color="#FFF2DFB2" Offset="1" />
+                </LinearGradientBrush>
+            </Setter>
+            <Setter Property="BorderBrush" Value="#FF8E1B1B" />
+        </Style>
+        <Style Selector="^.gemma">
+            <Setter Property="Foreground" Value="#FFFFF2D6" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Padding" Value="14,3,14,4" />
+        </Style>
+        <Style Selector="^.gemma /template/ Border#corpo">
+            <Setter Property="Background" Value="{DynamicResource GemmaRossa}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SmussoOro}" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <Style Selector="^.gemma:pointerover /template/ Border#corpo">
+            <Setter Property="Background" Value="{DynamicResource GemmaRossaAccesa}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

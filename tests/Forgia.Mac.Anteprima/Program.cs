@@ -42,6 +42,16 @@ w.Documento.Selezione = null;
 Scatta("06_avventura");
 w.CercaMostro("drago");
 Scatta("07_cerca_drago");
+var rocca = Esempi.RoccaCorvina();
+w.Documento.Carica(rocca, null);
+w.Mappa.Centra();
+w.Documento.Selezione = rocca.TutteLeEntita().OfType<Oggetto>().First(o => o.Tipo == TipoOggetto.Fulcro);
+Scatta("09_rocca_fulcro");
+w.Width = 980; w.Height = 680;
+Scatta("10_stretta");
+w.Width = 2400; w.Height = 1000;
+Scatta("11_larga");
+w.Width = 1440; w.Height = 900;
 var b = new FinestraBestiario(bestiario) { Width = 1100, Height = 800 };
 b.Show();
 for (int i = 0; i < 5; i++) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); }

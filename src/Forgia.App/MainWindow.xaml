@@ -83,7 +83,7 @@
                     <Button Style="{StaticResource PulsanteBarra}" Content="⚒  Compila" ToolTip="Genera il codice Inform e compila il gioco (F6)" Click="Compila_Click" />
                     <Button x:Name="PulsanteGioca" Style="{StaticResource PulsanteRosso}" Content="▶  Gioca" ToolTip="Compila e apri il gioco nell'interprete (F5)" Click="Gioca_Click" Margin="6,0,2,0" />
                 </StackPanel>
-                <StackPanel Orientation="Horizontal">
+                <StackPanel Orientation="Horizontal" ClipToBounds="True">
                     <Button Style="{StaticResource PulsanteBarra}" Content="🗋  Nuova" ToolTip="Nuova avventura (Ctrl+N)" Click="Nuovo_Click" />
                     <Button Style="{StaticResource PulsanteBarra}" Content="📂  Apri" ToolTip="Apri un'avventura (Ctrl+O)" Click="Apri_Click" />
                     <Button Style="{StaticResource PulsanteBarra}" Content="💾  Salva" ToolTip="Salva (Ctrl+S)" Click="Salva_Click" />

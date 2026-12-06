@@ -48,7 +48,7 @@ public sealed class FinestraPrincipale : Window
         _mappa.MostroSalvato += m => { AggiornaRisultatiMostri(); Stato($"«{m.Nome}» salvato nel bestiario personale."); };
 
         Width = 1400; Height = 860; MinWidth = 900; MinHeight = 560;
-        Background = Tema.Fondo;
+        Background = Tema.TexCuoio;
         FontFamily = Tema.Testo;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
@@ -92,16 +92,17 @@ public sealed class FinestraPrincipale : Window
     //  Costruzione dell'interfaccia
     // ==================================================================
 
-    private static Border Pannello(string titolo, Control contenuto, TextBlock? testoTitolo = null)
+    private static Control Pannello(string titolo, Control contenuto, TextBlock? testoTitolo = null, string? suggerimento = null)
     {
         var t = testoTitolo ?? new TextBlock();
-        t.Text = titolo; t.FontFamily = Tema.Titoli; t.FontWeight = FontWeight.Bold; t.FontSize = 13; t.Foreground = Tema.Oro;
+        t.Text = titolo;
         var dp = new DockPanel();
-        var testa = new Border { Background = Tema.RossoScuro, BorderBrush = Tema.Oro, BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(8, 4), Child = t };
+        var testa = Tema.Intestazione(t);
+        if (suggerimento != null) ToolTip.SetTip(testa, suggerimento);
         DockPanel.SetDock(testa, Dock.Top);
         dp.Children.Add(testa);
         dp.Children.Add(contenuto);
-        return new Border { BorderBrush = Tema.Oro, BorderThickness = new Thickness(1), Background = Tema.Pergamena, Margin = new Thickness(2), Child = dp };
+        return Tema.Cornice(dp);
     }
 
     private Control CostruisciLayout()
@@ -109,7 +110,7 @@ public sealed class FinestraPrincipale : Window
         var radice = new DockPanel();
 
         // Menu
-        var menu = new Menu { Background = Tema.PergamenaScura };
+        var menu = new Menu { Background = Tema.TexOttone, Foreground = Tema.Inchiostro, BorderBrush = new SolidColorBrush(Color.FromRgb(0x5C, 0x3E, 0x0E)), BorderThickness = new Thickness(0, 0, 0, 1) };
         menu.Items.Add(MenuVoci("_File",
             ("Nuova avventura", "Cmd+N", () => _ = Nuovo(false)), ("Nuova dall'esempio (La Cripta del Bosco)", "", () => _ = Nuovo(true)), ("Nuova dall'esempio (Le Segrete di Rocca Corvina)", "", () => _ = NuovoRocca()),
             ("Apri…", "Cmd+O", () => _ = Apri()), ("-", "", null), ("Salva", "Cmd+S", () => _ = Salva(false)), ("Salva con nome…", "", () => _ = Salva(true)),
@@ -133,23 +134,23 @@ public sealed class FinestraPrincipale : Window
         radice.Children.Add(menu);
 
         // Barra degli strumenti
-        var barraSx = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 };
+        var barraSx = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, ClipToBounds = true };
         foreach (var (t, tip, az) in new (string, string, Action)[]
         {
             ("✚  Nuova", "Nuova avventura", () => _ = Nuovo(false)), ("📂  Apri", "Apri un'avventura", () => _ = Apri()), ("💾  Salva", "Salva", () => _ = Salva(false)),
             ("↶", "Annulla", () => _doc.Annulla()), ("↷", "Ripeti", () => _doc.Ripeti()), ("▢  Nuova stanza", "Aggiunge una stanza", NuovaStanza),
             ("⌖  Inquadra", "Inquadra tutta la mappa", () => _mappa.Centra()), ("🖨  Mappe da tavolo", "Esporta le mappe delle stanze in PDF", () => _ = EsportaMappe(null)),
         }) barraSx.Children.Add(PulsanteBarra(t, tip, az));
-        var barraDx = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 };
+        var barraDx = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Margin = new Thickness(8, 0, 0, 0) };
         barraDx.Children.Add(PulsanteBarra("✔  Controlla", "Cerca errori (F7)", Controlla));
         barraDx.Children.Add(PulsanteBarra("⚒  Compila", "Genera e compila il gioco (F6)", () => _ = Compila()));
         var gioca = PulsanteBarra("▶  Gioca", "Compila e apri il gioco (F5)", () => _ = Gioca());
-        gioca.Background = Tema.Rosso; gioca.Foreground = Tema.TestoChiaro; gioca.FontWeight = FontWeight.Bold;
+        gioca.Classes.Add("gemma");
         barraDx.Children.Add(gioca);
         var barra = new DockPanel();
         DockPanel.SetDock(barraDx, Dock.Right);
         barra.Children.Add(barraDx); barra.Children.Add(barraSx);
-        var bordoBarra = new Border { Background = Tema.PergamenaScura, BorderBrush = Tema.Oro, BorderThickness = new Thickness(0, 1), Padding = new Thickness(4, 3), Child = barra };
+        var bordoBarra = Tema.Barra(Tema.TexLegno, barra, false, new Thickness(6, 5, 6, 7));
         DockPanel.SetDock(bordoBarra, Dock.Top);
         radice.Children.Add(bordoBarra);
 
@@ -157,37 +158,40 @@ public sealed class FinestraPrincipale : Window
         var stato = new DockPanel();
         DockPanel.SetDock(_conteggi, Dock.Right);
         stato.Children.Add(_conteggi); stato.Children.Add(_stato);
-        var bordoStato = new Border { Background = Tema.Rosso, BorderBrush = Tema.Oro, BorderThickness = new Thickness(0, 1, 0, 0), Padding = new Thickness(8, 3), Child = stato };
+        _conteggi.Foreground = new SolidColorBrush(Color.FromRgb(0xF3, 0xDC, 0x8E));
+        ToolTip.SetTip(_conteggi, "Quanti elementi contiene l'avventura");
+        _stato.TextTrimming = TextTrimming.CharacterEllipsis;
+        var bordoStato = Tema.Barra(Tema.TexCuoioRosso, stato, true, new Thickness(12, 6, 12, 5));
         DockPanel.SetDock(bordoStato, Dock.Bottom);
         radice.Children.Add(bordoStato);
 
         // Area di lavoro
-        var griglia = new Grid { ColumnDefinitions = new ColumnDefinitions("250,4,*,4,370"), Margin = new Thickness(2) };
-        var sinistra = new Grid { RowDefinitions = new RowDefinitions("*,4,*") };
-        var p1 = Pannello("Esplora avventura", _albero);
-        var p2 = Pannello("Casella degli strumenti", new ScrollViewer { Content = CasellaStrumenti() });
+        var griglia = new Grid { ColumnDefinitions = new ColumnDefinitions("250,5,*,5,370"), Margin = new Thickness(4) };
+        var sinistra = new Grid { RowDefinitions = new RowDefinitions("*,5,*") };
+        var p1 = Pannello("Esplora avventura", _albero, suggerimento: "Stanze, contenuti e uscite dell'avventura in forma di elenco");
+        var p2 = Pannello("Casella degli strumenti", new ScrollViewer { Content = CasellaStrumenti() }, suggerimento: "Clicca un elemento per aggiungerlo alla stanza selezionata");
         Grid.SetRow(p2, 2);
-        var split1 = new GridSplitter { Background = Tema.Fondo, ResizeDirection = GridResizeDirection.Rows };
+        var split1 = new GridSplitter { Background = new SolidColorBrush(Color.FromArgb(0x30, 0, 0, 0)), ResizeDirection = GridResizeDirection.Rows };
         Grid.SetRow(split1, 1);
         sinistra.Children.Add(p1); sinistra.Children.Add(split1); sinistra.Children.Add(p2);
         griglia.Children.Add(sinistra);
 
-        var centro = new Grid { RowDefinitions = new RowDefinitions("*,4,190") };
-        var pm = Pannello("Mappa", _mappa, _titoloMappa);
-        var split2 = new GridSplitter { Background = Tema.Fondo, ResizeDirection = GridResizeDirection.Rows };
+        var centro = new Grid { RowDefinitions = new RowDefinitions("*,5,190") };
+        var pm = Pannello("Mappa", _mappa, _titoloMappa, "Trascina le stanze per spostarle, ⊕ per collegarle; rotella per lo zoom, trascina lo sfondo per spostare la vista");
+        var split2 = new GridSplitter { Background = new SolidColorBrush(Color.FromArgb(0x30, 0, 0, 0)), ResizeDirection = GridResizeDirection.Rows };
         Grid.SetRow(split2, 1);
-        var basso = new Border { BorderBrush = Tema.Oro, BorderThickness = new Thickness(1), Background = Tema.Pergamena, Margin = new Thickness(2), Child = _schede };
+        var basso = Tema.Cornice(_schede);
         Grid.SetRow(basso, 2);
         centro.Children.Add(pm); centro.Children.Add(split2); centro.Children.Add(basso);
         Grid.SetColumn(centro, 2);
         griglia.Children.Add(centro);
 
-        var destra = Pannello("Proprietà", _proprieta);
+        var destra = Pannello("Proprietà", _proprieta, suggerimento: "Le caratteristiche dell'elemento selezionato");
         Grid.SetColumn(destra, 4);
         griglia.Children.Add(destra);
         foreach (var c in new[] { 1, 3 })
         {
-            var s = new GridSplitter { Background = Tema.Fondo, ResizeDirection = GridResizeDirection.Columns };
+            var s = new GridSplitter { Background = new SolidColorBrush(Color.FromArgb(0x30, 0, 0, 0)), ResizeDirection = GridResizeDirection.Columns };
             Grid.SetColumn(s, c);
             griglia.Children.Add(s);
         }
@@ -195,14 +199,58 @@ public sealed class FinestraPrincipale : Window
         return radice;
     }
 
+    /// <summary>Suggerimenti delle voci di menu (gli stessi dell'editor Windows).</summary>
+    private static readonly Dictionary<string, string> SuggerimentiMenu = new()
+    {
+        ["?"] = "Manuale e informazioni",
+        ["Annulla"] = "Annulla l'ultima modifica",
+        ["Apri la cartella di compilazione"] = "Apre la cartella con il codice Inform generato e il gioco compilato",
+        ["Apri…"] = "Apre un file .forgia salvato",
+        ["Avventura"] = "Proprietà, controllo, compilazione e gioco",
+        ["Bestiario personale (mostri personalizzati)…"] = "Crea e modifica i tuoi mostri, disponibili in tutte le avventure",
+        ["Compila"] = "Genera il codice Inform e compila il gioco",
+        ["Comprimi tutte le stanze"] = "Mostra solo il riepilogo dei contenuti delle stanze",
+        ["Controlla"] = "Cerca errori e avvisi nell'avventura",
+        ["Disegno senza scheda video (più compatibile)"] = "Se Forgia si blocca o si chiude ridimensionando la finestra, attiva questa voce: il disegno non usa la scheda video",
+        ["Duplica"] = "Duplica l'elemento selezionato",
+        ["Elimina"] = "Elimina l'elemento selezionato",
+        ["Esci"] = "Chiude Forgia (chiede di salvare le modifiche)",
+        ["Espandi tutte le stanze"] = "Mostra il contenuto di tutte le stanze sulla mappa",
+        ["Esporta il gioco (.ulx)…"] = "Compila e salva il gioco Glulx (.ulx) da distribuire o giocare con qualsiasi interprete",
+        ["File"] = "Nuove avventure, apertura, salvataggio ed esportazione",
+        ["Gioca"] = "Compila e apre il gioco nell'interprete",
+        ["Guida rapida"] = "Riassunto dei comandi della mappa e delle scorciatoie",
+        ["Informazioni su Forgia"] = "Versione, licenze e riconoscimenti",
+        ["Inquadra tutta la mappa"] = "Adatta lo zoom per vedere tutte le stanze",
+        ["Manuale (PDF)"] = "Apre il manuale completo di Forgia",
+        ["Mappe da tavolo (PDF)…"] = "Esporta in PDF le mappe delle stanze viste dall'alto",
+        ["Modifica"] = "Annulla, ripeti, duplica ed elimina",
+        ["Mostra il codice Inform"] = "Mostra il codice Inform 6 generato dall'avventura",
+        ["Nuova avventura"] = "Crea un'avventura vuota con una sola stanza",
+        ["Nuova dall'esempio (La Cripta del Bosco)"] = "Apre una copia della breve avventura d'esempio, da studiare o modificare",
+        ["Nuova dall'esempio (Le Segrete di Rocca Corvina)"] = "Apre una copia dell'avventura completa Rocca Corvina: enigma, Sigillo Nero, magie di Malvo",
+        ["Nuova stanza"] = "Aggiunge una stanza al centro della mappa",
+        ["Proprietà dell'avventura"] = "Titolo, introduzione, livello iniziale, avanzamento e condizione di vittoria",
+        ["Ripeti"] = "Ripete la modifica annullata",
+        ["Salva"] = "Salva l'avventura nel file corrente",
+        ["Salva con nome…"] = "Salva l'avventura in un nuovo file .forgia",
+        ["Scegli l'interprete per giocare…"] = "Indica quale programma usare per giocare (per esempio Gargoyle)",
+        ["Strumenti"] = "Bestiario personale e interprete",
+        ["Visualizza"] = "Zoom e disposizione della mappa",
+        ["Zoom avanti"] = "Ingrandisce la mappa",
+        ["Zoom indietro"] = "Rimpicciolisce la mappa",
+    };
+
     private static MenuItem MenuVoci(string titolo, params (string Testo, string Tasto, Action? Azione)[] voci)
     {
         var mi = new MenuItem { Header = titolo };
+        if (SuggerimentiMenu.TryGetValue(titolo.Replace("_", ""), out var tipMenu)) ToolTip.SetTip(mi, tipMenu);
         foreach (var (testo, tasto, azione) in voci)
         {
             if (testo == "-") { mi.Items.Add(new Separator()); continue; }
             var v = new MenuItem { Header = testo, InputGesture = string.IsNullOrEmpty(tasto) ? null : Gesto(tasto) };
             if (azione != null) v.Click += (_, _) => azione();
+            ToolTip.SetTip(v, SuggerimentiMenu.TryGetValue(testo, out var tip) ? tip : testo);
             mi.Items.Add(v);
         }
         return mi;
@@ -216,7 +264,7 @@ public sealed class FinestraPrincipale : Window
 
     private static Button PulsanteBarra(string testo, string tip, Action azione)
     {
-        var b = new Button { Content = testo, Background = Brushes.Transparent, Foreground = Tema.Inchiostro, Padding = new Thickness(8, 3), FontSize = 13 };
+        var b = new Button { Content = testo };
         ToolTip.SetTip(b, tip);
         b.Click += (_, _) => azione();
         return b;
@@ -230,7 +278,7 @@ public sealed class FinestraPrincipale : Window
         var sp = new StackPanel();
         _cercaMostri.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) AggiornaRisultatiMostri(); };
         sp.Children.Add(_cercaMostri);
-        var nuovo = new Button { Content = "✚  Crea un mostro personalizzato…", HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(4, 2), Background = Brushes.Transparent };
+        var nuovo = new Button { Content = "✚  Crea un mostro personalizzato…", HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(4, 2) };
         nuovo.Click += (_, _) => _ = ApriBestiario(true);
         sp.Children.Add(nuovo);
         sp.Children.Add(_risultatiMostri);
@@ -253,7 +301,7 @@ public sealed class FinestraPrincipale : Window
             var b = new Button
             {
                 Content = $"{(personale ? "★" : "☠")}   {Operazioni.Maiuscola(m.Nome)}  ·  GS {m.GradoSfidaTesto}", HorizontalAlignment = HorizontalAlignment.Stretch,
-                HorizontalContentAlignment = HorizontalAlignment.Left, Background = Tema.PergamenaScura, Foreground = Tema.Inchiostro, Margin = new Thickness(4, 2), FontSize = 13,
+                HorizontalContentAlignment = HorizontalAlignment.Left, Margin = new Thickness(4, 2), FontSize = 13, Classes = { "voce" },
             };
             ToolTip.SetTip(b, personale ? "Mostro del tuo bestiario personale" : $"{m.NomeInglese} · {m.Tipo}, taglia {m.Taglia}");
             var codice = "mostro:" + m.Chiave;
@@ -283,7 +331,7 @@ public sealed class FinestraPrincipale : Window
                 var b = new Button
                 {
                     Content = $"{icona}   {nome}", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left,
-                    Background = Tema.PergamenaScura, Foreground = Tema.Inchiostro, Margin = new Thickness(4, 2), FontSize = 13,
+                    Margin = new Thickness(4, 2), FontSize = 13, Classes = { "voce" },
                 };
                 ToolTip.SetTip(b, codice == "stanza" ? "Aggiunge una stanza" : "Aggiunge l'elemento alla stanza selezionata");
                 b.Click += (_, _) => ClicStrumento(codice);
@@ -620,7 +668,7 @@ public sealed class FinestraPrincipale : Window
         var tutte = new RadioButton { Content = $"Tutte le stanze ({_doc.Avventura.Stanze.Count})", GroupName = "quali", IsChecked = selezionata == null, Margin = new Thickness(0, 10, 0, 0) };
         var una = new RadioButton { Content = selezionata != null ? $"Solo «{selezionata.Nome}»" : "Solo la stanza selezionata", GroupName = "quali", IsChecked = selezionata != null, IsEnabled = selezionata != null };
         bool ok = false;
-        var w = new Window { Title = "Mappe da tavolo", Width = 540, SizeToContent = SizeToContent.Height, CanResize = false, WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = Tema.Pergamena };
+        var w = new Window { Title = "Mappe da tavolo", Width = 540, SizeToContent = SizeToContent.Height, CanResize = false, WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = Tema.TexPergamena };
         var crea = new Button { Content = "Crea PDF", Background = Tema.Rosso, Foreground = Tema.TestoChiaro, IsDefault = true };
         var annulla = new Button { Content = "Annulla", IsCancel = true };
         crea.Click += (_, _) => { ok = true; w.Close(); };

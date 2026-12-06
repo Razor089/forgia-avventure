@@ -3,6 +3,7 @@ using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Forgia.Core.Catalogo;
 using Forgia.Core.Editor;
@@ -28,6 +29,9 @@ public sealed class PannelloProprieta : ScrollViewer
     {
         _doc = doc; _azioni = azioni; _finestra = finestra;
         HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled;
+        // Sempre visibile: la barra che compare e scompare cambierebbe la larghezza del contenuto
+        VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Visible;
+        AllowAutoHide = false;
         _doc.SelezioneCambiata += Mostra;
         _doc.StrutturaCambiata += Pianifica;
     }
@@ -53,7 +57,33 @@ public sealed class PannelloProprieta : ScrollViewer
             case Trappola t: MostraEntita(t); MostraTrappola(t); break;
             default: MostraAvventura(_doc.Avventura); break;
         }
+        SuggerimentiMancanti(_p);
         Content = _p;
+    }
+
+    /// <summary>Etichetta completa più la descrizione della proprietà presa dal modello.</summary>
+    private static string Suggerimento(string etichetta, object fonte, string prop)
+    {
+        var d = Descrizioni.Di(fonte, prop);
+        return d == null || d == etichetta ? etichetta : etichetta + "\n\n" + d;
+    }
+
+    /// <summary>Dà un suggerimento ai controlli che non ne hanno (pulsanti, caselle senza proprietà legata).</summary>
+    private static void SuggerimentiMancanti(Control radice)
+    {
+        foreach (var c in radice.GetLogicalDescendants().OfType<Control>())
+        {
+            if (ToolTip.GetTip(c) != null) continue;
+            var testo = c switch
+            {
+                CheckBox { Content: string t } => t,
+                Button { Content: string t } => t,
+                Expander { Header: string t } => t,
+                TextBlock { Text: { Length: > 0 } t } tb when tb.TextWrapping == TextWrapping.Wrap && tb.FontStyle != FontStyle.Italic => t,
+                _ => null,
+            };
+            if (testo != null) ToolTip.SetTip(c, testo);
+        }
     }
 
     private void Osserva(INotifyPropertyChanged o) { o.PropertyChanged += Cambiato; _osservati.Add(o); }
@@ -457,15 +487,48 @@ public sealed class PannelloProprieta : ScrollViewer
 
     private static PropertyInfo Prop(object o, string nome) => o.GetType().GetProperty(nome) ?? throw new ArgumentException(nome);
 
-    private void Titolo(string t) => _p.Children.Add(new TextBlock { Text = t, FontFamily = Tema.Titoli, FontSize = 18, FontWeight = FontWeight.Bold, Foreground = Tema.Rosso, Margin = new Thickness(0, 6, 0, 2) });
+    private void Titolo(string t)
+    {
+        // titolo inciso: luce sotto, rosso scuro sopra
+        var g = new Panel { Margin = new Thickness(0, 6, 0, 2) };
+        ToolTip.SetTip(g, t);
+        g.Children.Add(new TextBlock { Text = t, FontFamily = Tema.Titoli, FontSize = 19, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap,
+                                       Foreground = new SolidColorBrush(Color.FromArgb(0xC0, 0xFF, 0xFF, 0xF4)), Margin = new Thickness(0, 1.2, 0, 0) });
+        g.Children.Add(new TextBlock { Text = t, FontFamily = Tema.Titoli, FontSize = 19, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap, Foreground = Tema.Rosso });
+        _p.Children.Add(g);
+        _p.Children.Add(Fregio());
+    }
 
     private void Sezione(string t)
     {
-        _p.Children.Add(new TextBlock { Text = t, FontFamily = Tema.Titoli, FontSize = 13, FontWeight = FontWeight.Bold, Foreground = Tema.Rosso, Margin = new Thickness(0, 12, 0, 2) });
-        _p.Children.Add(new Border { Height = 1, Background = Tema.Oro, Margin = new Thickness(0, 0, 0, 2) });
+        _p.Children.Add(new TextBlock { Text = t, FontFamily = Tema.Titoli, FontSize = 13.5, FontWeight = FontWeight.Bold, Foreground = Tema.Rosso, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 14, 0, 1) });
+        _p.Children.Add(Fregio());
     }
 
-    private void Etichetta(string t) => _p.Children.Add(new TextBlock { Text = t, FontSize = 12, Foreground = Tema.Nota, Margin = new Thickness(0, 6, 0, 1) });
+    /// <summary>Divisore ornamentale: filo d'oro che sfuma ai lati con una losanga al centro.</summary>
+    private static Control Fregio()
+    {
+        var g = new Panel { Height = 9, Margin = new Thickness(0, 1, 0, 3), IsHitTestVisible = false };
+        var filo = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative) };
+        filo.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 0xA0, 0x78, 0x30), 0));
+        filo.GradientStops.Add(new GradientStop(Color.FromArgb(0xFF, 0xA0, 0x78, 0x30), 0.25));
+        filo.GradientStops.Add(new GradientStop(Color.FromArgb(0xFF, 0xA0, 0x78, 0x30), 0.75));
+        filo.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 0xA0, 0x78, 0x30), 1));
+        g.Children.Add(new Border { Height = 1, Background = filo, VerticalAlignment = VerticalAlignment.Center });
+        g.Children.Add(new Avalonia.Controls.Shapes.Path
+        {
+            Data = Geometry.Parse("M 0 4.5 L 4.5 0 L 9 4.5 L 4.5 9 Z"), Fill = Tema.SmussoOro,
+            Stroke = new SolidColorBrush(Color.FromRgb(0x5C, 0x3E, 0x0E)), StrokeThickness = 0.8, HorizontalAlignment = HorizontalAlignment.Center,
+        });
+        return g;
+    }
+
+    private void Etichetta(string t)
+    {
+        var tb = new TextBlock { Text = t, FontSize = 12, FontStyle = FontStyle.Italic, Foreground = Tema.Nota, Margin = new Thickness(0, 7, 0, 2), TextWrapping = TextWrapping.Wrap };
+        ToolTip.SetTip(tb, t);
+        _p.Children.Add(tb);
+    }
 
     private void Nota(string t) => _p.Children.Add(new TextBlock { Text = t, TextWrapping = TextWrapping.Wrap, FontStyle = FontStyle.Italic, FontSize = 11.5, Foreground = Tema.Nota, Margin = new Thickness(0, 3, 0, 0) });
 
@@ -477,6 +540,7 @@ public sealed class PannelloProprieta : ScrollViewer
         if (righe > 1) { tb.AcceptsReturn = true; tb.TextWrapping = TextWrapping.Wrap; tb.MinHeight = 20 * righe; tb.MaxHeight = 400; }
         tb.GotFocus += (_, _) => _doc.Istantanea();
         tb.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty && (string?)pi.GetValue(fonte) != tb.Text) pi.SetValue(fonte, tb.Text ?? ""); };
+        ToolTip.SetTip(tb, Suggerimento(etichetta, fonte, prop));
         _p.Children.Add(tb);
     }
 
@@ -485,6 +549,7 @@ public sealed class PannelloProprieta : ScrollViewer
         var pi = Prop(fonte, prop);
         var cb = new CheckBox { Content = testo, IsChecked = (bool)pi.GetValue(fonte)!, Margin = new Thickness(0, 4, 0, 0) };
         cb.IsCheckedChanged += (_, _) => { _doc.Istantanea(); pi.SetValue(fonte, cb.IsChecked == true); };
+        ToolTip.SetTip(cb, Suggerimento(testo, fonte, prop));
         _p.Children.Add(cb);
     }
 
@@ -512,6 +577,10 @@ public sealed class PannelloProprieta : ScrollViewer
             _doc.Istantanea();
             pi.SetValue(fonte, v);
         };
+        var base_ = Suggerimento(etichetta, fonte, prop);
+        void Tip() => ToolTip.SetTip(cb, cb.SelectedIndex >= 0 ? $"{base_}\n\nScelta attuale: {lista[cb.SelectedIndex].Testo}" : base_);
+        Tip();
+        cb.SelectionChanged += (_, _) => Tip();
         _p.Children.Add(cb);
     }
 
@@ -522,8 +591,9 @@ public sealed class PannelloProprieta : ScrollViewer
         {
             var pi = Prop(fonte, prop);
             var sp = new StackPanel { Margin = new Thickness(0, 0, 10, 0) };
-            sp.Children.Add(new TextBlock { Text = et, FontSize = 12, Foreground = Tema.Nota, Margin = new Thickness(0, 6, 0, 1) });
+            sp.Children.Add(new TextBlock { Text = et, FontSize = 12, FontStyle = FontStyle.Italic, Foreground = Tema.Nota, Margin = new Thickness(0, 6, 0, 1), TextWrapping = TextWrapping.Wrap, MaxWidth = 150 });
             var tb = new TextBox { Width = 78, Text = pi.GetValue(fonte)?.ToString() ?? "0", HorizontalContentAlignment = HorizontalAlignment.Right };
+            ToolTip.SetTip(tb, Suggerimento(et, fonte, prop));
             tb.GotFocus += (_, _) => _doc.Istantanea();
             tb.PropertyChanged += (_, e) =>
             {
@@ -538,7 +608,7 @@ public sealed class PannelloProprieta : ScrollViewer
 
     private Button Pulsante(string testo, Action? azione)
     {
-        var b = new Button { Content = testo, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 3, 0, 0), Background = Brushes.Transparent };
+        var b = new Button { Content = testo, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 3, 0, 0) };
         if (azione != null) b.Click += (_, _) => azione();
         _p.Children.Add(b);
         return b;

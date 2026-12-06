@@ -117,12 +117,24 @@ public sealed class MappaEditor : Control
     public override void Render(DrawingContext dc)
     {
         Impagina();
-        dc.FillRectangle(Tema.Fondo, new Rect(Bounds.Size));
-        // griglia di sfondo
-        var penGriglia = new Pen(new SolidColorBrush(Color.FromArgb(0x30, 0xC9, 0xA2, 0x4A)), 1);
-        double passo = 40 * _zoom;
-        for (double x = ((_ox % passo) + passo) % passo; x < Bounds.Width; x += passo) dc.DrawLine(penGriglia, new Point(x, 0), new Point(x, Bounds.Height));
-        for (double y = ((_oy % passo) + passo) % passo; y < Bounds.Height; y += passo) dc.DrawLine(penGriglia, new Point(0, y), new Point(Bounds.Width, y));
+        // il tavolo: legno scurito con una griglia d'oro tenue e una vignettatura
+        var tutto = new Rect(Bounds.Size);
+        dc.FillRectangle(Tema.TexLegno, tutto);
+        dc.FillRectangle(new SolidColorBrush(Color.FromArgb(0x78, 0x10, 0x08, 0x04)), tutto);
+        var penGriglia = new Pen(new SolidColorBrush(Color.FromArgb(0x26, 0xE8, 0xC8, 0x7A)), 1);
+        var penOmbra = new Pen(new SolidColorBrush(Color.FromArgb(0x30, 0, 0, 0)), 1);
+        double passo = 32 * _zoom;
+        for (double x = ((_ox % passo) + passo) % passo; x < Bounds.Width; x += passo)
+        {
+            dc.DrawLine(penOmbra, new Point(x + 1, 0), new Point(x + 1, Bounds.Height));
+            dc.DrawLine(penGriglia, new Point(x, 0), new Point(x, Bounds.Height));
+        }
+        for (double y = ((_oy % passo) + passo) % passo; y < Bounds.Height; y += passo)
+        {
+            dc.DrawLine(penOmbra, new Point(0, y + 1), new Point(Bounds.Width, y + 1));
+            dc.DrawLine(penGriglia, new Point(0, y), new Point(Bounds.Width, y));
+        }
+        dc.FillRectangle(Vignetta, tutto);
 
         var sel = _doc.Selezione;
         using (dc.PushTransform(Matrix.CreateScale(_zoom, _zoom) * Matrix.CreateTranslation(_ox, _oy)))
@@ -138,7 +150,9 @@ public sealed class MappaEditor : Control
         }
         var aiuto = Testo("Tasto destro: nuova stanza e menu  ·  Trascina ⊕ su un'altra stanza per collegarle  ·  Rotella: zoom  ·  Trascina lo sfondo per spostarti",
             12, new SolidColorBrush(Color.FromArgb(0xA0, 0xEA, 0xDB, 0xB8)), maxL: Math.Max(50, Bounds.Width - 20));
-        dc.DrawText(aiuto, new Point(10, Bounds.Height - aiuto.Height - 8));
+        var fondoAiuto = new Rect(8, Bounds.Height - aiuto.Height - 12, aiuto.Width + 16, aiuto.Height + 6);
+        dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(0xB0, 0x14, 0x0A, 0x04)), null, fondoAiuto, 3, 3);
+        dc.DrawText(aiuto, new Point(16, Bounds.Height - aiuto.Height - 9));
     }
 
     private void DisegnaLinea(DrawingContext dc, Linea l, bool scelta)
@@ -161,7 +175,8 @@ public sealed class MappaEditor : Control
     {
         var ft = Testo(testo, 11, Tema.TestoChiaro);
         var r = new Rect(p.X - ft.Width / 2 - 6, p.Y - ft.Height / 2 - 1, ft.Width + 12, ft.Height + 2);
-        dc.DrawRectangle(porta ? Tema.Rosso : Tema.Fondo, new Pen(Tema.Oro, 1), r, 8, 8);
+        dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(0x50, 0, 0, 0)), null, r.Translate(new Vector(1, 2)), 8, 8);
+        dc.DrawRectangle(porta ? Tema.Rosso : new SolidColorBrush(Color.FromRgb(0x2A, 0x1A, 0x0E)), new Pen(Tema.SmussoOro, 1.2), r, 8, 8);
         dc.DrawText(ft, new Point(r.X + 6, r.Y + 1));
         l.Etichette.Add(r);
     }
@@ -171,10 +186,15 @@ public sealed class MappaEditor : Control
         var s = b.Stanza;
         var a = _doc.Avventura;
         bool scelta = ReferenceEquals(sel, s);
-        dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(0x70, 0, 0, 0)), null, b.Area.Translate(new Vector(3, 3)), 6, 6);
-        dc.DrawRectangle(Tema.Pergamena, new Pen(scelta ? Tema.Rosso : Tema.Oro, scelta ? 3 : 2), b.Area, 6, 6);
+        // ombra portata morbida (due strati) e pergamena con cornice d'oro smussata
+        dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(0x30, 0, 0, 0)), null, b.Area.Translate(new Vector(4, 5)).Inflate(3), 9, 9);
+        dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(0x50, 0, 0, 0)), null, b.Area.Translate(new Vector(4, 5)), 7, 7);
+        dc.DrawRectangle(Tema.TexPergamena, new Pen(scelta ? Tema.Rosso : Tema.SmussoOro, scelta ? 3 : 2), b.Area, 6, 6);
         var titolo = new Rect(b.Area.X, b.Area.Y, b.Area.Width, AltezzaTitolo);
-        dc.DrawRectangle(Tema.RossoScuro, null, titolo.Deflate(new Thickness(2, 2, 2, 0)), 4, 4);
+        var testa = titolo.Deflate(new Thickness(2, 2, 2, 0));
+        dc.DrawRectangle(Tema.TexCuoioRosso, null, testa, 4, 4);
+        dc.DrawRectangle(Lucido, null, testa, 4, 4);
+        dc.DrawLine(new Pen(Tema.SmussoOro, 2), new Point(testa.X, testa.Bottom), new Point(testa.Right, testa.Bottom));
         dc.DrawText(Testo(s.Espansa ? "▾" : "▸", 14, Tema.Oro, font: Tema.Simboli), new Point(b.Area.X + 7, b.Area.Y + 5));
         dc.DrawText(Testo("⊕", 16, Tema.Oro, font: Tema.Simboli), new Point(b.Maniglia.X + 4, b.Area.Y + 3));
 
@@ -215,6 +235,41 @@ public sealed class MappaEditor : Control
                 .Select(g => g.Count() > 1 ? $"{g.Key}{g.Count()}" : g.Key));
             dc.DrawText(Testo(riepilogo, 13, Tema.Inchiostro, font: Tema.Simboli), new Point(b.Area.X + 8, b.Area.Y + AltezzaTitolo + 4));
         }
+    }
+
+    private static readonly IBrush Vignetta = new RadialGradientBrush
+    {
+        Radius = 0.8,
+        GradientStops = { new GradientStop(Color.FromArgb(0, 0, 0, 0), 0.5), new GradientStop(Color.FromArgb(0x90, 0, 0, 0), 1) },
+    };
+
+    private static readonly IBrush Lucido = new LinearGradientBrush
+    {
+        StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+        GradientStops = { new GradientStop(Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF), 0), new GradientStop(Color.FromArgb(0x00, 0, 0, 0), 0.5), new GradientStop(Color.FromArgb(0x40, 0, 0, 0), 1) },
+    };
+
+    /// <summary>Suggerimento per ciò che sta sotto il puntatore.</summary>
+    private string? Suggerimento(Point schermo)
+    {
+        var (blocco, gettone, linea) = Colpito(Mondo(schermo));
+        if (gettone != null) return $"{TestoGettone(gettone.Entita)}\nClic per modificarlo, tasto destro per il menu";
+        if (blocco != null)
+        {
+            var s = blocco.Stanza;
+            var t = string.IsNullOrWhiteSpace(s.Descrizione) ? s.Nome : $"{s.Nome}\n\n{s.Descrizione}";
+            return t + "\n\nTrascina per spostarla · ⊕ per collegarla · doppio clic per espandere";
+        }
+        if (linea != null)
+        {
+            var c = linea.Coll; var a = _doc.Avventura;
+            var da = a.TrovaStanza(c.DaStanzaId)?.Nome; var verso = a.TrovaStanza(c.AStanzaId)?.Nome;
+            var t = c.SoloAndata ? $"Da «{da}» verso {c.Direzione.Nome()} si va in «{verso}» (solo andata)"
+                                 : $"«{da}» ({c.Direzione.Nome()}) ⇄ «{verso}» ({c.Direzione.Opposta().Nome()})";
+            if (c.Porta != null) t += $"\nPorta: {c.Porta.Nome}{(c.Porta.ChiusaAChiave ? " (chiusa a chiave)" : "")}";
+            return t + "\nClic per modificarla";
+        }
+        return null;
     }
 
     private string TestoGettone(Entita e)
@@ -322,6 +377,15 @@ public sealed class MappaEditor : Control
             _ox += d.X; _oy += d.Y;
             _inizioMouse = p;
             InvalidateVisual();
+        }
+        else
+        {
+            var tip = Suggerimento(p);
+            if (!Equals(ToolTip.GetTip(this), tip))
+            {
+                ToolTip.SetIsOpen(this, false);
+                ToolTip.SetTip(this, tip);
+            }
         }
     }
 
