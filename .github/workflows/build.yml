@@ -49,6 +49,18 @@ jobs:
       - name: Pubblica Forgia per Windows
         run: dotnet publish src/Forgia.App/Forgia.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o pub/Forgia
 
+      - name: Collaudo dell'interfaccia (esempi, selezioni, ridimensionamenti)
+        shell: pwsh
+        run: |
+          $p = Start-Process pub/Forgia/Forgia.exe -ArgumentList '--autotest','autotest.txt' -PassThru -RedirectStandardError err.txt -RedirectStandardOutput out.txt
+          if (-not $p.WaitForExit(1200000)) { Stop-Process $p -Force; Write-Host "TIMEOUT" }
+          Write-Host "Codice di uscita: $($p.ExitCode)"
+          if (Test-Path autotest.txt) { Get-Content autotest.txt | Select-String -Pattern 'ERRORE' -Context 2,30 | Select-Object -First 5; Get-Content autotest.txt -Tail 15 }
+          Write-Host "--- stderr ---"; Get-Content err.txt -Tail 80
+          $log = Join-Path $env:APPDATA 'Forgia\errori.log'
+          if (Test-Path $log) { Write-Host "--- errori.log ---"; Get-Content $log -Tail 80 }
+          if ($p.ExitCode -ne 0) { exit 1 }
+
       - name: Genera il manuale PDF
         shell: bash
         run: scripts/manuale.sh Manuale.pdf "/c/Program Files/Google/Chrome/Application/chrome.exe"

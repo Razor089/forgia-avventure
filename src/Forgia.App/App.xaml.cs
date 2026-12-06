@@ -1,3 +1,5 @@
+using System.IO;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
 
@@ -5,10 +7,48 @@ namespace Forgia.App;
 
 public partial class App : Application
 {
+    private bool _inErrore;
+
+    /// <summary>Registro degli errori: %AppData%\Forgia\errori.log (con la traccia completa).</summary>
+    public static string FileErrori => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Forgia", "errori.log");
+
+    public static int ErroriRegistrati;
+
+    public static void Registra(string origine, Exception? ex)
+    {
+        ErroriRegistrati++;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(FileErrori)!);
+            File.AppendAllText(FileErrori, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {origine}\n{ex}\n\n");
+        }
+        catch { /* il registro non deve mai far cadere il programma */ }
+        try { Console.Error.WriteLine($"[{origine}] {ex}"); } catch { }
+    }
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        AppDomain.CurrentDomain.UnhandledException += (_, a) => Registra("AppDomain (fatale)", a.ExceptionObject as Exception);
+        TaskScheduler.UnobservedTaskException += (_, a) => { Registra("Task", a.Exception); a.SetObserved(); };
+        base.OnStartup(e);
+    }
+
     private void ErroreNonGestito(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        MessageBox.Show("Si è verificato un errore imprevisto:\n\n" + e.Exception.Message, "Forgia",
-            MessageBoxButton.OK, MessageBoxImage.Error);
+        Registra("Interfaccia", e.Exception);
         e.Handled = true;
+        if (MainWindow is MainWindow { InAutotest: true }) return;
+        // Niente finestre a raffica: se l'errore si ripete mentre il messaggio è aperto
+        // (per esempio durante un calcolo del layout) lo registriamo e basta.
+        if (_inErrore) return;
+        _inErrore = true;
+        try
+        {
+            MessageBox.Show("Si è verificato un errore imprevisto:\n\n" + e.Exception.Message +
+                            "\n\nI dettagli sono nel file:\n" + FileErrori, "Forgia",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally { _inErrore = false; }
     }
 }

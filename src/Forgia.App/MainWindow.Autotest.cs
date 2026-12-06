@@ -1,0 +1,68 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Threading;
+using Forgia.Core.Catalogo;
+using Forgia.Core.Modello;
+
+namespace Forgia.App;
+
+/// <summary>
+/// Collaudo automatico dell'interfaccia (usato dalla CI): Forgia.exe --autotest registro.txt
+/// Carica gli esempi, seleziona ogni elemento e ridimensiona la finestra a molte larghezze;
+/// scrive ogni passo nel registro (così un crash fatale indica l'ultimo passo eseguito).
+/// </summary>
+public partial class MainWindow
+{
+    public bool InAutotest { get; private set; }
+
+    public async void Autotest(string registro)
+    {
+        InAutotest = true;
+        int errori = 0;
+        using var w = new StreamWriter(registro, false) { AutoFlush = true };
+        void Log(string s) { w.WriteLine(s); Console.Out.WriteLine(s); }
+        async Task Attendi()
+        {
+            UpdateLayout();
+            await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ContextIdle);
+        }
+        async Task Passo(string nome, Action a)
+        {
+            Log(nome);
+            try { a(); await Attendi(); }
+            catch (Exception ex) { errori++; Log("  ERRORE: " + ex); }
+        }
+
+        var larghezze = new[] { 900.0, 1100, 1440, 1700, 1920, 2200, 2560, 3000, 3840 };
+        var avventure = new (string, Func<Avventura>)[]
+        {
+            ("vuota", Esempi.NuovaVuota), ("Cripta", Esempi.CriptaDelBosco), ("Rocca", Esempi.RoccaCorvina),
+        };
+        try
+        {
+            foreach (var (nome, crea) in avventure)
+            {
+                await Passo($"carica {nome}", () => { _doc.Carica(crea(), null); _mappa.Centra(); });
+                var a = _doc.Avventura;
+                var selezioni = new List<object?> { null };
+                selezioni.AddRange(a.Stanze);
+                selezioni.AddRange(a.TutteLeEntita());
+                selezioni.AddRange(a.Collegamenti);
+                foreach (var sel in selezioni)
+                {
+                    var etichetta = sel switch { Stanza s => "stanza " + s.Nome, Entita e => "entità " + e.Nome, Collegamento c => "uscita " + c.Id, _ => "avventura" };
+                    await Passo($"  seleziona {etichetta}", () => _doc.Selezione = sel);
+                    foreach (var lw in larghezze)
+                        await Passo($"    larghezza {lw}", () => { WindowState = WindowState.Normal; Width = lw; Height = 900; });
+                    await Passo("    massimizza", () => WindowState = WindowState.Maximized);
+                    await Passo("    ripristina", () => WindowState = WindowState.Normal);
+                }
+            }
+        }
+        catch (Exception ex) { errori++; Log("ERRORE FATALE: " + ex); }
+        errori += App.ErroriRegistrati;
+        Log(errori == 0 ? "AUTOTEST OK" : $"AUTOTEST FALLITO: {errori} errori");
+        w.Flush();
+        Application.Current.Shutdown(errori == 0 ? 0 : 1);
+    }
+}

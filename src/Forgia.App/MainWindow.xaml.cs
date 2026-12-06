@@ -55,6 +55,7 @@ public partial class MainWindow : Window
         // Apertura con doppio clic su un file .forgia
         var argomenti = Environment.GetCommandLineArgs();
         if (argomenti.Length > 1 && File.Exists(argomenti[1])) Loaded += (_, _) => ApriFile(argomenti[1]);
+        if (argomenti.Length > 2 && argomenti[1] == "--autotest") Loaded += (_, _) => Autotest(argomenti[2]);
 
         _proprieta.Mostra();
         AggiornaAlbero();
