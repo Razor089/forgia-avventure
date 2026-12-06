@@ -61,6 +61,12 @@ jobs:
           if (Test-Path $log) { Write-Host "--- errori.log ---"; Get-Content $log -Tail 80 }
           if ($p.ExitCode -ne 0) { exit 1 }
 
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: schermate-windows
+          path: schermate-win/
+
       - name: Genera il manuale PDF
         shell: bash
         run: scripts/manuale.sh Manuale.pdf "/c/Program Files/Google/Chrome/Application/chrome.exe"

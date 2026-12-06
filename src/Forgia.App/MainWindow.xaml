@@ -3,66 +3,81 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Forgia" Height="860" Width="1440" MinWidth="900" MinHeight="560"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource Fondo}"
+        Background="{StaticResource TexCuoio}"
         FontFamily="{StaticResource FontTesto}"
         UseLayoutRounding="True">
     <DockPanel>
         <!-- MENU -->
         <Menu DockPanel.Dock="Top" x:Name="MenuPrincipale" Padding="2">
-            <MenuItem Header="_File">
-                <MenuItem Header="_Nuova avventura" InputGestureText="Ctrl+N" Click="Nuovo_Click" />
-                <MenuItem Header="Nuova dall'_esempio (La Cripta del Bosco)" Click="NuovoEsempio_Click" />
-                <MenuItem Header="Nuova dall'esempio (Le Segrete di _Rocca Corvina)" Click="NuovoEsempioRocca_Click" />
-                <MenuItem Header="_Apri…" InputGestureText="Ctrl+O" Click="Apri_Click" />
+            <MenuItem Header="_File" ToolTip="Nuove avventure, apertura, salvataggio ed esportazione">
+                <MenuItem Header="_Nuova avventura" ToolTip="Crea un'avventura vuota con una sola stanza" InputGestureText="Ctrl+N" Click="Nuovo_Click" />
+                <MenuItem Header="Nuova dall'_esempio (La Cripta del Bosco)" ToolTip="Apre una copia della breve avventura d'esempio, da studiare o modificare" Click="NuovoEsempio_Click" />
+                <MenuItem Header="Nuova dall'esempio (Le Segrete di _Rocca Corvina)" ToolTip="Apre una copia dell'avventura completa Rocca Corvina: enigma, Sigillo Nero, magie di Malvo" Click="NuovoEsempioRocca_Click" />
+                <MenuItem Header="_Apri…" ToolTip="Apre un file .forgia salvato" InputGestureText="Ctrl+O" Click="Apri_Click" />
                 <Separator />
-                <MenuItem Header="_Salva" InputGestureText="Ctrl+S" Click="Salva_Click" />
-                <MenuItem Header="Salva _con nome…" Click="SalvaConNome_Click" />
+                <MenuItem Header="_Salva" ToolTip="Salva l'avventura nel file corrente" InputGestureText="Ctrl+S" Click="Salva_Click" />
+                <MenuItem Header="Salva _con nome…" ToolTip="Salva l'avventura in un nuovo file .forgia" Click="SalvaConNome_Click" />
                 <Separator />
-                <MenuItem Header="Esporta il _gioco (.ulx)…" Click="Esporta_Click" />
-                <MenuItem Header="Apri la cartella di _compilazione" Click="CartellaCompilazione_Click" />
+                <MenuItem Header="Esporta il _gioco (.ulx)…" ToolTip="Compila e salva il gioco Glulx (.ulx) da distribuire o giocare con qualsiasi interprete" Click="Esporta_Click" />
+                <MenuItem Header="Apri la cartella di _compilazione" ToolTip="Apre la cartella con il codice Inform generato e il gioco compilato" Click="CartellaCompilazione_Click" />
                 <Separator />
-                <MenuItem Header="_Esci" Click="Esci_Click" />
+                <MenuItem Header="_Esci" ToolTip="Chiude Forgia (chiede di salvare le modifiche)" Click="Esci_Click" />
             </MenuItem>
-            <MenuItem Header="_Modifica">
-                <MenuItem Header="_Annulla" InputGestureText="Ctrl+Z" Click="Annulla_Click" />
-                <MenuItem Header="_Ripeti" InputGestureText="Ctrl+Y" Click="Ripeti_Click" />
+            <MenuItem Header="_Modifica" ToolTip="Annulla, ripeti, duplica ed elimina">
+                <MenuItem Header="_Annulla" ToolTip="Annulla l'ultima modifica" InputGestureText="Ctrl+Z" Click="Annulla_Click" />
+                <MenuItem Header="_Ripeti" ToolTip="Ripete la modifica annullata" InputGestureText="Ctrl+Y" Click="Ripeti_Click" />
                 <Separator />
-                <MenuItem Header="_Duplica" InputGestureText="Ctrl+D" Click="Duplica_Click" />
-                <MenuItem Header="_Elimina" InputGestureText="Canc" Click="Elimina_Click" />
+                <MenuItem Header="_Duplica" ToolTip="Duplica l'elemento selezionato" InputGestureText="Ctrl+D" Click="Duplica_Click" />
+                <MenuItem Header="_Elimina" ToolTip="Elimina l'elemento selezionato" InputGestureText="Canc" Click="Elimina_Click" />
             </MenuItem>
-            <MenuItem Header="_Visualizza">
-                <MenuItem Header="_Inquadra tutta la mappa" InputGestureText="Ctrl+0" Click="Inquadra_Click" />
-                <MenuItem Header="Zoom _avanti" InputGestureText="Ctrl++" Click="ZoomPiu_Click" />
-                <MenuItem Header="Zoom _indietro" InputGestureText="Ctrl+-" Click="ZoomMeno_Click" />
+            <MenuItem Header="_Visualizza" ToolTip="Zoom e disposizione della mappa">
+                <MenuItem Header="_Inquadra tutta la mappa" ToolTip="Adatta lo zoom per vedere tutte le stanze" InputGestureText="Ctrl+0" Click="Inquadra_Click" />
+                <MenuItem Header="Zoom _avanti" ToolTip="Ingrandisce la mappa" InputGestureText="Ctrl++" Click="ZoomPiu_Click" />
+                <MenuItem Header="Zoom _indietro" ToolTip="Rimpicciolisce la mappa" InputGestureText="Ctrl+-" Click="ZoomMeno_Click" />
                 <Separator />
-                <MenuItem Header="_Espandi tutte le stanze" Click="EspandiTutte_Click" />
-                <MenuItem Header="_Comprimi tutte le stanze" Click="ComprimiTutte_Click" />
+                <MenuItem Header="_Espandi tutte le stanze" ToolTip="Mostra il contenuto di tutte le stanze sulla mappa" Click="EspandiTutte_Click" />
+                <MenuItem Header="_Comprimi tutte le stanze" ToolTip="Mostra solo il riepilogo dei contenuti delle stanze" Click="ComprimiTutte_Click" />
             </MenuItem>
-            <MenuItem Header="_Avventura">
-                <MenuItem Header="_Proprietà dell'avventura" Click="ProprietaAvventura_Click" />
-                <MenuItem Header="_Nuova stanza" Click="NuovaStanza_Click" />
+            <MenuItem Header="_Avventura" ToolTip="Proprietà, controllo, compilazione e gioco">
+                <MenuItem Header="_Proprietà dell'avventura" ToolTip="Titolo, introduzione, livello iniziale, avanzamento e condizione di vittoria" Click="ProprietaAvventura_Click" />
+                <MenuItem Header="_Nuova stanza" ToolTip="Aggiunge una stanza al centro della mappa" Click="NuovaStanza_Click" />
                 <Separator />
-                <MenuItem Header="_Controlla" InputGestureText="F7" Click="Controlla_Click" />
-                <MenuItem Header="C_ompila" InputGestureText="F6" Click="Compila_Click" />
-                <MenuItem Header="_Gioca" InputGestureText="F5" Click="Gioca_Click" />
-                <MenuItem Header="Mostra il codice _Inform" Click="MostraCodice_Click" />
+                <MenuItem Header="_Controlla" ToolTip="Cerca errori e avvisi nell'avventura" InputGestureText="F7" Click="Controlla_Click" />
+                <MenuItem Header="C_ompila" ToolTip="Genera il codice Inform e compila il gioco" InputGestureText="F6" Click="Compila_Click" />
+                <MenuItem Header="_Gioca" ToolTip="Compila e apre il gioco nell'interprete" InputGestureText="F5" Click="Gioca_Click" />
+                <MenuItem Header="Mostra il codice _Inform" ToolTip="Mostra il codice Inform 6 generato dall'avventura" Click="MostraCodice_Click" />
                 <Separator />
-                <MenuItem Header="_Mappe da tavolo (PDF)…" Click="MappeTavolo_Click" />
+                <MenuItem Header="_Mappe da tavolo (PDF)…" ToolTip="Esporta in PDF le mappe delle stanze viste dall'alto" Click="MappeTavolo_Click" />
             </MenuItem>
-            <MenuItem Header="_Strumenti">
-                <MenuItem Header="_Bestiario personale (mostri personalizzati)…" Click="Bestiario_Click" />
-                <MenuItem Header="Scegli l'_interprete per giocare…" Click="Interprete_Click" />
+            <MenuItem Header="_Strumenti" ToolTip="Bestiario personale e interprete">
+                <MenuItem Header="_Bestiario personale (mostri personalizzati)…" ToolTip="Crea e modifica i tuoi mostri, disponibili in tutte le avventure" Click="Bestiario_Click" />
+                <MenuItem x:Name="VoceRenderingSoftware" Header="_Disegno senza scheda video (più compatibile)" IsCheckable="True" Click="RenderingSoftware_Click"
+                          ToolTip="Se Forgia si blocca o si chiude ridimensionando la finestra, attiva questa voce: il disegno non usa la scheda video" />
+                <MenuItem Header="Scegli l'_interprete per giocare…" ToolTip="Indica quale programma usare per giocare (per esempio Gargoyle)" Click="Interprete_Click" />
             </MenuItem>
-            <MenuItem Header="_?">
-                <MenuItem Header="_Manuale (PDF)" Click="Manuale_Click" />
-                <MenuItem Header="_Guida rapida" InputGestureText="F1" Click="Guida_Click" />
-                <MenuItem Header="_Informazioni su Forgia" Click="Informazioni_Click" />
+            <MenuItem Header="_?" ToolTip="Manuale e informazioni">
+                <MenuItem Header="_Manuale (PDF)" ToolTip="Apre il manuale completo di Forgia" Click="Manuale_Click" />
+                <MenuItem Header="_Guida rapida" ToolTip="Riassunto dei comandi della mappa e delle scorciatoie" InputGestureText="F1" Click="Guida_Click" />
+                <MenuItem Header="_Informazioni su Forgia" ToolTip="Versione, licenze e riconoscimenti" Click="Informazioni_Click" />
             </MenuItem>
         </Menu>
 
         <!-- BARRA DEGLI STRUMENTI -->
-        <Border DockPanel.Dock="Top" Background="{StaticResource PergamenaScura}" BorderBrush="{StaticResource Oro}" BorderThickness="0,1,0,1" Padding="4,3">
-            <DockPanel>
+        <Grid DockPanel.Dock="Top">
+            <Border Background="{StaticResource TexLegno}" />
+            <Border>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#40FFE0B0" Offset="0" />
+                        <GradientStop Color="#00000000" Offset="0.35" />
+                        <GradientStop Color="#60000000" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+            <Border BorderBrush="#80FFE8C0" BorderThickness="0,1,0,0" />
+            <Border BorderBrush="#FF140A04" BorderThickness="0,0,0,1" />
+            <Border Height="2" VerticalAlignment="Bottom" Background="{StaticResource SmussoOro}" Margin="0,0,0,1" />
+            <DockPanel Margin="6,5,6,7">
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
                     <Button Style="{StaticResource PulsanteBarra}" Content="✔  Controlla" ToolTip="Cerca errori nell'avventura (F7)" Click="Controlla_Click" />
                     <Button Style="{StaticResource PulsanteBarra}" Content="⚒  Compila" ToolTip="Genera il codice Inform e compila il gioco (F6)" Click="Compila_Click" />
@@ -72,33 +87,44 @@
                     <Button Style="{StaticResource PulsanteBarra}" Content="🗋  Nuova" ToolTip="Nuova avventura (Ctrl+N)" Click="Nuovo_Click" />
                     <Button Style="{StaticResource PulsanteBarra}" Content="📂  Apri" ToolTip="Apri un'avventura (Ctrl+O)" Click="Apri_Click" />
                     <Button Style="{StaticResource PulsanteBarra}" Content="💾  Salva" ToolTip="Salva (Ctrl+S)" Click="Salva_Click" />
-                    <Rectangle Width="1" Fill="{StaticResource Oro}" Margin="6,2" />
+                    <Rectangle Width="2" Margin="8,3" Fill="{StaticResource SmussoOro}" />
                     <Button x:Name="PulsanteAnnulla" Style="{StaticResource PulsanteBarra}" Content="↶" FontSize="16" ToolTip="Annulla (Ctrl+Z)" Click="Annulla_Click" />
                     <Button x:Name="PulsanteRipeti" Style="{StaticResource PulsanteBarra}" Content="↷" FontSize="16" ToolTip="Ripeti (Ctrl+Y)" Click="Ripeti_Click" />
-                    <Rectangle Width="1" Fill="{StaticResource Oro}" Margin="6,2" />
+                    <Rectangle Width="2" Margin="8,3" Fill="{StaticResource SmussoOro}" />
                     <Button Style="{StaticResource PulsanteBarra}" Content="▢  Nuova stanza" ToolTip="Aggiunge una stanza al centro della mappa" Click="NuovaStanza_Click" />
                     <Button Style="{StaticResource PulsanteBarra}" Content="⌖  Inquadra" ToolTip="Inquadra tutta la mappa (Ctrl+0)" Click="Inquadra_Click" />
-                    <Rectangle Width="1" Fill="{StaticResource Oro}" Margin="6,2" />
+                    <Rectangle Width="2" Margin="8,3" Fill="{StaticResource SmussoOro}" />
                     <Button Style="{StaticResource PulsanteBarra}" Content="🖨  Mappe da tavolo" ToolTip="Esporta in PDF le mappe delle stanze viste dall'alto, da stampare e usare al tavolo" Click="MappeTavolo_Click" />
                 </StackPanel>
             </DockPanel>
-        </Border>
+        </Grid>
 
         <!-- BARRA DI STATO -->
-        <Border DockPanel.Dock="Bottom" Background="{StaticResource Rosso}" BorderBrush="{StaticResource Oro}" BorderThickness="0,1,0,0" Padding="8,3">
-            <DockPanel>
-                <TextBlock x:Name="StatoConteggi" DockPanel.Dock="Right" Foreground="{StaticResource TestoChiaro}" />
-                <TextBlock x:Name="StatoMessaggio" Foreground="{StaticResource TestoChiaro}" Text="Pronto." />
+        <Grid DockPanel.Dock="Bottom">
+            <Border Background="{StaticResource TexCuoioRosso}" />
+            <Border>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#30FFFFFF" Offset="0" />
+                        <GradientStop Color="#50000000" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+            <Border Height="2" VerticalAlignment="Top" Background="{StaticResource SmussoOro}" />
+            <Rectangle Margin="3,5,3,2" Stroke="#90E8C87A" StrokeThickness="1" StrokeDashArray="3 2" IsHitTestVisible="False" />
+            <DockPanel Margin="12,6,12,5">
+                <TextBlock x:Name="StatoConteggi" DockPanel.Dock="Right" Foreground="{StaticResource OroChiaro}" ToolTip="Quanti elementi contiene l'avventura" />
+                <TextBlock x:Name="StatoMessaggio" Foreground="{StaticResource TestoChiaro}" Text="Pronto." TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
             </DockPanel>
-        </Border>
+        </Grid>
 
         <!-- AREA DI LAVORO -->
-        <Grid Margin="2">
+        <Grid Margin="4">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="250" MinWidth="160" />
-                <ColumnDefinition Width="4" />
+                <ColumnDefinition Width="5" />
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="4" />
+                <ColumnDefinition Width="5" />
                 <ColumnDefinition Width="360" MinWidth="240" />
             </Grid.ColumnDefinitions>
 
@@ -106,28 +132,28 @@
             <Grid Grid.Column="0">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*" />
-                    <RowDefinition Height="4" />
+                    <RowDefinition Height="5" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <Border Style="{StaticResource CornicePannello}" Grid.Row="0">
+                <ContentControl Style="{StaticResource CornicePannello}" Grid.Row="0">
                     <DockPanel>
-                        <Border DockPanel.Dock="Top" Style="{StaticResource IntestazionePannello}">
-                            <TextBlock Style="{StaticResource TitoloPannello}" Text="Esplora avventura" />
-                        </Border>
-                        <TreeView x:Name="Albero" Background="Transparent" BorderThickness="0" Padding="2" />
+                        <ContentControl DockPanel.Dock="Top" Style="{StaticResource IntestazionePannello}">
+                            <ContentControl Style="{StaticResource TitoloPannello}" Content="Esplora avventura" ToolTip="Stanze, contenuti e uscite dell'avventura in forma di elenco" />
+                        </ContentControl>
+                        <TreeView x:Name="Albero" Background="Transparent" BorderThickness="0" Padding="2" ToolTip="Tutti gli elementi dell'avventura: clicca per selezionarli e modificarli" ToolTipService.InitialShowDelay="1500" />
                     </DockPanel>
-                </Border>
+                </ContentControl>
                 <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" />
-                <Border Style="{StaticResource CornicePannello}" Grid.Row="2">
+                <ContentControl Style="{StaticResource CornicePannello}" Grid.Row="2">
                     <DockPanel>
-                        <Border DockPanel.Dock="Top" Style="{StaticResource IntestazionePannello}">
-                            <TextBlock Style="{StaticResource TitoloPannello}" Text="Casella degli strumenti" ToolTip="Trascina gli elementi sulla mappa, o cliccali per aggiungerli alla stanza selezionata" />
-                        </Border>
+                        <ContentControl DockPanel.Dock="Top" Style="{StaticResource IntestazionePannello}">
+                            <ContentControl Style="{StaticResource TitoloPannello}" Content="Casella degli strumenti" ToolTip="Trascina gli elementi sulla mappa, o cliccali per aggiungerli alla stanza selezionata" />
+                        </ContentControl>
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel x:Name="PannelloStrumenti" Margin="0,2,0,6" />
                         </ScrollViewer>
                     </DockPanel>
-                </Border>
+                </ContentControl>
             </Grid>
             <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" />
 
@@ -135,45 +161,45 @@
             <Grid Grid.Column="2">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*" />
-                    <RowDefinition Height="4" />
+                    <RowDefinition Height="5" />
                     <RowDefinition Height="190" MinHeight="60" />
                 </Grid.RowDefinitions>
-                <Border Grid.Row="0" BorderBrush="{StaticResource Oro}" BorderThickness="1" Margin="2">
+                <ContentControl Grid.Row="0" Style="{StaticResource CornicePannello}">
                     <DockPanel>
-                        <Border DockPanel.Dock="Top" Style="{StaticResource IntestazionePannello}">
-                            <TextBlock x:Name="TitoloMappa" Style="{StaticResource TitoloPannello}" Text="Mappa" />
-                        </Border>
+                        <ContentControl DockPanel.Dock="Top" Style="{StaticResource IntestazionePannello}">
+                            <ContentControl x:Name="TitoloMappa" Style="{StaticResource TitoloPannello}" Content="Mappa" ToolTip="Trascina le stanze per spostarle, ⊕ per collegarle; rotella per lo zoom, trascina lo sfondo per spostare la vista" />
+                        </ContentControl>
                         <ContentControl x:Name="ContenitoreMappa" />
                     </DockPanel>
-                </Border>
+                </ContentControl>
                 <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" />
-                <Border Grid.Row="2" Style="{StaticResource CornicePannello}">
-                    <TabControl x:Name="SchedeOutput" Background="{StaticResource Pergamena}" BorderThickness="0" SelectionChanged="SchedeOutput_SelectionChanged">
-                        <TabItem x:Name="SchedaProblemi" Header="Elenco errori">
+                <ContentControl Grid.Row="2" Style="{StaticResource CornicePannello}">
+                    <TabControl x:Name="SchedeOutput" Background="Transparent" BorderThickness="0" SelectionChanged="SchedeOutput_SelectionChanged">
+                        <TabItem x:Name="SchedaProblemi" Header="Elenco errori" ToolTip="Errori e avvisi trovati da Controlla: doppio clic per andare all'elemento">
                             <ListBox x:Name="ListaProblemi" BorderThickness="0" Background="Transparent" MouseDoubleClick="ListaProblemi_DoubleClick" />
                         </TabItem>
-                        <TabItem x:Name="SchedaOutput" Header="Output">
+                        <TabItem x:Name="SchedaOutput" Header="Output" ToolTip="Messaggi del compilatore Inform">
                             <TextBox x:Name="TestoOutput" IsReadOnly="True" FontFamily="{StaticResource FontCodice}" FontSize="12"
                                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" BorderThickness="0" />
                         </TabItem>
-                        <TabItem x:Name="SchedaCodice" Header="Codice Inform">
+                        <TabItem x:Name="SchedaCodice" Header="Codice Inform" ToolTip="Il codice Inform 6 generato dall'avventura (sola lettura)">
                             <TextBox x:Name="TestoCodice" IsReadOnly="True" FontFamily="{StaticResource FontCodice}" FontSize="12"
                                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" BorderThickness="0" Background="#FF1E1E1E" Foreground="#FFDCDCDC" />
                         </TabItem>
                     </TabControl>
-                </Border>
+                </ContentControl>
             </Grid>
             <GridSplitter Grid.Column="3" HorizontalAlignment="Stretch" />
 
             <!-- Destra: proprietà -->
-            <Border Grid.Column="4" Style="{StaticResource CornicePannello}">
+            <ContentControl Grid.Column="4" Style="{StaticResource CornicePannello}">
                 <DockPanel>
-                    <Border DockPanel.Dock="Top" Style="{StaticResource IntestazionePannello}">
-                        <TextBlock Style="{StaticResource TitoloPannello}" Text="Proprietà" />
-                    </Border>
+                    <ContentControl DockPanel.Dock="Top" Style="{StaticResource IntestazionePannello}">
+                        <ContentControl Style="{StaticResource TitoloPannello}" Content="Proprietà" ToolTip="Le caratteristiche dell'elemento selezionato" />
+                    </ContentControl>
                     <ContentControl x:Name="ContenitoreProprieta" />
                 </DockPanel>
-            </Border>
+            </ContentControl>
         </Grid>
     </DockPanel>
 </Window>

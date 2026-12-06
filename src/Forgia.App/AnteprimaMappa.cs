@@ -105,16 +105,19 @@ public sealed class AnteprimaMappa : FrameworkElement
 
     protected override Size MeasureOverride(Size disponibile)
     {
-        double w = double.IsInfinity(disponibile.Width) ? 320 : disponibile.Width;
+        // Larghezza arrotondata e limitata, altezza proporzionale anch'essa limitata:
+        // così la misura è stabile anche mentre la finestra viene ridimensionata.
+        double w = double.IsInfinity(disponibile.Width) || disponibile.Width <= 0 ? 320 : Math.Floor(Math.Min(disponibile.Width, 520));
         _ = Pianta;
+        if (_lq <= 0 || double.IsNaN(_lq)) _lq = 10;
         _scala = w / _lq;
-        return new Size(w, _aq * _scala);
+        return new Size(w, Math.Min(Math.Ceiling(_aq * _scala), 900));
     }
 
     protected override void OnRender(DrawingContext dc)
     {
         var p = Pianta;
-        _scala = ActualWidth / _lq;
+        _scala = ActualWidth / Math.Max(_lq, 0.1);
         dc.DrawRectangle(Brushes.White, new Pen(Brushes.Tan, 1), new Rect(0, 0, ActualWidth, ActualHeight));
         var tela = new TelaWpf(dc, _scala, _mx * _scala, _my * _scala, VisualTreeHelper.GetDpi(this).PixelsPerDip);
         DisegnatoreMappa.Disegna(tela, p, Segnalini, etichette: _scala >= 14);
@@ -264,7 +267,7 @@ public sealed class AnteprimaMappa : FrameworkElement
         var w = new Window
         {
             Title = "Forgia", Content = sp, SizeToContent = SizeToContent.WidthAndHeight, ResizeMode = ResizeMode.NoResize,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = Application.Current.MainWindow,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = Application.Current.MainWindow, Background = (Brush)Application.Current.FindResource("TexPergamena"),
         };
         ok.Click += (_, _) => w.DialogResult = true;
         tb.Loaded += (_, _) => { tb.Focus(); tb.SelectAll(); };

@@ -15,6 +15,19 @@ public partial class MainWindow
 {
     public bool InAutotest { get; private set; }
 
+    private void Fotografa(string file)
+    {
+        UpdateLayout();
+        var radice = (FrameworkElement)Content;
+        int w = (int)Math.Ceiling(radice.ActualWidth), h = (int)Math.Ceiling(radice.ActualHeight);
+        var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(w, h, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        rtb.Render(radice);
+        var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
+        using var f = File.Create(file);
+        enc.Save(f);
+    }
+
     public async void Autotest(string registro)
     {
         InAutotest = true;
@@ -60,6 +73,31 @@ public partial class MainWindow
             }
         }
         catch (Exception ex) { errori++; Log("ERRORE FATALE: " + ex); }
+
+        // Schermate per controllare il tema
+        try
+        {
+            var cartella = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(registro))!, "schermate-win");
+            Directory.CreateDirectory(cartella);
+            WindowState = WindowState.Normal; Width = 1600; Height = 1000;
+            _doc.Carica(Esempi.RoccaCorvina(), null);
+            await Attendi(); _mappa.Centra(); await Attendi();
+            Fotografa(Path.Combine(cartella, "1-avventura.png"));
+            _doc.Selezione = _doc.Avventura.Stanze.First(s => s.Contenuto.Count > 2);
+            await Attendi();
+            Fotografa(Path.Combine(cartella, "2-stanza.png"));
+            _doc.Selezione = _doc.Avventura.TutteLeEntita().OfType<Mostro>().First();
+            await Attendi();
+            Fotografa(Path.Combine(cartella, "3-mostro.png"));
+            Controlla_Click(this, new RoutedEventArgs());
+            _doc.Selezione = _doc.Avventura.TutteLeEntita().OfType<Oggetto>().First(o => o.Tipo == TipoOggetto.Fulcro);
+            await Attendi();
+            Fotografa(Path.Combine(cartella, "4-fulcro-errori.png"));
+            Width = 1000; Height = 700; await Attendi();
+            Fotografa(Path.Combine(cartella, "5-stretta.png"));
+            Log("schermate salvate in " + cartella);
+        }
+        catch (Exception ex) { errori++; Log("ERRORE schermate: " + ex); }
         errori += App.ErroriRegistrati;
         Log(errori == 0 ? "AUTOTEST OK" : $"AUTOTEST FALLITO: {errori} errori");
         w.Flush();

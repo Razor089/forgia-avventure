@@ -24,6 +24,7 @@ public partial class MainWindow : Window
     private readonly MappaEditor _mappa;
     private readonly EditorProprieta _proprieta;
     private readonly Impostazioni _impostazioni = Impostazioni.Carica();
+    public Impostazioni Impostazioni => _impostazioni;
     private bool _sincronizzaAlbero;
     private bool _aggiornamentoPianificato;
     private string? _ultimoGioco;
@@ -57,6 +58,7 @@ public partial class MainWindow : Window
         if (argomenti.Length > 1 && File.Exists(argomenti[1])) Loaded += (_, _) => ApriFile(argomenti[1]);
         if (argomenti.Length > 2 && argomenti[1] == "--autotest") Loaded += (_, _) => Autotest(argomenti[2]);
 
+        VoceRenderingSoftware.IsChecked = _impostazioni.RenderingSoftware;
         _proprieta.Mostra();
         AggiornaAlbero();
         AggiornaTitolo();
@@ -83,7 +85,7 @@ public partial class MainWindow : Window
     {
         var file = _doc.Percorso != null ? Path.GetFileName(_doc.Percorso) : "non salvata";
         Title = $"Forgia — {_doc.Avventura.Titolo} ({file}){(_doc.Modificato ? " *" : "")}";
-        TitoloMappa.Text = "Mappa — " + _doc.Avventura.Titolo;
+        TitoloMappa.Content = "Mappa — " + _doc.Avventura.Titolo;
         PulsanteAnnulla.IsEnabled = _doc.PuoAnnullare;
         PulsanteRipeti.IsEnabled = _doc.PuoRipetere;
     }
@@ -146,7 +148,19 @@ public partial class MainWindow : Window
 
     private TreeViewItem Nodo(string testo, object? tag, bool grassetto)
     {
-        var n = new TreeViewItem { Header = testo, Tag = tag, FontWeight = grassetto ? FontWeights.Bold : FontWeights.Normal };
+        var suggerimento = tag switch
+        {
+            Stanza => $"{testo.Trim()}\nStanza · clic per selezionarla, doppio clic sulla mappa per espanderla",
+            Entita e => $"{testo.Trim()}\n{Icone.NomeTipo(e)} · clic per selezionarlo, tasto destro per il menu",
+            Collegamento => $"{testo.Trim()}\nUscita · clic per modificarla",
+            "uscite" => "Tutte le uscite tra le stanze",
+            _ => $"{testo.Trim()}\nL'avventura: clic per modificarne titolo, testi, avanzamento e vittoria",
+        };
+        var n = new TreeViewItem
+        {
+            Header = new TextBlock { Text = testo, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = suggerimento },
+            Tag = tag, FontWeight = grassetto ? FontWeights.Bold : FontWeights.Normal,
+        };
         n.MouseRightButtonUp += (s, e) =>
         {
             if (!ReferenceEquals(s, e.Source) && e.OriginalSource is FrameworkElement fe && FindParent(fe) != n) return;
@@ -222,7 +236,8 @@ public partial class MainWindow : Window
     private void AggiungiGruppo(string titolo, bool aperto, UIElement contenuto) =>
         PannelloStrumenti.Children.Add(new Expander
         {
-            Header = new TextBlock { Text = titolo, FontFamily = (FontFamily)FindResource("FontTitoli"), FontWeight = FontWeights.Bold, Foreground = (Brush)FindResource("Rosso") },
+            Header = new TextBlock { Text = titolo, FontFamily = (FontFamily)FindResource("FontTitoli"), FontWeight = FontWeights.Bold, Foreground = (Brush)FindResource("Rosso"),
+                                     ToolTip = $"{titolo}: clic per aprire o chiudere il gruppo" },
             IsExpanded = aperto, Content = contenuto, Margin = new Thickness(4, 4, 4, 0),
         });
 
@@ -524,6 +539,8 @@ public partial class MainWindow : Window
                 Content = $"{(m.Gravita == Gravita.Errore ? "✖" : "⚠")}  Inform: {m.Testo}" + (m.ElementoNome != null ? $"  (in «{m.ElementoNome}»)" : $"  ({m.File}, riga {m.Riga})"),
                 Tag = m.ElementoId, FontSize = 13, Foreground = (Brush)FindResource("Rosso"),
             });
+        foreach (ListBoxItem li in ListaProblemi.Items)
+            li.ToolTip = li.Content + (li.Tag != null ? "\n\nDoppio clic per andare all'elemento" : "");
         SchedeOutput.SelectedItem = SchedaProblemi;
         SchedaProblemi.Header = ListaProblemi.Items.Count == 0 ? "Elenco errori" : $"Elenco errori ({ListaProblemi.Items.Count})";
     }
@@ -633,7 +650,7 @@ public partial class MainWindow : Window
         var w = new Window
         {
             Title = "Mappe da tavolo", Content = sp, Owner = this, Width = 560, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = (Brush)FindResource("Pergamena"), FontFamily = (FontFamily)FindResource("FontTesto"),
+            WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = (Brush)FindResource("TexPergamena"), FontFamily = (FontFamily)FindResource("FontTesto"),
         };
         ok.Click += (_, _) => w.DialogResult = true;
         if (w.ShowDialog() != true) return;
@@ -692,6 +709,15 @@ public partial class MainWindow : Window
         _impostazioni.Interprete = dlg.FileName;
         _impostazioni.Salva();
         return dlg.FileName;
+    }
+
+    private void RenderingSoftware_Click(object sender, RoutedEventArgs e)
+    {
+        _impostazioni.RenderingSoftware = VoceRenderingSoftware.IsChecked;
+        _impostazioni.Salva();
+        System.Windows.Media.RenderOptions.ProcessRenderMode = _impostazioni.RenderingSoftware
+            ? System.Windows.Interop.RenderMode.SoftwareOnly : System.Windows.Interop.RenderMode.Default;
+        Stato(_impostazioni.RenderingSoftware ? "Disegno senza scheda video attivo." : "Disegno con la scheda video attivo.");
     }
 
     private void Interprete_Click(object sender, RoutedEventArgs e)

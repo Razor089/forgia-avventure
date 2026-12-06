@@ -8,6 +8,8 @@ public sealed class Impostazioni
 {
     public string? Interprete { get; set; }
     public string? UltimaCartella { get; set; }
+    /// <summary>Disegna senza la scheda video (attivato da solo se il rendering hardware cade).</summary>
+    public bool RenderingSoftware { get; set; }
 
     private static string Percorso => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Forgia", "impostazioni.json");
 

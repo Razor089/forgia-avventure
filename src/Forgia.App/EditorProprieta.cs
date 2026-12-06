@@ -29,7 +29,9 @@ public sealed class EditorProprieta : ScrollViewer
     {
         _doc = doc;
         _azioni = azioni;
-        VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
+        // Sempre visibile: con «Auto» la barra che compare e scompare cambia la larghezza
+        // del contenuto, il testo va a capo in modo diverso e il layout può oscillare.
+        VerticalScrollBarVisibility = ScrollBarVisibility.Visible;
         HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
         Content = _pannello;
         _doc.SelezioneCambiata += Mostra;
@@ -57,6 +59,71 @@ public sealed class EditorProprieta : ScrollViewer
             case Trappola t: MostraEntita(t); MostraTrappola(t); break;
             default: MostraAvventura(_doc.Avventura); break;
         }
+        AggiungiSuggerimenti();
+    }
+
+    // ==================================================================
+    //  Suggerimenti: ogni campo riceve un tooltip con la sua etichetta completa
+    //  e, se c'è, la descrizione della proprietà presa dal modello.
+    // ==================================================================
+
+    private void AggiungiSuggerimenti()
+    {
+        string? etichetta = null;
+        foreach (var el in _pannello.Children.OfType<DependencyObject>().ToList()) Visita(el, ref etichetta);
+    }
+
+    private static void Visita(DependencyObject d, ref string? etichetta)
+    {
+        switch (d)
+        {
+            case TextBlock tb:
+                if (tb.Style != null && tb.Style == tb.TryFindResource("EtichettaCampo") && !string.IsNullOrWhiteSpace(tb.Text))
+                {
+                    etichetta = tb.Text;
+                    tb.ToolTip ??= tb.Text;
+                }
+                return;
+            case Control c when c.ToolTip == null:
+            {
+                string? testo = c switch
+                {
+                    CheckBox { Content: string t } cb2 => BindingOperations.GetBinding(cb2, ToggleButton.IsCheckedProperty) == null && etichetta != null ? $"{etichetta}: {t}" : t,
+                    Button { Content: string t } => t,
+                    Expander { Header: string t } => t,
+                    TextBox or ComboBox => etichetta,
+                    _ => null,
+                };
+                var desc = DescrizioneLegata(c);
+                if (desc != null && desc != testo) testo = testo == null ? desc : testo + "\n\n" + desc;
+                if (testo != null)
+                {
+                    c.ToolTip = testo;
+                    if (c is ComboBox cb)
+                    {
+                        var base_ = testo;
+                        cb.ToolTipOpening += (_, _) =>
+                            cb.ToolTip = cb.SelectedItem is Voce v ? $"{base_}\n\nScelta attuale: {v.Testo}" : base_;
+                    }
+                }
+                break;
+            }
+        }
+        foreach (var figlio in LogicalTreeHelper.GetChildren(d).OfType<DependencyObject>().ToList()) Visita(figlio, ref etichetta);
+    }
+
+    private static string? DescrizioneLegata(Control c)
+    {
+        var prop = c switch
+        {
+            TextBox => TextBox.TextProperty,
+            ComboBox => Selector.SelectedValueProperty,
+            CheckBox => ToggleButton.IsCheckedProperty,
+            _ => null,
+        };
+        if (prop == null) return null;
+        var b = BindingOperations.GetBinding(c, prop);
+        return b?.Source != null && b.Path?.Path is { Length: > 0 } p ? Descrizioni.Di(b.Source, p) : null;
     }
 
     private void Osserva(INotifyPropertyChanged o)
@@ -197,7 +264,7 @@ public sealed class EditorProprieta : ScrollViewer
     private void MostraMappaDaTavolo(Stanza s)
     {
         Sezione("Mappa da tavolo");
-        var anteprima = new AnteprimaMappa(_doc, s) { Margin = new Thickness(0, 4, 0, 2) };
+        var anteprima = new AnteprimaMappa(_doc, s) { Margin = new Thickness(0, 4, 0, 2), HorizontalAlignment = HorizontalAlignment.Center };
         _pannello.Children.Add(anteprima);
         // la mappa cambia con descrizione, uscite e contenuto
         PropertyChangedEventHandler h = (_, e) => { if (e.PropertyName is nameof(Stanza.Descrizione) or nameof(Stanza.Nome) or nameof(Stanza.LarghezzaMappa) or nameof(Stanza.AltezzaMappa) or nameof(Stanza.Ambiente)) anteprima.Aggiorna(); };
@@ -529,16 +596,44 @@ public sealed class EditorProprieta : ScrollViewer
     //  Mattoncini del modulo
     // ==================================================================
 
-    private void Titolo(string testo) => _pannello.Children.Add(new TextBlock
+    private void Titolo(string testo)
     {
-        Text = testo, FontFamily = (FontFamily)FindResource("FontTitoli"), FontSize = 18, FontWeight = FontWeights.Bold,
-        Foreground = (Brush)FindResource("Rosso"), Margin = new Thickness(0, 6, 0, 2),
-    });
+        // Titolo inciso: ombra chiara sotto, rosso scuro sopra
+        var g = new Grid { Margin = new Thickness(0, 6, 0, 2), ToolTip = testo };
+        TextBlock T(Brush colore, Thickness m) => new()
+        {
+            Text = testo, FontFamily = (FontFamily)FindResource("FontTitoli"), FontSize = 19, FontWeight = FontWeights.Bold,
+            Foreground = colore, Margin = m, TextWrapping = TextWrapping.Wrap,
+        };
+        g.Children.Add(T(new SolidColorBrush(Color.FromArgb(0xC0, 0xFF, 0xFF, 0xF4)), new Thickness(0, 1.2, 0, 0)));
+        g.Children.Add(T((Brush)FindResource("Rosso"), new Thickness(0)));
+        _pannello.Children.Add(g);
+        _pannello.Children.Add(Fregio());
+    }
 
     private void Sezione(string testo)
     {
         _pannello.Children.Add(new TextBlock { Text = testo, Style = (Style)FindResource("SezioneProprieta") });
-        _pannello.Children.Add(new Border { Height = 1, Background = (Brush)FindResource("Oro"), Margin = new Thickness(0, 0, 0, 2) });
+        _pannello.Children.Add(Fregio());
+    }
+
+    /// <summary>Divisore ornamentale: filo d'oro che sfuma ai lati con una losanga al centro.</summary>
+    private static UIElement Fregio()
+    {
+        var g = new Grid { Height = 9, Margin = new Thickness(0, 1, 0, 3), IsHitTestVisible = false };
+        var filo = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
+        filo.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 0xA0, 0x78, 0x30), 0));
+        filo.GradientStops.Add(new GradientStop(Color.FromArgb(0xFF, 0xA0, 0x78, 0x30), 0.25));
+        filo.GradientStops.Add(new GradientStop(Color.FromArgb(0xFF, 0xA0, 0x78, 0x30), 0.75));
+        filo.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 0xA0, 0x78, 0x30), 1));
+        g.Children.Add(new Border { Height = 1, Background = filo, VerticalAlignment = VerticalAlignment.Center });
+        g.Children.Add(new Border { Height = 1, Margin = new Thickness(0, 2, 0, 0), Background = new SolidColorBrush(Color.FromArgb(0x90, 0xFF, 0xFF, 0xFF)), VerticalAlignment = VerticalAlignment.Center, Opacity = 0.6 });
+        g.Children.Add(new System.Windows.Shapes.Path
+        {
+            Data = Geometry.Parse("M 0 4.5 L 4.5 0 L 9 4.5 L 4.5 9 Z"), Fill = (Brush)Application.Current.FindResource("SmussoOro"),
+            Stroke = new SolidColorBrush(Color.FromRgb(0x5C, 0x3E, 0x0E)), StrokeThickness = 0.8, HorizontalAlignment = HorizontalAlignment.Center,
+        });
+        return g;
     }
 
     private void Etichetta(string testo) => _pannello.Children.Add(new TextBlock { Text = testo, Style = (Style)FindResource("EtichettaCampo") });

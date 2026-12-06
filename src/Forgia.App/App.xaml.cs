@@ -31,13 +31,36 @@ public partial class App : Application
     {
         AppDomain.CurrentDomain.UnhandledException += (_, a) => Registra("AppDomain (fatale)", a.ExceptionObject as Exception);
         TaskScheduler.UnobservedTaskException += (_, a) => { Registra("Task", a.Exception); a.SetObserved(); };
+        if (Impostazioni.Carica().RenderingSoftware || e.Args.Contains("--software"))
+            System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
         base.OnStartup(e);
+    }
+
+    private static bool ErroreDiRendering(Exception ex)
+    {
+        for (var x = ex; x != null; x = x.InnerException)
+            if (x.Message.Contains("UCEERR", StringComparison.OrdinalIgnoreCase) || (uint)x.HResult is 0x88980406 or 0x8898009B or 0x88980003)
+                return true;
+        return false;
     }
 
     private void ErroreNonGestito(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         Registra("Interfaccia", e.Exception);
         e.Handled = true;
+        if (ErroreDiRendering(e.Exception))
+        {
+            // La scheda video ha fatto cadere il thread di rendering di WPF: si passa
+            // al disegno software (più lento ma sicuro) e lo si ricorda per le prossime volte.
+            System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
+            var imp = (MainWindow as MainWindow)?.Impostazioni ?? Impostazioni.Carica();
+            if (!imp.RenderingSoftware)
+            {
+                imp.RenderingSoftware = true;
+                imp.Salva();
+            }
+            return;
+        }
         if (MainWindow is MainWindow { InAutotest: true }) return;
         // Niente finestre a raffica: se l'errore si ripete mentre il messaggio è aperto
         // (per esempio durante un calcolo del layout) lo registriamo e basta.

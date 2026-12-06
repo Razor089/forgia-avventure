@@ -89,6 +89,10 @@ public static class Icone
     public static string Simbolo(Entita e) => Simboli.Simbolo(e);
     public static string Simbolo(TipoOggetto t) => Simboli.Simbolo(t);
     public static string NomeTipo(TipoOggetto t) => Simboli.NomeTipo(t);
+    public static string NomeTipo(Entita e) => e switch
+    {
+        Mostro => "Mostro", Trappola => "Trappola", Oggetto o => NomeTipo(o.Tipo), _ => "Elemento",
+    };
 
     public static Brush Colore(Entita e)
     {

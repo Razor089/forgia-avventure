@@ -28,7 +28,7 @@ public sealed class FinestraBestiario : Window
         Title = "Bestiario personale";
         Width = 980; Height = 760; MinWidth = 760; MinHeight = 500;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        Background = (Brush)FindResource("Fondo");
+        Background = (Brush)FindResource("TexCuoio");
         FontFamily = (FontFamily)FindResource("FontTesto");
 
         var proprieta = new EditorProprieta(_doc, _azioni);
@@ -71,14 +71,14 @@ public sealed class FinestraBestiario : Window
 
     private Stanza Stanza => _doc.Avventura.Stanze[0];
 
-    private Border Pannello(string titolo, UIElement contenuto)
+    private ContentControl Pannello(string titolo, UIElement contenuto)
     {
         var dp = new DockPanel();
-        var testa = new Border { Style = (Style)FindResource("IntestazionePannello"), Child = new TextBlock { Text = titolo, Style = (Style)FindResource("TitoloPannello") } };
+        var testa = new ContentControl { Style = (Style)FindResource("IntestazionePannello"), Content = new ContentControl { Content = titolo, Style = (Style)FindResource("TitoloPannello") } };
         DockPanel.SetDock(testa, Dock.Top);
         dp.Children.Add(testa);
         dp.Children.Add(contenuto);
-        return new Border { Style = (Style)FindResource("CornicePannello"), Child = dp };
+        return new ContentControl { Style = (Style)FindResource("CornicePannello"), Content = dp };
     }
 
     private Button Pulsante(string testo, Action azione)
