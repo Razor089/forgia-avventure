@@ -140,7 +140,7 @@
                         <ContentControl DockPanel.Dock="Top" Style="{StaticResource IntestazionePannello}">
                             <ContentControl Style="{StaticResource TitoloPannello}" Content="Esplora avventura" ToolTip="Stanze, contenuti e uscite dell'avventura in forma di elenco" />
                         </ContentControl>
-                        <TreeView x:Name="Albero" Background="Transparent" BorderThickness="0" Padding="2" ToolTip="Tutti gli elementi dell'avventura: clicca per selezionarli e modificarli" ToolTipService.InitialShowDelay="1500" />
+                        <TreeView x:Name="Albero" Background="Transparent" BorderThickness="0" Padding="2" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ToolTip="Tutti gli elementi dell'avventura: clicca per selezionarli e modificarli" ToolTipService.InitialShowDelay="1500" />
                     </DockPanel>
                 </ContentControl>
                 <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" />

@@ -80,6 +80,14 @@ public partial class MainWindow
             var cartella = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(registro))!, "schermate-win");
             Directory.CreateDirectory(cartella);
             WindowState = WindowState.Normal; Width = 1600; Height = 1000;
+            _doc.Carica(Esempi.CriptaDelBosco(), null);
+            await Attendi(); _mappa.Centra(); await Attendi();
+            // per il manuale: 1424×850 anche se lo schermo della CI è più piccolo
+            var radice = (FrameworkElement)Content;
+            radice.Width = 1424; radice.Height = 850;
+            await Attendi(); _mappa.Centra(); await Attendi();
+            Fotografa(Path.Combine(cartella, "0-cripta.png"));
+            radice.Width = double.NaN; radice.Height = double.NaN;
             _doc.Carica(Esempi.RoccaCorvina(), null);
             await Attendi(); _mappa.Centra(); await Attendi();
             Fotografa(Path.Combine(cartella, "1-avventura.png"));

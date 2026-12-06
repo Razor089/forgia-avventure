@@ -131,7 +131,9 @@ scheletri, una trappola avvelenata, un enigma, un sigillo magico da spezzare e u
 
 <!-- ================================================================= -->
 <h2 id="interfaccia">3. L'interfaccia</h2>
-<p>La finestra è organizzata come Visual Studio: pannelli ai lati, il lavoro al centro, i messaggi in basso.</p>
+<p>La finestra è organizzata come Visual Studio: pannelli ai lati, il lavoro al centro, i messaggi in basso.
+Ogni comando, campo e pulsante ha un <b>suggerimento</b>: tieni il mouse fermo sopra per un istante e appare un cartiglio
+con la spiegazione completa (nei campi delle Proprietà anche l'etichetta intera, se nel pannello è troppo stretta).</p>
 <figure>
   <div class="schermata">
     <img src="img/interfaccia.png" alt="Finestra di Forgia">
@@ -674,6 +676,10 @@ Su Mac si usa <kbd>Cmd</kbd> al posto di <kbd>Ctrl</kbd>; Ripeti è anche <kbd>C
   <tr><td>La mappa da tavolo non ha un arredo citato</td><td>La parola non è nel dizionario o non c'era spazio: aggiungilo a mano dall'anteprima.</td></tr>
   <tr><td>Il PDF in scala reale non combacia</td><td>È stato stampato con «Adatta alla pagina». Ristampa al 100%.</td></tr>
   <tr><td>Mac: «Forgia è danneggiata» o «non può essere aperta»</td><td>È il blocco di macOS per le app non firmate: vedi «Su Mac» nel capitolo 2 (comando <code>xattr</code>).</td></tr>
+  <tr><td>Windows: Forgia si blocca o si chiude ridimensionando la finestra</td><td>Di solito è il driver della scheda video. Forgia se ne accorge da sola e passa al disegno senza scheda video;
+      puoi attivarlo anche a mano da <b>Strumenti → Disegno senza scheda video</b>, oppure avviando <code>Forgia.exe --software</code>.</td></tr>
+  <tr><td>Un errore imprevisto</td><td>I dettagli tecnici finiscono in <code>%AppData%\Forgia\errori.log</code> (su Mac nella cartella delle impostazioni di Forgia):
+      allegalo quando segnali il problema.</td></tr>
   <tr><td>Ho rovinato qualcosa</td><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> annulla fino a 200 modifiche. Il file <code>.forgia</code> è testo (JSON) leggibile.</td></tr>
 </table>
 
@@ -682,6 +688,7 @@ Su Mac si usa <kbd>Cmd</kbd> al posto di <kbd>Ctrl</kbd>; Ripeti è anche <kbd>C
 <ul>
   <li>Forgia e il motore D&amp;D: Nemo (Davide). Sorgenti: <a href="https://github.com/Razor089/forgia-avventure">github.com/Razor089/forgia-avventure</a>.</li>
   <li>Compilatore Inform 6 di Graham Nelson e David Kinder (Artistic License 2.0); Inform Library 6/11 © Graham Nelson; INFIT 2.5 © Giovanni Riccardi.</li>
+  <li>Font dei titoli <i>Cinzel</i> di Natanael Gama (SIL Open Font License 1.1, testo in <code>licenze/Cinzel-OFL.txt</code>). Texture del tema generate proceduralmente da <code>scripts/texture.py</code>.</li>
   <li>Statistiche dei mostri dall'SRD 5.2.1 in formato strutturato grazie al progetto Open5e.</li>
   <li>This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at
       https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License,

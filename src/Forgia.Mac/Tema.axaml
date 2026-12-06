@@ -273,6 +273,31 @@
     <SolidColorBrush x:Key="ScrollBarTrackFillPointerOver" Color="#50000000" />
     <SolidColorBrush x:Key="ScrollBarButtonArrowForeground" Color="#FF5C3E0E" />
 
+    <!-- gruppi richiudibili della casella strumenti: targhette di pergamena -->
+    <LinearGradientBrush x:Key="ExpanderHeaderBackground" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFF3E4BE" Offset="0" />
+        <GradientStop Color="#FFDCC290" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ExpanderHeaderBackgroundPointerOver" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFFFF4D8" Offset="0" />
+        <GradientStop Color="#FFE8D0A0" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ExpanderHeaderBackgroundPressed" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFDCC290" Offset="0" />
+        <GradientStop Color="#FFF3E4BE" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#FF9C7A44" />
+    <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#FF8E1B1B" />
+    <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="#FF8E1B1B" />
+    <SolidColorBrush x:Key="ExpanderContentBackground" Color="#20FFF8E0" />
+    <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#609C7A44" />
+    <SolidColorBrush x:Key="ExpanderChevronForeground" Color="#FF9A7228" />
+    <SolidColorBrush x:Key="ExpanderChevronBackground" Color="Transparent" />
+    <SolidColorBrush x:Key="ExpanderChevronBorderBrush" Color="Transparent" />
+    <Thickness x:Key="ExpanderHeaderPadding">10,4,10,4</Thickness>
+    <Thickness x:Key="ExpanderContentPadding">2,4,2,4</Thickness>
+    <x:Double x:Key="ExpanderMinHeight">30</x:Double>
+
     <!-- ==================================================================
          Pulsanti d'ottone sbalzato (e la gemma rossa con la classe "gemma")
          ================================================================== -->

@@ -10,7 +10,22 @@ namespace Forgia.Mac;
 internal static class Program
 {
     [STAThread]
-    public static void Main(string[] args) => BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    public static void Main(string[] args)
+    {
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Registra("fatale", e.ExceptionObject as Exception);
+        BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    }
+
+    /// <summary>Registro degli errori: errori.log nella cartella delle impostazioni di Forgia.</summary>
+    public static void Registra(string origine, Exception? ex)
+    {
+        try
+        {
+            Directory.CreateDirectory(Impostazioni.Cartella);
+            File.AppendAllText(Path.Combine(Impostazioni.Cartella, "errori.log"), $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {origine}\n{ex}\n\n");
+        }
+        catch { }
+    }
 
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UsePlatformDetect().LogToTrace();
 }
@@ -31,6 +46,8 @@ public sealed class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        // Un errore dell'interfaccia viene registrato e non chiude l'editor
+        Avalonia.Threading.Dispatcher.UIThread.UnhandledException += (_, e) => { Program.Registra("interfaccia", e.Exception); e.Handled = true; };
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             desktop.MainWindow = new FinestraPrincipale(desktop.Args ?? Array.Empty<string>());
         base.OnFrameworkInitializationCompleted();
