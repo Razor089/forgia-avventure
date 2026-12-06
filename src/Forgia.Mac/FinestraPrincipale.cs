@@ -408,7 +408,7 @@ public sealed class FinestraPrincipale : Window
         SelezionaNellAlbero(_doc.Selezione);
     }
 
-    private static void Nodo(TreeViewItem padre, Entita e)
+    private void Nodo(TreeViewItem padre, Entita e)
     {
         var n = new TreeViewItem { Header = $"{Simboli.Simbolo(e)}  {Gemelli.NomeMostrato(_doc.Avventura, e)}", Tag = e, IsExpanded = true, FontWeight = FontWeight.Normal };
         foreach (var f in e.Figli()) Nodo(n, f);
