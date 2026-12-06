@@ -410,7 +410,7 @@ public sealed class FinestraPrincipale : Window
 
     private static void Nodo(TreeViewItem padre, Entita e)
     {
-        var n = new TreeViewItem { Header = $"{Simboli.Simbolo(e)}  {e.Nome}", Tag = e, IsExpanded = true, FontWeight = FontWeight.Normal };
+        var n = new TreeViewItem { Header = $"{Simboli.Simbolo(e)}  {Gemelli.NomeMostrato(_doc.Avventura, e)}", Tag = e, IsExpanded = true, FontWeight = FontWeight.Normal };
         foreach (var f in e.Figli()) Nodo(n, f);
         padre.Items.Add(n);
     }

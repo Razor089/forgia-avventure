@@ -204,7 +204,7 @@ public sealed class MappaEditor : Grid
 
     private void AggiungiGettone(Panel pannello, Entita e, int livello)
     {
-        var testo = $"{Icone.Simbolo(e)}  {e.Nome}";
+        var testo = $"{Icone.Simbolo(e)}  {Gemelli.NomeMostrato(_doc.Avventura, e)}";
         if (e is Mostro m && m.Comportamento != Comportamento.Ostile) testo += m.Comportamento switch
         {
             Comportamento.Guardingo => "  (guardingo)", Comportamento.Dormiente => "  (dormiente)", _ => "  (pacifico)"

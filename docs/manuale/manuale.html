@@ -70,6 +70,7 @@
   <li><a href="#giocatori">Come si gioca (per i giocatori)</a></li>
   <li><a href="#tasti">Scorciatoie da tastiera</a></li>
   <li><a href="#problemi">Problemi frequenti</a></li>
+  <li><a href="#sviluppatori">Per gli sviluppatori: architettura e diagrammi</a></li>
   <li><a href="#crediti">Crediti e licenze</a></li>
 </ol>
 
@@ -407,6 +408,21 @@ grado sfida (da 2 in su il mostro è un capo), modificatori dei tiri salvezza. L
 «la scimitarra»), bonus, dadi, bonus ai danni, tipo di danno e numero di attacchi; l'<b>attacco a distanza</b> è facoltativo.</p>
 <p><b>Tratti</b>: non morto (sensibile all'acqua santa e a Scacciare non morti), umanoide, fuga agile, fugge se resta solo, tempra non morta.
 Nella sezione a scomparsa si impostano resistenze, vulnerabilità e immunità ai tipi di danno.</p>
+<h3>Più mostri uguali nella stessa stanza</h3>
+<p>Se in una stanza metti più mostri con <b>lo stesso nome</b> (tre «scheletro arciere», due «goblin»…) Forgia li numera da sola,
+nell'ordine in cui compaiono nella stanza: sulla mappa e nell'albero vedi <i>scheletro arciere (1)</i>, <i>scheletro arciere (2)</i>,
+<i>scheletro arciere (3)</i>, e così li vede anche il giocatore. Il numero resta lo stesso per tutta la partita: se cade il secondo, gli altri
+restano (1) e (3). Mostri con nomi diversi (<i>scheletro arciere</i> e <i>scheletro monco</i>) non vengono numerati.</p>
+<p>Nel gioco il giocatore può indicare quale colpire in tanti modi:</p>
+<ul>
+  <li>con il numero: <span class="cmd">attacca scheletro 2</span>, <span class="cmd">attacca lo scheletro arciere 2</span>, <span class="cmd">attacca scheletro numero 2</span>;</li>
+  <li>con l'ordinale: <span class="cmd">attacca il secondo scheletro</span>;</li>
+  <li>senza dire quale: se ha già attaccato uno dei gemelli, <span class="cmd">attacca lo scheletro</span> (o <span class="cmd">attacca</span> da solo) continua
+      sullo stesso; altrimenti si preferisce quello in mischia; se sono tutti alla pari il gioco chiede
+      <i>«Cosa intendi, lo scheletro arciere (1), lo scheletro arciere (2) oppure lo scheletro arciere (3)?»</i> e basta rispondere <span class="cmd">2</span>.</li>
+</ul>
+<p>I gemelli già sconfitti non vengono più proposti quando si attacca, ma si possono ancora esaminare e perquisire per numero
+(<span class="cmd">perquisisci scheletro 3</span>). Se preferisci nomi distinti (<i>scheletro con l'arco spezzato</i>), basta darli: la numerazione sparisce.</p>
 <h3>Morte e bottino</h3>
 <p>Puoi scrivere cosa succede quando muore e come appare il corpo. Gli oggetti dati al mostro (<b>tasto destro → Dagli un oggetto</b>)
 si trovano perquisendo il corpo (<span class="cmd">perquisisci goblin</span>): monete, chiavi, armi…</p>
@@ -642,7 +658,9 @@ background e abilità. Poi si scrivono comandi in italiano; <span class="cmd">ai
   <tr><td>Sottoclasse</td><td><span class="cmd">voto orco</span>, <span class="cmd">splendore</span>, <span class="cmd">presagio 1</span>, <span class="cmd">illusione</span>, <span class="cmd">assalto</span>,
       <span class="cmd">rinfodera</span>, <span class="cmd">prega</span>, <span class="cmd">campo</span>… (<span class="cmd">aiuto</span> le elenca per sottoclasse)</td></tr>
   <tr><td>Combattere</td><td><span class="cmd">attacca goblin</span>, <span class="cmd">lancia dardo di fuoco contro scheletro</span>, <span class="cmd">lancia acqua santa contro zombi</span>,
-      <span class="cmd">schivati</span>, <span class="cmd">disimpegnati</span>, <span class="cmd">scatta</span>, <span class="cmd">arretra</span>, <span class="cmd">bevi pozione</span>, <span class="cmd">passa</span></td></tr>
+      <span class="cmd">schivati</span>, <span class="cmd">disimpegnati</span>, <span class="cmd">scatta</span>, <span class="cmd">arretra</span>, <span class="cmd">bevi pozione</span>, <span class="cmd">passa</span>.
+      Più nemici con lo stesso nome sono numerati: <span class="cmd">attacca scheletro 2</span>, <span class="cmd">attacca il secondo scheletro</span>;
+      <span class="cmd">attacca</span> da solo continua sull'ultimo nemico colpito.</td></tr>
   <tr><td>Parlare</td><td><span class="cmd">parla con bandito</span>, <span class="cmd">intimidisci</span>, <span class="cmd">persuadi</span>, <span class="cmd">inganna</span>, <span class="cmd">paga</span></td></tr>
   <tr><td>Furtività e trappole</td><td><span class="cmd">nasconditi</span>, <span class="cmd">cerca trappole</span>, <span class="cmd">disinnesca trappola</span>,
       <span class="cmd">scassina porta</span>, <span class="cmd">sfonda porta</span></td></tr>
@@ -684,7 +702,51 @@ Su Mac si usa <kbd>Cmd</kbd> al posto di <kbd>Ctrl</kbd>; Ripeti è anche <kbd>C
 </table>
 
 <!-- ================================================================= -->
-<h2 id="crediti">18. Crediti e licenze</h2>
+<h2 id="sviluppatori" style="break-before: page">18. Per gli sviluppatori: architettura e diagrammi</h2>
+<p>Questo capitolo è per chi lavora al codice di Forgia o del motore. I sorgenti dei diagrammi sono in
+<code>docs/sviluppo/diagrammi/*.mmd</code> (formato Mermaid, che GitHub mostra direttamente); le immagini del manuale si rigenerano con
+<code>scripts/diagrammi.sh</code>. La guida completa, con le convenzioni e i comandi di verifica, è <code>docs/sviluppo/ARCHITETTURA.md</code>.</p>
+
+<h3>Componenti</h3>
+<p>Forgia è divisa in un <b>nucleo senza interfaccia</b> (<code>Forgia.Core</code>: modello, generazione del codice, controllo, compilazione,
+mappe, salvataggio) e due interfacce che lo usano: <code>Forgia.App</code> (WPF, Windows) e <code>Forgia.Mac</code> (Avalonia, macOS e Linux).
+Il gioco vero e proprio è scritto in <b>Inform 6</b>: il generatore produce un file <code>.inf</code> che include il motore D&amp;D
+(<code>motore/dnd_*.h</code>), e il compilatore Inform 6 ne fa un <code>.ulx</code> per qualsiasi interprete Glulx.</p>
+<figure><img src="img/diag_01_architettura.svg" alt="Componenti di Forgia" style="width:80%"><figcaption>Componenti e dipendenze</figcaption></figure>
+
+<h3>Il modello dell'avventura</h3>
+<p>Tutto ciò che l'autore crea è nel modello (<code>Forgia.Core/Modello</code>): un'<code>Avventura</code> contiene stanze, collegamenti
+(uscite, con la porta eventuale) e la condizione di vittoria; ogni stanza contiene entità (mostri, oggetti, trappole) e arredi per le mappe.
+Le classi derivano da <code>Osservabile</code> (<code>INotifyPropertyChanged</code>), così le interfacce si aggiornano da sole; il file
+<code>.forgia</code> è il modello serializzato in JSON. I riferimenti tra elementi (chiave di una porta, bersaglio della vittoria…) sono
+<b>id</b> testuali, non puntatori, così la serializzazione resta semplice.</p>
+<figure style="break-before: page"><img src="img/diag_02_modello.svg" alt="Diagramma delle classi del modello" style="height:228mm"><figcaption>Diagramma UML delle classi del modello</figcaption></figure>
+
+<h3>Editor, generazione e compilazione</h3>
+<p>Il <code>Documento</code> è l'avventura aperta: tiene selezione, annulla/ripeti (istantanee JSON) ed eventi di cambiamento;
+<code>Operazioni</code> raccoglie le modifiche comuni alle due interfacce. <code>GeneratoreInform</code> traduce il modello in Inform 6
+(una classe del motore per ogni tipo di elemento), <code>Validatore</code> segnala errori e avvisi prima di compilare,
+<code>CompilatoreInform</code> lancia <code>inform6</code> e riporta i messaggi agli elementi del modello.</p>
+<figure><img src="img/diag_03_editor.svg" alt="Diagramma delle classi dell'editor" style="width:100%"><figcaption>Classi dell'editor (Core e interfacce)</figcaption></figure>
+<figure><img src="img/diag_05_compilazione.svg" alt="Sequenza di compilazione" style="width:88%"><figcaption>Sequenza: dal pulsante Gioca all'interprete</figcaption></figure>
+
+<h3>Il motore di gioco (Inform 6)</h3>
+<p>Il motore è in <code>motore/</code> (identico a <code>src/</code> del progetto <i>Le Segrete di Rocca Corvina</i>): <code>dnd_core.h</code>
+(personaggio, dadi, tiri), <code>dnd_char.h</code> (creazione), <code>dnd_combat.h</code> (mostri, iniziativa, danni), <code>dnd_actions.h</code>
+(azioni del giocatore), <code>dnd_spells.h</code>, <code>dnd_sottoclassi.h</code> (livelli 2-6), <code>dnd_mondo.h</code> (stanze, porte, trappole),
+<code>dnd_avanzati.h</code> (meccanismi, sigilli, prove), <code>dnd_info.h</code> (comando INFO), <code>dnd_grammar.h</code> e <code>dnd_main.h</code>.
+In Inform 6 non ci sono classi nel senso di C#: le <i>Class</i> sono modelli di oggetti con proprietà e routine; il resto sono routine e variabili globali.</p>
+<figure><img src="img/diag_04_motore.svg" alt="Classi del motore Inform" style="width:100%"><figcaption>Classi Inform del motore e relazioni principali</figcaption></figure>
+<p>Esempio di funzionamento: come il parser sceglie tra più mostri con lo stesso nome (vedi <a href="#mostri">capitolo 8</a>).</p>
+<figure><img src="img/diag_06_gemelli.svg" alt="Sequenza dei mostri gemelli" style="width:88%"><figcaption>Sequenza: ATTACCA LO SCHELETRO ARCIERE con tre gemelli</figcaption></figure>
+
+<h3>Verifiche</h3>
+<p><code>tests/Forgia.Verifiche</code> genera e compila le avventure di prova (esempi, catalogo completo, varianti) e controlla il codice prodotto;
+in CI l'editor Windows esegue anche il <b>collaudo dell'interfaccia</b> (<code>Forgia.exe --autotest</code>: esempi, selezioni,
+ridimensionamenti) e produce schermate, come <code>tests/Forgia.Mac.Anteprima</code> per il Mac.</p>
+
+<!-- ================================================================= -->
+<h2 id="crediti">19. Crediti e licenze</h2>
 <ul>
   <li>Forgia e il motore D&amp;D: Nemo (Davide). Sorgenti: <a href="https://github.com/Razor089/forgia-avventure">github.com/Razor089/forgia-avventure</a>.</li>
   <li>Compilatore Inform 6 di Graham Nelson e David Kinder (Artistic License 2.0); Inform Library 6/11 © Graham Nelson; INFIT 2.5 © Giovanni Riccardi.</li>

@@ -141,7 +141,7 @@ public partial class MainWindow : Window
 
     private void AggiungiNodo(TreeViewItem padre, Entita e)
     {
-        var n = Nodo($"{Icone.Simbolo(e)}  {e.Nome}", e, false);
+        var n = Nodo($"{Icone.Simbolo(e)}  {Gemelli.NomeMostrato(_doc.Avventura, e)}", e, false);
         foreach (var f in e.Figli()) AggiungiNodo(n, f);
         padre.Items.Add(n);
     }

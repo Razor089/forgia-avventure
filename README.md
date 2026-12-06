@@ -43,6 +43,8 @@ esempi/              avventure di esempio
 
 Il generatore (`GeneratoreInform`) traduce il modello in un `.inf` che include `dnd_motore.h` e usa le sue classi (`Stanza`, `Porta`, `Trappola`, `Mostro`, `Arma`, `Forziere`…). Ogni definizione è preceduta da un commento `! [forgia:<id>]`, così gli errori del compilatore vengono ricondotti all'elemento della mappa.
 
+Per l'architettura, i diagrammi UML delle classi e le convenzioni vedi [`docs/sviluppo/ARCHITETTURA.md`](docs/sviluppo/ARCHITETTURA.md).
+
 ### Compilare da sorgente
 
 Visual Studio 2022 con .NET 8: apri `Forgia.sln`, imposta `Forgia.App` come progetto di avvio. Per compilare le avventure dall'editor in debug metti `inform6.exe` in `src/Forgia.App/bin/Debug/net8.0-windows/strumenti/` (oppure nel `PATH`). La CI su GitHub Actions compila Inform 6.44 dai sorgenti, esegue le verifiche e pubblica lo zip nelle release.

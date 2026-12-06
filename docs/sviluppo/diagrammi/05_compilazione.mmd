@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    actor Autore
+    participant UI as MainWindow
+    participant C as CompilatoreInform
+    participant V as Validatore
+    participant G as GeneratoreInform
+    participant I as inform6.exe
+    participant T as Interprete Glulx
+    Autore->>UI: Gioca (F5)
+    UI->>C: CompilaAsync(avventura, cartella)
+    C->>V: Controlla(avventura)
+    V-->>C: problemi
+    alt ci sono errori
+        C-->>UI: Riuscita = false, Problemi
+        UI-->>Autore: Elenco errori (doppio clic → elemento)
+    else nessun errore
+        C->>G: Genera(avventura)
+        G-->>C: CodiceGenerato (.inf + mappa righe→elementi)
+        C->>I: compila .inf con motore/ e libreria
+        I-->>C: .ulx oppure messaggi di errore
+        C-->>UI: RisultatoCompilazione
+        UI->>T: apre avventura.ulx
+    end

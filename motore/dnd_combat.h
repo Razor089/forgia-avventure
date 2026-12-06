@@ -18,6 +18,55 @@ Attribute guardingo;  ! non ancora ostile: si può parlare
 Attribute morto;      ! sconfitto: resta come cadavere perquisibile
 
 Array init_list --> 12;
+
+! --------------------------------------------------------------------------
+!  Mostri con lo stesso nome ("gemelli"): ognuno ha un numero (mnum) stabile,
+!  assegnato da chi scrive l'avventura (Forgia lo fa da sé). Il numero compare
+!  nel nome ("lo scheletro arciere (2)") e il giocatore può usarlo:
+!  ATTACCA SCHELETRO 2, ATTACCA IL SECONDO SCHELETRO, ATTACCA SCHELETRO NUMERO 2.
+!  Se il comando resta ambiguo, il parser preferisce l'ultimo bersaglio colpito,
+!  poi i mostri in mischia; altrimenti chiede "quale intendi" con i numeri.
+! --------------------------------------------------------------------------
+Global ultimo_bersaglio = 0;
+Global gemello_numerato = 0;   ! l'ultimo NomeGemello ha riconosciuto il numero
+
+[ OrdinaleDi w;
+    switch (w) {
+      'primo', 'prima': return 1;
+      'secondo', 'seconda': return 2;
+      'terzo', 'terza': return 3;
+      'quarto', 'quarta': return 4;
+      'quinto', 'quinta': return 5;
+      'sesto', 'sesta': return 6;
+      'settimo', 'settima': return 7;
+      'ottavo', 'ottava': return 8;
+      'nono', 'nona': return 9;
+      'decimo', 'decima': return 10;
+    }
+    return 0;
+];
+
+! Riconosce le parole del nome più il numero del gemello (cifra, numero in
+! lettere o ordinale), in qualunque ordine: "scheletro 2", "secondo scheletro".
+[ NomeGemello obj  w n num ok numero;
+    gemello_numerato = 0;
+    for (::) {
+        w = NextWordStopped();
+        if (w == -1) break;
+        ok = 0;
+        if (WordInProperty(w, obj, name)) ok = 1;
+        else if (w == 'numero' or 'num' or 'nr') ok = 1;
+        else if (numero == 0 && OrdinaleDi(w) == obj.mnum) { ok = 1; numero = 1; }
+        else if (numero == 0) {
+            wn--; num = TryNumber(wn); wn++;
+            if (num == obj.mnum) { ok = 1; numero = 1; }
+        }
+        if (ok == 0) break;
+        n++;
+    }
+    gemello_numerato = numero;
+    return n;
+];
 Array init_vals --> 12;
 
 Class Mostro
@@ -30,7 +79,25 @@ Class Mostro
        r_name 0, r_bonus 0, r_n 1, r_d 6, r_dmg 0, r_type DT_PERFORANTE,
        mcond 0, vex_t 0, trac_t 0, hold_dc 0, sleep_dc 0, minit 0,
        mturn 0, mdeath 0, mfortitude 0, mused 0, mresti 0,
-       mfuga_agile 0, mmorale 0,
+       mfuga_agile 0, mmorale 0, mnum 0,
+       short_name [;
+           if (self.mnum == 0) rfalse;
+           print (object) self, " (", self.mnum, ")";
+           rtrue;
+       ],
+       parse_name [ n;
+           ! gemelli distinguibili: il parser chiede "quale intendi" invece di sceglierne uno a caso
+           if (parser_action == ##TheSame) {
+               if (parser_one ofclass Mostro && parser_two ofclass Mostro && parser_one.mnum ~= parser_two.mnum) return -2;
+               return -1;
+           }
+           if (self.mnum == 0) return -1;
+           n = NomeGemello(self);
+           ! "attacca lo scheletro": i gemelli già sconfitti non sono candidati
+           ! (lo sono solo se il giocatore ne scrive il numero)
+           if (self has morto && action_to_be == ##Fight or ##Attack && gemello_numerato == 0) return 0;
+           return n;
+       ],
        soc_saluto 0, soc_ira 0, soc_info 0, soc_fuga 0, soc_parla 0,
        soc_cd_intim 13, soc_cd_pers 15, soc_cd_ingan 13, soc_prezzo 0,
        describe [;
@@ -154,6 +221,7 @@ Class Mostro
     if (code < 2) rfalse;
     if (action_to_be == ##Take or ##Remove) { if (obj in player) return 1; return 3; }
     if (obj ofclass Mostro && obj.mhp > 0) {
+        if (obj == ultimo_bersaglio) return 4;
         if (obj.mdist <= 5) return 3;
         return 2;
     }

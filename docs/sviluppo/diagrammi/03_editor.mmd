@@ -1,0 +1,100 @@
+classDiagram
+    direction TB
+    class Documento {
+        +Avventura Avventura
+        +object Selezione
+        +string Percorso
+        +bool Modificato
+        +StrutturaCambiata event
+        +ContenutoCambiato event
+        +SelezioneCambiata event
+        +Modifica(Action)
+        +Istantanea()
+        +Annulla() / Ripeti()
+        +Carica(Avventura, percorso)
+        +Salva(percorso)
+    }
+    class Operazioni {
+        +NuovaStanza(x, y) Stanza
+        +Collega(da, verso) Collegamento
+        +Aggiungi(contenitore, Entita)
+        +Elimina(sel) / Duplica(sel)
+        +CreaDaCodice(codice)$ Entita
+        +CercaMostri(testo)$
+    }
+    class GeneratoreInform {
+        +Genera(Avventura)$ CodiceGenerato
+        -ScriviStanza() / ScriviMostro() / ScriviOggetto()
+    }
+    class CodiceGenerato {
+        +string Testo
+        +ElementoAllaRiga(riga)
+    }
+    class Validatore {
+        <<static>>
+        +Controlla(Avventura)$ List~Problema~
+    }
+    class CompilatoreInform {
+        +CompilaAsync(Avventura, cartella) RisultatoCompilazione
+    }
+    class RisultatoCompilazione {
+        +bool Riuscita
+        +string PercorsoGioco
+        +List~Problema~ Problemi
+        +List~MessaggioCompilatore~ Messaggi
+    }
+    class FileAvventura {
+        <<static>>
+        +Serializza() / Deserializza()
+        +Salva() / Carica()
+    }
+    class Catalogo {
+        <<static>>
+        +Mostri, Armi, Armature
+        +CreaMostro() / CreaArma() / CreaOggetto()
+    }
+    class Esempi {
+        <<static>>
+        +NuovaVuota()
+        +CriptaDelBosco()
+        +RoccaCorvina()
+    }
+    class MainWindow {
+        <<WPF>>
+        Menu, barra, albero, casella strumenti
+        Controlla / Compila / Gioca
+    }
+    class MappaEditor {
+        <<WPF Grid>>
+        blocchi delle stanze, linee delle uscite
+        Ricostruisci() / Centra()
+    }
+    class EditorProprieta {
+        <<WPF ScrollViewer>>
+        Mostra() modulo per tipo
+        AggiungiSuggerimenti()
+    }
+    class FinestraPrincipale {
+        <<Avalonia>>
+    }
+    class PannelloProprieta {
+        <<Avalonia>>
+    }
+
+    Operazioni --> Documento : modifica
+    Documento --> FileAvventura
+    GeneratoreInform --> CodiceGenerato
+    CompilatoreInform --> Validatore
+    CompilatoreInform --> GeneratoreInform
+    CompilatoreInform --> RisultatoCompilazione
+    MainWindow --> Documento
+    MainWindow --> MappaEditor
+    MainWindow --> EditorProprieta
+    MainWindow --> CompilatoreInform
+    MappaEditor --> Operazioni
+    EditorProprieta --> Documento
+    FinestraPrincipale --> Documento
+    FinestraPrincipale --> PannelloProprieta
+    FinestraPrincipale --> CompilatoreInform
+    Operazioni ..> Catalogo
+    MainWindow ..> Esempi

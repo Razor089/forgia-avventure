@@ -1,0 +1,78 @@
+classDiagram
+    direction TB
+    class Stanza {
+        <<Class Inform>>
+        traguardi, livello_su
+        testo_superata
+        enigma_passo, enigma_risolto
+        cleared → StanzaSuperata()
+    }
+    class Porta {
+        <<Class Inform>>
+        with_key, cd_scasso, cd_sfondare
+    }
+    class Mostro {
+        <<Class Inform>>
+        mhp, mac, mdist, mcond
+        att_*, r_* (attacchi)
+        mturn, mdeath, mnum
+        short_name / parse_name (gemelli)
+        soc_* (dialogo)
+    }
+    class Trappola {
+        <<Class Inform>>
+        cd_perc, cd_disinnesco, cd_ts
+    }
+    class Arma {
+        <<Class Inform>>
+        dmg_n, dmg_d, dmg_t, wprops, mastery
+    }
+    class Armatura {
+        <<Class Inform>>
+        ca_base, ca_dexmax, ca_tipo
+    }
+    class Pozione
+    class Incantesimo {
+        <<Class Inform>>
+        sp_lvl, sp_time, sp_target, sp_conc
+    }
+    class Meccanismo {
+        <<Class Inform>>
+        ordine, testo_ok
+    }
+    class Fulcro {
+        <<Class Inform>>
+        f_integro, f_ca, f_pf, f_cd
+        f_legato
+    }
+    class VoceInfo {
+        <<Class Inform>>
+        icat, testo (comando INFO)
+    }
+    class Monete
+    class Forziere
+    class AcquaSanta
+    class FuocoAlchimista
+    class Personaggio {
+        <<globali in dnd_core.h>>
+        p_class, p_sub, p_level, p_hp
+        slot, risorse, condizioni
+    }
+    class Combattimento {
+        <<routine in dnd_combat.h>>
+        EnsureCombat(), iniziativa
+        MonsterAttack(), DamageMonster()
+        ChooseObjects() preferenze del parser
+        ultimo_bersaglio
+    }
+    Mostro "0..*" o-- "0..*" Fulcro : f_legato
+    Fulcro ..> Mostro : FulcroSpezzato()
+    Stanza o-- Mostro
+    Stanza o-- Trappola
+    Stanza o-- Meccanismo
+    Porta ..> Stanza : collega
+    Combattimento ..> Mostro
+    Combattimento ..> Personaggio
+    Personaggio ..> Arma : arma_impugnata
+    Personaggio ..> Armatura
+    Personaggio ..> Incantesimo : conosce

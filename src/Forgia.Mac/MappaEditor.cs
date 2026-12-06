@@ -274,7 +274,7 @@ public sealed class MappaEditor : Control
 
     private string TestoGettone(Entita e)
     {
-        var t = $"{Simboli.Simbolo(e)}  {e.Nome}";
+        var t = $"{Simboli.Simbolo(e)}  {Gemelli.NomeMostrato(_doc.Avventura, e)}";
         if (e is Mostro m && m.Comportamento != Comportamento.Ostile)
             t += m.Comportamento switch { Comportamento.Guardingo => "  (guardingo)", Comportamento.Dormiente => "  (dormiente)", _ => "  (pacifico)" };
         if (e is Trappola tr) t += $"  ({tr.Direzione.Nome()})";

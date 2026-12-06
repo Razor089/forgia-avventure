@@ -1,0 +1,114 @@
+classDiagram
+    direction TB
+    class Osservabile {
+        <<abstract>>
+        +PropertyChanged event
+        #Set~T~(ref campo, valore) bool
+    }
+    class Avventura {
+        +string Titolo
+        +string Introduzione
+        +string Epilogo
+        +string StanzaInizialeId
+        +int LivelloIniziale
+        +Avanzamento Avanzamento
+        +int Traguardi2..6
+        +string CodiceAggiuntivo
+        +TutteLeEntita() IEnumerable~Entita~
+        +UsciteDi(Stanza) IEnumerable~Collegamento~
+    }
+    class CondizioneVittoria {
+        +TipoVittoria Tipo
+        +string BersaglioId
+    }
+    class Stanza {
+        +string Id
+        +string Nome
+        +string Descrizione
+        +double X, Y
+        +bool Sicura, Buia
+        +int Traguardi
+        +LivelloStanza SaleDiLivello
+        +string EnigmaUscitaId
+        +int IndizioCd
+    }
+    class Collegamento {
+        +string DaStanzaId
+        +string AStanzaId
+        +Direzione Direzione
+        +bool SoloAndata
+    }
+    class Porta {
+        +string Nome
+        +bool ChiusaAChiave
+        +string ChiaveId
+        +int CdScasso, CdSfondare
+    }
+    class Arredo {
+        +TipoArredo Tipo
+        +int X, Y, L, A
+        +string Etichetta
+    }
+    class Entita {
+        <<abstract>>
+        +string Id
+        +string Nome
+        +Genere Genere
+        +bool Plurale, NomeProprio
+        +string Sinonimi
+        +Figli() IEnumerable~Entita~
+        +ConDiscendenti() IEnumerable~Entita~
+    }
+    class Mostro {
+        +string Modello
+        +int PuntiFerita, ClasseArmatura
+        +double GradoSfida
+        +Comportamento Comportamento
+        +attacco in mischia e a distanza
+        +Grido, Sfida, Evoca, Incantesimo, Ritirata
+        +bool InRiserva
+    }
+    class Oggetto {
+        +TipoOggetto Tipo
+        +statistiche d'arma e d'armatura
+        +Ordine (meccanismo)
+        +Fulcro* (sigillo)
+        +Prova* (prova di abilità)
+    }
+    class Trappola {
+        +Direzione Direzione
+        +int CdPercezione, CdDisinnesco
+        +int CdTiroSalvezza
+        +int DanniN, DanniD
+    }
+    class Gemelli {
+        <<static>>
+        +Numeri(Avventura) Dictionary~string,int~
+        +NomeMostrato(Avventura, Entita) string
+    }
+    class Descrizioni {
+        <<static, generata>>
+        +Di(fonte, proprieta) string
+    }
+
+    Osservabile <|-- Avventura
+    Osservabile <|-- CondizioneVittoria
+    Osservabile <|-- Stanza
+    Osservabile <|-- Collegamento
+    Osservabile <|-- Porta
+    Osservabile <|-- Arredo
+    Osservabile <|-- Entita
+    Entita <|-- Mostro
+    Entita <|-- Oggetto
+    Entita <|-- Trappola
+    Avventura "1" *-- "1" CondizioneVittoria : Vittoria
+    Avventura "1" *-- "*" Stanza : Stanze
+    Avventura "1" *-- "*" Collegamento : Collegamenti
+    Collegamento "1" *-- "0..1" Porta
+    Stanza "1" *-- "*" Entita : Contenuto
+    Stanza "1" *-- "*" Arredo : Arredi
+    Oggetto "1" *-- "*" Oggetto : Contenuto (forziere)
+    Mostro "1" *-- "*" Oggetto : Bottino
+    Collegamento ..> Stanza : DaStanzaId / AStanzaId
+    Porta ..> Oggetto : ChiaveId
+    Gemelli ..> Mostro : numera

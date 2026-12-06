@@ -34,7 +34,8 @@ public sealed class GeneratoreInform
     private readonly Dictionary<string, string> _ident = new(); // id modello → identificatore Inform
     private int _righe = 1;
 
-    private GeneratoreInform(Avventura a) => _a = a;
+    private readonly Dictionary<string, int> _gemelli;
+    private GeneratoreInform(Avventura a) { _a = a; _gemelli = Gemelli.Numeri(a); }
 
     public static CodiceGenerato Genera(Avventura a) => new GeneratoreInform(a).Esegui();
 
@@ -423,6 +424,7 @@ public sealed class GeneratoreInform
         if (m.FugaAgile || m.Morale || m.TempraNonMorta) p.Add($"mfuga_agile {B(m.FugaAgile)}, mmorale {B(m.Morale)}, mfortitude {B(m.TempraNonMorta)}");
         if (!string.IsNullOrWhiteSpace(m.Resti)) p.Add($"mresti {Virgolettata(m.Resti)}");
         if (m.SaleDiLivello) p.Add("livello_su 1");
+        if (_gemelli.TryGetValue(m.Id, out var numero)) p.Add($"mnum {numero}");
 
         void Testo(string prop, string t) { if (!string.IsNullOrWhiteSpace(t)) p.Add($"{prop} {Virgolettata(t)}"); }
         if (m.Comportamento is Comportamento.Guardingo or Comportamento.Pacifico)

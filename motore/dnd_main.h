@@ -184,7 +184,9 @@
       SPINGI <nemico> (lo butti a terra), USA/BEVI <oggetto>.^
       Movimento: attaccando in mischia ti avvicini da solo; ARRETRA per allontanarti (attacchi di opportunità
       se non ti sei disimpegnato); fuggire da un'uscita interrompe il combattimento.^
-      PASSA (o P, o ASPETTA) termina il turno. IMPUGNA <arma> cambia arma (gratis).^^
+      PASSA (o P, o ASPETTA) termina il turno. IMPUGNA <arma> cambia arma (gratis).^
+      Più nemici con lo stesso nome sono numerati: ATTACCA SCHELETRO 2 (o IL SECONDO SCHELETRO).
+      ATTACCA da solo, o un nome senza numero, continua sull'ultimo nemico che hai attaccato.^^
     AZIONI BONUS (una per turno, prima o dopo l'azione). Per tutti: BEVI una pozione.
     Per classe: IRA (barbaro); RECUPERA ENERGIE (guerriero); NASCONDITI, DISIMPEGNATI, SCATTA con l'Azione
     scaltra e MIRA (ladro, dal 2° e 3° livello); IMPONI LE MANI e Punizione divina dopo un colpo (paladino);

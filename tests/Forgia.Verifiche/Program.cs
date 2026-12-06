@@ -136,6 +136,17 @@ if (args.Length >= 3)
     vStanza.Vittoria.Tipo = TipoVittoria.RaggiungereStanza;
     vStanza.Vittoria.BersaglioId = vStanza.Stanze.First(s => s.Nome == "Magazzino dei banditi").Id;
     Verifica((await comp.CompilaAsync(vStanza, args[2])).Riuscita, "vittoria raggiungendo una stanza compila");
+    // Mostri gemelli: tre scheletri arcieri nella stessa stanza
+    var vGem = Esempi.NuovaVuota();
+    vGem.Titolo = "Gemelli"; vGem.LivelloIniziale = 6;
+    for (int i = 0; i < 3; i++) { var sk = Catalogo.CreaMostro("skeleton"); sk.Nome = "scheletro arciere"; vGem.Stanze[0].Contenuto.Add(sk); }
+    var unico = Catalogo.CreaMostro("skeleton"); unico.Nome = "scheletro monco"; vGem.Stanze[0].Contenuto.Add(unico);
+    var numGem = Gemelli.Numeri(vGem);
+    Verifica(numGem.Count == 3 && numGem.Values.OrderBy(x => x).SequenceEqual(new[] { 1, 2, 3 }) && !numGem.ContainsKey(unico.Id), "gemelli numerati 1-3, il mostro unico no");
+    Verifica(GeneratoreInform.Genera(vGem).Testo.Contains("mnum 3"), "il generatore scrive mnum");
+    vGem.Vittoria.Tipo = TipoVittoria.SconfiggereMostro; vGem.Vittoria.BersaglioId = unico.Id;
+    Verifica((await comp.CompilaAsync(vGem, args[2])).Riuscita, "l'avventura con i gemelli compila");
+
     var rocca = Esempi.RoccaCorvina();
     var probRocca = Validatore.Controlla(rocca);
     foreach (var p in probRocca) Console.WriteLine($"       {p.Icona} {p.Messaggio}");

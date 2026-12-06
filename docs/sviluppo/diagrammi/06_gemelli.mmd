@@ -1,0 +1,22 @@
+sequenceDiagram
+    autonumber
+    actor G as Giocatore
+    participant P as Parser Inform
+    participant M as Mostro.parse_name
+    participant C as ChooseObjects
+    participant F as FightSub
+    G->>P: ATTACCA LO SCHELETRO ARCIERE
+    P->>M: per ogni mostro: quante parole corrispondono?
+    M-->>P: (1) 2 parole · (2) 2 parole · (3) 2 parole
+    P->>C: punteggio di ciascun candidato
+    C-->>P: ultimo bersaglio 4 · in mischia 3 · vivo 2 · sconfitto 0
+    alt un candidato vince
+        P->>F: Fight(scheletro arciere (2))
+    else parità
+        P-->>G: Cosa intendi, lo scheletro arciere (1), (2) oppure (3)?
+        G->>P: 2
+        P->>M: "2" corrisponde a mnum?
+        M-->>P: solo lo scheletro arciere (2)
+        P->>F: Fight(scheletro arciere (2))
+    end
+    F->>F: ultimo_bersaglio = scheletro arciere (2)

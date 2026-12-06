@@ -62,7 +62,12 @@
 
 [ FightSub  tgt w ranged i;
     tgt = noun;
-    if (tgt == 0 || tgt == player) tgt = FirstHostile();
+    if (tgt == 0 || tgt == player) {
+        ! senza bersaglio si continua con l'ultimo mostro attaccato, se è ancora qui
+        if (ultimo_bersaglio && ultimo_bersaglio in location && ultimo_bersaglio.mhp > 0 && ultimo_bersaglio hasnt morto)
+            tgt = ultimo_bersaglio;
+        else tgt = FirstHostile();
+    }
     if (tgt == 0) "Non c'è nessuno da attaccare, qui.";
     if (~~(tgt ofclass Mostro)) "Attaccare ", (the) tgt, " non servirebbe a nulla.";
     if (tgt has morto) "Non c'è più bisogno di infierire.";
@@ -71,6 +76,7 @@
     if (w == 0) w = arma_impugnata;
     if (w && (~~(w ofclass Arma))) { print_ret (The) w, " non è un'arma."; }
     if (w && w notin player) "Non hai ", (the) w, ".";
+    ultimo_bersaglio = tgt;
     if (~~EnsureCombat()) rtrue;
     if (tgt notin location || tgt.mhp <= 0) { AfterCombatCommand(); rtrue; }
     if (~~CanAct()) rtrue;

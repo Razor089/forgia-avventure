@@ -1,0 +1,43 @@
+flowchart LR
+    subgraph Editor["Editor (C# .NET 8)"]
+        direction TB
+        App["Forgia.App<br/><i>WPF · Windows</i>"]
+        Mac["Forgia.Mac<br/><i>Avalonia · macOS/Linux</i>"]
+        subgraph Core["Forgia.Core (nessuna dipendenza grafica)"]
+            direction TB
+            Modello["Modello<br/>Avventura, Stanza, Entità…"]
+            EdCore["Editor<br/>Documento, Operazioni"]
+            Gen["Generazione<br/>GeneratoreInform"]
+            Val["Validazione<br/>Validatore"]
+            Comp["Compilazione<br/>CompilatoreInform"]
+            Cat["Catalogo<br/>SRD 5.2.1, Esempi, Bestiario"]
+            Mappe["Mappe<br/>Pianta, PDF, SVG"]
+            Salv["Salvataggio<br/>FileAvventura (.forgia JSON)"]
+        end
+    end
+    subgraph Gioco["Gioco (Inform 6 · Glulx)"]
+        direction TB
+        Motore["motore/dnd_*.h<br/>regole D&D 2024"]
+        Lib["Inform Library 6/11<br/>+ INFIT 2.5 (italiano)"]
+    end
+    Inform6[["inform6.exe<br/>compilatore"]]
+    Ulx[("avventura.ulx")]
+    Interp[["Interprete Glulx<br/>(Gargoyle…)"]]
+    Verifiche["tests/Forgia.Verifiche<br/>tests/Forgia.Mac.Anteprima"]
+
+    App --> Core
+    Mac --> Core
+    EdCore --> Modello
+    Gen --> Modello
+    Val --> Modello
+    Comp --> Gen
+    Comp --> Val
+    Salv --> Modello
+    Cat --> Modello
+    Mappe --> Modello
+    Gen -- "avventura.inf" --> Inform6
+    Motore --> Inform6
+    Lib --> Inform6
+    Inform6 --> Ulx --> Interp
+    Verifiche -.-> Core
+    Verifiche -.-> Inform6
