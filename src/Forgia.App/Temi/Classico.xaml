@@ -1215,7 +1215,12 @@
     <SolidColorBrush x:Key="FregioFilo" Color="#FFA07830" />
     <SolidColorBrush x:Key="FregioLuce" Color="#90FFFFFF" />
     <SolidColorBrush x:Key="FregioLosangaBordo" Color="#FF5C3E0E" />
-    <StaticResource x:Key="FregioLosanga" ResourceKey="SmussoOro" />
+    <LinearGradientBrush x:Key="FregioLosanga" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FFFFF0B0" Offset="0" />
+        <GradientStop Color="#FFD7AE4E" Offset="0.35" />
+        <GradientStop Color="#FF8A6420" Offset="0.7" />
+        <GradientStop Color="#FF5C3E0E" Offset="1" />
+    </LinearGradientBrush>
     <SolidColorBrush x:Key="CodiceFondo" Color="#FF1E1E1E" />
     <SolidColorBrush x:Key="CodiceTesto" Color="#FFDCDCDC" />
     <SolidColorBrush x:Key="TestoStato" Color="{StaticResource ColoreTestoChiaro}" />
@@ -1244,12 +1249,17 @@
     <SolidColorBrush x:Key="MappaSuggerimentoFondo" Color="#B0140A04" />
     <CornerRadius x:Key="MappaSuggerimentoRaggio">0</CornerRadius>
     <!-- Blocchi delle stanze -->
-    <StaticResource x:Key="StanzaFondo" ResourceKey="TexPergamena" />
-    <StaticResource x:Key="StanzaBordo" ResourceKey="SmussoOro" />
-    <StaticResource x:Key="StanzaBordoSelezione" ResourceKey="Rosso" />
-    <StaticResource x:Key="StanzaTitolo" ResourceKey="TestoChiaro" />
-    <StaticResource x:Key="StanzaSimboli" ResourceKey="Oro" />
-    <StaticResource x:Key="StanzaTesto" ResourceKey="Inchiostro" />
+    <ImageBrush x:Key="StanzaFondo" ImageSource="pack://application:,,,/Forgia;component/Risorse/pergamena.png" TileMode="Tile" Viewport="0,0,512,512" ViewportUnits="Absolute" />
+    <LinearGradientBrush x:Key="StanzaBordo" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FFFFF0B0" Offset="0" />
+        <GradientStop Color="#FFD7AE4E" Offset="0.35" />
+        <GradientStop Color="#FF8A6420" Offset="0.7" />
+        <GradientStop Color="#FF5C3E0E" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="StanzaBordoSelezione" Color="{StaticResource ColoreRosso}" />
+    <SolidColorBrush x:Key="StanzaTitolo" Color="{StaticResource ColoreTestoChiaro}" />
+    <SolidColorBrush x:Key="StanzaSimboli" Color="{StaticResource ColoreOro}" />
+    <SolidColorBrush x:Key="StanzaTesto" Color="{StaticResource ColoreInchiostro}" />
     <CornerRadius x:Key="StanzaRaggio">6</CornerRadius>
     <!-- Ombra portata dei blocchi, disegnata a mano (niente effetti shader) -->
     <Style x:Key="StanzaOmbra" TargetType="ContentControl">
@@ -1270,12 +1280,12 @@
         </Setter>
     </Style>
     <!-- Uscite -->
-    <StaticResource x:Key="UscitaLinea" ResourceKey="Oro" />
-    <StaticResource x:Key="UscitaSelezione" ResourceKey="Rosso" />
-    <StaticResource x:Key="EtichettaUscitaFondo" ResourceKey="Fondo" />
-    <StaticResource x:Key="EtichettaPortaFondo" ResourceKey="Rosso" />
-    <StaticResource x:Key="EtichettaUscitaBordo" ResourceKey="Oro" />
-    <StaticResource x:Key="EtichettaUscitaTesto" ResourceKey="TestoChiaro" />
+    <SolidColorBrush x:Key="UscitaLinea" Color="{StaticResource ColoreOro}" />
+    <SolidColorBrush x:Key="UscitaSelezione" Color="{StaticResource ColoreRosso}" />
+    <SolidColorBrush x:Key="EtichettaUscitaFondo" Color="{StaticResource ColoreFondo}" />
+    <SolidColorBrush x:Key="EtichettaPortaFondo" Color="{StaticResource ColoreRosso}" />
+    <SolidColorBrush x:Key="EtichettaUscitaBordo" Color="{StaticResource ColoreOro}" />
+    <SolidColorBrush x:Key="EtichettaUscitaTesto" Color="{StaticResource ColoreTestoChiaro}" />
     <SolidColorBrush x:Key="GettoneSelezione" Color="Gold" />
 
     <!-- Barra degli strumenti: legno con lucentezza e filo d'oro -->

@@ -69,8 +69,14 @@
         <GradientStop Color="#FF22242B" Offset="0" />
         <GradientStop Color="#FF1A1C21" Offset="1" />
     </LinearGradientBrush>
-    <StaticResource x:Key="TexLegno" ResourceKey="TexCuoio" />
-    <StaticResource x:Key="TexOttone" ResourceKey="TexCuoio" />
+    <LinearGradientBrush x:Key="TexLegno" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FF2A2D36" Offset="0" />
+        <GradientStop Color="#FF1D1F25" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="TexOttone" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FF2A2D36" Offset="0" />
+        <GradientStop Color="#FF1D1F25" Offset="1" />
+    </LinearGradientBrush>
     <!-- Piano dei moduli (e delle finestre di dialogo) -->
     <LinearGradientBrush x:Key="TexPergamena" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="#FF32353F" Offset="0" />
@@ -104,9 +110,20 @@
         <GradientStop Color="#FF22242B" Offset="0" />
         <GradientStop Color="#FF2B2E37" Offset="1" />
     </LinearGradientBrush>
-    <StaticResource x:Key="OttoneLucido" ResourceKey="Tasto" />
-    <StaticResource x:Key="OttoneAcceso" ResourceKey="TastoAcceso" />
-    <StaticResource x:Key="OttonePremuto" ResourceKey="TastoPremuto" />
+    <LinearGradientBrush x:Key="OttoneLucido" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FF3E4250" Offset="0" />
+        <GradientStop Color="#FF30333E" Offset="0.55" />
+        <GradientStop Color="#FF2A2D36" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="OttoneAcceso" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FF4A4E5E" Offset="0" />
+        <GradientStop Color="#FF393C49" Offset="0.55" />
+        <GradientStop Color="#FF31343F" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="OttonePremuto" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FF22242B" Offset="0" />
+        <GradientStop Color="#FF2B2E37" Offset="1" />
+    </LinearGradientBrush>
     <LinearGradientBrush x:Key="Lucentezza" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="#30FFFFFF" Offset="0" />
         <GradientStop Color="#00FFFFFF" Offset="1" />
@@ -1180,7 +1197,11 @@
     <SolidColorBrush x:Key="FregioFilo" Color="#FF4A4E5E" />
     <SolidColorBrush x:Key="FregioLuce" Color="#00FFFFFF" />
     <SolidColorBrush x:Key="FregioLosangaBordo" Color="#FF5B4BE0" />
-    <StaticResource x:Key="FregioLosanga" ResourceKey="Spettro" />
+    <LinearGradientBrush x:Key="FregioLosanga" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#FF6A59F2" Offset="0" />
+        <GradientStop Color="#FFB06CE8" Offset="0.5" />
+        <GradientStop Color="#FFFF8C42" Offset="1" />
+    </LinearGradientBrush>
     <SolidColorBrush x:Key="CodiceFondo" Color="#FF121318" />
     <SolidColorBrush x:Key="CodiceTesto" Color="#FFD6D9E2" />
     <SolidColorBrush x:Key="TestoStato" Color="#FFA5ABBB" />
@@ -1212,7 +1233,7 @@
         <GradientStop Color="#FF2A2D37" Offset="0.5" />
         <GradientStop Color="#FF121318" Offset="1" />
     </LinearGradientBrush>
-    <StaticResource x:Key="StanzaBordoSelezione" ResourceKey="Viola" />
+    <SolidColorBrush x:Key="StanzaBordoSelezione" Color="{StaticResource ColoreViola}" />
     <SolidColorBrush x:Key="StanzaTitolo" Color="#FFF2F3F7" />
     <SolidColorBrush x:Key="StanzaSimboli" Color="{StaticResource ColoreArancioChiaro}" />
     <SolidColorBrush x:Key="StanzaTesto" Color="#FFC9CDD9" />
@@ -1236,7 +1257,7 @@
         </Setter>
     </Style>
     <SolidColorBrush x:Key="UscitaLinea" Color="#E08B7BFF" />
-    <StaticResource x:Key="UscitaSelezione" ResourceKey="Arancio" />
+    <SolidColorBrush x:Key="UscitaSelezione" Color="{StaticResource ColoreArancio}" />
     <SolidColorBrush x:Key="EtichettaUscitaFondo" Color="#FF1E2027" />
     <LinearGradientBrush x:Key="EtichettaPortaFondo" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="#FFF58A44" Offset="0" />
