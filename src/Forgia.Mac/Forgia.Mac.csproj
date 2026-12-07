@@ -25,6 +25,7 @@
     <AvaloniaResource Include="..\Forgia.App\Risorse\*.png" Link="Risorse\%(Filename)%(Extension)" />
     <AvaloniaResource Include="..\Forgia.App\Risorse\*.ttf" Link="Risorse\%(Filename)%(Extension)" />
     <None Include="..\Forgia.App\Risorse\Cinzel-OFL.txt" Link="licenze\Cinzel-OFL.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Forgia.Core\Esportazione\Parchment-LICENZE.txt" Link="licenze\Parchment-LICENZE.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

@@ -2,6 +2,7 @@
 // Uso: Forgia.Verifiche [percorso-inform6 cartella-motore cartella-uscita]
 using Forgia.Core.Catalogo;
 using Forgia.Core.Compilazione;
+using Forgia.Core.Esportazione;
 using Forgia.Core.Generazione;
 using Forgia.Core.Modello;
 using Forgia.Core.Salvataggio;
@@ -191,6 +192,21 @@ if (args.Length >= 3)
     var rRocca = await comp.CompilaAsync(rocca, args[2]);
     foreach (var m in rRocca.Messaggi) Console.WriteLine($"       {m.Gravita} {m.File}:{m.Riga} {m.Testo} [{m.ElementoNome}]");
     Verifica(rRocca.Riuscita, "Rocca Corvina compila");
+    if (rRocca.PercorsoGioco != null)
+    {
+        var html = EsportatoreGioco.Html(File.ReadAllBytes(rRocca.PercorsoGioco), "Le Segrete <di> Rocca", "rocca corvina.ulx");
+        File.WriteAllText(Path.Combine(args[2], "rocca_corvina.html"), html);
+        var m = System.Text.RegularExpressions.Regex.Match(html, "id=\"rocca_corvina.ulx\">([^<]+)</script>");
+        byte[] storia = [];
+        if (m.Success)
+        {
+            using var gz = new System.IO.Compression.GZipStream(new MemoryStream(Convert.FromBase64String(m.Groups[1].Value)), System.IO.Compression.CompressionMode.Decompress);
+            using var o = new MemoryStream(); gz.CopyTo(o); storia = o.ToArray();
+        }
+        Verifica(storia.SequenceEqual(File.ReadAllBytes(rRocca.PercorsoGioco)), "HTML con interprete: gioco incorporato intatto");
+        Verifica(!html.Contains("FORGIA-") && html.Contains("<title>Le Segrete &lt;di&gt; Rocca</title>") && html.Contains(@"\u003Cdi\u003E") && html.Contains("id=\"glulxe.wasm\""), "HTML con interprete: titolo, opzioni e Glulxe");
+        Verifica(EsportatoreGioco.Licenze.Contains("Parchment"), "HTML con interprete: licenze");
+    }
     var codiceRocca = GeneratoreInform.Genera(rocca).Testo;
     foreach (var (pezzo, cosa) in new[] { ("Meccanismo og_statua", "enigma delle statue"), ("Fulcro og_sigillo_nero", "Sigillo Nero"), ("AbEvoca(self, mo_secondo_zombi", "evocazione di Malvo"),
                                           ("AbIncantesimo(self", "Raggio di infermità"), ("AbRitirata(self", "Passo nebbioso"), ("ProvaOggetto(self, 11, 10, 12", "raccolta delle erbe"),

@@ -22,6 +22,7 @@
     <Resource Include="Risorse\*.png" />
     <Resource Include="Risorse\*.ttf" />
     <None Include="Risorse\Cinzel-OFL.txt" CopyToOutputDirectory="PreserveNewest" Link="licenze\Cinzel-OFL.txt" />
+    <None Include="..\Forgia.Core\Esportazione\Parchment-LICENZE.txt" Link="licenze\Parchment-LICENZE.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- Il motore D&D (Inform 6 + INFIT) viene copiato accanto all'eseguibile -->

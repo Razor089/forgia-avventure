@@ -10,6 +10,8 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Catalogo\bestiario_srd.json" />
+    <EmbeddedResource Include="Esportazione\parchment.html.gz" />
+    <EmbeddedResource Include="Esportazione\Parchment-LICENZE.txt" />
   </ItemGroup>
 
 </Project>

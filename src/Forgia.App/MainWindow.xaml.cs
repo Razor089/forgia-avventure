@@ -8,6 +8,7 @@ using System.Windows.Media;
 using Forgia.Core.Editor;
 using Forgia.Core.Catalogo;
 using Forgia.Core.Compilazione;
+using Forgia.Core.Esportazione;
 using Forgia.Core.Generazione;
 using Forgia.Core.Mappe;
 using Forgia.Core.Modello;
@@ -474,6 +475,28 @@ public partial class MainWindow : Window
         if (dlg.ShowDialog(this) != true) return;
         File.Copy(gioco, dlg.FileName, true);
         Stato("Gioco esportato in " + dlg.FileName + " — si apre con qualsiasi interprete Glulx (Gargoyle, Lectrote...).");
+    }
+
+    private async void EsportaHtml_Click(object sender, RoutedEventArgs e)
+    {
+        var gioco = await CompilaAsync();
+        if (gioco == null) return;
+        var dlg = new SaveFileDialog
+        {
+            Filter = "Gioco con interprete, per il browser (*.html)|*.html",
+            FileName = Path.ChangeExtension(Path.GetFileName(gioco), ".html"),
+            InitialDirectory = _impostazioni.UltimaCartella ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+        };
+        if (dlg.ShowDialog(this) != true) return;
+        try
+        {
+            EsportatoreGioco.SalvaHtml(gioco, _doc.Avventura.Titolo, dlg.FileName);
+            Stato("Gioco esportato in " + dlg.FileName + " — si apre con un doppio clic in qualsiasi browser, anche senza Internet.");
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, "Impossibile esportare:\n" + ex.Message, "Forgia", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private void CartellaCompilazione_Click(object sender, RoutedEventArgs e)

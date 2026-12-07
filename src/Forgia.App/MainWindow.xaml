@@ -19,6 +19,7 @@
                 <MenuItem Header="Salva _con nome…" ToolTip="Salva l'avventura in un nuovo file .forgia" Click="SalvaConNome_Click" />
                 <Separator />
                 <MenuItem Header="Esporta il _gioco (.ulx)…" ToolTip="Compila e salva il gioco Glulx (.ulx) da distribuire o giocare con qualsiasi interprete" Click="Esporta_Click" />
+                <MenuItem Header="Esporta il gioco con _interprete (.html)…" ToolTip="Compila e salva un unico file HTML che contiene gioco e interprete: si gioca offline con un doppio clic, in qualsiasi browser, senza installare nulla" Click="EsportaHtml_Click" />
                 <MenuItem Header="Apri la cartella di _compilazione" ToolTip="Apre la cartella con il codice Inform generato e il gioco compilato" Click="CartellaCompilazione_Click" />
                 <Separator />
                 <MenuItem Header="_Esci" ToolTip="Chiude Forgia (chiede di salvare le modifiche)" Click="Esci_Click" />

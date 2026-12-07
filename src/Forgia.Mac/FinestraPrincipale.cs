@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Forgia.Core.Catalogo;
 using Forgia.Core.Compilazione;
+using Forgia.Core.Esportazione;
 using Forgia.Core.Editor;
 using Forgia.Core.Generazione;
 using Forgia.Core.Mappe;
@@ -114,7 +115,7 @@ public sealed class FinestraPrincipale : Window
         menu.Items.Add(MenuVoci("_File",
             ("Nuova avventura", "Cmd+N", () => _ = Nuovo(false)), ("Nuova dall'esempio (La Cripta del Bosco)", "", () => _ = Nuovo(true)), ("Nuova dall'esempio (Le Segrete di Rocca Corvina)", "", () => _ = NuovoRocca()),
             ("Apri…", "Cmd+O", () => _ = Apri()), ("-", "", null), ("Salva", "Cmd+S", () => _ = Salva(false)), ("Salva con nome…", "", () => _ = Salva(true)),
-            ("-", "", null), ("Esporta il gioco (.ulx)…", "", () => _ = Esporta()), ("Apri la cartella di compilazione", "", ApriCartellaCompilazione)));
+            ("-", "", null), ("Esporta il gioco (.ulx)…", "", () => _ = Esporta()), ("Esporta il gioco con interprete (.html)…", "", () => _ = EsportaHtml()), ("Apri la cartella di compilazione", "", ApriCartellaCompilazione)));
         menu.Items.Add(MenuVoci("_Modifica",
             ("Annulla", "Cmd+Z", () => _doc.Annulla()), ("Ripeti", "Cmd+Shift+Z", () => _doc.Ripeti()), ("-", "", null),
             ("Duplica", "Cmd+D", () => _azioni.Duplica(_doc.Selezione)), ("Elimina", "Canc", () => _azioni.Elimina(_doc.Selezione))));
@@ -217,6 +218,7 @@ public sealed class FinestraPrincipale : Window
         ["Esci"] = "Chiude Forgia (chiede di salvare le modifiche)",
         ["Espandi tutte le stanze"] = "Mostra il contenuto di tutte le stanze sulla mappa",
         ["Esporta il gioco (.ulx)…"] = "Compila e salva il gioco Glulx (.ulx) da distribuire o giocare con qualsiasi interprete",
+        ["Esporta il gioco con interprete (.html)…"] = "Compila e salva un unico file HTML con gioco e interprete: si gioca offline in qualsiasi browser, senza installare nulla",
         ["File"] = "Nuove avventure, apertura, salvataggio ed esportazione",
         ["Gioca"] = "Compila e apre il gioco nell'interprete",
         ["Guida rapida"] = "Riassunto dei comandi della mappa e delle scorciatoie",
@@ -539,6 +541,20 @@ public sealed class FinestraPrincipale : Window
         if (dest == null) return;
         File.Copy(gioco, dest, true);
         Stato("Gioco esportato in " + dest);
+    }
+
+    private async Task EsportaHtml()
+    {
+        var gioco = await CompilaAsync();
+        if (gioco == null) return;
+        var dest = await Dialoghi.SalvaFile(this, "Esporta il gioco con interprete", "Gioco per il browser", "html", Path.ChangeExtension(Path.GetFileName(gioco), ".html"), _imp.UltimaCartella);
+        if (dest == null) return;
+        try
+        {
+            EsportatoreGioco.SalvaHtml(gioco, _doc.Avventura.Titolo, dest);
+            Stato("Gioco esportato in " + dest + " — si apre con un doppio clic in qualsiasi browser, anche senza Internet.");
+        }
+        catch (Exception ex) { await Dialoghi.Messaggio(this, "Impossibile esportare:\n" + ex.Message); }
     }
 
     private void ApriCartellaCompilazione()

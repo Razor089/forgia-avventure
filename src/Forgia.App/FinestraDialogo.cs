@@ -73,7 +73,8 @@ public sealed class FinestraDialogo : Window
         };
         DockPanel.SetDock(spiega, Dock.Top);
         sinistra.Children.Add(spiega);
-        sinistra.Children.Add(new ScrollViewer { Content = _battute, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled });
+        ScrollViewer.SetHorizontalScrollBarVisibility(_battute, ScrollBarVisibility.Disabled); // i testi lunghi vanno a capo
+        sinistra.Children.Add(_battute);
         _battute.SelectionChanged += (_, _) =>
         {
             if (_ricostruendo) return;
