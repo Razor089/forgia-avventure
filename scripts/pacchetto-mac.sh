@@ -11,6 +11,7 @@ mkdir -p "$APP/Contents/MacOS/strumenti" "$APP/Contents/Resources"
 cp -R "$PUB"/. "$APP/Contents/MacOS/"
 cp "$INFORM6" "$APP/Contents/MacOS/strumenti/inform6"
 chmod +x "$APP/Contents/MacOS/strumenti/inform6" "$APP/Contents/MacOS/Forgia"
+cp grafica/forgia.icns "$APP/Contents/Resources/Forgia.icns"
 [ -f Manuale.pdf ] && cp Manuale.pdf "$APP/Contents/MacOS/" && cp Manuale.pdf "$LAVORO/"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -21,6 +22,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleDisplayName</key><string>Forgia</string>
   <key>CFBundleIdentifier</key><string>io.github.razor089.forgia</string>
   <key>CFBundleExecutable</key><string>Forgia</string>
+  <key>CFBundleIconFile</key><string>Forgia</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSIONE</string>
   <key>CFBundleVersion</key><string>$VERSIONE</string>

@@ -13,6 +13,8 @@ public sealed class Impostazioni
 {
     public string? Interprete { get; set; }
     public string? UltimaCartella { get; set; }
+    /// <summary>Tema dell'interfaccia: Classico (di serie), Studio o Neumorfico.</summary>
+    public string? Tema { get; set; }
 
     public static string Cartella => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Forgia");
     private static string Percorso => Path.Combine(Cartella, "impostazioni.json");

@@ -1,0 +1,266 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Tema "Studio" per Avalonia: plancia scura da strumento musicale, moduli in rilievo,
+         campi incassati, accenti viola (selezione) e arancio (azione). Gli stessi colori dell'editor Windows. -->
+
+    <!-- superfici -->
+    <LinearGradientBrush x:Key="TexCuoio" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FF2A2D36" Offset="0" />
+        <GradientStop Color="#FF1D1F25" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="TexCuoioRosso" Color="#FF1B1D23" />
+    <SolidColorBrush x:Key="TexLegno" Color="#FF262830" />
+    <SolidColorBrush x:Key="TexOttone" Color="#FF1B1D23" />
+    <LinearGradientBrush x:Key="TexPergamena" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FF32353F" Offset="0" />
+        <GradientStop Color="#FF2A2C35" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Base" Color="#FF262830" />
+    <SolidColorBrush x:Key="Scavo" Color="#FF181A20" />
+    <SolidColorBrush x:Key="Accento" Color="#FF8B7BFF" />
+    <LinearGradientBrush x:Key="Rilievo" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FF3E4250" Offset="0" />
+        <GradientStop Color="#FF30333E" Offset="0.55" />
+        <GradientStop Color="#FF2A2D36" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SmussoOro" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FF515567" Offset="0" />
+        <GradientStop Color="#FF353845" Offset="0.25" />
+        <GradientStop Color="#FF1B1D23" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SmussoOroInverso" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FF0C0D10" Offset="0" />
+        <GradientStop Color="#FF1A1C22" Offset="0.6" />
+        <GradientStop Color="#FF3C4050" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="OmbraInterna" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#70000000" Offset="0" />
+        <GradientStop Color="#00000000" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Lucentezza" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#30FFFFFF" Offset="0" />
+        <GradientStop Color="#00FFFFFF" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="NastroRosso" StartPoint="0%,0%" EndPoint="100%,0%">
+        <GradientStop Color="#FF6A59F2" Offset="0" />
+        <GradientStop Color="#FF8B6CF5" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="GemmaRossa" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFFFB070" Offset="0" />
+        <GradientStop Color="#FFFF8A3D" Offset="0.5" />
+        <GradientStop Color="#FFEA6524" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="GemmaRossaAccesa" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFFFC28E" Offset="0" />
+        <GradientStop Color="#FFFF9A52" Offset="0.5" />
+        <GradientStop Color="#FFF27330" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Spettro" StartPoint="0%,0%" EndPoint="100%,0%">
+        <GradientStop Color="#FF6A59F2" Offset="0" />
+        <GradientStop Color="#FFB06CE8" Offset="0.5" />
+        <GradientStop Color="#FFFF8C42" Offset="1" />
+    </LinearGradientBrush>
+
+    <!-- ==================================================================
+         Pennelli del tema Fluent ridefiniti
+         ================================================================== -->
+    <Color x:Key="SystemAccentColor">#FF8B7BFF</Color>
+    <Color x:Key="SystemAccentColorDark1">#FF7766F0</Color>
+    <Color x:Key="SystemAccentColorDark2">#FF6352E0</Color>
+    <Color x:Key="SystemAccentColorLight1">#FF9D8FFF</Color>
+    <Color x:Key="SystemAccentColorLight2">#FFB4AAFF</Color>
+    <CornerRadius x:Key="ControlCornerRadius">8</CornerRadius>
+    <CornerRadius x:Key="OverlayCornerRadius">12</CornerRadius>
+
+    <SolidColorBrush x:Key="TextControlBackground" Color="#FF181A20" />
+    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#FF1B1D24" />
+    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FF15171C" />
+    <LinearGradientBrush x:Key="TextControlBorderBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FF0C0D10" Offset="0" />
+        <GradientStop Color="#FF3C4050" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#FF5B5F72" />
+    <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#FF8B7BFF" />
+    <SolidColorBrush x:Key="TextControlForeground" Color="#FFE6E8EF" />
+    <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#FFE6E8EF" />
+    <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#AA7B6BFF" />
+    <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#FF6E7487" />
+    <Thickness x:Key="TextControlBorderThemeThicknessFocused">1.5</Thickness>
+
+    <SolidColorBrush x:Key="ComboBoxBackground" Color="#FF181A20" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#FF1B1D24" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#FF15171C" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundFocused" Color="#FF181A20" />
+    <LinearGradientBrush x:Key="ComboBoxBorderBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FF0C0D10" Offset="0" />
+        <GradientStop Color="#FF3C4050" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#FF8B7BFF" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#FF8B7BFF" />
+    <SolidColorBrush x:Key="ComboBoxForeground" Color="#FFE6E8EF" />
+    <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#FF2B2E38" />
+    <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#FF3E4252" />
+    <LinearGradientBrush x:Key="ComboBoxItemBackgroundPointerOver" StartPoint="0%,0%" EndPoint="100%,0%">
+        <GradientStop Color="#FF6A59F2" Offset="0" />
+        <GradientStop Color="#FF8B6CF5" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="#40FFFFFF" />
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#FF7B6BFF" />
+    <SolidColorBrush x:Key="ComboBoxItemForegroundPointerOver" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="ComboBoxItemForegroundSelected" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="ComboBoxItemForegroundSelectedPointerOver" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="ComboBoxDropDownGlyphForeground" Color="#FFB4AAFF" />
+
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUnchecked" Color="#FF181A20" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" Color="#FF1B1D24" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#FF3C4050" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#FF8B7BFF" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#FF7B6BFF" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#FF8B7BFF" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#FFB4AAFF" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#FFB4AAFF" />
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="CheckBoxForegroundUnchecked" Color="#FFE6E8EF" />
+    <SolidColorBrush x:Key="CheckBoxForegroundChecked" Color="#FFE6E8EF" />
+
+    <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#FF2B2E38" />
+    <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#FF3E4252" />
+    <Thickness x:Key="MenuFlyoutPresenterBorderThemeThickness">1</Thickness>
+    <LinearGradientBrush x:Key="MenuFlyoutItemBackgroundPointerOver" StartPoint="0%,0%" EndPoint="100%,0%">
+        <GradientStop Color="#FF6A59F2" Offset="0" />
+        <GradientStop Color="#FF8B6CF5" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPressed" Color="#FF5B4BE0" />
+    <SolidColorBrush x:Key="MenuFlyoutItemForegroundPointerOver" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="MenuFlyoutItemForegroundPressed" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundPointerOver" Color="#D0FFFFFF" />
+    <SolidColorBrush x:Key="MenuFlyoutItemForeground" Color="#FFE6E8EF" />
+    <SolidColorBrush x:Key="MenuFlyoutSubItemChevron" Color="#FFB4AAFF" />
+
+    <SolidColorBrush x:Key="ToolTipBackground" Color="#FF15171C" />
+    <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#FF3C4050" />
+    <SolidColorBrush x:Key="ToolTipForeground" Color="#FFDDE0E8" />
+    <Thickness x:Key="ToolTipBorderThemeThickness">1</Thickness>
+
+    <SolidColorBrush x:Key="TabItemHeaderSelectedPipeFill" Color="#FFFF8C42" />
+    <SolidColorBrush x:Key="TabItemHeaderForegroundSelected" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="TabItemHeaderForegroundUnselected" Color="#FF9DA3B4" />
+    <SolidColorBrush x:Key="TabItemHeaderForegroundUnselectedPointerOver" Color="#FFFFFFFF" />
+    <LinearGradientBrush x:Key="TreeViewItemBackgroundSelected" StartPoint="0%,0%" EndPoint="100%,0%">
+        <GradientStop Color="#FF6A59F2" Offset="0" />
+        <GradientStop Color="#FF8B6CF5" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="TreeViewItemBackgroundSelectedPointerOver" Color="#FF7B6BFF" />
+    <SolidColorBrush x:Key="TreeViewItemBackgroundPointerOver" Color="#14FFFFFF" />
+    <SolidColorBrush x:Key="TreeViewItemForegroundSelected" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="TreeViewItemForegroundSelectedPointerOver" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="TreeViewItemForeground" Color="#FFD3D7E1" />
+    <LinearGradientBrush x:Key="ListBoxItemBackgroundSelected" StartPoint="0%,0%" EndPoint="100%,0%">
+        <GradientStop Color="#FF6A59F2" Offset="0" />
+        <GradientStop Color="#FF8B6CF5" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="ListBoxItemBackgroundSelectedPointerOver" Color="#FF7B6BFF" />
+    <SolidColorBrush x:Key="ListBoxItemBackgroundPointerOver" Color="#14FFFFFF" />
+    <SolidColorBrush x:Key="ListBoxItemForegroundSelected" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="ListBoxItemForegroundSelectedPointerOver" Color="#FFFFFFFF" />
+
+    <SolidColorBrush x:Key="ScrollBarThumbFill" Color="#FF4A4E5E" />
+    <SolidColorBrush x:Key="ScrollBarThumbFillPointerOver" Color="#FF636879" />
+    <SolidColorBrush x:Key="ScrollBarThumbFillPressed" Color="#FF8B7BFF" />
+    <SolidColorBrush x:Key="ScrollBarThumbBackground" Color="#FF4A4E5E" />
+    <SolidColorBrush x:Key="ScrollBarThumbBackgroundColor" Color="#FF4A4E5E" />
+    <SolidColorBrush x:Key="ScrollBarTrackFill" Color="#40000000" />
+    <SolidColorBrush x:Key="ScrollBarTrackFillPointerOver" Color="#50000000" />
+    <SolidColorBrush x:Key="ScrollBarButtonArrowForeground" Color="#FF9DA3B4" />
+
+    <LinearGradientBrush x:Key="ExpanderHeaderBackground" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FF3E4250" Offset="0" />
+        <GradientStop Color="#FF2A2D36" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ExpanderHeaderBackgroundPointerOver" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FF4A4E5E" Offset="0" />
+        <GradientStop Color="#FF31343F" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#FF22242B" />
+    <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#FF3B3F4D" />
+    <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#FF8B7BFF" />
+    <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="#FF8B7BFF" />
+    <SolidColorBrush x:Key="ExpanderContentBackground" Color="#10000000" />
+    <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#FF2E3140" />
+    <SolidColorBrush x:Key="ExpanderChevronForeground" Color="#FFB4AAFF" />
+    <SolidColorBrush x:Key="ExpanderChevronBackground" Color="Transparent" />
+    <SolidColorBrush x:Key="ExpanderChevronBorderBrush" Color="Transparent" />
+    <Thickness x:Key="ExpanderHeaderPadding">10,5,10,5</Thickness>
+    <Thickness x:Key="ExpanderContentPadding">2,4,2,4</Thickness>
+    <x:Double x:Key="ExpanderMinHeight">32</x:Double>
+
+    <!-- ==================================================================
+         Tasti della plancia (classe "voce": tasti piatti; "gemma": tasto d'azione arancio)
+         ================================================================== -->
+    <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+        <Setter Property="Foreground" Value="#FFDDE0E8" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Padding" Value="12,5,12,6" />
+        <Setter Property="MinHeight" Value="30" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Name="corpo" CornerRadius="10" Background="{DynamicResource Rilievo}" BorderBrush="{DynamicResource SmussoOro}" BorderThickness="1"
+                            BoxShadow="0 2 4 0 #60000000, inset 0 1 0 0 #1EFFFFFF" />
+                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Padding="{TemplateBinding Padding}" Foreground="{TemplateBinding Foreground}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#corpo">
+            <Setter Property="BorderBrush" Value="#FF8B7BFF" />
+            <Setter Property="BoxShadow" Value="0 2 4 0 #60000000, 0 0 10 0 #508B7BFF, inset 0 1 0 0 #24FFFFFF" />
+        </Style>
+        <Style Selector="^:pointerover">
+            <Setter Property="Foreground" Value="#FFFFFFFF" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#corpo">
+            <Setter Property="Background" Value="#FF22242B" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SmussoOroInverso}" />
+            <Setter Property="BoxShadow" Value="inset 0 2 4 0 #80000000" />
+        </Style>
+        <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="RenderTransform" Value="translateY(1px)" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+        <Style Selector="^.voce">
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="MinHeight" Value="26" />
+            <Setter Property="Padding" Value="9,4" />
+        </Style>
+        <Style Selector="^.voce /template/ Border#corpo">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="BoxShadow" Value="inset 0 1 0 0 #14FFFFFF" />
+        </Style>
+        <Style Selector="^.gemma">
+            <Setter Property="Foreground" Value="#FFFFFFFF" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Padding" Value="16,5,16,6" />
+        </Style>
+        <Style Selector="^.gemma /template/ Border#corpo">
+            <Setter Property="Background" Value="{DynamicResource GemmaRossa}" />
+            <Setter Property="BorderBrush" Value="#FFFFC9A0" />
+            <Setter Property="BoxShadow" Value="0 0 16 2 #A0FF7A2A, 0 2 4 0 #60000000, inset 0 1 0 0 #60FFFFFF" />
+        </Style>
+        <Style Selector="^.gemma:pointerover /template/ Border#corpo">
+            <Setter Property="Background" Value="{DynamicResource GemmaRossaAccesa}" />
+            <Setter Property="BoxShadow" Value="0 0 22 4 #C0FF7A2A, 0 2 4 0 #60000000, inset 0 1 0 0 #70FFFFFF" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

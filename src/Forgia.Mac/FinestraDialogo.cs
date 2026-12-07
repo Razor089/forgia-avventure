@@ -82,10 +82,10 @@ public sealed class FinestraDialogo : Window
         var ant = Pannello("Anteprima nel gioco", new ScrollViewer { Content = _anteprima });
         Grid.SetRow(ant, 2); Grid.SetColumnSpan(ant, 3);
         griglia.Children.Add(ant);
-        var sp1 = new GridSplitter { Background = new SolidColorBrush(Color.FromArgb(0x30, 0, 0, 0)), ResizeDirection = GridResizeDirection.Rows };
+        var sp1 = new GridSplitter { Background = Tema.Divisore, ResizeDirection = GridResizeDirection.Rows };
         Grid.SetRow(sp1, 1); Grid.SetColumnSpan(sp1, 3);
         griglia.Children.Add(sp1);
-        var sp2 = new GridSplitter { Background = new SolidColorBrush(Color.FromArgb(0x30, 0, 0, 0)) };
+        var sp2 = new GridSplitter { Background = Tema.Divisore };
         Grid.SetColumn(sp2, 1);
         griglia.Children.Add(sp2);
 
@@ -98,7 +98,7 @@ public sealed class FinestraDialogo : Window
         fondo.Children.Add(new TextBlock
         {
             Text = "Nel gioco: PARLA CON <nome>. Il giocatore sceglie con un numero, 0 per congedarsi.",
-            Foreground = new SolidColorBrush(Color.FromRgb(0xF3, 0xDC, 0x8E)), VerticalAlignment = VerticalAlignment.Center, FontStyle = FontStyle.Italic,
+            Foreground = Tema.TestoSuFondo, VerticalAlignment = VerticalAlignment.Center, FontStyle = FontStyle.Italic,
         });
         var radice = new DockPanel();
         DockPanel.SetDock(fondo, Dock.Bottom);
@@ -196,8 +196,8 @@ public sealed class FinestraDialogo : Window
         var box = new StackPanel();
         var cornice = new Border
         {
-            Background = new SolidColorBrush(Color.FromRgb(0xF3, 0xE6, 0xC4)), BorderBrush = new SolidColorBrush(Color.FromRgb(0x9C, 0x7A, 0x44)),
-            BorderThickness = new Thickness(1, 1, 1, 2), CornerRadius = new CornerRadius(4), Padding = new Thickness(10, 6, 10, 8), Margin = new Thickness(0, 6, 0, 2), Child = box,
+            Background = Tema.Riquadro, BorderBrush = Tema.RiquadroBordo,
+            BorderThickness = new Thickness(1, 1, 1, 2), CornerRadius = new CornerRadius(Tema.Classico ? 4 : 10), Padding = new Thickness(10, 6, 10, 8), Margin = new Thickness(0, 6, 0, 2), Child = box,
         };
         var testa = new DockPanel();
         var elimina = Bottone("✖", "Elimina questa risposta", () => { _doc.Modifica(() => n.Risposte.Remove(r)); MostraBattuta(); });
@@ -298,7 +298,7 @@ public sealed class FinestraDialogo : Window
 
     private void Metti(Control c) => (_dove ?? _editor).Children.Add(c);
 
-    private void Sezione(string t) => Metti(new TextBlock { Text = t, FontFamily = Tema.Titoli, FontSize = 13.5, FontWeight = FontWeight.Bold, Foreground = Tema.Rosso, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 14, 0, 2) });
+    private void Sezione(string t) => Metti(new TextBlock { Text = t, FontFamily = Tema.Titoli, FontSize = 13.5, FontWeight = FontWeight.Bold, Foreground = Tema.TitoloSezione, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 14, 0, 2) });
     private void Nota(string t) => Metti(new TextBlock { Text = t, TextWrapping = TextWrapping.Wrap, FontStyle = FontStyle.Italic, FontSize = 11.5, Foreground = Tema.Nota, Margin = new Thickness(0, 3, 0, 0) });
     private void Etichetta(string t)
     {

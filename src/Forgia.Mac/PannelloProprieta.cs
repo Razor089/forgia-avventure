@@ -523,15 +523,15 @@ public sealed class PannelloProprieta : ScrollViewer
         var g = new Panel { Margin = new Thickness(0, 6, 0, 2) };
         ToolTip.SetTip(g, t);
         g.Children.Add(new TextBlock { Text = t, FontFamily = Tema.Titoli, FontSize = 19, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap,
-                                       Foreground = new SolidColorBrush(Color.FromArgb(0xC0, 0xFF, 0xFF, 0xF4)), Margin = new Thickness(0, 1.2, 0, 0) });
-        g.Children.Add(new TextBlock { Text = t, FontFamily = Tema.Titoli, FontSize = 19, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap, Foreground = Tema.Rosso });
+                                       Foreground = Tema.TitoloProprietaOmbra, Margin = new Thickness(0, 1.2, 0, 0) });
+        g.Children.Add(new TextBlock { Text = t, FontFamily = Tema.Titoli, FontSize = 19, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap, Foreground = Tema.TitoloProprieta });
         _p.Children.Add(g);
         _p.Children.Add(Fregio());
     }
 
     private void Sezione(string t)
     {
-        _p.Children.Add(new TextBlock { Text = t, FontFamily = Tema.Titoli, FontSize = 13.5, FontWeight = FontWeight.Bold, Foreground = Tema.Rosso, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 14, 0, 1) });
+        _p.Children.Add(new TextBlock { Text = t, FontFamily = Tema.Titoli, FontSize = Tema.Classico ? 13.5 : 12.5, FontWeight = FontWeight.Bold, Foreground = Tema.Classico ? Tema.Rosso : Tema.Studio ? Tema.Risorsa("Accento") : Tema.Oro, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 14, 0, 1) });
         _p.Children.Add(Fregio());
     }
 
@@ -540,15 +540,16 @@ public sealed class PannelloProprieta : ScrollViewer
     {
         var g = new Panel { Height = 9, Margin = new Thickness(0, 1, 0, 3), IsHitTestVisible = false };
         var filo = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative) };
-        filo.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 0xA0, 0x78, 0x30), 0));
-        filo.GradientStops.Add(new GradientStop(Color.FromArgb(0xFF, 0xA0, 0x78, 0x30), 0.25));
-        filo.GradientStops.Add(new GradientStop(Color.FromArgb(0xFF, 0xA0, 0x78, 0x30), 0.75));
-        filo.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 0xA0, 0x78, 0x30), 1));
+        var c = Tema.FregioFilo;
+        filo.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, c.R, c.G, c.B), 0));
+        filo.GradientStops.Add(new GradientStop(c, 0.25));
+        filo.GradientStops.Add(new GradientStop(c, 0.75));
+        filo.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, c.R, c.G, c.B), 1));
         g.Children.Add(new Border { Height = 1, Background = filo, VerticalAlignment = VerticalAlignment.Center });
         g.Children.Add(new Avalonia.Controls.Shapes.Path
         {
-            Data = Geometry.Parse("M 0 4.5 L 4.5 0 L 9 4.5 L 4.5 9 Z"), Fill = Tema.SmussoOro,
-            Stroke = new SolidColorBrush(Color.FromRgb(0x5C, 0x3E, 0x0E)), StrokeThickness = 0.8, HorizontalAlignment = HorizontalAlignment.Center,
+            Data = Geometry.Parse("M 0 4.5 L 4.5 0 L 9 4.5 L 4.5 9 Z"), Fill = Tema.Classico ? Tema.SmussoOro : Tema.Studio ? Tema.Risorsa("Spettro") : Tema.Risorsa("Accento"),
+            Stroke = Tema.FregioBordo, StrokeThickness = 0.8, HorizontalAlignment = HorizontalAlignment.Center,
         });
         return g;
     }
