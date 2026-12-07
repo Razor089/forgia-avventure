@@ -100,6 +100,7 @@ jobs:
           test -f pub/Forgia/motore/dnd_motore.h
           test -f pub/Forgia/esempi/cripta_del_bosco.forgia
           test -f pub/Forgia/esempi/rocca_corvina.forgia
+          test -f pub/Forgia/esempi/mulino_dei_lupi.forgia
           cd pub && 7z a -tzip ../Forgia-windows.zip Forgia > /dev/null
 
       - uses: actions/upload-artifact@v4

@@ -114,7 +114,7 @@ public sealed class FinestraPrincipale : Window
         // Menu
         var menu = new Menu { Background = Tema.SfondoMenu, Foreground = Tema.TestoMenu, BorderBrush = Tema.BordoMenu, BorderThickness = new Thickness(0, 0, 0, 1) };
         menu.Items.Add(MenuVoci("_File",
-            ("Nuova avventura", "Cmd+N", () => _ = Nuovo(false)), ("Nuova dall'esempio (La Cripta del Bosco)", "", () => _ = Nuovo(true)), ("Nuova dall'esempio (Le Segrete di Rocca Corvina)", "", () => _ = NuovoRocca()),
+            ("Nuova avventura", "Cmd+N", () => _ = Nuovo(false)), ("Nuova dall'esempio (La Cripta del Bosco)", "", () => _ = Nuovo(true)), ("Nuova dall'esempio (Il Mulino dei Lupi, il tutorial)", "", () => _ = NuovoMulino()), ("Nuova dall'esempio (Le Segrete di Rocca Corvina)", "", () => _ = NuovoRocca()),
             ("Apri…", "Cmd+O", () => _ = Apri()), ("-", "", null), ("Salva", "Cmd+S", () => _ = Salva(false)), ("Salva con nome…", "", () => _ = Salva(true)),
             ("-", "", null), ("Esporta il gioco (.ulx)…", "", () => _ = Esporta()), ("Esporta il gioco con interprete (.html)…", "", () => _ = EsportaHtml()), ("Apri la cartella di compilazione", "", ApriCartellaCompilazione)));
         menu.Items.Add(MenuVoci("_Modifica",
@@ -236,6 +236,10 @@ public sealed class FinestraPrincipale : Window
         ["Mostra il codice Inform"] = "Mostra il codice Inform 6 generato dall'avventura",
         ["Nuova avventura"] = "Crea un'avventura vuota con una sola stanza",
         ["Nuova dall'esempio (La Cripta del Bosco)"] = "Apre una copia della breve avventura d'esempio, da studiare o modificare",
+        ["Tema: Classico (tomo del Master)"] = "Cuoio, ottone, pergamena e oro: il tema di serie (si applica riavviando Forgia)",
+        ["Tema: Studio (scuro, skeumorfico)"] = "Plancia scura come uno strumento da studio, display luminosi, accenti viola e arancio (si applica riavviando Forgia)",
+        ["Tema: Neumorfico (chiaro, morbido)"] = "Superfici chiare e morbide con rilievi d'ombra, accento azzurro (si applica riavviando Forgia)",
+        ["Nuova dall'esempio (Il Mulino dei Lupi, il tutorial)"] = "Apre l'avventura costruita passo per passo nel tutorial del manuale (capitolo 5)",
         ["Nuova dall'esempio (Le Segrete di Rocca Corvina)"] = "Apre una copia dell'avventura completa Rocca Corvina: enigma, Sigillo Nero, magie di Malvo",
         ["Nuova stanza"] = "Aggiunge una stanza al centro della mappa",
         ["Proprietà dell'avventura"] = "Titolo, introduzione, livello iniziale, avanzamento e condizione di vittoria",
@@ -515,6 +519,14 @@ public sealed class FinestraPrincipale : Window
         _doc.Carica(esempio ? Esempi.CriptaDelBosco() : Esempi.NuovaVuota(), null);
         _mappa.Centra();
         Stato(esempio ? "Caricato l'esempio «La Cripta del Bosco». Premi F5 per giocarlo." : "Nuova avventura.");
+    }
+
+    private async Task NuovoMulino()
+    {
+        if (!await ConfermaAbbandono()) return;
+        _doc.Carica(Esempi.MulinoDeiLupi(), null);
+        _mappa.Centra();
+        Stato("Caricato «Il Mulino dei Lupi», l'avventura del tutorial (capitolo 5 del manuale). Premi F5 per giocarla.");
     }
 
     private async Task NuovoRocca()

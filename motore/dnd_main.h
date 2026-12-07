@@ -23,16 +23,29 @@
     MainWindow();
 ];
 
+! L'arrivo in una stanza: livello, testo del primo ingresso, indizi, trappole, saluti e grida.
+[ ArrivoInStanza;
+    last_room = location; turns_in_room = 0;
+    if (location ofclass Stanza && location.livello_su == 1) { location.livello_su = 0; SaliDiLivello(); }
+    if (location provides arrival) location.arrival(); else ArrivalStealth();
+    TrapArrival();
+    if (deadflag) return;
+    WaryGreeting();
+    GridaMostri();
+];
+
+! Il primo sguardo della partita: l'arrivo nella stanza iniziale avviene subito,
+! non dopo il primo comando del giocatore.
+Global inizio_partita = 1;
+[ LookRoutine;
+    if (inizio_partita && parent(player) == location) { inizio_partita = 0; ArrivoInStanza(); }
+];
+
 [ TimePasses;
     if (deadflag) return;
     if (location ~= last_room) {
-        last_room = location; turns_in_room = 0;
-        if (location ofclass Stanza && location.livello_su == 1) { location.livello_su = 0; SaliDiLivello(); }
-        if (location provides arrival) location.arrival(); else ArrivalStealth();
-        TrapArrival();
+        ArrivoInStanza();
         if (deadflag) return;
-        WaryGreeting();
-        GridaMostri();
     } else {
         turns_in_room++;
         if (location provides room_turn) location.room_turn();
@@ -161,7 +174,10 @@
         m = 0;
         objectloop (o ofclass Mostro) if (o in location && HaDialogo(o)) { m = o; break; }
     }
-    if (m && HaDialogo(m)) { AvviaDialogo(m); rtrue; }
+    if (m && HaDialogo(m)) {
+        if (in_combat) "Non è il momento di chiacchierare: sei nel mezzo di un combattimento!";
+        AvviaDialogo(m); rtrue;
+    }
     if (SocialTalk(noun)) rtrue;
     if (noun == 0) "Qui non c'è nessuno con cui parlare.";
     print_ret (The) noun, " non ha niente da dirti.";

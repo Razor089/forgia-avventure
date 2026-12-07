@@ -404,6 +404,14 @@ public partial class MainWindow : Window
         Stato("Caricato l'esempio «Le Segrete di Rocca Corvina». Premi F5 per giocarlo.");
     }
 
+    private void NuovoEsempioMulino_Click(object sender, RoutedEventArgs e)
+    {
+        if (!ConfermaAbbandono()) return;
+        _doc.Carica(Esempi.MulinoDeiLupi(), null);
+        _mappa.Centra();
+        Stato("Caricato «Il Mulino dei Lupi», l'avventura del tutorial (capitolo 5 del manuale). Premi F5 per giocarla.");
+    }
+
     private void Apri_Click(object sender, RoutedEventArgs e)
     {
         if (!ConfermaAbbandono()) return;
