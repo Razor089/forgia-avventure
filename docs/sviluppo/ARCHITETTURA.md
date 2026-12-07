@@ -600,3 +600,21 @@ schermate senza schermo (`tests/Forgia.Mac.Anteprima`) nel ramo `anteprime-ci`. 
   faceva cadere il processo in modo nativo durante il ridimensionamento. La voce *Strumenti → Disegna con la scheda video*
   riattiva Direct3D. Non usare `Effect` (shader) nell'interfaccia: le ombre sono disegnate con bordi semitrasparenti.
 - Gli errori non gestiti finiscono in `%AppData%\Forgia\errori.log` (Mac: cartella delle impostazioni).
+
+## Temi dell'interfaccia
+
+Tre temi, scelti in **Visualizza → Tema** e salvati nelle impostazioni (`Tema`); si applicano all'avvio (le risorse sono statiche).
+Il collaudo può forzarli con `--tema classico|studio|neumorfico`.
+
+- **WPF** (`src/Forgia.App/Temi/`): `Classico.xaml`, `Studio.xaml`, `Neumorfico.xaml` definiscono **le stesse chiavi**:
+  i pennelli storici (`TexCuoio` = sfondo della finestra, `TexPergamena` = piano dei pannelli, `Inchiostro`, `Rosso`, `Oro`…),
+  gli stili (`CornicePannello`, `IntestazionePannello`, `PulsanteBarra`, `PulsanteRosso`, `BarraStrumenti`, `BarraStato`…) e le
+  risorse semantiche usate dal codice (`MappaSfondo`, `StanzaFondo`, `StanzaOmbra`, `UscitaLinea`, `EtichettaPortaFondo`, `TitoloSezione`, `NotaTesto`…).
+  `Temi.Applica` carica il dizionario in `App.OnStartup`. Ombre e bagliori sono disegnati a strati, senza effetti shader.
+  Attenzione: niente `<StaticResource x:Key=… ResourceKey=…/>` come alias nei dizionari: un bug di WPF fa sparire la chiave precedente.
+- **Avalonia** (`src/Forgia.Mac/Temi/*.axaml` + `Tema.cs`): gli axaml ridefiniscono i pennelli del tema Fluent e i pulsanti;
+  `Tema.Applica` imposta colori e font usati dal codice; `Tema.Cornice/Intestazione/Barra` costruiscono le cornici per ogni tema
+  (con `BoxShadow` per Studio e Neumorfico). La mappa disegna sfondo e blocchi secondo `Tema.Attuale`.
+
+Icona: `grafica/icona.svg` (grande) e `icona_piccola.svg` (16–32 px) → `Risorse/forgia.ico`, `forgia.png`, `grafica/forgia.icns`.
+Schermata d'avvio: `grafica/splash.html` → `Risorse/splash.png` (WPF: `SplashScreen`; Mac: `SchermataAvvio`).

@@ -154,7 +154,7 @@ public static class Esempi
         };
 
         // --- Stanze -------------------------------------------------------------------------------
-        var strada = Stanza(a, "Strada del mulino", 400, 560,
+        var strada = Stanza(a, "Strada del mulino", 400, 720,
             "La strada sterrata costeggia il fiume fino al vecchio mulino di Berto. La grande ruota di legno è ferma e dal comignolo non esce fumo. " +
             "A nord, oltre uno steccato divelto, si apre l'aia.", sicura: true);
         strada.TestoPrimoIngresso = "Un ululato lungo e basso arriva dal mulino. Poi, di nuovo, silenzio.";
@@ -166,13 +166,13 @@ public static class Esempi
         borsellino.Descrizione = "Un borsellino di cuoio caduto nel fango, accanto allo steccato. Dentro tintinna qualche moneta.";
         strada.Contenuto.Add(borsellino);
 
-        var aia = Stanza(a, "Aia", 400, 400,
+        var aia = Stanza(a, "Aia", 400, 480,
             "Un cortile di terra battuta coperto di farina sparsa e di penne di gallina. A nord si apre la porta della sala della macina; " +
             "accanto al pozzo, una botola di legno scende in cantina. Sul tetto del pollaio c'è qualcuno.");
         aia.Dettagli.Add(new DettaglioScena { Parole = "pozzo", Descrizione = "Un pozzo di pietra con il secchio rovesciato. L'acqua, laggiù, brilla appena." });
         aia.Dettagli.Add(new DettaglioScena { Parole = "pollaio, tetto, penne, galline", Descrizione = "Il pollaio è vuoto. Le penne sparse raccontano dove sono finite le galline: nella pancia di un lupo." });
 
-        var cantina = Stanza(a, "Cantina", 640, 400,
+        var cantina = Stanza(a, "Cantina", 720, 480,
             "Una cantina bassa e umida che puzza di muffa e di carne andata a male. Sacchi di farina marciscono contro le pareti; " +
             "in fondo, due figure stanno immobili nell'ombra, con la testa ciondolante.", buia: true);
         cantina.TestoPrimoIngresso = "Qualcosa scricchiola sotto i tuoi stivali: ossa di gallina.";
@@ -188,7 +188,7 @@ public static class Esempi
         macina.Dettagli.Add(new DettaglioScena { Parole = "ingranaggi, ingranaggio, ruote", Descrizione = "Ruote dentate di quercia, lucide d'olio. Si muoverebbero, se la ruota esterna girasse." });
         macina.Dettagli.Add(new DettaglioScena { Parole = "scala, gradini", Descrizione = "Una scala di legno stretta e ripida. Alcuni gradini sono più chiari degli altri, come se fossero stati segati." });
 
-        var soffitta = Stanza(a, "Soffitta", 400, 80,
+        var soffitta = Stanza(a, "Soffitta", 400, 0,
             "Una soffitta stretta, piena di sacchi di grano accatastati. La luce entra a lame tra le assi del tetto. " +
             "In un angolo, incatenato a una trave, c'è il vecchio Berto.");
         soffitta.Dettagli.Add(new DettaglioScena { Parole = "sacchi, grano", Descrizione = "Il grano di tutto l'inverno: i banditi volevano portarselo via." });
