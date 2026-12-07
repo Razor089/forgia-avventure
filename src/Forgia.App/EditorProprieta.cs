@@ -228,6 +228,20 @@ public sealed class EditorProprieta : ScrollViewer
             Testo("Se si sbaglia l'ordine (tutto torna come prima)", s, nameof(s.EnigmaErrore), righe: 2);
             Testo("Frase aggiunta alla descrizione dopo la soluzione", s, nameof(s.EnigmaDopo), righe: 2);
         }
+        Sezione("Dettagli della scena");
+        Nota("Le cose citate nella descrizione che il giocatore potrebbe voler esaminare. Senza dettaglio rispondono comunque " +
+             "«fa solo parte dell'ambiente»; con un dettaglio ricevono una descrizione tutta loro.");
+        foreach (var d in s.Dettagli.ToList())
+        {
+            Osserva(d);
+            Testo("Parole (separate da virgole): «affresco, affreschi, dipinto»", d, nameof(d.Parole));
+            Testo("Cosa vede il giocatore", d, nameof(d.Descrizione), righe: 2);
+            var dd = d;
+            Pulsante("✖  Elimina questo dettaglio", () => { _doc.Modifica(() => s.Dettagli.Remove(dd)); Mostra(); });
+        }
+        Pulsante("✚  Aggiungi un dettaglio", () => { _doc.Modifica(() => s.Dettagli.Add(new DettaglioScena())); Mostra(); })
+            .ToolTip = "Un elemento della descrizione con una descrizione propria (ESAMINA)";
+
         Sezione("Avanzate");
         Testo("Codice Inform aggiuntivo (proprietà della stanza, per esperti)", s, nameof(s.CodiceAggiuntivo), righe: 3);
 
@@ -450,9 +464,26 @@ public sealed class EditorProprieta : ScrollViewer
             new Voce(Comportamento.Pacifico, "è amichevole (pacifico)"),
         });
 
+        Sezione("Conversazione (PARLA CON)");
+        if (m.Dialogo.Count == 0)
+        {
+            Nota("Un dialogo a scelta multipla: il personaggio dice qualcosa, il giocatore sceglie una risposta (anche con prove di abilità), " +
+                 "e le battute possono dare oggetti, calmare, far attaccare, aprire passaggi o far vincere.");
+            Pulsante("💬  Crea un dialogo…", () => ApriDialogo(m)).ToolTip = "Apre l'editor del dialogo con una prima battuta da completare";
+        }
+        else
+        {
+            Nota($"{m.Dialogo.Count} battute, {m.Dialogo.Sum(n => n.Risposte.Count)} risposte. Apertura: «{Operazioni.Etichetta(m, m.Dialogo[0])[3..]}»");
+            Pulsante("💬  Modifica il dialogo…", () => ApriDialogo(m)).ToolTip = "Apre l'editor delle battute e delle risposte";
+            Pulsante("✖  Elimina il dialogo", () => { _doc.Modifica(() => m.Dialogo.Clear()); Mostra(); }).ToolTip = "Toglie tutta la conversazione (si può annullare)";
+        }
+        if (m.Dialogo.Count > 0 && m.Comportamento is Comportamento.Ostile or Comportamento.Dormiente)
+            Nota("Attenzione: con questo comportamento non si potrà parlarci. Scegli «guardingo» o «pacifico».");
+
         if (m.Comportamento is Comportamento.Guardingo or Comportamento.Pacifico)
         {
-            Sezione(m.Comportamento == Comportamento.Guardingo ? "Dialogo (intimidire, persuadere, ingannare, pagare)" : "Dialogo");
+            Sezione(m.Comportamento == Comportamento.Guardingo ? "Reazioni semplici (intimidire, persuadere, ingannare, pagare)" : "Reazioni semplici");
+            if (m.Dialogo.Count > 0) Nota("Con un dialogo, PARLA apre la conversazione; questi testi valgono per INTIMIDISCI, PERSUADI, INGANNA e PAGA.");
             if (m.Comportamento == Comportamento.Guardingo)
             {
                 Testo("Saluto: cosa dice quando ti vede", m, nameof(m.Saluto), righe: 2);
@@ -723,6 +754,12 @@ public sealed class EditorProprieta : ScrollViewer
             w.Children.Add(sp);
         }
         _pannello.Children.Add(w);
+    }
+
+    private void ApriDialogo(Mostro m)
+    {
+        new FinestraDialogo(_doc, m).ShowDialog();
+        Mostra();
     }
 
     private Button Pulsante(string testo, Action? azione)

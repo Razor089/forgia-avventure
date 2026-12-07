@@ -174,6 +174,9 @@ public sealed class Stanza : Osservabile
     public string CodiceAggiuntivo { get => _codiceAggiuntivo; set => Set(ref _codiceAggiuntivo, value); }
     /// <summary>Arredi posizionati a mano. Se è vuota, la mappa li ricava dalla descrizione.</summary>
     public ObservableCollection<Arredo> Arredi { get; set; } = new();
+    /// <summary>Dettagli della scena con una descrizione propria. Le altre parole della descrizione
+    /// ricevono comunque una risposta ("fa solo parte dell'ambiente") invece di "Non vedi niente del genere".</summary>
+    public ObservableCollection<DettaglioScena> Dettagli { get; set; } = new();
 }
 
 public sealed class Collegamento : Osservabile
@@ -221,6 +224,7 @@ public static class NuovoId
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$tipo")]
 [JsonDerivedType(typeof(Oggetto), "oggetto")]
 [JsonDerivedType(typeof(Mostro), "mostro")]
+[JsonDerivedType(typeof(Personaggio), "personaggio")]
 [JsonDerivedType(typeof(Trappola), "trappola")]
 public abstract class Entita : Osservabile
 {

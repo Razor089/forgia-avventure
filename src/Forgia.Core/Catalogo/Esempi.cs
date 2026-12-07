@@ -55,6 +55,29 @@ public static class Esempi
         Collega(a, corridoio, Direzione.Nord, tombe);
         var portaRe = Collega(a, tombe, Direzione.Est, camera);
 
+        // Un personaggio con cui parlare: il boscaiolo scampato alla cripta
+        var tobia = Catalogo.CreaPersonaggio("commoner");
+        tobia.Nome = "Tobia"; tobia.NomeProprio = true; tobia.Genere = Genere.Maschile; tobia.Sinonimi = "boscaiolo uomo";
+        tobia.Descrizione = "Un boscaiolo robusto, con l'ascia appoggiata al ceppo e una benda insanguinata sul braccio.";
+        var pozioneTobia = Catalogo.CreaOggetto(TipoOggetto.Pozione);
+        tobia.Bottino.Add(pozioneTobia);
+        var t1 = new NodoDialogo { Testo = "Il boscaiolo alza lo sguardo: \"Sei venuto per la cripta? Io ci sono scampato per un pelo.\"" };
+        var t2 = new NodoDialogo { Testo = "\"Scheletri, nelle nicchie. Sembrano morti, ma se ti fermi troppo nella sala si alzano. " +
+                                            "E nel corridoio guarda dove metti i piedi.\"" };
+        var t3 = new NodoDialogo { Testo = "\"Il capo dei banditi? Uno che si vende: con qualche moneta ti lascia passare.\"" };
+        var t4 = new NodoDialogo { Testo = "Gli pulisci la ferita e stringi una benda nuova. \"Grazie, amico. Prendi questa: a me serve più a te.\"",
+                                   Effetto = EffettoDialogo.DaOggetto, OggettoId = pozioneTobia.Id };
+        var t5 = new NodoDialogo { Testo = "\"Ahi! Lascia stare, faccio da solo.\"" };
+        var t6 = new NodoDialogo { Testo = "\"Che il Re dei Boschi ti protegga.\"", Effetto = EffettoDialogo.Fine };
+        t1.Risposte.Add(new RispostaDialogo { Testo = "Cosa hai visto laggiù?", SuccessoId = t2.Id, UnaVolta = true });
+        t1.Risposte.Add(new RispostaDialogo { Testo = "E i banditi all'ingresso?", SuccessoId = t3.Id, UnaVolta = true });
+        t1.Risposte.Add(new RispostaDialogo { Testo = "Lascia che ti medichi la ferita.", Prova = Abilita.Medicina, Cd = 10, SuccessoId = t4.Id, FallimentoId = t5.Id, UnaVolta = true });
+        t1.Risposte.Add(new RispostaDialogo { Testo = "Devo andare.", SuccessoId = t6.Id });
+        foreach (var n in new[] { t1, t2, t3, t4, t5, t6 }) tobia.Dialogo.Add(n);
+        radura.Contenuto.Add(tobia);
+        radura.Dettagli.Add(new DettaglioScena { Parole = "querce, quercia, alberi", Descrizione = "Querce enormi, con i tronchi coperti di licheni. Su una corteccia qualcuno ha inciso un cervo." });
+        camera.Dettagli.Add(new DettaglioScena { Parole = "affreschi, affresco, cacciatori, cervi, cervo", Descrizione = "Cacciatori con archi e lance inseguono un grande cervo bianco. Il cervo ha una corona tra le corna." });
+
         var capo = Catalogo.CreaMostro("bandit");
         capo.Nome = "capo dei banditi";
         capo.Descrizione = "Un tagliagole dalla barba incolta, con una scimitarra e una balestra leggera."; capo.Comportamento = Comportamento.Guardingo; capo.Sinonimi = "capo bandito banditi";

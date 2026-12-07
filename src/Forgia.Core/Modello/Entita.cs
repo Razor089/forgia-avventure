@@ -131,7 +131,7 @@ public sealed class Oggetto : Entita
     };
 }
 
-public sealed class Mostro : Entita
+public class Mostro : Entita
 {
     private string _modello = "";
     private Comportamento _comportamento = Comportamento.Ostile;
@@ -264,9 +264,25 @@ public sealed class Mostro : Entita
     /// <summary>Oggetti che porta addosso (si trovano perquisendo il corpo).</summary>
     public ObservableCollection<Oggetto> Bottino { get; set; } = new();
 
+    /// <summary>
+    /// Conversazione a scelta multipla (PARLA CON): la prima battuta apre il dialogo.
+    /// Vuota: valgono i testi sociali semplici (Saluto, Parla, Informazioni…).
+    /// </summary>
+    public ObservableCollection<NodoDialogo> Dialogo { get; set; } = new();
+
     public override IEnumerable<Entita> Figli() => Bottino;
 
     [JsonIgnore] public override string Categoria => "Mostro";
+}
+
+/// <summary>
+/// Personaggio non giocante: una creatura con statistiche (si può anche combattere),
+/// pacifica di serie e pensata per parlare con il giocatore.
+/// </summary>
+public sealed class Personaggio : Mostro
+{
+    public Personaggio() { Comportamento = Comportamento.Pacifico; Distanza = 10; }
+    [JsonIgnore] public override string Categoria => "Personaggio non giocante";
 }
 
 public sealed class Trappola : Entita

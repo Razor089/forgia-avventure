@@ -15,6 +15,21 @@ public partial class MainWindow
 {
     public bool InAutotest { get; private set; }
 
+    private static void FotografaFinestra(Window w, string file)
+    {
+        var radice = (FrameworkElement)w.Content;
+        int lw = (int)Math.Ceiling(radice.ActualWidth), lh = (int)Math.Ceiling(radice.ActualHeight);
+        var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(lw, lh, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        var sfondo = new System.Windows.Media.DrawingVisual();
+        using (var dc = sfondo.RenderOpen()) dc.DrawRectangle(w.Background, null, new Rect(0, 0, lw, lh));
+        rtb.Render(sfondo);
+        rtb.Render(radice);
+        var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
+        using var f = File.Create(file);
+        enc.Save(f);
+    }
+
     private void Fotografa(string file)
     {
         UpdateLayout();
@@ -114,6 +129,23 @@ public partial class MainWindow
             Fotografa(Path.Combine(cartella, "4-fulcro-errori.png"));
             Width = 1000; Height = 700; await Attendi();
             Fotografa(Path.Combine(cartella, "5-stretta.png"));
+            // Editor del dialogo (Tobia, nella Cripta del Bosco)
+            Width = 1600; Height = 1000;
+            _doc.Carica(Esempi.CriptaDelBosco(), null);
+            await Attendi();
+            var tobia = _doc.Avventura.TutteLeEntita().OfType<Personaggio>().First();
+            _doc.Selezione = tobia;
+            await Attendi();
+            Fotografa(Path.Combine(cartella, "6-personaggio.png"));
+            var fd = new FinestraDialogo(_doc, tobia) { WindowStartupLocation = WindowStartupLocation.Manual, Left = 0, Top = 0 };
+            fd.Show();
+            await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ContextIdle);
+            fd.UpdateLayout();
+            FotografaFinestra(fd, Path.Combine(cartella, "7-dialogo.png"));
+            fd.Close();
+            _doc.Selezione = _doc.Avventura.Stanze.First(s => s.Dettagli.Count > 0);
+            await Attendi();
+            Fotografa(Path.Combine(cartella, "8-dettagli.png"));
             Log("schermate salvate in " + cartella);
         }
         catch (Exception ex) { errori++; Log("ERRORE schermate: " + ex); }

@@ -217,6 +217,7 @@ public partial class MainWindow : Window
     private void CostruisciStrumenti()
     {
         Gruppo("Struttura", true, ("▢", "Stanza", "stanza"));
+        Gruppo("Personaggi", false, Catalogo.ModelliPersonaggi.Select(m => ("☺", $"{Azioni.Maiuscola(m.Nome)}  ·  GS {m.GradoSfidaTesto}", "personaggio:" + m.Chiave)).ToArray());
         SezioneMostri();
         Gruppo("Oggetti", true,
             new[] { TipoOggetto.Generico, TipoOggetto.Pozione, TipoOggetto.Chiave, TipoOggetto.Monete, TipoOggetto.Forziere, TipoOggetto.Meccanismo, TipoOggetto.Fulcro,

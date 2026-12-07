@@ -93,7 +93,15 @@ Verb 'parlare' 'parlargli' 'parlagli' 'parlaci'
     *                                   -> TalkTo
     * 'a'/'ad'/'al'/'allo'/'alla'/'ai'/'agli'/'alle'/'con'/'col' creature -> TalkTo;
 Extend 'parla' first
-    * 'a'/'ad'/'al'/'allo'/'alla'/'ai'/'agli'/'alle'/'con'/'col' creature -> TalkTo;
+    *                                   -> TalkTo
+    * 'a'/'ad'/'al'/'allo'/'alla'/'ai'/'agli'/'alle'/'con'/'col' creature -> TalkTo
+    * creature                          -> TalkTo;
+Extend 'saluta' first
+    *                                   -> TalkTo
+    * creature                          -> TalkTo;
+Verb 'conversa' 'chiacchiera'
+    *                                   -> TalkTo
+    * 'con'/'col' creature              -> TalkTo;
 Extend only 'paga' first
     *                                   -> Bribe
     * creature                          -> Bribe

@@ -41,7 +41,7 @@ Verifica(FileAvventura.Serializza(ricaricata) == json, "JSON andata e ritorno");
 esempio.LivelloIniziale = 4;
 Verifica(FileAvventura.Deserializza(FileAvventura.Serializza(esempio)).LivelloIniziale == 4, "livello iniziale salvato");
 esempio.LivelloIniziale = 1;
-Verifica(ricaricata.TutteLeEntita().OfType<Mostro>().Count() == 5, "mostri ricaricati");
+Verifica(ricaricata.TutteLeEntita().OfType<Mostro>().Count() == 6 && ricaricata.TutteLeEntita().OfType<Personaggio>().Count() == 1, "mostri e personaggi ricaricati");
 Verifica(ricaricata.TrovaEntita(ricaricata.Vittoria.BersaglioId) is Oggetto, "bersaglio della vittoria ricaricato");
 
 Console.WriteLine("Validazione");
@@ -60,7 +60,7 @@ Verifica(codice.Testo.Contains("Include \"dnd_motore.h\";"), "include del motore
 Verifica(codice.Testo.Contains("n_to st_ingresso_della_cript"), "uscita nord");
 Verifica(codice.Testo.Contains("Porta po_porta_di_bronzo"), "porta");
 Verifica(codice.Testo.Contains("has  ~light"), "stanza buia");
-Verifica(codice.Testo.Contains("Take: Victory()"), "vittoria sull'oggetto");
+Verifica(codice.Testo.Contains("alla_presa [; Victory();") && codice.Testo.Contains("Take: return self.alla_presa();"), "vittoria sull'oggetto (anche se consegnato in un dialogo)");
 Verifica(codice.ElementoAllaRiga(codice.Testo.Split('\n').ToList().FindIndex(r => r.StartsWith("Trappola")) + 1)?.Nome == "piastra a pressione", "mappa righe → elementi");
 
 Console.WriteLine("Mappe da tavolo");
@@ -146,6 +146,43 @@ if (args.Length >= 3)
     Verifica(GeneratoreInform.Genera(vGem).Testo.Contains("mnum 3"), "il generatore scrive mnum");
     vGem.Vittoria.Tipo = TipoVittoria.SconfiggereMostro; vGem.Vittoria.BersaglioId = unico.Id;
     Verifica((await comp.CompilaAsync(vGem, args[2])).Riuscita, "l'avventura con i gemelli compila");
+
+    // PNG, dialoghi e dettagli della scena
+    var loc = Esempi.NuovaVuota();
+    loc.Titolo = "Locanda"; loc.LivelloIniziale = 3;
+    var sala = loc.Stanze[0]; sala.Nome = "Sala della locanda";
+    sala.Descrizione = "Travi annerite dal fumo, un camino scoppiettante e tavoli di quercia incisi da generazioni di avventori.";
+    sala.Dettagli.Add(new DettaglioScena { Parole = "camino, fuoco, fiamme", Descrizione = "Nel camino arde un ceppo di quercia. Sulla mensola qualcuno ha inciso una runa." });
+    var oste = Catalogo.CreaPersonaggio("commoner"); oste.Nome = "Bertoldo"; oste.NomeProprio = true; oste.Genere = Genere.Maschile;
+    var chiave = Catalogo.CreaOggetto(TipoOggetto.Chiave); chiave.Nome = "chiave della cantina"; oste.Bottino.Add(chiave);
+    var pozione = Catalogo.CreaOggetto(TipoOggetto.Pozione); oste.Bottino.Add(pozione);
+    var n1 = new NodoDialogo { Testo = "\"Benvenuto, straniero! Che ti porto?\"" };
+    var n2 = new NodoDialogo { Testo = "\"Dicono che in cantina si senta grattare, di notte. Io non ci scendo più.\"" };
+    var n3 = new NodoDialogo { Testo = "\"Va bene, va bene: eccoti la chiave. Ma se succede qualcosa io non c'entro.\"", Effetto = EffettoDialogo.DaOggetto, OggettoId = chiave.Id };
+    var n4 = new NodoDialogo { Testo = "\"La chiave? Scordatelo.\"" };
+    var n5 = new NodoDialogo { Testo = "\"Ecco a te, rossa come il vino buono.\"", Effetto = EffettoDialogo.DaOggetto, OggettoId = pozione.Id };
+    var n6 = new NodoDialogo { Testo = "\"Buona fortuna, allora.\"", Effetto = EffettoDialogo.Fine };
+    n1.Risposte.Add(new RispostaDialogo { Testo = "Che si dice in giro?", SuccessoId = n2.Id, UnaVolta = true });
+    n1.Risposte.Add(new RispostaDialogo { Testo = "Dammi la chiave della cantina.", Prova = Abilita.Persuasione, Cd = 5, SuccessoId = n3.Id, FallimentoId = n4.Id, UnaVolta = true });
+    n1.Risposte.Add(new RispostaDialogo { Testo = "Vorrei una pozione.", Costo = 5, SuccessoId = n5.Id, UnaVolta = true });
+    n1.Risposte.Add(new RispostaDialogo { Testo = "Devo andare.", SuccessoId = n6.Id });
+    foreach (var n in new[] { n1, n2, n3, n4, n5, n6 }) oste.Dialogo.Add(n);
+    sala.Contenuto.Add(oste);
+    var monete = Catalogo.CreaOggetto(TipoOggetto.Monete); monete.Valore = 20; sala.Contenuto.Add(monete);
+    loc.Vittoria.Tipo = TipoVittoria.PrendereOggetto; loc.Vittoria.BersaglioId = chiave.Id;
+    var probLoc = Validatore.Controlla(loc);
+    Verifica(!probLoc.Any(x => x.Gravita == Gravita.Errore), "la locanda non ha errori: " + string.Join("; ", probLoc.Select(x => x.Messaggio)));
+    var codLoc = GeneratoreInform.Genera(loc).Testo;
+    Verifica(codLoc.Contains("NodoDialogo") && codLoc.Contains("Battuta ->") && codLoc.Contains("dialogo dl_"), "il generatore scrive il dialogo");
+    Verifica(codLoc.Contains("has  scenery;"), "il generatore scrive i dettagli della scena");
+    Verifica((await comp.CompilaAsync(loc, args[2])).Riuscita, "la locanda con PNG e dialogo compila");
+    var jsonLoc = FileAvventura.Serializza(loc);
+    var loc2 = FileAvventura.Deserializza(jsonLoc);
+    Verifica(loc2.TutteLeEntita().OfType<Personaggio>().Single().Dialogo.Count == 6 && loc2.Stanze[0].Dettagli.Count == 1, "PNG, dialogo e dettagli sopravvivono al salvataggio");
+    var rotto = new NodoDialogo { Testo = "x" }; rotto.Risposte.Add(new RispostaDialogo { Testo = "y", SuccessoId = "nd-inesistente" });
+    oste.Dialogo.Add(rotto);
+    Verifica(Validatore.Controlla(loc).Any(x => x.Gravita == Gravita.Errore && x.Messaggio.Contains("non esiste più")), "il validatore segnala una risposta verso una battuta inesistente");
+    oste.Dialogo.Remove(rotto);
 
     var rocca = Esempi.RoccaCorvina();
     var probRocca = Validatore.Controlla(rocca);

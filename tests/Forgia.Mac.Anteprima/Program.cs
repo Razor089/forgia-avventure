@@ -52,6 +52,16 @@ Scatta("10_stretta");
 w.Width = 2400; w.Height = 1000;
 Scatta("11_larga");
 w.Width = 1440; w.Height = 900;
+var cripta = Esempi.CriptaDelBosco();
+w.Documento.Carica(cripta, null);
+var tobia = cripta.TutteLeEntita().OfType<Personaggio>().First();
+w.Documento.Selezione = tobia;
+Scatta("12_personaggio");
+var fd = new FinestraDialogo(w.Documento, tobia);
+fd.Show();
+
+Attendi(); fd.CaptureRenderedFrame()?.Save(Path.Combine(uscita, "13_dialogo.png"));
+fd.Close();
 var b = new FinestraBestiario(bestiario) { Width = 1100, Height = 800 };
 b.Show();
 for (int i = 0; i < 5; i++) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); }

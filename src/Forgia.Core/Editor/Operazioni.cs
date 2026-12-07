@@ -145,6 +145,7 @@ public class Operazioni
         return parti[0] switch
         {
             "mostro" => CreaMostro(parti[1]),
+            "personaggio" => CreaPersonaggio(parti[1]),
             "arma" => Catalogo.Catalogo.CreaArma(parti[1]),
             "armatura" => Catalogo.Catalogo.CreaArmatura(parti[1]),
             "trappola" => Catalogo.Catalogo.CreaTrappola(),
@@ -161,6 +162,40 @@ public class Operazioni
         (Personale?.Modelli() ?? Enumerable.Empty<Catalogo.ModelloMostro>()).Concat(Catalogo.Catalogo.Mostri);
 
     public static IEnumerable<Catalogo.ModelloMostro> CercaMostri(string testo) => TuttiIMostri().Where(m => m.Corrisponde(testo));
+
+    public static Personaggio? CreaPersonaggio(string chiave)
+    {
+        var mod = TuttiIMostri().FirstOrDefault(m => m.Chiave == chiave);
+        return mod == null ? null : Catalogo.Catalogo.CreaPersonaggio(mod);
+    }
+
+    /// <summary>Aggiunge al dialogo una battuta nuova (la prima diventa l'apertura).</summary>
+    public static NodoDialogo NuovaBattuta(Mostro m, string testo = "")
+    {
+        var n = new NodoDialogo { Testo = testo };
+        m.Dialogo.Add(n);
+        return n;
+    }
+
+    /// <summary>Elimina una battuta e scollega le risposte che portavano a lei.</summary>
+    public static void EliminaBattuta(Mostro m, NodoDialogo n)
+    {
+        m.Dialogo.Remove(n);
+        foreach (var r in m.Dialogo.SelectMany(x => x.Risposte))
+        {
+            if (r.SuccessoId == n.Id) r.SuccessoId = null;
+            if (r.FallimentoId == n.Id) r.FallimentoId = null;
+        }
+    }
+
+    /// <summary>Un'etichetta breve per riconoscere una battuta negli elenchi.</summary>
+    public static string Etichetta(Mostro m, NodoDialogo n)
+    {
+        int i = m.Dialogo.IndexOf(n) + 1;
+        var t = (n.Testo ?? "").Replace('\n', ' ').Trim();
+        if (t.Length > 48) t = t[..48] + "…";
+        return $"{i}. {(t.Length == 0 ? "(battuta vuota)" : t)}";
+    }
 
     public static Mostro? CreaMostro(string chiave)
     {
@@ -182,6 +217,7 @@ public class Operazioni
     public static IReadOnlyList<(string Gruppo, bool Aperto, (string Icona, string Nome, string Codice)[] Voci)> CasellaStrumenti() => new[]
     {
         ("Struttura", true, new[] { ("▢", "Stanza", "stanza") }),
+        ("Personaggi", true, Catalogo.Catalogo.ModelliPersonaggi.Select(m => ("☺", $"{Maiuscola(m.Nome)}  ·  GS {m.GradoSfidaTesto}", "personaggio:" + m.Chiave)).ToArray()),
         ("Oggetti", true, new[] { TipoOggetto.Generico, TipoOggetto.Pozione, TipoOggetto.Chiave, TipoOggetto.Monete, TipoOggetto.Forziere, TipoOggetto.Meccanismo, TipoOggetto.Fulcro,
                                   TipoOggetto.AcquaSanta, TipoOggetto.FuocoAlchimista, TipoOggetto.Scenario }
             .Select(t => (Simboli.Simbolo(t), Simboli.NomeTipo(t), "oggetto:" + t)).Append(("⚠", "Trappola", "trappola")).ToArray()),
@@ -230,7 +266,7 @@ public static class Simboli
 {
     public static string Simbolo(Entita e) => e switch
     {
-        Mostro => "☠", Trappola => "⚠", Oggetto o => Simbolo(o.Tipo), _ => "◆"
+        Personaggio => "☺", Mostro => "☠", Trappola => "⚠", Oggetto o => Simbolo(o.Tipo), _ => "◆"
     };
 
     public static string Simbolo(TipoOggetto t) => t switch
@@ -252,6 +288,7 @@ public static class Simboli
     /// <summary>Colore del gettone sulla mappa (r, g, b).</summary>
     public static (byte R, byte G, byte B) Colore(Entita e) => e switch
     {
+        Personaggio { Comportamento: Comportamento.Pacifico } => (0x1F, 0x5A, 0x6E),
         Mostro m => m.Comportamento switch
         {
             Comportamento.Pacifico => (0x2E, 0x6B, 0x3A),

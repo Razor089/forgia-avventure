@@ -61,6 +61,8 @@ public static class Validatore
 
         // Elementi avanzati
         var mostri = a.TutteLeEntita().OfType<Mostro>().ToList();
+        var apertiDaDialogo = mostri.SelectMany(m => m.Dialogo)
+            .Where(n => n.Effetto == EffettoDialogo.AprePassaggio && n.OggettoId != null).Select(n => n.OggettoId!).ToHashSet();
         foreach (var s in a.Stanze)
         {
             var mecc = s.Contenuto.OfType<Oggetto>().Where(o => o.Tipo == TipoOggetto.Meccanismo).ToList();
@@ -72,7 +74,7 @@ public static class Validatore
             }
             if (s.EnigmaUscitaId != null && !a.UsciteDi(s).Any(c => c.Id == s.EnigmaUscitaId))
                 Err($"L'uscita che l'enigma di «{s.Nome}» dovrebbe aprire non esiste più.", s.Id);
-            if (s.EnigmaUscitaId != null && mecc.Count == 0)
+            if (s.EnigmaUscitaId != null && mecc.Count == 0 && !apertiDaDialogo.Contains(s.Id))
                 Err($"In «{s.Nome}» c'è un'uscita bloccata da un enigma, ma nessun meccanismo per risolverlo: il giocatore resterebbe bloccato.", s.Id);
             var reali = a.UsciteDi(s).Select(c => Avventura.DirezioneDa(c, s)).ToHashSet();
             foreach (var riga in (s.UsciteBloccate ?? "").Split('\n').Where(r => r.Trim().Length > 0))
@@ -155,6 +157,55 @@ public static class Validatore
                 break;
         }
 
+        // Dialoghi
+        foreach (var m in mostri.Where(m => m.Dialogo.Count > 0))
+        {
+            var ids = m.Dialogo.Select(n => n.Id).ToHashSet();
+            if (m.Comportamento is Comportamento.Ostile or Comportamento.Dormiente)
+                Avv($"«{m.Nome}» ha un dialogo ma è {(m.Comportamento == Comportamento.Ostile ? "ostile" : "dormiente")}: si potrà parlarci solo se lo rendi pacifico o guardingo.", m.Id);
+            if (m.Dialogo[0].Risposte.Count == 0 && m.Dialogo[0].Effetto != EffettoDialogo.Fine)
+                Avv($"La prima battuta di «{m.Nome}» non ha risposte: il giocatore potrà solo congedarsi.", m.Id);
+            var raggiunti = new HashSet<string> { m.Dialogo[0].Id };
+            foreach (var n in m.Dialogo)
+            {
+                if (string.IsNullOrWhiteSpace(n.Testo)) Avv($"Nel dialogo di «{m.Nome}» c'è una battuta senza testo.", m.Id);
+                switch (n.Effetto)
+                {
+                    case EffettoDialogo.DaOggetto or EffettoDialogo.PrendeOggetto:
+                        if (n.OggettoId == null || a.TrovaEntita(n.OggettoId) is not Oggetto og)
+                            Err($"Nel dialogo di «{m.Nome}» una battuta dà o prende un oggetto, ma non hai scelto quale.", m.Id);
+                        else if (n.Effetto == EffettoDialogo.DaOggetto && !m.Bottino.Contains(og))
+                            Avv($"«{og.Nome}» viene consegnato da «{m.Nome}» ma non è nel suo bottino: verrà preso da dove si trova.", m.Id);
+                        break;
+                    case EffettoDialogo.AprePassaggio:
+                        if (n.OggettoId == null || a.TrovaStanza(n.OggettoId) is not { } st)
+                            Err($"Nel dialogo di «{m.Nome}» una battuta apre un passaggio, ma non hai scelto in quale stanza.", m.Id);
+                        else if (st.EnigmaUscitaId == null)
+                            Err($"Il dialogo di «{m.Nome}» apre il passaggio di «{st.Nome}», ma in quella stanza non hai scelto l'uscita dell'enigma.", m.Id);
+                        break;
+                    case EffettoDialogo.DaMonete or EffettoDialogo.Traguardi when n.Quantita <= 0:
+                        Avv($"Nel dialogo di «{m.Nome}» una battuta dà monete o traguardi ma la quantità è 0.", m.Id);
+                        break;
+                }
+                foreach (var r in n.Risposte)
+                {
+                    if (string.IsNullOrWhiteSpace(r.Testo)) Avv($"Nel dialogo di «{m.Nome}» c'è una risposta senza testo.", m.Id);
+                    foreach (var dest in new[] { r.SuccessoId, r.FallimentoId })
+                        if (dest != null && !ids.Contains(dest)) Err($"Nel dialogo di «{m.Nome}» una risposta porta a una battuta che non esiste più.", m.Id);
+                        else if (dest != null) raggiunti.Add(dest);
+                    if (r.RichiedeId != null && a.TrovaEntita(r.RichiedeId) is not Oggetto)
+                        Err($"Nel dialogo di «{m.Nome}» una risposta richiede un oggetto che non esiste più.", m.Id);
+                }
+            }
+            foreach (var n in m.Dialogo.Where(n => !raggiunti.Contains(n.Id)))
+                Avv($"Nel dialogo di «{m.Nome}» la battuta «{Breve(n.Testo)}» non è raggiungibile da nessuna risposta.", m.Id);
+        }
+
+        // Dettagli della scena
+        foreach (var s in a.Stanze)
+            foreach (var d in s.Dettagli.Where(d => string.IsNullOrWhiteSpace(d.Parole)))
+                Avv($"In «{s.Nome}» c'è un dettaglio della scena senza parole: il giocatore non potrà nominarlo.", s.Id);
+
         // Raggiungibilità
         if (inizio != null)
         {
@@ -174,4 +225,6 @@ public static class Validatore
         }
         return p;
     }
+
+    private static string Breve(string t) => t.Length <= 40 ? t : t[..40] + "…";
 }

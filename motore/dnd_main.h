@@ -153,7 +153,15 @@
     "Qui non ci sono scale da salire.";
 ];
 
-[ TalkToSub;
+[ TalkToSub  m o;
+    ! conversazioni a scelta multipla (dnd_dialoghi.h): con chi è indicato
+    ! o, se non si dice con chi, con il primo personaggio presente che ha qualcosa da dire
+    m = noun;
+    if (m == 0 || m == player) {
+        m = 0;
+        objectloop (o ofclass Mostro) if (o in location && HaDialogo(o)) { m = o; break; }
+    }
+    if (m && HaDialogo(m)) { AvviaDialogo(m); rtrue; }
     if (SocialTalk(noun)) rtrue;
     if (noun == 0) "Qui non c'è nessuno con cui parlare.";
     print_ret (The) noun, " non ha niente da dirti.";

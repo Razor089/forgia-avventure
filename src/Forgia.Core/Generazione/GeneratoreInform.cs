@@ -78,6 +78,25 @@ public sealed class GeneratoreInform
         foreach (var s in _a.Stanze)
             foreach (var e in s.Contenuto) ScriviEntita(e, Id(s.Id));
 
+        var conDialogo = _a.TutteLeEntita().OfType<Mostro>().Where(m => m.Dialogo.Count > 0).ToList();
+        if (conDialogo.Count > 0)
+        {
+            R("! ==========================================================================");
+            R("!  DIALOGHI");
+            R("! ==========================================================================");
+            foreach (var m in conDialogo) ScriviDialogo(m);
+        }
+
+        var dettagli = _a.Stanze.Where(s => s.Dettagli.Any(d => !string.IsNullOrWhiteSpace(d.Parole))).ToList();
+        if (dettagli.Count > 0)
+        {
+            R("! ==========================================================================");
+            R("!  DETTAGLI DELLA SCENA");
+            R("! ==========================================================================");
+            foreach (var s in dettagli)
+                foreach (var d in s.Dettagli.Where(d => !string.IsNullOrWhiteSpace(d.Parole))) ScriviDettaglio(d, Id(s.Id));
+        }
+
         Finale();
         return new CodiceGenerato { Testo = _sb.ToString(), Segnaposti = _segnaposti };
     }
@@ -88,9 +107,16 @@ public sealed class GeneratoreInform
         foreach (var c in _a.Collegamenti.Where(c => c.Porta != null)) _ident[c.Porta!.Id] = Identificatore("po", c.Porta!.Nome, _usati);
         foreach (var e in _a.TutteLeEntita())
         {
-            var pref = e switch { Mostro => "mo", Trappola => "tr", _ => "og" };
+            var pref = e switch { Personaggio => "pg", Mostro => "mo", Trappola => "tr", _ => "og" };
             _ident[e.Id] = Identificatore(pref, e.Nome, _usati);
+            if (e is Mostro md)
+            {
+                int n = 1;
+                foreach (var nodo in md.Dialogo) _ident[nodo.Id] = $"dl_{_ident[e.Id]}_{n++}";
+            }
         }
+        foreach (var s in _a.Stanze)
+            foreach (var d in s.Dettagli) _ident[d.Id] = Identificatore("dt", PrimaParola(d.Parole), _usati);
     }
 
     private void Intestazione()
@@ -356,7 +382,12 @@ public sealed class GeneratoreInform
             dopoPresa.Add("if (self.livello_su) { self.livello_su = 0; SaliDiLivello(); }");
         }
         if (vinceQui) dopoPresa.Add("Victory(); rtrue;");
-        if (dopoPresa.Count > 0) parti.Add("after [; Take: " + string.Join(" ", dopoPresa) + " ]");
+        // alla_presa vale sia per PRENDI sia quando l'oggetto viene consegnato in un dialogo
+        if (dopoPresa.Count > 0)
+        {
+            parti.Add("alla_presa [; " + string.Join(" ", dopoPresa) + " rfalse; ]");
+            parti.Add("after [; Take: return self.alla_presa(); ]");
+        }
 
         // Meccanismi e fulcri
         if (o.Tipo == TipoOggetto.Meccanismo)
@@ -425,6 +456,7 @@ public sealed class GeneratoreInform
         if (!string.IsNullOrWhiteSpace(m.Resti)) p.Add($"mresti {Virgolettata(m.Resti)}");
         if (m.SaleDiLivello) p.Add("livello_su 1");
         if (_gemelli.TryGetValue(m.Id, out var numero)) p.Add($"mnum {numero}");
+        if (m.Dialogo.Count > 0) p.Add($"dialogo {Id(m.Dialogo[0].Id)}");
 
         void Testo(string prop, string t) { if (!string.IsNullOrWhiteSpace(t)) p.Add($"{prop} {Virgolettata(t)}"); }
         if (m.Comportamento is Comportamento.Guardingo or Comportamento.Pacifico)
@@ -481,6 +513,50 @@ public sealed class GeneratoreInform
         if (m.NonMorto) attr.Add("nonmorto");
         if (m.Umanoide) attr.Add("umanoide");
         Scrivi("Mostro", m, genitore, p, attr);
+    }
+
+    private static string PrimaParola(string parole) =>
+        (parole ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault() ?? "dettaglio";
+
+    /// <summary>Un dettaglio della scena: oggetto "scenery" con le sue parole e la sua descrizione.</summary>
+    private void ScriviDettaglio(DettaglioScena d, string stanza)
+    {
+        var parole = d.Parole.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var nome = parole.FirstOrDefault() ?? "dettaglio";
+        Segna(d.Id, "dettaglio: " + nome);
+        var nomi = ParoleDizionario(string.Join(' ', parole), "");
+        var descr = string.IsNullOrWhiteSpace(d.Descrizione) ? "Niente di particolare." : d.Descrizione;
+        R($"Object {Id(d.Id)} {Virgolettata(nome)} {stanza}");
+        R($"  with name {string.Join(' ', nomi.Select(ParolaInform))},");
+        R($"       description {Virgolettata(descr)}");
+        R("  has  scenery;");
+        R();
+    }
+
+    /// <summary>La conversazione di un mostro o PNG: un NodoDialogo per battuta, con le risposte come figli.</summary>
+    private void ScriviDialogo(Mostro m)
+    {
+        Segna(m.Id, "dialogo di " + m.Nome);
+        string Nodo(string? id) => id != null && _ident.ContainsKey(id) && m.Dialogo.Any(n => n.Id == id) ? Id(id) : "0";
+        foreach (var n in m.Dialogo)
+        {
+            var obj = n.Effetto switch
+            {
+                EffettoDialogo.AprePassaggio => n.OggettoId != null && _ident.ContainsKey(n.OggettoId) ? Id(n.OggettoId) : "0",
+                EffettoDialogo.DaOggetto or EffettoDialogo.PrendeOggetto => n.OggettoId != null && _ident.ContainsKey(n.OggettoId) ? Id(n.OggettoId) : "0",
+                _ => "0",
+            };
+            R($"NodoDialogo {Id(n.Id)} \"(battuta)\"");
+            R($"  with testo {StringaOZero(n.Testo)}, effetto {(int)n.Effetto}, effetto_ogg {obj}, effetto_n {n.Quantita};");
+            foreach (var r in n.Risposte)
+            {
+                var richiede = r.RichiedeId != null && _ident.ContainsKey(r.RichiedeId) ? Id(r.RichiedeId) : "0";
+                R("Battuta -> \"(risposta)\"");
+                R($"  with testo {StringaOZero(string.IsNullOrWhiteSpace(r.Testo) ? "..." : r.Testo)}, prova {(r.Prova.HasValue ? ((int)r.Prova.Value).ToString() : "(-1)")}, cd {r.Cd},");
+                R($"       verso {Nodo(r.SuccessoId)}, verso_ko {Nodo(r.FallimentoId)}, richiede {richiede}, costo {r.Costo}, una_volta {B(r.UnaVolta)};");
+            }
+            R();
+        }
     }
 
     private void ScriviTrappola(Trappola t, string genitore)

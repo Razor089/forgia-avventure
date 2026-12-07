@@ -323,7 +323,7 @@ public sealed class FinestraPrincipale : Window
     private Control CasellaStrumenti()
     {
         var sp = new StackPanel();
-        foreach (var (gruppo, aperto, voci) in Operazioni.CasellaStrumenti())
+        foreach (var (gruppo, aperto, voci) in Operazioni.CasellaStrumenti().Select(g => g.Gruppo == "Personaggi" ? (g.Gruppo, false, g.Voci) : g))
         {
             var interno = new StackPanel();
             foreach (var (icona, nome, codice) in voci)
@@ -342,7 +342,7 @@ public sealed class FinestraPrincipale : Window
                 Header = new TextBlock { Text = gruppo, FontFamily = Tema.Titoli, FontWeight = FontWeight.Bold, Foreground = Tema.Rosso },
                 IsExpanded = aperto, Content = interno, Margin = new Thickness(4, 4, 4, 0), HorizontalAlignment = HorizontalAlignment.Stretch,
             });
-            if (gruppo == "Struttura") sp.Children.Add(SezioneMostri());
+            if (gruppo == "Personaggi") sp.Children.Add(SezioneMostri());
         }
         return sp;
     }

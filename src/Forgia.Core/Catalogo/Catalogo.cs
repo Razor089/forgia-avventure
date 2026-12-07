@@ -89,6 +89,22 @@ public static class Catalogo
         return m;
     }
 
+    /// <summary>I modelli adatti ai personaggi non giocanti: gli umanoidi dell'SRD (popolano, guardia, nobile…).</summary>
+    public static IEnumerable<ModelloMostro> ModelliPersonaggi => Mostri.Where(m => m.Tipo.Contains("umanoide", StringComparison.OrdinalIgnoreCase)).OrderBy(m => m.GradoSfida).ThenBy(m => m.Nome);
+
+    /// <summary>Crea un personaggio non giocante dalle statistiche di un modello (di solito un umanoide).</summary>
+    public static Personaggio CreaPersonaggio(string chiave = "commoner") =>
+        CreaPersonaggio(Mostri.FirstOrDefault(x => x.Chiave == chiave) ?? ModelliPersonaggi.First());
+
+    public static Personaggio CreaPersonaggio(ModelloMostro mod)
+    {
+        var p = new Personaggio { Modello = mod.Chiave, Nome = mod.Nome, Genere = mod.Genere };
+        mod.Applica(p);
+        p.Comportamento = Comportamento.Pacifico;
+        p.Distanza = 10;
+        return p;
+    }
+
     public static Oggetto CreaArma(string chiave)
     {
         var a = Armi.First(x => x.Chiave == chiave);

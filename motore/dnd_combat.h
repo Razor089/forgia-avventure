@@ -136,6 +136,12 @@ Class Mostro
                if (child(self)) { print ". Addosso vedi: "; WriteListFrom(child(self), ENGLISH_BIT); ". (Scrivi PERQUISISCI per prendere tutto.)"; }
                ". Non ha addosso niente di utile.";
            }
+           ! un personaggio pacifico si descrive e basta: niente CA né ferite
+           if (self has pacifico && self.mhp == self.mmaxhp) {
+               self.description();
+               if (HaDialogo(self)) print " (Puoi PARLARE con ", (the) self, ".)";
+               new_line; rtrue;
+           }
            print (The) self, ": ";
            self.description();
            print " È ", (MonsterHealth) self, ". CA ", self.mac;
