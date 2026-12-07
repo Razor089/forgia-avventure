@@ -67,6 +67,29 @@ classDiagram
         +attacco in mischia e a distanza
         +Grido, Sfida, Evoca, Incantesimo, Ritirata
         +bool InRiserva
+        +Dialogo List~NodoDialogo~
+    }
+    class Personaggio {
+        +Personaggio() pacifico, distanza 10
+    }
+    class NodoDialogo {
+        +string Id
+        +string Testo
+        +EffettoDialogo Effetto
+        +string OggettoId
+        +int Quantita
+    }
+    class RispostaDialogo {
+        +string Testo
+        +Abilita? Prova
+        +int Cd, Costo
+        +string SuccessoId, FallimentoId
+        +string RichiedeId
+        +bool UnaVolta
+    }
+    class DettaglioScena {
+        +string Parole
+        +string Descrizione
     }
     class Oggetto {
         +TipoOggetto Tipo
@@ -99,6 +122,7 @@ classDiagram
     Osservabile <|-- Arredo
     Osservabile <|-- Entita
     Entita <|-- Mostro
+    Mostro <|-- Personaggio
     Entita <|-- Oggetto
     Entita <|-- Trappola
     Avventura "1" *-- "1" CondizioneVittoria : Vittoria
@@ -109,6 +133,10 @@ classDiagram
     Stanza "1" *-- "*" Arredo : Arredi
     Oggetto "1" *-- "*" Oggetto : Contenuto (forziere)
     Mostro "1" *-- "*" Oggetto : Bottino
+    Mostro "1" *-- "*" NodoDialogo : Dialogo
+    NodoDialogo "1" *-- "*" RispostaDialogo : Risposte
+    RispostaDialogo ..> NodoDialogo : SuccessoId / FallimentoId
+    Stanza "1" *-- "*" DettaglioScena : Dettagli
     Collegamento ..> Stanza : DaStanzaId / AStanzaId
     Porta ..> Oggetto : ChiaveId
     Gemelli ..> Mostro : numera

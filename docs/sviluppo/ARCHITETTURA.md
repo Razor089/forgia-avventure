@@ -24,6 +24,7 @@ flowchart LR
             Cat["Catalogo<br/>SRD 5.2.1, Esempi, Bestiario"]
             Mappe["Mappe<br/>Pianta, PDF, SVG"]
             Salv["Salvataggio<br/>FileAvventura (.forgia JSON)"]
+            Esp["Esportazione<br/>EsportatoreGioco (.html)"]
         end
     end
     subgraph Gioco["Gioco (Inform 6 · Glulx)"]
@@ -34,6 +35,7 @@ flowchart LR
     Inform6[["inform6.exe<br/>compilatore"]]
     Ulx[("avventura.ulx")]
     Interp[["Interprete Glulx<br/>(Gargoyle…)"]]
+    Html[("gioco.html<br/>Parchment + Glulxe<br/>+ gioco incorporato")]
     Verifiche["tests/Forgia.Verifiche<br/>tests/Forgia.Mac.Anteprima"]
 
     App --> Core
@@ -50,6 +52,7 @@ flowchart LR
     Motore --> Inform6
     Lib --> Inform6
     Inform6 --> Ulx --> Interp
+    Ulx --> Esp --> Html
     Verifiche -.-> Core
     Verifiche -.-> Inform6
 ```
@@ -66,7 +69,7 @@ flowchart LR
 
 ```mermaid
 classDiagram
-    direction LR
+    direction TB
     class Osservabile {
         <<abstract>>
         +PropertyChanged event
@@ -134,6 +137,29 @@ classDiagram
         +attacco in mischia e a distanza
         +Grido, Sfida, Evoca, Incantesimo, Ritirata
         +bool InRiserva
+        +Dialogo List~NodoDialogo~
+    }
+    class Personaggio {
+        +Personaggio() pacifico, distanza 10
+    }
+    class NodoDialogo {
+        +string Id
+        +string Testo
+        +EffettoDialogo Effetto
+        +string OggettoId
+        +int Quantita
+    }
+    class RispostaDialogo {
+        +string Testo
+        +Abilita? Prova
+        +int Cd, Costo
+        +string SuccessoId, FallimentoId
+        +string RichiedeId
+        +bool UnaVolta
+    }
+    class DettaglioScena {
+        +string Parole
+        +string Descrizione
     }
     class Oggetto {
         +TipoOggetto Tipo
@@ -166,6 +192,7 @@ classDiagram
     Osservabile <|-- Arredo
     Osservabile <|-- Entita
     Entita <|-- Mostro
+    Mostro <|-- Personaggio
     Entita <|-- Oggetto
     Entita <|-- Trappola
     Avventura "1" *-- "1" CondizioneVittoria : Vittoria
@@ -176,6 +203,10 @@ classDiagram
     Stanza "1" *-- "*" Arredo : Arredi
     Oggetto "1" *-- "*" Oggetto : Contenuto (forziere)
     Mostro "1" *-- "*" Oggetto : Bottino
+    Mostro "1" *-- "*" NodoDialogo : Dialogo
+    NodoDialogo "1" *-- "*" RispostaDialogo : Risposte
+    RispostaDialogo ..> NodoDialogo : SuccessoId / FallimentoId
+    Stanza "1" *-- "*" DettaglioScena : Dettagli
     Collegamento ..> Stanza : DaStanzaId / AStanzaId
     Porta ..> Oggetto : ChiaveId
     Gemelli ..> Mostro : numera
@@ -216,6 +247,8 @@ classDiagram
         +Elimina(sel) / Duplica(sel)
         +CreaDaCodice(codice)$ Entita
         +CercaMostri(testo)$
+        +CreaPersonaggio()$ Personaggio
+        +NuovaBattuta(m) / EliminaBattuta(m, n)
     }
     class GeneratoreInform {
         +Genera(Avventura)$ CodiceGenerato
@@ -269,6 +302,15 @@ classDiagram
         Mostra() modulo per tipo
         AggiungiSuggerimenti()
     }
+    class FinestraDialogo {
+        <<WPF / Avalonia>>
+        battute, risposte, anteprima
+    }
+    class EsportatoreGioco {
+        <<static>>
+        +Html(ulx, titolo)$ string
+        +SalvaHtml(ulx, titolo, dest)$
+    }
     class FinestraPrincipale {
         <<Avalonia>>
     }
@@ -293,6 +335,10 @@ classDiagram
     FinestraPrincipale --> CompilatoreInform
     Operazioni ..> Catalogo
     MainWindow ..> Esempi
+    EditorProprieta --> FinestraDialogo
+    FinestraDialogo --> Operazioni
+    MainWindow ..> EsportatoreGioco
+    FinestraPrincipale ..> EsportatoreGioco
 ```
 
 ```mermaid
@@ -333,7 +379,7 @@ sequenceDiagram
 
 ```mermaid
 classDiagram
-    direction LR
+    direction TB
     class Stanza {
         <<Class Inform>>
         traguardi, livello_su
@@ -351,7 +397,29 @@ classDiagram
         att_*, r_* (attacchi)
         mturn, mdeath, mnum
         short_name / parse_name (gemelli)
-        soc_* (dialogo)
+        soc_* (reazioni semplici)
+        dialogo → NodoDialogo
+    }
+    class NodoDialogo {
+        <<Class Inform · dnd_dialoghi.h>>
+        testo, effetto
+        effetto_ogg, effetto_n
+    }
+    class Battuta {
+        <<Class Inform · dnd_dialoghi.h>>
+        testo, prova, cd
+        verso, verso_ko
+        richiede, costo, una_volta
+    }
+    class Dialoghi {
+        <<routine in dnd_dialoghi.h>>
+        AvviaDialogo(m), EffettoNodo()
+        BattutaDisponibile()
+    }
+    class Scena {
+        <<routine in dnd_scena.h>>
+        ParserError(CANTSEE_PE)
+        cerca la parola nelle descrizioni
     }
     class Trappola {
         <<Class Inform>>
@@ -402,6 +470,11 @@ classDiagram
     Mostro "0..*" o-- "0..*" Fulcro : f_legato
     Fulcro ..> Mostro : FulcroSpezzato()
     Stanza o-- Mostro
+    Mostro ..> NodoDialogo : dialogo
+    NodoDialogo o-- Battuta : figli
+    Battuta ..> NodoDialogo : verso / verso_ko
+    Dialoghi ..> NodoDialogo
+    Scena ..> Stanza : description
     Stanza o-- Trappola
     Stanza o-- Meccanismo
     Porta ..> Stanza : collega
@@ -422,6 +495,8 @@ classDiagram
 | `dnd_sottoclassi.h` | livelli 2-6, sottoclassi, avanzamento |
 | `dnd_mondo.h` | `Stanza`, `Porta`, `Trappola`, forzieri e consumabili |
 | `dnd_avanzati.h` | `Meccanismo`, `Fulcro`, prove sugli oggetti, abilità speciali dei mostri |
+| `dnd_dialoghi.h` | conversazioni a scelta multipla: `NodoDialogo`, `Battuta`, `AvviaDialogo`, `EffettoNodo` |
+| `dnd_scena.h` | `ParserError`: risposta adatta quando il giocatore nomina una cosa citata solo nelle descrizioni |
 | `dnd_info.h` | comando INFO (`VoceInfo`) |
 | `dnd_grammar.h`, `dnd_main.h` | verbi, AIUTO, ciclo dei turni |
 
@@ -455,6 +530,54 @@ sequenceDiagram
 `Mostro.short_name` aggiunge il numero al nome, `Mostro.parse_name` riconosce numero e ordinale
 (`NomeGemello`) e, per `##TheSame`, dichiara distinguibili due gemelli: così il parser chiede *«Cosa intendi…»*
 invece di sceglierne uno a caso. `ChooseObjects` dà la precedenza a `ultimo_bersaglio`, poi ai mostri in mischia.
+
+### Esempio: conversazione a scelta multipla
+
+```mermaid
+sequenceDiagram
+    actor G as Giocatore
+    participant P as Parser (INFIT)
+    participant T as TalkToSub (dnd_main.h)
+    participant D as AvviaDialogo (dnd_dialoghi.h)
+    participant N as NodoDialogo / Battuta
+    G->>P: PARLA CON TOBIA
+    P->>T: ##TalkTo, noun = Tobia
+    T->>D: HaDialogo(Tobia)? sì → AvviaDialogo(Tobia)
+    loop finché la conversazione non finisce
+        D->>N: stampa testo del nodo
+        D->>N: BattutaDisponibile() per ogni Battuta (richiede, una_volta)
+        D-->>G: risposte numerate + "0. Congedati"
+        G->>D: numero (ReadNumber)
+        alt risposta con prova
+            D->>D: SkillCheck(abilità, cd)
+            D->>N: verso (riuscita) o verso_ko (fallita)
+        else risposta semplice
+            D->>N: verso
+        end
+        D->>D: EffettoNodo(): dà/prende oggetti, monete, pacifica, attacca, apre passaggio, vittoria
+    end
+    D-->>G: fine (0, effetto FINE o OSTILE)
+```
+
+Il generatore scrive ogni `NodoDialogo` del modello come oggetto `NodoDialogo` (`dl_<id mostro>_<n>`) con le risposte
+come oggetti `Battuta` figli; `verso`/`verso_ko` puntano ad altri nodi, `0` significa «torna alle domande della prima battuta».
+La proprietà `dialogo` del mostro punta al primo nodo. Gli effetti che danno un oggetto lo spostano al giocatore e chiamano
+`alla_presa` dell'oggetto, così la vittoria «prendi l'oggetto» scatta anche se l'oggetto arriva da una conversazione.
+
+### Parole citate nelle descrizioni
+
+`dnd_scena.h` ridefinisce `ParserError`: con `CANTSEE_PE` copia in `scena_testo` la descrizione della stanza e quelle (stringhe)
+degli oggetti presenti, poi cerca le parole del comando (dalla seconda; almeno 4 lettere; prefisso comune ≥ 4 e ≥ lunghezza − 1,
+per i plurali e i troncamenti di INFIT, che taglia «tavoli» in «tavo»). Se ne trova una stampa un messaggio adatto all'azione
+(`action_to_be`) senza ripetere la parola. I `DettaglioScena` dell'editor diventano invece oggetti `scenery` con `name` e `description`.
+
+### Esportazione HTML
+
+`Forgia.Core/Esportazione/EsportatoreGioco.Html` legge la risorsa `parchment.html.gz` (Parchment single-file con il solo
+interprete Glulxe) e sostituisce i segnaposto `{{FORGIA-TITOLO}}` e `<!--FORGIA-STORIA-->` con il titolo e con
+`<script type="text/plain;gzip" id="gioco.ulx">base64(gzip(ulx))</script>` più `parchment_options`
+(`single_file`, `autoplay`, `story.url = "embedded:gioco.ulx"`, `format`, `title`). Per aggiornare Parchment:
+`node tools/make-single-file.js --story_file=X.ulx` nel suo repository, poi `scripts/parchment-modello.py parchment.html`.
 
 ## 5. Verifiche e CI
 

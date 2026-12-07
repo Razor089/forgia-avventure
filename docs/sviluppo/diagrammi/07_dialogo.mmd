@@ -1,0 +1,23 @@
+sequenceDiagram
+    actor G as Giocatore
+    participant P as Parser (INFIT)
+    participant T as TalkToSub (dnd_main.h)
+    participant D as AvviaDialogo (dnd_dialoghi.h)
+    participant N as NodoDialogo / Battuta
+    G->>P: PARLA CON TOBIA
+    P->>T: ##TalkTo, noun = Tobia
+    T->>D: HaDialogo(Tobia)? sì → AvviaDialogo(Tobia)
+    loop finché la conversazione non finisce
+        D->>N: stampa testo del nodo
+        D->>N: BattutaDisponibile() per ogni Battuta (richiede, una_volta)
+        D-->>G: risposte numerate + "0. Congedati"
+        G->>D: numero (ReadNumber)
+        alt risposta con prova
+            D->>D: SkillCheck(abilità, cd)
+            D->>N: verso (riuscita) o verso_ko (fallita)
+        else risposta semplice
+            D->>N: verso
+        end
+        D->>D: EffettoNodo(): dà/prende oggetti, monete, pacifica, attacca, apre passaggio, vittoria
+    end
+    D-->>G: fine (0, effetto FINE o OSTILE)

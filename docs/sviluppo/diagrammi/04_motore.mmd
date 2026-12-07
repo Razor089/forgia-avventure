@@ -17,7 +17,29 @@ classDiagram
         att_*, r_* (attacchi)
         mturn, mdeath, mnum
         short_name / parse_name (gemelli)
-        soc_* (dialogo)
+        soc_* (reazioni semplici)
+        dialogo → NodoDialogo
+    }
+    class NodoDialogo {
+        <<Class Inform · dnd_dialoghi.h>>
+        testo, effetto
+        effetto_ogg, effetto_n
+    }
+    class Battuta {
+        <<Class Inform · dnd_dialoghi.h>>
+        testo, prova, cd
+        verso, verso_ko
+        richiede, costo, una_volta
+    }
+    class Dialoghi {
+        <<routine in dnd_dialoghi.h>>
+        AvviaDialogo(m), EffettoNodo()
+        BattutaDisponibile()
+    }
+    class Scena {
+        <<routine in dnd_scena.h>>
+        ParserError(CANTSEE_PE)
+        cerca la parola nelle descrizioni
     }
     class Trappola {
         <<Class Inform>>
@@ -68,6 +90,11 @@ classDiagram
     Mostro "0..*" o-- "0..*" Fulcro : f_legato
     Fulcro ..> Mostro : FulcroSpezzato()
     Stanza o-- Mostro
+    Mostro ..> NodoDialogo : dialogo
+    NodoDialogo o-- Battuta : figli
+    Battuta ..> NodoDialogo : verso / verso_ko
+    Dialoghi ..> NodoDialogo
+    Scena ..> Stanza : description
     Stanza o-- Trappola
     Stanza o-- Meccanismo
     Porta ..> Stanza : collega

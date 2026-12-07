@@ -21,6 +21,8 @@ classDiagram
         +Elimina(sel) / Duplica(sel)
         +CreaDaCodice(codice)$ Entita
         +CercaMostri(testo)$
+        +CreaPersonaggio()$ Personaggio
+        +NuovaBattuta(m) / EliminaBattuta(m, n)
     }
     class GeneratoreInform {
         +Genera(Avventura)$ CodiceGenerato
@@ -74,6 +76,15 @@ classDiagram
         Mostra() modulo per tipo
         AggiungiSuggerimenti()
     }
+    class FinestraDialogo {
+        <<WPF / Avalonia>>
+        battute, risposte, anteprima
+    }
+    class EsportatoreGioco {
+        <<static>>
+        +Html(ulx, titolo)$ string
+        +SalvaHtml(ulx, titolo, dest)$
+    }
     class FinestraPrincipale {
         <<Avalonia>>
     }
@@ -98,3 +109,7 @@ classDiagram
     FinestraPrincipale --> CompilatoreInform
     Operazioni ..> Catalogo
     MainWindow ..> Esempi
+    EditorProprieta --> FinestraDialogo
+    FinestraDialogo --> Operazioni
+    MainWindow ..> EsportatoreGioco
+    FinestraPrincipale ..> EsportatoreGioco

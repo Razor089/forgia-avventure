@@ -20,6 +20,7 @@
   th { background: var(--pergamena); font-family: Georgia, serif; }
   kbd { font: 9pt Consolas, monospace; background: #fff; border: 1px solid #b9a77f; border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; }
   code, .cmd { font: 9.5pt Consolas, "Courier New", monospace; background: #f3ecdc; padding: 0 3px; border-radius: 2px; }
+  pre.gioco { font: 9pt Consolas, "Courier New", monospace; background: #f3ecdc; border-left: 3px solid #8b2c1c; padding: 6px 10px; white-space: pre-wrap; break-inside: avoid; }
   .nota { background: var(--pergamena); border-left: 4px solid var(--oro); padding: 6px 10px; margin: 8px 0 12px; break-inside: avoid; }
   .attenzione { background: #f8e4e0; border-left: 4px solid var(--rosso); padding: 6px 10px; margin: 8px 0 12px; break-inside: avoid; }
   figure { margin: 10px 0 14px; text-align: center; break-inside: avoid; }
@@ -333,6 +334,19 @@ Apri ogni elemento e guarda come è impostato.</p>
   <tr><td>Buia</td><td>Senza luce non si vede nulla: il personaggio deve accendere la fiaccola (la ha sempre nell'equipaggiamento).</td></tr>
   <tr><td>Mappa da tavolo</td><td>Anteprima e impostazioni della mappa stampabile: vedi il capitolo <a href="#mappe">Mappe da tavolo</a>.</td></tr>
 </table>
+<h3>Dettagli della scena</h3>
+<p>Se la descrizione parla di «querce secolari» il giocatore proverà <span class="cmd">esamina querce</span>. Forgia aiuta in due modi:</p>
+<ul>
+  <li><b>Senza fare nulla</b>: se il giocatore nomina qualcosa che compare nella descrizione della stanza (o in quella di un oggetto presente)
+      ma che non è un oggetto vero, il gioco non risponde più «Non vedi nulla del genere», ma con un messaggio adatto all'azione:
+      <i>«Guardi meglio, ma non noti niente di utile: fa solo parte dell'ambiente.»</i>, oppure, se prova a prenderlo,
+      <i>«Non è qualcosa che puoi prendere o spostare: fa parte dell'ambiente.»</i>. «Non vedi nulla del genere» resta solo per le cose
+      davvero assenti.</li>
+  <li><b>Con un testo tuo</b>: nella sezione <b>Dettagli della scena</b> della stanza premi <b>Aggiungi un dettaglio</b> e scrivi le
+      <i>parole</i> con cui il giocatore può indicarlo, separate da virgole (<i>querce, quercia, alberi</i>) e la <i>descrizione</i> che legge
+      esaminandolo. Il dettaglio non si può prendere e non compare negli elenchi: arricchisce solo la scena.</li>
+</ul>
+<p>Il Controllo segnala i dettagli senza parole o senza descrizione.</p>
 <p>Con il tasto destro si può anche impostare la <b>stanza iniziale</b> (★), espandere o comprimere il blocco ed eliminare la stanza
 (le sue uscite vengono eliminate con lei).</p>
 
@@ -423,6 +437,44 @@ restano (1) e (3). Mostri con nomi diversi (<i>scheletro arciere</i> e <i>schele
 </ul>
 <p>I gemelli già sconfitti non vengono più proposti quando si attacca, ma si possono ancora esaminare e perquisire per numero
 (<span class="cmd">perquisisci scheletro 3</span>). Se preferisci nomi distinti (<i>scheletro con l'arco spezzato</i>), basta darli: la numerazione sparisce.</p>
+<h3>Personaggi non giocanti (PNG)</h3>
+<p>Nella casella strumenti, il gruppo <b>Personaggi</b> contiene popolani, guardie, nobili, sacerdoti, maghi e gli altri umanoidi dell'SRD.
+Un personaggio si aggiunge a una stanza come un mostro (trascinandolo, o <b>tasto destro → Aggiungi → Personaggio</b>) ed è un mostro a tutti
+gli effetti, con statistiche e bottino, ma parte <b>pacifico</b>, a 10 piedi di distanza, e sulla mappa ha il simbolo ☺. Di solito si cambia
+il nome in uno proprio (<i>Tobia</i>, con la casella <b>Nome proprio</b>) e gli si scrive una conversazione.</p>
+
+<h3>Conversazioni a scelta multipla (PARLA CON)</h3>
+<p>Ogni mostro o personaggio può avere una conversazione: nelle sue proprietà, sezione <b>Conversazione (PARLA CON)</b>, premi
+<b>Crea un dialogo</b> (poi <b>Modifica il dialogo…</b>). Si apre l'editor dei dialoghi:</p>
+<figure><img src="img/dialogo.png" alt="Editor dei dialoghi" style="width:90%"><figcaption>L'editor dei dialoghi, con l'anteprima di come appare nel gioco</figcaption></figure>
+<ul>
+  <li>A sinistra le <b>battute</b> del personaggio. <b>La prima apre la conversazione</b>; le altre sono le sue risposte. Con <b>Su</b> e <b>Giù</b> si riordinano.</li>
+  <li>A destra il testo della battuta e, sotto, le <b>risposte del giocatore</b>: ognuna porta a un'altra battuta (<i>Il personaggio risponde con…</i>).
+      Una battuta senza risposte riporta alle domande della prima, con <i>«Cos'altro vuoi dire?»</i>.</li>
+  <li>Una risposta può richiedere una <b>prova di abilità</b> (Persuasione, Medicina, Intimidire…) con la sua CD: se riesce porta alla battuta
+      di successo, se fallisce a quella di fallimento.</li>
+  <li>Può anche <b>costare monete</b> (una corruzione), comparire <b>solo se il giocatore ha con sé</b> un certo oggetto, o essere usabile
+      <b>una volta sola</b>.</li>
+  <li>Ogni battuta può avere un <b>effetto</b> (<i>Poi…</i>): chiudere la conversazione, dare un oggetto del bottino del personaggio, prenderne uno
+      dal giocatore, dare monete, renderlo pacifico, farlo attaccare o fuggire, aprire un passaggio (l'uscita a enigma di una stanza),
+      assegnare traguardi o far vincere l'avventura.</li>
+  <li>In basso l'<b>anteprima nel gioco</b> mostra la battuta scelta come la vedrà il giocatore.</li>
+</ul>
+<p>Nel gioco: <span class="cmd">parla con Tobia</span> (anche <span class="cmd">parla</span>, <span class="cmd">saluta</span>, <span class="cmd">conversa con Tobia</span>)
+mostra la battuta d'apertura e le risposte numerate; il giocatore scrive il numero, <b>0</b> per congedarsi:</p>
+<pre class="gioco">&gt; parla con Tobia
+Il boscaiolo alza lo sguardo: "Sei venuto per la cripta? Io ci sono scampato per un pelo."
+
+  1. Cosa hai visto laggiù?
+  2. E i banditi all'ingresso?
+  3. Lascia che ti medichi la ferita. [Medicina]
+  4. Devo andare.
+  0. Congedati</pre>
+<p>Un mostro <b>ostile</b> o <b>dormiente</b> non si ferma a parlare: la conversazione serve per personaggi pacifici o guardinghi
+(il Controllo lo segnala). I mostri senza conversazione continuano a usare le <i>reazioni semplici</i> (saluto, informazioni, ira) del
+comportamento guardingo. Il Controllo trova anche risposte che portano a battute inesistenti, battute irraggiungibili, oggetti da dare che
+il personaggio non possiede e passaggi da aprire senza uscita a enigma.</p>
+
 <h3>Morte e bottino</h3>
 <p>Puoi scrivere cosa succede quando muore e come appare il corpo. Gli oggetti dati al mostro (<b>tasto destro → Dagli un oggetto</b>)
 si trovano perquisendo il corpo (<span class="cmd">perquisisci goblin</span>): monete, chiavi, armi…</p>
@@ -588,11 +640,18 @@ I privilegi a scelta (manovre, Colpo guidato, Schivata prodigiosa, Campo protett
       due uscite nella stessa direzione, una chiave eliminata… <b>⚠ Avvisi</b>: stanze senza descrizione o irraggiungibili, guardinghi senza saluto…</td></tr>
   <tr><td><b>Compila</b> <kbd>F6</kbd></td><td>Genera il codice Inform e lo compila nel gioco <code>.ulx</code>.</td></tr>
   <tr><td><b>Gioca</b> <kbd>F5</kbd></td><td>Compila e apre il gioco nell'interprete.</td></tr>
-  <tr><td>File → Esporta il gioco</td><td>Salva il file <code>.ulx</code> dove vuoi, per condividerlo: si gioca con qualsiasi interprete Glulx.</td></tr>
+  <tr><td>File → Esporta il gioco (.ulx)</td><td>Salva il solo file <code>.ulx</code>: si gioca con qualsiasi interprete Glulx (Gargoyle, Lectrote, Spatterlight…).</td></tr>
+  <tr><td>File → Esporta il gioco con interprete (.html)</td><td>Salva <b>un unico file HTML</b> che contiene gioco e interprete: si apre con un doppio clic in qualsiasi browser, anche senza Internet. Vedi sotto.</td></tr>
   <tr><td>Codice Inform</td><td>La scheda in basso mostra il codice generato, utile per curiosità o per imparare Inform. Non va modificato: Forgia lo riscrive ogni volta.</td></tr>
 </table>
 <p><b>Doppio clic su un problema</b> nell'elenco errori seleziona l'elemento interessato e lo mostra sulla mappa. Anche gli errori del compilatore
 vengono ricondotti, quando possibile, all'elemento che li ha causati.</p>
+<h3>Condividere il gioco con chi non ha un interprete</h3>
+<p><b>File → Esporta il gioco con interprete (.html)</b> crea una pagina web autonoma (circa 1,2 MB più il gioco) che incorpora
+<a href="https://github.com/curiousdannii/parchment">Parchment</a> con l'interprete Glulxe. Chi la riceve non deve installare nulla:
+basta aprirla con Chrome, Edge, Firefox o Safari, su Windows, Mac, Linux, tablet o telefono. Funziona offline, mostra la riga di stato
+(PF, CA, livello) e i salvataggi restano nel browser di chi gioca. Si può anche caricare su un sito o su itch.io come gioco giocabile online.</p>
+<p>Il file <code>.ulx</code> resta la scelta migliore per chi ha già un interprete: è più piccolo e i salvataggi sono normali file.</p>
 <h3>L'interprete</h3>
 <p>Forgia cerca Gargoyle nelle cartelle di installazione standard. Se non lo trova te lo chiede la prima volta; puoi cambiarlo da
 <b>Strumenti → Scegli l'interprete</b>. I giochi compilati restano in <code>%LocalAppData%\Forgia\compilazione</code>
@@ -661,7 +720,9 @@ background e abilità. Poi si scrivono comandi in italiano; <span class="cmd">ai
       <span class="cmd">schivati</span>, <span class="cmd">disimpegnati</span>, <span class="cmd">scatta</span>, <span class="cmd">arretra</span>, <span class="cmd">bevi pozione</span>, <span class="cmd">passa</span>.
       Più nemici con lo stesso nome sono numerati: <span class="cmd">attacca scheletro 2</span>, <span class="cmd">attacca il secondo scheletro</span>;
       <span class="cmd">attacca</span> da solo continua sull'ultimo nemico colpito.</td></tr>
-  <tr><td>Parlare</td><td><span class="cmd">parla con bandito</span>, <span class="cmd">intimidisci</span>, <span class="cmd">persuadi</span>, <span class="cmd">inganna</span>, <span class="cmd">paga</span></td></tr>
+  <tr><td>Parlare</td><td><span class="cmd">parla con Tobia</span>, <span class="cmd">saluta</span>, <span class="cmd">conversa con Tobia</span>: nelle conversazioni si sceglie la risposta con il suo numero,
+      <b>0</b> per congedarsi; le risposte con [Persuasione] o simili richiedono una prova, quelle con [5 mo] costano monete.
+      Con i guardinghi: <span class="cmd">intimidisci</span>, <span class="cmd">persuadi</span>, <span class="cmd">inganna</span>, <span class="cmd">paga</span></td></tr>
   <tr><td>Furtività e trappole</td><td><span class="cmd">nasconditi</span>, <span class="cmd">cerca trappole</span>, <span class="cmd">disinnesca trappola</span>,
       <span class="cmd">scassina porta</span>, <span class="cmd">sfonda porta</span></td></tr>
   <tr><td>Dopo lo scontro</td><td><span class="cmd">perquisisci goblin</span>, <span class="cmd">riposa</span> (riposo breve), <span class="cmd">riposo lungo</span> (solo in un luogo sicuro)</td></tr>
@@ -734,11 +795,25 @@ Le classi derivano da <code>Osservabile</code> (<code>INotifyPropertyChanged</co
 <p>Il motore è in <code>motore/</code> (identico a <code>src/</code> del progetto <i>Le Segrete di Rocca Corvina</i>): <code>dnd_core.h</code>
 (personaggio, dadi, tiri), <code>dnd_char.h</code> (creazione), <code>dnd_combat.h</code> (mostri, iniziativa, danni), <code>dnd_actions.h</code>
 (azioni del giocatore), <code>dnd_spells.h</code>, <code>dnd_sottoclassi.h</code> (livelli 2-6), <code>dnd_mondo.h</code> (stanze, porte, trappole),
-<code>dnd_avanzati.h</code> (meccanismi, sigilli, prove), <code>dnd_info.h</code> (comando INFO), <code>dnd_grammar.h</code> e <code>dnd_main.h</code>.
+<code>dnd_avanzati.h</code> (meccanismi, sigilli, prove), <code>dnd_dialoghi.h</code> (conversazioni a scelta multipla),
+<code>dnd_scena.h</code> (risposte per le parole citate nelle descrizioni), <code>dnd_info.h</code> (comando INFO), <code>dnd_grammar.h</code> e <code>dnd_main.h</code>.
 In Inform 6 non ci sono classi nel senso di C#: le <i>Class</i> sono modelli di oggetti con proprietà e routine; il resto sono routine e variabili globali.</p>
 <figure><img src="img/diag_04_motore.svg" alt="Classi del motore Inform" style="width:100%"><figcaption>Classi Inform del motore e relazioni principali</figcaption></figure>
 <p>Esempio di funzionamento: come il parser sceglie tra più mostri con lo stesso nome (vedi <a href="#mostri">capitolo 8</a>).</p>
 <figure><img src="img/diag_06_gemelli.svg" alt="Sequenza dei mostri gemelli" style="width:88%"><figcaption>Sequenza: ATTACCA LO SCHELETRO ARCIERE con tre gemelli</figcaption></figure>
+<p>Le conversazioni: il generatore traduce ogni <code>NodoDialogo</code> in un oggetto <code>NodoDialogo</code> Inform, con le risposte come
+oggetti <code>Battuta</code> figli; la proprietà <code>dialogo</code> del mostro punta al primo nodo. <code>TalkToSub</code> passa il controllo
+ad <code>AvviaDialogo</code>, che legge i numeri con <code>ReadNumber</code> finché la conversazione non finisce.</p>
+<figure><img src="img/diag_07_dialogo.svg" alt="Sequenza di una conversazione" style="width:88%"><figcaption>Sequenza: PARLA CON TOBIA</figcaption></figure>
+<p>I dettagli della scena: <code>dnd_scena.h</code> definisce <code>ParserError</code>. Quando il parser non trova l'oggetto
+(<code>CANTSEE_PE</code>), copia in un buffer la descrizione della stanza e quelle degli oggetti presenti e cerca le parole del comando
+(prefisso comune di almeno 4 lettere, per assorbire plurali e troncamenti di INFIT); se ne trova una risponde con un messaggio adatto
+all'azione, senza ripetere la parola. I <code>DettaglioScena</code> dell'editor diventano invece oggetti <code>scenery</code> veri.</p>
+<h3>Esportazione HTML</h3>
+<p><code>Forgia.Core/Esportazione/EsportatoreGioco</code> parte da un modello HTML di Parchment (<code>parchment.html.gz</code>, risorsa
+incorporata con l'interprete Glulxe in WebAssembly) e vi inserisce il gioco compresso con gzip e codificato in base64 in un
+<code>&lt;script type="text/plain;gzip"&gt;</code>, più le <code>parchment_options</code> (<code>embedded:</code>, formato, titolo).
+Il modello si rigenera da una nuova versione di Parchment con <code>scripts/parchment-modello.py</code>.</p>
 
 <h3>Verifiche</h3>
 <p><code>tests/Forgia.Verifiche</code> genera e compila le avventure di prova (esempi, catalogo completo, varianti) e controlla il codice prodotto;
@@ -751,6 +826,8 @@ ridimensionamenti) e produce schermate, come <code>tests/Forgia.Mac.Anteprima</c
   <li>Forgia e il motore D&amp;D: Nemo (Davide). Sorgenti: <a href="https://github.com/Razor089/forgia-avventure">github.com/Razor089/forgia-avventure</a>.</li>
   <li>Compilatore Inform 6 di Graham Nelson e David Kinder (Artistic License 2.0); Inform Library 6/11 © Graham Nelson; INFIT 2.5 © Giovanni Riccardi.</li>
   <li>Font dei titoli <i>Cinzel</i> di Natanael Gama (SIL Open Font License 1.1, testo in <code>licenze/Cinzel-OFL.txt</code>). Texture del tema generate proceduralmente da <code>scripts/texture.py</code>.</li>
+  <li>Il gioco esportato in HTML incorpora <i>Parchment</i> di Dannii Willis con l'interprete Glulxe (Emglken) di Andrew Plotkin e Dannii Willis
+      (licenza MIT), jQuery (MIT) e il font Iosevka (SIL OFL 1.1): testo in <code>licenze/Parchment-LICENZE.txt</code>.</li>
   <li>Statistiche dei mostri dall'SRD 5.2.1 in formato strutturato grazie al progetto Open5e.</li>
   <li>This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at
       https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License,
