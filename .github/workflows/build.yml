@@ -49,17 +49,23 @@ jobs:
       - name: Pubblica Forgia per Windows
         run: dotnet publish src/Forgia.App/Forgia.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o pub/Forgia
 
-      - name: Collaudo dell'interfaccia (esempi, selezioni, ridimensionamenti)
+      - name: Collaudo dell'interfaccia (esempi, selezioni, ridimensionamenti) con i tre temi
         shell: pwsh
         run: |
-          $p = Start-Process pub/Forgia/Forgia.exe -ArgumentList '--autotest','autotest.txt' -PassThru -RedirectStandardError err.txt -RedirectStandardOutput out.txt
-          if (-not $p.WaitForExit(1200000)) { Stop-Process $p -Force; Write-Host "TIMEOUT" }
-          Write-Host "Codice di uscita: $($p.ExitCode)"
-          if (Test-Path autotest.txt) { Get-Content autotest.txt | Select-String -Pattern 'ERRORE' -Context 2,30 | Select-Object -First 5; Get-Content autotest.txt -Tail 15 }
-          Write-Host "--- stderr ---"; Get-Content err.txt -Tail 80
+          $fallito = $false
+          foreach ($tema in @('classico','studio','neumorfico')) {
+            Write-Host "=== Tema $tema ==="
+            $reg = "autotest-$tema.txt"
+            $p = Start-Process pub/Forgia/Forgia.exe -ArgumentList '--autotest',$reg,'--tema',$tema -PassThru -RedirectStandardError "err-$tema.txt" -RedirectStandardOutput "out-$tema.txt"
+            if (-not $p.WaitForExit(900000)) { Stop-Process $p -Force; Write-Host "TIMEOUT" }
+            Write-Host "Codice di uscita: $($p.ExitCode)"
+            if (Test-Path $reg) { Get-Content $reg | Select-String -Pattern 'ERRORE' -Context 2,30 | Select-Object -First 5; Get-Content $reg -Tail 6 }
+            Write-Host "--- stderr ---"; Get-Content "err-$tema.txt" -Tail 40
+            if ($p.ExitCode -ne 0) { $fallito = $true }
+          }
           $log = Join-Path $env:APPDATA 'Forgia\errori.log'
           if (Test-Path $log) { Write-Host "--- errori.log ---"; Get-Content $log -Tail 80 }
-          if ($p.ExitCode -ne 0) { exit 1 }
+          if ($fallito) { exit 1 }
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -68,7 +74,7 @@ jobs:
           path: schermate-win/
 
       - name: Pubblica le schermate nel ramo anteprime-win
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           cd schermate-win
@@ -94,6 +100,7 @@ jobs:
           test -f pub/Forgia/motore/dnd_motore.h
           test -f pub/Forgia/esempi/cripta_del_bosco.forgia
           test -f pub/Forgia/esempi/rocca_corvina.forgia
+          test -f pub/Forgia/esempi/mulino_dei_lupi.forgia
           cd pub && 7z a -tzip ../Forgia-windows.zip Forgia > /dev/null
 
       - uses: actions/upload-artifact@v4
@@ -140,7 +147,10 @@ jobs:
         run: dotnet run --project tests/Forgia.Verifiche -c Release -- strumenti-mac/inform6 motore out
 
       - name: Schermate dell'editor (Avalonia senza schermo)
-        run: dotnet run --project tests/Forgia.Mac.Anteprima -c Release -- schermate
+        run: |
+          dotnet run --project tests/Forgia.Mac.Anteprima -c Release -- schermate
+          dotnet run --project tests/Forgia.Mac.Anteprima -c Release --no-build -- schermate --tema studio
+          dotnet run --project tests/Forgia.Mac.Anteprima -c Release --no-build -- schermate --tema neumorfico
 
       - uses: actions/upload-artifact@v4
         with:
@@ -148,7 +158,7 @@ jobs:
           path: schermate/*.png
 
       - name: Pubblica le schermate nel ramo anteprime-ci
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: |
           cd schermate
           git init -q -b anteprime-ci

@@ -61,7 +61,11 @@ public partial class MainWindow
             catch (Exception ex) { errori++; Log("  ERRORE: " + ex); }
         }
 
-        var larghezze = new[] { 900.0, 1100, 1440, 1700, 1920, 2200, 2560, 3000, 3840 };
+        // Con un tema diverso dal classico (--tema) il collaudo è più breve: poche larghezze e le schermate col prefisso del tema
+        bool rapido = Temi.Attuale != TemaInterfaccia.Classico;
+        string prefisso = rapido ? Temi.Attuale.ToString().ToLowerInvariant() + "-" : "";
+        Log($"tema: {Temi.Attuale}");
+        var larghezze = rapido ? new[] { 1000.0, 1920 } : new[] { 900.0, 1100, 1440, 1700, 1920, 2200, 2560, 3000, 3840 };
         var avventure = new (string, Func<Avventura>)[]
         {
             ("vuota", Esempi.NuovaVuota), ("Cripta", Esempi.CriptaDelBosco), ("Rocca", Esempi.RoccaCorvina),
@@ -80,6 +84,7 @@ public partial class MainWindow
                 {
                     var etichetta = sel switch { Stanza s => "stanza " + s.Nome, Entita e => "entità " + e.Nome, Collegamento c => "uscita " + c.Id, _ => "avventura" };
                     await Passo($"  seleziona {etichetta}", () => _doc.Selezione = sel);
+                    if (rapido && sel is not (null or Stanza)) continue;
                     foreach (var lw in larghezze)
                         await Passo($"    larghezza {lw}", () => { WindowState = WindowState.Normal; Width = lw; Height = 900; });
                     await Passo("    massimizza", () => WindowState = WindowState.Maximized);
@@ -111,24 +116,24 @@ public partial class MainWindow
             rtb.Render(ospite);
             var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
             enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
-            using (var f = File.Create(Path.Combine(cartella, "0-cripta.png"))) enc.Save(f);
+            using (var f = File.Create(Path.Combine(cartella, prefisso + "0-cripta.png"))) enc.Save(f);
             ospite.Child = null;
             Content = radice;
             _doc.Carica(Esempi.RoccaCorvina(), null);
             await Attendi(); _mappa.Centra(); await Attendi();
-            Fotografa(Path.Combine(cartella, "1-avventura.png"));
+            Fotografa(Path.Combine(cartella, prefisso + "1-avventura.png"));
             _doc.Selezione = _doc.Avventura.Stanze.First(s => s.Contenuto.Count > 2);
             await Attendi();
-            Fotografa(Path.Combine(cartella, "2-stanza.png"));
+            Fotografa(Path.Combine(cartella, prefisso + "2-stanza.png"));
             _doc.Selezione = _doc.Avventura.TutteLeEntita().OfType<Mostro>().First();
             await Attendi();
-            Fotografa(Path.Combine(cartella, "3-mostro.png"));
+            Fotografa(Path.Combine(cartella, prefisso + "3-mostro.png"));
             Controlla_Click(this, new RoutedEventArgs());
             _doc.Selezione = _doc.Avventura.TutteLeEntita().OfType<Oggetto>().First(o => o.Tipo == TipoOggetto.Fulcro);
             await Attendi();
-            Fotografa(Path.Combine(cartella, "4-fulcro-errori.png"));
+            Fotografa(Path.Combine(cartella, prefisso + "4-fulcro-errori.png"));
             Width = 1000; Height = 700; await Attendi();
-            Fotografa(Path.Combine(cartella, "5-stretta.png"));
+            Fotografa(Path.Combine(cartella, prefisso + "5-stretta.png"));
             // Editor del dialogo (Tobia, nella Cripta del Bosco)
             Width = 1600; Height = 1000;
             _doc.Carica(Esempi.CriptaDelBosco(), null);
@@ -136,16 +141,49 @@ public partial class MainWindow
             var tobia = _doc.Avventura.TutteLeEntita().OfType<Personaggio>().First();
             _doc.Selezione = tobia;
             await Attendi();
-            Fotografa(Path.Combine(cartella, "6-personaggio.png"));
+            Fotografa(Path.Combine(cartella, prefisso + "6-personaggio.png"));
             var fd = new FinestraDialogo(_doc, tobia) { WindowStartupLocation = WindowStartupLocation.Manual, Left = 0, Top = 0 };
             fd.Show();
             await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ContextIdle);
             fd.UpdateLayout();
-            FotografaFinestra(fd, Path.Combine(cartella, "7-dialogo.png"));
+            FotografaFinestra(fd, Path.Combine(cartella, prefisso + "7-dialogo.png"));
             fd.Close();
             _doc.Selezione = _doc.Avventura.Stanze.First(s => s.Dettagli.Count > 0);
             await Attendi();
-            Fotografa(Path.Combine(cartella, "8-dettagli.png"));
+            Fotografa(Path.Combine(cartella, prefisso + "8-dettagli.png"));
+            if (!rapido)
+            {
+                // Schermate del tutorial del manuale: Il Mulino dei Lupi
+                _doc.Carica(Esempi.MulinoDeiLupi(), null);
+                await Attendi(); _mappa.Centra(); await Attendi();
+                var m = _doc.Avventura;
+                _doc.Selezione = null; await Attendi();
+                Fotografa(Path.Combine(cartella, "t1-avventura.png"));
+                _doc.Selezione = m.Stanze.First(x => x.Nome == "Strada del mulino"); await Attendi();
+                Fotografa(Path.Combine(cartella, "t2-strada.png"));
+                var ghita = m.TutteLeEntita().OfType<Personaggio>().First(x => x.Nome == "Ghita");
+                _doc.Selezione = ghita; await Attendi();
+                Fotografa(Path.Combine(cartella, "t3-ghita.png"));
+                var fg = new FinestraDialogo(_doc, ghita) { WindowStartupLocation = WindowStartupLocation.Manual, Left = 0, Top = 0 };
+                fg.Show();
+                await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ContextIdle);
+                fg.UpdateLayout();
+                FotografaFinestra(fg, Path.Combine(cartella, "t4-dialogo-ghita.png"));
+                fg.Close();
+                _doc.Selezione = m.TutteLeEntita().OfType<Oggetto>().First(o => o.Tipo == TipoOggetto.Forziere); await Attendi();
+                Fotografa(Path.Combine(cartella, "t5-forziere.png"));
+                _doc.Selezione = m.Collegamenti.First(c => c.Porta?.ChiusaAChiave == true); await Attendi();
+                Fotografa(Path.Combine(cartella, "t6-porta.png"));
+                _doc.Selezione = m.TutteLeEntita().OfType<Trappola>().First(); await Attendi();
+                Fotografa(Path.Combine(cartella, "t7-trappola.png"));
+                _doc.Selezione = m.TutteLeEntita().OfType<Mostro>().First(x => x.Modello == "bandit_captain"); await Attendi();
+                Fotografa(Path.Combine(cartella, "t8-capitano.png"));
+                // un errore voluto: la porta senza chiave, per mostrare l'elenco errori
+                m.Collegamenti.First(c => c.Porta?.ChiusaAChiave == true).Porta!.ChiaveId = null;
+                Controlla_Click(this, new RoutedEventArgs());
+                _doc.Selezione = null; await Attendi();
+                Fotografa(Path.Combine(cartella, "t9-errori.png"));
+            }
             Log("schermate salvate in " + cartella);
         }
         catch (Exception ex) { errori++; Log("ERRORE schermate: " + ex); }

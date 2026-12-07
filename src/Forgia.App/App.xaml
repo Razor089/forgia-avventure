@@ -3,11 +3,5 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml"
              DispatcherUnhandledException="ErroreNonGestito">
-    <Application.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Tema.xaml" />
-            </ResourceDictionary.MergedDictionaries>
-        </ResourceDictionary>
-    </Application.Resources>
+    <!-- Il tema (Temi/Classico.xaml, Studio.xaml o Neumorfico.xaml) si carica in OnStartup -->
 </Application>

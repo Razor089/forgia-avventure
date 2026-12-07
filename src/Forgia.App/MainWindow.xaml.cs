@@ -60,6 +60,7 @@ public partial class MainWindow : Window
         if (argomenti.Length > 2 && argomenti[1] == "--autotest") Loaded += (_, _) => Autotest(argomenti[2]);
 
         VoceSchedaVideo.IsChecked = _impostazioni.UsaSchedaVideo;
+        CostruisciMenuTemi();
         _proprieta.Mostra();
         AggiornaAlbero();
         AggiornaTitolo();
@@ -238,7 +239,7 @@ public partial class MainWindow : Window
     private void AggiungiGruppo(string titolo, bool aperto, UIElement contenuto) =>
         PannelloStrumenti.Children.Add(new Expander
         {
-            Header = new TextBlock { Text = titolo, FontFamily = (FontFamily)FindResource("FontTitoli"), FontWeight = FontWeights.Bold, Foreground = (Brush)FindResource("Rosso"),
+            Header = new TextBlock { Text = titolo, FontFamily = (FontFamily)FindResource("FontTitoli"), FontWeight = FontWeights.Bold, Foreground = (Brush)FindResource("TitoloSezione"),
                                      ToolTip = $"{titolo}: clic per aprire o chiudere il gruppo" },
             IsExpanded = aperto, Content = contenuto, Margin = new Thickness(4, 4, 4, 0),
         });
@@ -281,7 +282,7 @@ public partial class MainWindow : Window
     {
         var sp = new StackPanel();
         _cercaMostri = new TextBox { Margin = new Thickness(4, 2, 4, 2), ToolTip = "Nome italiano o inglese, tipo (non morto, drago…) oppure «gs 3»" };
-        var segnaposto = new TextBlock { Text = "🔍  Cerca un mostro…", Foreground = Brushes.Gray, Margin = new Thickness(10, 4, 0, 0), IsHitTestVisible = false };
+        var segnaposto = new TextBlock { Text = "🔍  Cerca un mostro…", Foreground = (Brush)FindResource("TestoTenue"), Margin = new Thickness(10, 4, 0, 0), IsHitTestVisible = false };
         var griglia = new Grid();
         griglia.Children.Add(_cercaMostri);
         griglia.Children.Add(segnaposto);
@@ -311,7 +312,7 @@ public partial class MainWindow : Window
         var nota = trovati.Count == 0 ? "Nessun mostro trovato."
                  : trovati.Count > massimo ? $"… e altri {trovati.Count - massimo}: affina la ricerca."
                  : $"{trovati.Count} mostri.";
-        _risultatiMostri.Children.Add(new TextBlock { Text = nota, FontStyle = FontStyles.Italic, Foreground = Brushes.Gray, Margin = new Thickness(8, 2, 4, 4), TextWrapping = TextWrapping.Wrap });
+        _risultatiMostri.Children.Add(new TextBlock { Text = nota, FontStyle = FontStyles.Italic, Foreground = (Brush)FindResource("TestoTenue"), Margin = new Thickness(8, 2, 4, 4), TextWrapping = TextWrapping.Wrap });
     }
 
     private void ApriBestiario(bool nuovoMostro = false)
@@ -401,6 +402,14 @@ public partial class MainWindow : Window
         _doc.Carica(Esempi.RoccaCorvina(), null);
         _mappa.Centra();
         Stato("Caricato l'esempio «Le Segrete di Rocca Corvina». Premi F5 per giocarlo.");
+    }
+
+    private void NuovoEsempioMulino_Click(object sender, RoutedEventArgs e)
+    {
+        if (!ConfermaAbbandono()) return;
+        _doc.Carica(Esempi.MulinoDeiLupi(), null);
+        _mappa.Centra();
+        Stato("Caricato «Il Mulino dei Lupi», l'avventura del tutorial (capitolo 5 del manuale). Premi F5 per giocarla.");
     }
 
     private void Apri_Click(object sender, RoutedEventArgs e)
@@ -555,7 +564,7 @@ public partial class MainWindow : Window
             ListaProblemi.Items.Add(new ListBoxItem
             {
                 Content = $"{p.Icona}  {p.Messaggio}", Tag = p.ElementoId, FontSize = 13,
-                Foreground = p.Gravita == Gravita.Errore ? (Brush)FindResource("Rosso") : new SolidColorBrush(Color.FromRgb(0x8A, 0x5A, 0x00)),
+                Foreground = p.Gravita == Gravita.Errore ? (Brush)FindResource("Rosso") : (Brush)FindResource("Avviso"),
             });
         foreach (var m in messaggi)
             ListaProblemi.Items.Add(new ListBoxItem
@@ -733,6 +742,45 @@ public partial class MainWindow : Window
         _impostazioni.Interprete = dlg.FileName;
         _impostazioni.Salva();
         return dlg.FileName;
+    }
+
+    // ------------------------------------------------------------------
+    //  Temi: le risorse dei temi sono statiche, quindi il cambio si applica riavviando
+    // ------------------------------------------------------------------
+    private void CostruisciMenuTemi()
+    {
+        MenuTemi.Items.Clear();
+        foreach (var t in Enum.GetValues<TemaInterfaccia>())
+        {
+            var voce = new MenuItem { Header = Temi.Nome(t), IsCheckable = true, IsChecked = t == Temi.Attuale, ToolTip = Temi.Descrizione(t) };
+            voce.Click += (_, _) => CambiaTema(t);
+            MenuTemi.Items.Add(voce);
+        }
+    }
+
+    private void CambiaTema(TemaInterfaccia tema)
+    {
+        CostruisciMenuTemi();
+        if (tema == Temi.Attuale) return;
+        _impostazioni.Tema = tema.ToString();
+        _impostazioni.Salva();
+        var r = MessageBox.Show(this, $"Il tema «{Temi.Nome(tema)}» si applica riavviando Forgia.\n\nRiavviare adesso? L'avventura aperta verrà riaperta (se ci sono modifiche non salvate, Forgia chiede prima di salvarle).",
+            "Forgia", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (r != MessageBoxResult.Yes) { Stato($"Tema «{Temi.Nome(tema)}»: vale dal prossimo avvio."); return; }
+        if (!ConfermaAbbandono()) return;
+        try
+        {
+            var avvio = new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false };
+            if (_doc.Percorso != null && File.Exists(_doc.Percorso)) avvio.ArgumentList.Add(_doc.Percorso);
+            Process.Start(avvio);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, "Impossibile riavviare Forgia: " + ex.Message + "\nIl nuovo tema vale dal prossimo avvio.", "Forgia");
+            return;
+        }
+        Closing -= Chiusura; // abbiamo già chiesto
+        Application.Current.Shutdown();
     }
 
     private void SchedaVideo_Click(object sender, RoutedEventArgs e)

@@ -26,11 +26,11 @@ public sealed class FinestraPrincipale : Window
     private readonly TreeView _albero = new() { Background = Brushes.Transparent };
     private readonly ListBox _problemi = new() { Background = Brushes.Transparent };
     private readonly TextBox _output = new() { IsReadOnly = true, FontFamily = Tema.Codice, FontSize = 12, AcceptsReturn = true };
-    private readonly TextBox _codice = new() { IsReadOnly = true, FontFamily = Tema.Codice, FontSize = 12, AcceptsReturn = true, Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x1E, 0x1E)), Foreground = new SolidColorBrush(Color.FromRgb(0xDC, 0xDC, 0xDC)) };
+    private readonly TextBox _codice = new() { IsReadOnly = true, FontFamily = Tema.Codice, FontSize = 12, AcceptsReturn = true, Background = Tema.CodiceFondo, Foreground = Tema.CodiceTesto };
     private readonly TabControl _schede = new();
     private readonly TabItem _schedaProblemi, _schedaOutput, _schedaCodice;
-    private readonly TextBlock _stato = new() { Foreground = Tema.TestoChiaro, Text = "Pronto." };
-    private readonly TextBlock _conteggi = new() { Foreground = Tema.TestoChiaro };
+    private readonly TextBlock _stato = new() { Foreground = Tema.TestoStato, Text = "Pronto." };
+    private readonly TextBlock _conteggi = new() { Foreground = Tema.Conteggi };
     private readonly TextBlock _titoloMappa = new();
     private bool _sincronizza, _aggiornamento, _compilazione, _chiusuraConfermata;
 
@@ -51,6 +51,7 @@ public sealed class FinestraPrincipale : Window
         Width = 1400; Height = 860; MinWidth = 900; MinHeight = 560;
         Background = Tema.TexCuoio;
         FontFamily = Tema.Testo;
+        try { Icon = new WindowIcon(Avalonia.Platform.AssetLoader.Open(new Uri("avares://Forgia/Risorse/forgia.png"))); } catch { }
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
         _schedaProblemi = new TabItem { Header = "Elenco errori", Content = _problemi, FontSize = 14 };
@@ -111,9 +112,9 @@ public sealed class FinestraPrincipale : Window
         var radice = new DockPanel();
 
         // Menu
-        var menu = new Menu { Background = Tema.TexOttone, Foreground = Tema.Inchiostro, BorderBrush = new SolidColorBrush(Color.FromRgb(0x5C, 0x3E, 0x0E)), BorderThickness = new Thickness(0, 0, 0, 1) };
+        var menu = new Menu { Background = Tema.SfondoMenu, Foreground = Tema.TestoMenu, BorderBrush = Tema.BordoMenu, BorderThickness = new Thickness(0, 0, 0, 1) };
         menu.Items.Add(MenuVoci("_File",
-            ("Nuova avventura", "Cmd+N", () => _ = Nuovo(false)), ("Nuova dall'esempio (La Cripta del Bosco)", "", () => _ = Nuovo(true)), ("Nuova dall'esempio (Le Segrete di Rocca Corvina)", "", () => _ = NuovoRocca()),
+            ("Nuova avventura", "Cmd+N", () => _ = Nuovo(false)), ("Nuova dall'esempio (La Cripta del Bosco)", "", () => _ = Nuovo(true)), ("Nuova dall'esempio (Il Mulino dei Lupi, il tutorial)", "", () => _ = NuovoMulino()), ("Nuova dall'esempio (Le Segrete di Rocca Corvina)", "", () => _ = NuovoRocca()),
             ("Apri…", "Cmd+O", () => _ = Apri()), ("-", "", null), ("Salva", "Cmd+S", () => _ = Salva(false)), ("Salva con nome…", "", () => _ = Salva(true)),
             ("-", "", null), ("Esporta il gioco (.ulx)…", "", () => _ = Esporta()), ("Esporta il gioco con interprete (.html)…", "", () => _ = EsportaHtml()), ("Apri la cartella di compilazione", "", ApriCartellaCompilazione)));
         menu.Items.Add(MenuVoci("_Modifica",
@@ -122,7 +123,11 @@ public sealed class FinestraPrincipale : Window
         menu.Items.Add(MenuVoci("_Visualizza",
             ("Inquadra tutta la mappa", "Cmd+0", () => _mappa.Centra()), ("Zoom avanti", "Cmd++", () => _mappa.Zoom(1.2)), ("Zoom indietro", "Cmd+-", () => _mappa.Zoom(1 / 1.2)),
             ("-", "", null), ("Espandi tutte le stanze", "", () => { foreach (var s in _doc.Avventura.Stanze) s.Espansa = true; _mappa.Aggiorna(); }),
-            ("Comprimi tutte le stanze", "", () => { foreach (var s in _doc.Avventura.Stanze) s.Espansa = false; _mappa.Aggiorna(); })));
+            ("Comprimi tutte le stanze", "", () => { foreach (var s in _doc.Avventura.Stanze) s.Espansa = false; _mappa.Aggiorna(); }),
+            ("-", "", null),
+            ("Tema: " + Tema.Nome(TemaInterfaccia.Classico), "", () => _ = CambiaTema(TemaInterfaccia.Classico)),
+            ("Tema: " + Tema.Nome(TemaInterfaccia.Studio), "", () => _ = CambiaTema(TemaInterfaccia.Studio)),
+            ("Tema: " + Tema.Nome(TemaInterfaccia.Neumorfico), "", () => _ = CambiaTema(TemaInterfaccia.Neumorfico))));
         menu.Items.Add(MenuVoci("_Avventura",
             ("Proprietà dell'avventura", "", () => { _doc.Selezione = null; _proprieta.Mostra(); }), ("Nuova stanza", "", NuovaStanza), ("-", "", null),
             ("Controlla", "F7", Controlla), ("Compila", "F6", () => _ = Compila()), ("Gioca", "F5", () => _ = Gioca()),
@@ -158,8 +163,9 @@ public sealed class FinestraPrincipale : Window
         // Barra di stato
         var stato = new DockPanel();
         DockPanel.SetDock(_conteggi, Dock.Right);
-        stato.Children.Add(_conteggi); stato.Children.Add(_stato);
-        _conteggi.Foreground = new SolidColorBrush(Color.FromRgb(0xF3, 0xDC, 0x8E));
+        stato.Children.Add(_conteggi);
+        if (Tema.SpiaStato() is { } spia) { DockPanel.SetDock(spia, Dock.Left); stato.Children.Add(spia); }
+        stato.Children.Add(_stato);
         ToolTip.SetTip(_conteggi, "Quanti elementi contiene l'avventura");
         _stato.TextTrimming = TextTrimming.CharacterEllipsis;
         var bordoStato = Tema.Barra(Tema.TexCuoioRosso, stato, true, new Thickness(12, 6, 12, 5));
@@ -172,14 +178,14 @@ public sealed class FinestraPrincipale : Window
         var p1 = Pannello("Esplora avventura", _albero, suggerimento: "Stanze, contenuti e uscite dell'avventura in forma di elenco");
         var p2 = Pannello("Casella degli strumenti", new ScrollViewer { Content = CasellaStrumenti() }, suggerimento: "Clicca un elemento per aggiungerlo alla stanza selezionata");
         Grid.SetRow(p2, 2);
-        var split1 = new GridSplitter { Background = new SolidColorBrush(Color.FromArgb(0x30, 0, 0, 0)), ResizeDirection = GridResizeDirection.Rows };
+        var split1 = new GridSplitter { Background = Tema.Divisore, ResizeDirection = GridResizeDirection.Rows };
         Grid.SetRow(split1, 1);
         sinistra.Children.Add(p1); sinistra.Children.Add(split1); sinistra.Children.Add(p2);
         griglia.Children.Add(sinistra);
 
         var centro = new Grid { RowDefinitions = new RowDefinitions("*,5,190") };
         var pm = Pannello("Mappa", _mappa, _titoloMappa, "Trascina le stanze per spostarle, ⊕ per collegarle; rotella per lo zoom, trascina lo sfondo per spostare la vista");
-        var split2 = new GridSplitter { Background = new SolidColorBrush(Color.FromArgb(0x30, 0, 0, 0)), ResizeDirection = GridResizeDirection.Rows };
+        var split2 = new GridSplitter { Background = Tema.Divisore, ResizeDirection = GridResizeDirection.Rows };
         Grid.SetRow(split2, 1);
         var basso = Tema.Cornice(_schede);
         Grid.SetRow(basso, 2);
@@ -192,7 +198,7 @@ public sealed class FinestraPrincipale : Window
         griglia.Children.Add(destra);
         foreach (var c in new[] { 1, 3 })
         {
-            var s = new GridSplitter { Background = new SolidColorBrush(Color.FromArgb(0x30, 0, 0, 0)), ResizeDirection = GridResizeDirection.Columns };
+            var s = new GridSplitter { Background = Tema.Divisore, ResizeDirection = GridResizeDirection.Columns };
             Grid.SetColumn(s, c);
             griglia.Children.Add(s);
         }
@@ -230,6 +236,10 @@ public sealed class FinestraPrincipale : Window
         ["Mostra il codice Inform"] = "Mostra il codice Inform 6 generato dall'avventura",
         ["Nuova avventura"] = "Crea un'avventura vuota con una sola stanza",
         ["Nuova dall'esempio (La Cripta del Bosco)"] = "Apre una copia della breve avventura d'esempio, da studiare o modificare",
+        ["Tema: Classico (tomo del Master)"] = "Cuoio, ottone, pergamena e oro: il tema di serie (si applica riavviando Forgia)",
+        ["Tema: Studio (scuro, skeumorfico)"] = "Plancia scura come uno strumento da studio, display luminosi, accenti viola e arancio (si applica riavviando Forgia)",
+        ["Tema: Neumorfico (chiaro, morbido)"] = "Superfici chiare e morbide con rilievi d'ombra, accento azzurro (si applica riavviando Forgia)",
+        ["Nuova dall'esempio (Il Mulino dei Lupi, il tutorial)"] = "Apre l'avventura costruita passo per passo nel tutorial del manuale (capitolo 5)",
         ["Nuova dall'esempio (Le Segrete di Rocca Corvina)"] = "Apre una copia dell'avventura completa Rocca Corvina: enigma, Sigillo Nero, magie di Malvo",
         ["Nuova stanza"] = "Aggiunge una stanza al centro della mappa",
         ["Proprietà dell'avventura"] = "Titolo, introduzione, livello iniziale, avanzamento e condizione di vittoria",
@@ -287,7 +297,7 @@ public sealed class FinestraPrincipale : Window
         AggiornaRisultatiMostri();
         return new Expander
         {
-            Header = new TextBlock { Text = "Mostri", FontFamily = Tema.Titoli, FontWeight = FontWeight.Bold, Foreground = Tema.Rosso },
+            Header = new TextBlock { Text = "Mostri", FontFamily = Tema.Titoli, FontWeight = FontWeight.Bold, Foreground = Tema.TitoloSezione },
             IsExpanded = true, Content = sp, Margin = new Thickness(4, 4, 4, 0), HorizontalAlignment = HorizontalAlignment.Stretch,
         };
     }
@@ -311,7 +321,7 @@ public sealed class FinestraPrincipale : Window
             _risultatiMostri.Children.Add(b);
         }
         var nota = trovati.Count == 0 ? "Nessun mostro trovato." : trovati.Count > massimo ? $"… e altri {trovati.Count - massimo}: affina la ricerca." : $"{trovati.Count} mostri.";
-        _risultatiMostri.Children.Add(new TextBlock { Text = nota, FontStyle = FontStyle.Italic, Foreground = Brushes.Gray, Margin = new Thickness(8, 2, 4, 4), TextWrapping = TextWrapping.Wrap });
+        _risultatiMostri.Children.Add(new TextBlock { Text = nota, FontStyle = FontStyle.Italic, Foreground = Tema.Tenue, Margin = new Thickness(8, 2, 4, 4), TextWrapping = TextWrapping.Wrap });
     }
 
     private async Task ApriBestiario(bool nuovo)
@@ -341,7 +351,7 @@ public sealed class FinestraPrincipale : Window
             }
             sp.Children.Add(new Expander
             {
-                Header = new TextBlock { Text = gruppo, FontFamily = Tema.Titoli, FontWeight = FontWeight.Bold, Foreground = Tema.Rosso },
+                Header = new TextBlock { Text = gruppo, FontFamily = Tema.Titoli, FontWeight = FontWeight.Bold, Foreground = Tema.TitoloSezione },
                 IsExpanded = aperto, Content = interno, Margin = new Thickness(4, 4, 4, 0), HorizontalAlignment = HorizontalAlignment.Stretch,
             });
             if (gruppo == "Personaggi") sp.Children.Add(SezioneMostri());
@@ -471,6 +481,30 @@ public sealed class FinestraPrincipale : Window
     //  File
     // ==================================================================
 
+    /// <summary>Le risorse dei temi si caricano all'avvio: il cambio si applica riavviando Forgia.</summary>
+    private async Task CambiaTema(TemaInterfaccia tema)
+    {
+        if (tema == Tema.Attuale) { Stato($"Il tema «{Tema.Nome(tema)}» è già quello in uso."); return; }
+        _imp.Tema = tema.ToString();
+        _imp.Salva();
+        var r = await Dialoghi.Chiedi(this, "Forgia", $"Il tema «{Tema.Nome(tema)}» si applica riavviando Forgia.\n\nRiavviare adesso? L'avventura aperta verrà riaperta.", "Riavvia", "Più tardi");
+        if (r != "Riavvia") { Stato($"Tema «{Tema.Nome(tema)}»: vale dal prossimo avvio."); return; }
+        if (!await ConfermaAbbandono()) return;
+        try
+        {
+            var avvio = new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false };
+            if (_doc.Percorso != null && File.Exists(_doc.Percorso)) avvio.ArgumentList.Add(_doc.Percorso);
+            System.Diagnostics.Process.Start(avvio);
+        }
+        catch (Exception ex)
+        {
+            await Dialoghi.Messaggio(this, "Impossibile riavviare Forgia: " + ex.Message + "\nIl nuovo tema vale dal prossimo avvio.");
+            return;
+        }
+        _chiusuraConfermata = true;
+        Close();
+    }
+
     private async Task<bool> ConfermaAbbandono()
     {
         if (!_doc.Modificato) return true;
@@ -485,6 +519,14 @@ public sealed class FinestraPrincipale : Window
         _doc.Carica(esempio ? Esempi.CriptaDelBosco() : Esempi.NuovaVuota(), null);
         _mappa.Centra();
         Stato(esempio ? "Caricato l'esempio «La Cripta del Bosco». Premi F5 per giocarlo." : "Nuova avventura.");
+    }
+
+    private async Task NuovoMulino()
+    {
+        if (!await ConfermaAbbandono()) return;
+        _doc.Carica(Esempi.MulinoDeiLupi(), null);
+        _mappa.Centra();
+        Stato("Caricato «Il Mulino dei Lupi», l'avventura del tutorial (capitolo 5 del manuale). Premi F5 per giocarla.");
     }
 
     private async Task NuovoRocca()
@@ -595,7 +637,7 @@ public sealed class FinestraPrincipale : Window
     {
         var voci = new List<ListBoxItem>();
         foreach (var p in problemi.OrderBy(p => p.Gravita))
-            voci.Add(new ListBoxItem { Content = $"{p.Icona}  {p.Messaggio}", Tag = p.ElementoId, Foreground = p.Gravita == Gravita.Errore ? Tema.Rosso : new SolidColorBrush(Color.FromRgb(0x8A, 0x5A, 0x00)) });
+            voci.Add(new ListBoxItem { Content = $"{p.Icona}  {p.Messaggio}", Tag = p.ElementoId, Foreground = p.Gravita == Gravita.Errore ? Tema.Rosso : Tema.Avviso });
         foreach (var m in messaggi)
             voci.Add(new ListBoxItem
             {
@@ -685,7 +727,7 @@ public sealed class FinestraPrincipale : Window
         var una = new RadioButton { Content = selezionata != null ? $"Solo «{selezionata.Nome}»" : "Solo la stanza selezionata", GroupName = "quali", IsChecked = selezionata != null, IsEnabled = selezionata != null };
         bool ok = false;
         var w = new Window { Title = "Mappe da tavolo", Width = 540, SizeToContent = SizeToContent.Height, CanResize = false, WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = Tema.TexPergamena };
-        var crea = new Button { Content = "Crea PDF", Background = Tema.Rosso, Foreground = Tema.TestoChiaro, IsDefault = true };
+        var crea = new Button { Content = "Crea PDF", IsDefault = true, Classes = { "gemma" } };
         var annulla = new Button { Content = "Annulla", IsCancel = true };
         crea.Click += (_, _) => { ok = true; w.Close(); };
         annulla.Click += (_, _) => w.Close();

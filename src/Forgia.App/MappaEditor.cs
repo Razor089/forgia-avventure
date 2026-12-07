@@ -45,8 +45,8 @@ public sealed class MappaEditor : Grid
         ClipToBounds = true;
         Focusable = true;
         AllowDrop = true;
-        Background = SfondoAGriglia();
-        Children.Add(new System.Windows.Shapes.Rectangle { Fill = Vignetta(), IsHitTestVisible = false });
+        Background = (Brush)FindResource("MappaSfondo");
+        Children.Add(new System.Windows.Shapes.Rectangle { Fill = (Brush)FindResource("MappaVignetta"), IsHitTestVisible = false });
 
         var gruppo = new TransformGroup();
         gruppo.Children.Add(_scala);
@@ -57,17 +57,16 @@ public sealed class MappaEditor : Grid
         _suggerimento = new TextBlock
         {
             Text = "Tasto destro: nuova stanza e menu  ·  Trascina ⊕ su un'altra stanza per collegarle  ·  Rotella: zoom  ·  Trascina lo sfondo per spostarti",
-            Foreground = new SolidColorBrush(Color.FromArgb(0xD0, 0xEA, 0xDB, 0xB8)),
-            Background = new SolidColorBrush(Color.FromArgb(0xB0, 0x14, 0x0A, 0x04)),
-            Padding = new Thickness(8, 3, 8, 4),
-            FontFamily = new FontFamily("Palatino Linotype"),
-            Margin = new Thickness(8, 0, 8, 8),
-            VerticalAlignment = VerticalAlignment.Bottom,
-            HorizontalAlignment = HorizontalAlignment.Left,
-            IsHitTestVisible = false,
+            Foreground = (Brush)FindResource("MappaSuggerimentoTesto"),
+            FontFamily = (FontFamily)FindResource("FontMappaTesto"),
             TextWrapping = TextWrapping.Wrap,
         };
-        Children.Add(_suggerimento);
+        Children.Add(new Border
+        {
+            Child = _suggerimento, Background = (Brush)FindResource("MappaSuggerimentoFondo"), CornerRadius = (CornerRadius)FindResource("MappaSuggerimentoRaggio"),
+            Padding = new Thickness(8, 3, 8, 4), Margin = new Thickness(8, 0, 8, 8),
+            VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Left, IsHitTestVisible = false,
+        });
 
         MouseLeftButtonDown += SfondoGiu;
         MouseMove += MouseSposta;
@@ -122,20 +121,20 @@ public sealed class MappaEditor : Grid
     {
         var titolo = new TextBlock
         {
-            Text = s.Nome, FontFamily = new FontFamily("Georgia"), FontWeight = FontWeights.Bold, FontSize = 14,
-            Foreground = (Brush)FindResource("TestoChiaro"), TextTrimming = TextTrimming.CharacterEllipsis,
+            Text = s.Nome, FontFamily = (FontFamily)FindResource("FontMappa"), FontWeight = FontWeights.Bold, FontSize = 14,
+            Foreground = (Brush)FindResource("StanzaTitolo"), TextTrimming = TextTrimming.CharacterEllipsis,
             VerticalAlignment = VerticalAlignment.Center,
         };
         var freccia = new TextBlock
         {
-            Text = s.Espansa ? "▾" : "▸", Foreground = (Brush)FindResource("Oro"), FontSize = 14, Margin = new Thickness(0, 0, 6, 0),
+            Text = s.Espansa ? "▾" : "▸", Foreground = (Brush)FindResource("StanzaSimboli"), FontSize = 14, Margin = new Thickness(0, 0, 6, 0),
             Cursor = Cursors.Hand, ToolTip = "Mostra/nascondi il contenuto", VerticalAlignment = VerticalAlignment.Center,
         };
         freccia.MouseLeftButtonDown += (_, e) => { s.Espansa = !s.Espansa; e.Handled = true; Ricostruisci(); };
 
         var porta = new TextBlock
         {
-            Text = "⊕", Foreground = (Brush)FindResource("Oro"), FontSize = 16, Margin = new Thickness(6, -2, 0, 0),
+            Text = "⊕", Foreground = (Brush)FindResource("StanzaSimboli"), FontSize = 16, Margin = new Thickness(6, -2, 0, 0),
             Cursor = Cursors.Cross, ToolTip = "Trascina su un'altra stanza per creare un'uscita", VerticalAlignment = VerticalAlignment.Center,
         };
         porta.MouseLeftButtonDown += (_, e) => { IniziaCollegamento(s, e); e.Handled = true; };
@@ -147,7 +146,7 @@ public sealed class MappaEditor : Grid
         if (a.Vittoria.Tipo == TipoVittoria.RaggiungereStanza && a.Vittoria.BersaglioId == s.Id) distintivi.Add("♛");
         var icone = new TextBlock
         {
-            Text = string.Join(" ", distintivi), Foreground = (Brush)FindResource("Oro"), FontSize = 13, VerticalAlignment = VerticalAlignment.Center,
+            Text = string.Join(" ", distintivi), Foreground = (Brush)FindResource("StanzaSimboli"), FontSize = 13, VerticalAlignment = VerticalAlignment.Center,
             ToolTip = "★ stanza iniziale  ⛺ luogo sicuro  ☾ buia  ♛ obiettivo",
         };
 
@@ -170,12 +169,12 @@ public sealed class MappaEditor : Grid
                 contenuto.Children.Add(new TextBlock
                 {
                     Text = s.Descrizione, TextWrapping = TextWrapping.Wrap, FontStyle = FontStyles.Italic, FontSize = 11.5,
-                    Foreground = (Brush)FindResource("Inchiostro"), MaxHeight = 64, TextTrimming = TextTrimming.WordEllipsis,
-                    FontFamily = new FontFamily("Palatino Linotype"), Margin = new Thickness(0, 0, 0, 4),
+                    Foreground = (Brush)FindResource("StanzaTesto"), MaxHeight = 64, TextTrimming = TextTrimming.WordEllipsis,
+                    FontFamily = (FontFamily)FindResource("FontMappaTesto"), Margin = new Thickness(0, 0, 0, 4),
                 });
             foreach (var e in s.Contenuto) AggiungiGettone(contenuto, e, 0);
             if (s.Contenuto.Count == 0)
-                contenuto.Children.Add(new TextBlock { Text = "Vuota: tasto destro → Aggiungi", FontSize = 11, Foreground = Brushes.Gray, FontStyle = FontStyles.Italic });
+                contenuto.Children.Add(new TextBlock { Text = "Vuota: tasto destro → Aggiungi", FontSize = 11, Foreground = (Brush)FindResource("TestoTenue"), FontStyle = FontStyles.Italic });
         }
         else
         {
@@ -183,7 +182,7 @@ public sealed class MappaEditor : Grid
                 .GroupBy(Icone.Simbolo).Select(g => g.Count() > 1 ? $"{g.Key}{g.Count()}" : g.Key));
             contenuto.Children.Add(new TextBlock
             {
-                Text = riepilogo.Length > 0 ? riepilogo : " ", FontSize = 13, Foreground = (Brush)FindResource("Inchiostro"),
+                Text = riepilogo.Length > 0 ? riepilogo : " ", FontSize = 13, Foreground = (Brush)FindResource("StanzaTesto"),
                 ToolTip = string.Join("\n", s.Contenuto.SelectMany(e => e.ConDiscendenti()).Select(e => $"{Icone.Simbolo(e)} {e.Nome}")),
             });
         }
@@ -191,8 +190,8 @@ public sealed class MappaEditor : Grid
 
         var blocco = new Border
         {
-            Width = LarghezzaStanza, Background = (Brush)FindResource("TexPergamena"), BorderBrush = (Brush)FindResource("SmussoOro"),
-            BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(6), Child = corpo, AllowDrop = true, Tag = s,
+            Width = LarghezzaStanza, Background = (Brush)FindResource("StanzaFondo"), BorderBrush = (Brush)FindResource("StanzaBordo"),
+            BorderThickness = new Thickness(2), CornerRadius = (CornerRadius)FindResource("StanzaRaggio"), Child = corpo, AllowDrop = true, Tag = s,
             ToolTip = string.IsNullOrWhiteSpace(s.Descrizione) ? s.Nome : $"{s.Nome}\n\n{s.Descrizione}",
         };
         ToolTipService.SetInitialShowDelay(blocco, 900);
@@ -252,7 +251,7 @@ public sealed class MappaEditor : Grid
         var elementi = new List<UIElement>();
         var (p1, p2) = Estremi(ba, bb);
 
-        var oro = (Brush)FindResource("Oro");
+        var oro = (Brush)FindResource("UscitaLinea");
         var linea = new Linea
         {
             X1 = p1.X, Y1 = p1.Y, X2 = p2.X, Y2 = p2.Y, Stroke = oro, StrokeThickness = 2.5,
@@ -279,10 +278,10 @@ public sealed class MappaEditor : Grid
     {
         var b = new Border
         {
-            Background = porta ? (Brush)FindResource("Rosso") : (Brush)FindResource("Fondo"),
-            BorderBrush = (Brush)FindResource("Oro"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8),
+            Background = porta ? (Brush)FindResource("EtichettaPortaFondo") : (Brush)FindResource("EtichettaUscitaFondo"),
+            BorderBrush = (Brush)FindResource("EtichettaUscitaBordo"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8),
             Padding = new Thickness(6, 0, 6, 1), Cursor = Cursors.Hand, Tag = c, ToolTip = DescriviUscita(c),
-            Child = new TextBlock { Text = testo, Foreground = (Brush)FindResource("TestoChiaro"), FontSize = 11 },
+            Child = new TextBlock { Text = testo, Foreground = (Brush)FindResource("EtichettaUscitaTesto"), FontSize = 11 },
         };
         b.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         Canvas.SetLeft(b, p.X - b.DesiredSize.Width / 2);
@@ -345,7 +344,7 @@ public sealed class MappaEditor : Grid
         foreach (var (id, b) in _blocchi)
         {
             bool scelto = sel is Stanza s && s.Id == id;
-            b.BorderBrush = scelto ? (Brush)FindResource("Rosso") : (Brush)FindResource("SmussoOro");
+            b.BorderBrush = scelto ? (Brush)FindResource("StanzaBordoSelezione") : (Brush)FindResource("StanzaBordo");
             b.BorderThickness = new Thickness(scelto ? 3 : 2);
             EvidenziaGettoni(b, sel);
         }
@@ -354,7 +353,7 @@ public sealed class MappaEditor : Grid
             bool scelto = sel is Collegamento c && c.Id == id;
             foreach (var l in elementi.OfType<Linea>().Where(l => !l.IsHitTestVisible))
             {
-                l.Stroke = scelto ? (Brush)FindResource("Rosso") : (Brush)FindResource("Oro");
+                l.Stroke = scelto ? (Brush)FindResource("UscitaSelezione") : (Brush)FindResource("UscitaLinea");
                 l.StrokeThickness = scelto ? 4 : 2.5;
             }
         }
@@ -366,7 +365,7 @@ public sealed class MappaEditor : Grid
         {
             var figlio = VisualTreeHelper.GetChild(radice, i);
             if (figlio is Border { Tag: Entita e } g)
-                g.BorderBrush = ReferenceEquals(e, sel) ? Brushes.Gold : Brushes.Transparent;
+                g.BorderBrush = ReferenceEquals(e, sel) ? (Brush)Application.Current.FindResource("GettoneSelezione") : Brushes.Transparent;
             EvidenziaGettoni(figlio, sel);
         }
     }
@@ -397,7 +396,7 @@ public sealed class MappaEditor : Grid
         var r = Rettangolo(b);
         _lineaTemp = new Linea
         {
-            X1 = r.X + r.Width / 2, Y1 = r.Y + r.Height / 2, Stroke = (Brush)FindResource("Rosso"), StrokeThickness = 3,
+            X1 = r.X + r.Width / 2, Y1 = r.Y + r.Height / 2, Stroke = (Brush)FindResource("UscitaSelezione"), StrokeThickness = 3,
             StrokeDashArray = new DoubleCollection { 3, 2 }, IsHitTestVisible = false,
         };
         var p = Mondo(e.GetPosition(this));
@@ -645,14 +644,12 @@ public sealed class MappaEditor : Grid
     // ==================================================================
 
     /// <summary>
-    /// Ombra portata del blocco: due rettangoli sfumati legati a posizione e dimensioni del blocco
-    /// (niente DropShadowEffect: gli effetti shader su alcune schede video fanno cadere il rendering).
+    /// Ombra portata del blocco, legata a posizione e dimensioni del blocco: l'aspetto viene dal tema (stile StanzaOmbra).
     /// </summary>
     private static UIElement Ombra(Border blocco)
     {
-        var g = new Grid { IsHitTestVisible = false, RenderTransform = new TranslateTransform(4, 5) };
-        g.Children.Add(new Border { CornerRadius = new CornerRadius(9), Background = new SolidColorBrush(Color.FromArgb(0x30, 0, 0, 0)), Margin = new Thickness(-3) });
-        g.Children.Add(new Border { CornerRadius = new CornerRadius(7), Background = new SolidColorBrush(Color.FromArgb(0x50, 0, 0, 0)) });
+        // l'ombra (o il rilievo) la disegna il tema, con lo stile StanzaOmbra
+        var g = new ContentControl { IsHitTestVisible = false, Focusable = false, Style = (Style)Application.Current.FindResource("StanzaOmbra") };
         g.SetBinding(Canvas.LeftProperty, new System.Windows.Data.Binding { Source = blocco, Path = new PropertyPath(Canvas.LeftProperty) });
         g.SetBinding(Canvas.TopProperty, new System.Windows.Data.Binding { Source = blocco, Path = new PropertyPath(Canvas.TopProperty) });
         g.SetBinding(WidthProperty, new System.Windows.Data.Binding(nameof(ActualWidth)) { Source = blocco });
@@ -662,40 +659,4 @@ public sealed class MappaEditor : Grid
         return g;
     }
 
-    /// <summary>Il tavolo: legno scuro con una griglia d'oro tenue ogni 32 punti.</summary>
-    private static Brush SfondoAGriglia()
-    {
-        var gruppo = new DrawingGroup();
-        var legno = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/Forgia;component/Risorse/legno.png"));
-        gruppo.Children.Add(new ImageDrawing(legno, new Rect(0, 0, 512, 256)));
-        gruppo.Children.Add(new GeometryDrawing(new SolidColorBrush(Color.FromArgb(0x78, 0x10, 0x08, 0x04)), null, new RectangleGeometry(new Rect(0, 0, 512, 256))));
-        var penna = new Pen(new SolidColorBrush(Color.FromArgb(0x26, 0xE8, 0xC8, 0x7A)), 1);
-        var ombra = new Pen(new SolidColorBrush(Color.FromArgb(0x30, 0, 0, 0)), 1);
-        for (int x = 0; x < 512; x += 32)
-        {
-            gruppo.Children.Add(new GeometryDrawing(null, ombra, new LineGeometry(new Point(x + 1.5, 0), new Point(x + 1.5, 256))));
-            gruppo.Children.Add(new GeometryDrawing(null, penna, new LineGeometry(new Point(x + 0.5, 0), new Point(x + 0.5, 256))));
-        }
-        for (int y = 0; y < 256; y += 32)
-        {
-            gruppo.Children.Add(new GeometryDrawing(null, ombra, new LineGeometry(new Point(0, y + 1.5), new Point(512, y + 1.5))));
-            gruppo.Children.Add(new GeometryDrawing(null, penna, new LineGeometry(new Point(0, y + 0.5), new Point(512, y + 0.5))));
-        }
-        var b = new DrawingBrush(gruppo)
-        {
-            TileMode = TileMode.Tile, Viewport = new Rect(0, 0, 512, 256), ViewportUnits = BrushMappingMode.Absolute,
-            Viewbox = new Rect(0, 0, 512, 256), ViewboxUnits = BrushMappingMode.Absolute, Stretch = Stretch.None,
-        };
-        b.Freeze();
-        return b;
-    }
-
-    private static Brush Vignetta()
-    {
-        var v = new RadialGradientBrush { RadiusX = 0.8, RadiusY = 0.8 };
-        v.GradientStops.Add(new GradientStop(Color.FromArgb(0, 0, 0, 0), 0.5));
-        v.GradientStops.Add(new GradientStop(Color.FromArgb(0x90, 0, 0, 0), 1));
-        v.Freeze();
-        return v;
-    }
 }

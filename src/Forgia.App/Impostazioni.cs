@@ -13,6 +13,8 @@ public sealed class Impostazioni
     /// fa cadere WPF durante il ridimensionamento, e per l'editor il disegno software basta.
     /// </summary>
     public bool UsaSchedaVideo { get; set; }
+    /// <summary>Tema dell'interfaccia: Classico (di serie), Studio o Neumorfico.</summary>
+    public string? Tema { get; set; }
 
     private static string Percorso => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Forgia", "impostazioni.json");
 

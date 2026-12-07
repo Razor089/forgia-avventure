@@ -8,20 +8,24 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Forgia.App</RootNamespace>
     <AssemblyName>Forgia</AssemblyName>
-    <Version>0.11.0</Version>
+    <Version>0.12.0</Version>
     <Product>Forgia - Editor di avventure D&amp;D</Product>
     <LangVersion>latest</LangVersion>
+    <ApplicationIcon>Risorse\forgia.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Forgia.Core\Forgia.Core.csproj" />
   </ItemGroup>
 
-  <!-- Texture del tema (scripts/texture.py) e font Cinzel (SIL OFL, vedi Risorse/Cinzel-OFL.txt) -->
+  <!-- Texture del tema classico (scripts/texture.py), icona, schermata d'avvio e font
+       Cinzel, Inter e Sora (SIL OFL, vedi Risorse/*-OFL.txt) -->
   <ItemGroup>
-    <Resource Include="Risorse\*.png" />
+    <Resource Include="Risorse\*.png" Exclude="Risorse\splash.png" />
     <Resource Include="Risorse\*.ttf" />
-    <None Include="Risorse\Cinzel-OFL.txt" CopyToOutputDirectory="PreserveNewest" Link="licenze\Cinzel-OFL.txt" />
+    <Resource Include="Risorse\forgia.ico" />
+    <SplashScreen Include="Risorse\splash.png" />
+    <None Include="Risorse\*-OFL.txt" CopyToOutputDirectory="PreserveNewest" Link="licenze\%(Filename)%(Extension)" />
     <None Include="..\Forgia.Core\Esportazione\Parchment-LICENZE.txt" Link="licenze\Parchment-LICENZE.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

@@ -133,6 +133,198 @@ public static class Esempi
     }
 
     /// <summary>
+    /// «Il Mulino dei Lupi», l'avventura costruita passo per passo nel tutorial del manuale (capitolo 5):
+    /// una vedetta con cui trattare, mostri dormienti, un forziere, una porta chiusa a chiave, una trappola,
+    /// un lupo, il capitano dei banditi e un prigioniero da liberare con la chiave presa al capitano.
+    /// </summary>
+    public static Avventura MulinoDeiLupi()
+    {
+        var a = new Avventura
+        {
+            Titolo = "Il Mulino dei Lupi",
+            Sottotitolo = "Un'avventura per un eroe di 1° livello",
+            Autore = "Forgia",
+            Introduzione = "Da due giorni nessuno vede il vecchio Berto, il mugnaio di Roccabassa. Il mulino è chiuso, la ruota è ferma " +
+                           "e di notte, dal fiume, si sentono ululati.\n\nIl borgomastro ti ha offerto venti monete d'oro per scoprire che fine ha fatto.",
+            TestoInizio = "Al tramonto imbocchi la strada sterrata che costeggia il fiume. In lontananza, la sagoma scura del mulino.",
+            Epilogo = "Berto si appoggia alla tua spalla e insieme tornate a Roccabassa. Quella sera, per la prima volta da giorni, " +
+                      "il forno del villaggio è acceso e il pane è caldo. Il borgomastro conta le venti monete e aggiunge una pagnotta.",
+            Avanzamento = Avanzamento.Traguardi,
+            Traguardi2 = 2, Traguardi3 = 4, Traguardi4 = 7, Traguardi5 = 10, Traguardi6 = 13,
+        };
+
+        // --- Stanze -------------------------------------------------------------------------------
+        var strada = Stanza(a, "Strada del mulino", 400, 720,
+            "La strada sterrata costeggia il fiume fino al vecchio mulino di Berto. La grande ruota di legno è ferma e dal comignolo non esce fumo. " +
+            "A nord, oltre uno steccato divelto, si apre l'aia.", sicura: true);
+        strada.TestoPrimoIngresso = "Un ululato lungo e basso arriva dal mulino. Poi, di nuovo, silenzio.";
+        strada.Dettagli.Add(new DettaglioScena { Parole = "ruota, pale", Descrizione = "Qualcuno ha infilato un tronco tra le pale: la ruota è stata fermata apposta." });
+        strada.Dettagli.Add(new DettaglioScena { Parole = "fiume, acqua, riva", Descrizione = "L'acqua corre veloce e fredda. Sulla riva fangosa ci sono impronte di stivali... e di un grosso lupo." });
+        strada.Dettagli.Add(new DettaglioScena { Parole = "steccato", Descrizione = "Le assi sono state abbattute a calci, non da molto: il legno spezzato è ancora chiaro." });
+        var borsellino = Catalogo.CreaOggetto(TipoOggetto.Monete);
+        borsellino.Nome = "borsellino"; borsellino.Genere = Genere.Maschile; borsellino.Valore = 7;
+        borsellino.Descrizione = "Un borsellino di cuoio caduto nel fango, accanto allo steccato. Dentro tintinna qualche moneta.";
+        strada.Contenuto.Add(borsellino);
+
+        var aia = Stanza(a, "Aia", 400, 480,
+            "Un cortile di terra battuta coperto di farina sparsa e di penne di gallina. A nord si apre la porta della sala della macina; " +
+            "accanto al pozzo, una botola di legno scende in cantina. Sul tetto del pollaio c'è qualcuno.");
+        aia.Dettagli.Add(new DettaglioScena { Parole = "pozzo", Descrizione = "Un pozzo di pietra con il secchio rovesciato. L'acqua, laggiù, brilla appena." });
+        aia.Dettagli.Add(new DettaglioScena { Parole = "pollaio, tetto, penne, galline", Descrizione = "Il pollaio è vuoto. Le penne sparse raccontano dove sono finite le galline: nella pancia di un lupo." });
+
+        var cantina = Stanza(a, "Cantina", 720, 480,
+            "Una cantina bassa e umida che puzza di muffa e di carne andata a male. Sacchi di farina marciscono contro le pareti; " +
+            "in fondo, due figure stanno immobili nell'ombra, con la testa ciondolante.", buia: true);
+        cantina.TestoPrimoIngresso = "Qualcosa scricchiola sotto i tuoi stivali: ossa di gallina.";
+        cantina.IndizioTesto = "Le due figure in fondo non respirano. Non si muovono. Ma non sono cadaveri qualsiasi: meglio non restare qui troppo a lungo.";
+        cantina.IndizioCd = 12;
+        cantina.Traguardi = 2;
+        cantina.Dettagli.Add(new DettaglioScena { Parole = "sacchi, farina, muffa", Descrizione = "La farina è verde di muffa. Sotto un sacco spunta un mestolo di legno rosicchiato." });
+
+        var macina = Stanza(a, "Sala della macina", 400, 240,
+            "Una sala alta e polverosa dominata dalla grande macina di pietra. Gli ingranaggi di legno sono fermi da giorni. " +
+            "Una scala ripida sale verso una botola nel soffitto; a sud torni all'aia.");
+        macina.Dettagli.Add(new DettaglioScena { Parole = "macina, pietra, macine", Descrizione = "Due dischi di pietra grandi come carri. Tra le scanalature c'è ancora farina bianca... e un ciuffo di pelo grigio." });
+        macina.Dettagli.Add(new DettaglioScena { Parole = "ingranaggi, ingranaggio, ruote", Descrizione = "Ruote dentate di quercia, lucide d'olio. Si muoverebbero, se la ruota esterna girasse." });
+        macina.Dettagli.Add(new DettaglioScena { Parole = "scala, gradini", Descrizione = "Una scala di legno stretta e ripida. Alcuni gradini sono più chiari degli altri, come se fossero stati segati." });
+
+        var soffitta = Stanza(a, "Soffitta", 400, 0,
+            "Una soffitta stretta, piena di sacchi di grano accatastati. La luce entra a lame tra le assi del tetto. " +
+            "In un angolo, incatenato a una trave, c'è il vecchio Berto.");
+        soffitta.Dettagli.Add(new DettaglioScena { Parole = "sacchi, grano", Descrizione = "Il grano di tutto l'inverno: i banditi volevano portarselo via." });
+        soffitta.Dettagli.Add(new DettaglioScena { Parole = "trave, catene, catena", Descrizione = "Una catena robusta, chiusa da un lucchetto di ferro nuovo." });
+        a.StanzaInizialeId = strada.Id;
+
+        // --- Uscite ---------------------------------------------------------------------------------
+        Collega(a, strada, Direzione.Nord, aia);
+        var botolaCantina = Collega(a, aia, Direzione.Giu, cantina);
+        botolaCantina.Porta = new Porta { Nome = "botola", Genere = Genere.Femminile, Descrizione = "Una botola di assi grezze, con un anello di ferro." };
+        Collega(a, aia, Direzione.Nord, macina);
+        var botolaSoffitta = Collega(a, macina, Direzione.Su, soffitta);
+
+        // --- Aia: Ghita, la vedetta (un personaggio con cui trattare) ---------------------------------
+        var ghita = Catalogo.CreaPersonaggio("bandit");
+        ghita.Nome = "Ghita"; ghita.NomeProprio = true; ghita.Genere = Genere.Femminile; ghita.Sinonimi = "vedetta bandita donna";
+        ghita.Descrizione = "Una ragazza magra con un arco corto e un mantello nero di piume di corvo. Ti tiene sotto tiro dal tetto del pollaio.";
+        ghita.Comportamento = Comportamento.Guardingo;
+        ghita.Saluto = "Dal tetto del pollaio una ragazza ti punta contro un arco: \"Fermo lì! Un altro passo e sei un puntaspilli.\"";
+        ghita.Parla = "\"Ancora tu? Ti ho già detto tutto quello che so.\"";
+        ghita.Informazioni = "\"D'accordo, d'accordo. La chiave della soffitta è in cantina, nel forziere. E sulla scala della macina guarda dove metti i piedi.\"";
+        ghita.Ira = "\"Hai finito di chiacchierare?\" Ghita scocca la prima freccia.";
+        ghita.Fuga = "Ghita salta giù dal pollaio e corre verso il bosco senza voltarsi.";
+        ghita.Prezzo = 5;
+        var moneteGhita = Catalogo.CreaOggetto(TipoOggetto.Monete); moneteGhita.Nome = "borsellino"; moneteGhita.Valore = 8;
+        ghita.Bottino.Add(moneteGhita);
+        var g1 = new NodoDialogo { Testo = "La ragazza sul pollaio tende l'arco: \"Alt! Il mulino è dei Corvi della Brughiera, adesso. Gira al largo, se ci tieni alla pelle.\"" };
+        var g2 = new NodoDialogo { Testo = "\"Il vecchio? È in soffitta, incatenato. Il capitano dice che ci serve per far girare la macina.\" Ghita sputa per terra, ma non abbassa l'arco." };
+        var g3 = new NodoDialogo
+        {
+            Testo = "Ghita abbassa l'arco. \"Va bene... non ti ho visto. La chiave della soffitta il capitano l'ha nascosta in cantina, nel forziere: " +
+                    "laggiù non scende nessuno, per via dei morti. E sulla scala della macina guarda dove metti i piedi.\"",
+            Effetto = EffettoDialogo.Pacifica,
+        };
+        var g4 = new NodoDialogo
+        {
+            Testo = "\"Va bene! Va bene! La chiave è in cantina, nel forziere!\" Ghita salta giù dal pollaio e corre verso il bosco senza voltarsi.",
+            Effetto = EffettoDialogo.Fugge,
+        };
+        var g5 = new NodoDialogo { Testo = "\"Credi che sia nata ieri?\" Ghita scocca la prima freccia.", Effetto = EffettoDialogo.Attacca };
+        var g6 = new NodoDialogo { Testo = "\"Saggia scelta. E non tornare.\"", Effetto = EffettoDialogo.Fine };
+        g1.Risposte.Add(new RispostaDialogo { Testo = "Cerco Berto, il mugnaio. Dov'è?", SuccessoId = g2.Id, UnaVolta = true });
+        g1.Risposte.Add(new RispostaDialogo { Testo = "Cinque monete d'oro per farmi passare. Che ne dici?", Costo = 5, SuccessoId = g3.Id, UnaVolta = true });
+        g1.Risposte.Add(new RispostaDialogo { Testo = "Abbassa l'arco, o te lo spezzo sulla testa.", Prova = Abilita.Intimidire, Cd = 13, SuccessoId = g4.Id, FallimentoId = g5.Id, UnaVolta = true });
+        g1.Risposte.Add(new RispostaDialogo { Testo = "Mi manda il capitano. Non ti ha avvisata?", Prova = Abilita.Inganno, Cd = 14, SuccessoId = g3.Id, FallimentoId = g5.Id, UnaVolta = true });
+        g1.Risposte.Add(new RispostaDialogo { Testo = "Me ne vado.", SuccessoId = g6.Id });
+        foreach (var n in new[] { g1, g2, g3, g4, g5, g6 }) ghita.Dialogo.Add(n);
+        aia.Contenuto.Add(ghita);
+
+        // --- Cantina: due zombi dormienti e il forziere con la chiave -----------------------------------
+        for (int i = 0; i < 2; i++)
+        {
+            var z = Catalogo.CreaMostro("zombie");
+            z.Comportamento = Comportamento.Dormiente;
+            z.Descrizione = "Un contadino morto da settimane, con la pelle grigia e gli occhi bianchi. Indossa ancora il grembiule da fornaio.";
+            cantina.Contenuto.Add(z);
+        }
+        var forziere = Catalogo.CreaOggetto(TipoOggetto.Forziere);
+        forziere.Descrizione = "Un forziere di quercia con le cerniere arrugginite, nascosto dietro i sacchi.";
+        var chiave = Catalogo.CreaOggetto(TipoOggetto.Chiave);
+        chiave.Nome = "chiave della soffitta"; chiave.Genere = Genere.Femminile; chiave.Sinonimi = "chiave soffitta";
+        chiave.Descrizione = "Una chiave di ferro lunga un palmo, con un corvo inciso sull'impugnatura.";
+        forziere.Contenuto.Add(chiave);
+        forziere.Contenuto.Add(Catalogo.CreaOggetto(TipoOggetto.Pozione));
+        cantina.Contenuto.Add(forziere);
+        botolaSoffitta.Porta = new Porta
+        {
+            Nome = "botola della soffitta", Genere = Genere.Femminile, Descrizione = "Una botola rinforzata con strisce di ferro e un grosso lucchetto.",
+            ChiusaAChiave = true, ChiaveId = chiave.Id,
+        };
+
+        // --- Sala della macina: il lupo e la trappola sulla scala ---------------------------------------
+        var lupo = Catalogo.CreaMostro("wolf");
+        lupo.Descrizione = "Un lupo grigio enorme, con il muso sporco di farina e una cicatrice sull'occhio. Ringhia senza fermarsi.";
+        lupo.TestoMorte = "Il lupo guaisce, barcolla e si accascia contro la macina.";
+        macina.Contenuto.Add(lupo);
+        var trappola = Catalogo.CreaTrappola();
+        trappola.Nome = "gradino segato"; trappola.Genere = Genere.Maschile; trappola.Sinonimi = "gradino trappola";
+        trappola.Direzione = Direzione.Su;
+        trappola.CdPercezione = 13; trappola.CdDisinnesco = 12; trappola.CdTiroSalvezza = 12;
+        trappola.TiroSalvezza = Caratteristica.Destrezza;
+        trappola.DanniN = 2; trappola.DanniD = 6; trappola.TipoDanno = TipoDanno.Contundente; trappola.CdVeleno = 0;
+        trappola.TestoTrovata = "Un gradino della scala è stato segato quasi del tutto: basta appoggiarci il piede per farlo cedere.";
+        trappola.TestoScatto = "Il gradino si spezza con uno schiocco e precipiti sulla pietra della macina!";
+        macina.Contenuto.Add(trappola);
+
+        // --- Soffitta: il capitano e Berto ------------------------------------------------------------
+        var capitano = Catalogo.CreaMostro("bandit_captain");
+        capitano.Descrizione = "Un uomo alto con un mantello di piume di corvo e due lame alla cintura. Sorride come chi ha già vinto.";
+        capitano.Grido = "\"Chi ha fatto entrare questo topo?\" Il capitano dei Corvi sguaina la scimitarra.";
+        capitano.TestoMorte = "Il capitano crolla tra i sacchi di grano, sollevando una nuvola di farina.";
+        // Il capitano del manuale (52 PF, due attacchi) è troppo forte per un eroe di 2°-3° livello: lo indeboliamo
+        capitano.PuntiFerita = 26; capitano.NumeroAttacchi = 1;
+        var chiaveCatene = Catalogo.CreaOggetto(TipoOggetto.Chiave);
+        chiaveCatene.Nome = "chiave delle catene"; chiaveCatene.Genere = Genere.Femminile; chiaveCatene.Sinonimi = "chiave catene lucchetto";
+        chiaveCatene.Descrizione = "Una chiavetta di ferro nuova, appesa a un laccio di cuoio.";
+        capitano.Bottino.Add(chiaveCatene);
+        soffitta.Contenuto.Add(capitano);
+
+        var berto = Catalogo.CreaPersonaggio("commoner");
+        berto.Nome = "Berto"; berto.NomeProprio = true; berto.Genere = Genere.Maschile; berto.Sinonimi = "mugnaio vecchio prigioniero";
+        berto.Descrizione = "Un vecchio con la barba bianca di farina, incatenato a una trave. Ha i polsi segnati dalle catene.";
+        var anello = new Oggetto
+        {
+            Tipo = TipoOggetto.Generico, Nome = "anello di rame", Genere = Genere.Maschile, Sinonimi = "anello rame",
+            Descrizione = "Un anello di rame consumato. All'interno è inciso: «Berto e Lina, per sempre».",
+        };
+        berto.Bottino.Add(anello);
+        var b1 = new NodoDialogo { Testo = "Berto alza la testa e ti guarda con gli occhi lucidi: \"Grazie agli dèi! Tirami fuori di qui, ti prego.\"" };
+        var b2 = new NodoDialogo { Testo = "\"Si fanno chiamare Corvi della Brughiera. Volevano il mio grano per l'inverno, e il mulino come nascondiglio.\"" };
+        var b3 = new NodoDialogo
+        {
+            Testo = "Il lucchetto scatta e la catena cade a terra. Berto si massaggia i polsi, poi si sfila un anello dal dito: " +
+                    "\"Era di mia moglie, Lina. Tienilo tu: porta fortuna, e a me l'hai già portata.\"",
+            Effetto = EffettoDialogo.DaOggetto, OggettoId = anello.Id,
+        };
+        var b4 = new NodoDialogo { Testo = "Tiri con tutte le tue forze, ma la catena non cede. \"La chiave ce l'ha il capitano, appesa alla cintura!\"" };
+        var b5 = new NodoDialogo
+        {
+            Testo = "Punti i piedi e tiri: con uno schianto l'anello di ferro si strappa dalla trave. Berto è libero. Si sfila un anello dal dito: " +
+                    "\"Era di mia moglie, Lina. Tienilo tu: porta fortuna, e a me l'hai già portata.\"",
+            Effetto = EffettoDialogo.DaOggetto, OggettoId = anello.Id,
+        };
+        b1.Risposte.Add(new RispostaDialogo { Testo = "Chi sono quei banditi?", SuccessoId = b2.Id, UnaVolta = true });
+        b1.Risposte.Add(new RispostaDialogo { Testo = "Apro il lucchetto con la chiave del capitano.", RichiedeId = chiaveCatene.Id, SuccessoId = b3.Id });
+        b1.Risposte.Add(new RispostaDialogo { Testo = "Provo a strappare la catena dalla trave.", Prova = Abilita.Atletica, Cd = 18, SuccessoId = b5.Id, FallimentoId = b4.Id, UnaVolta = true });
+        foreach (var n in new[] { b1, b2, b3, b4, b5 }) berto.Dialogo.Add(n);
+        soffitta.Contenuto.Add(berto);
+
+        // Vittoria: ricevere da Berto l'anello (cioè liberarlo)
+        a.Vittoria.Tipo = TipoVittoria.PrendereOggetto;
+        a.Vittoria.BersaglioId = anello.Id;
+        return a;
+    }
+
+    /// <summary>
     /// «Le Segrete di Rocca Corvina», l'avventura da cui è nato Forgia, ricostruita con l'editor:
     /// enigma delle statue, Sigillo Nero, incantesimi di Fratello Malvo, erbe, pozzo e diario compresi.
     /// </summary>

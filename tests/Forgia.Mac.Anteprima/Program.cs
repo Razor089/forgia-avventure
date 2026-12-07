@@ -7,6 +7,9 @@ using Forgia.Core.Modello;
 using Forgia.Mac;
 
 var uscita = args.Length > 0 ? args[0] : "schermate";
+// --tema studio|neumorfico: schermate principali con il prefisso del tema (il tema lo legge App.Initialize)
+int it = Array.IndexOf(args, "--tema");
+string prefisso = it >= 0 && it + 1 < args.Length && !args[it + 1].Equals("classico", StringComparison.OrdinalIgnoreCase) ? args[it + 1].ToLowerInvariant() + "-" : "";
 Directory.CreateDirectory(uscita);
 
 // bestiario personale di prova, in una cartella temporanea
@@ -25,7 +28,7 @@ AppBuilder.Configure<App>()
 var w = new FinestraPrincipale(Array.Empty<string>()) { Width = 1440, Height = 900 };
 w.Show();
 void Attendi() { for (int i = 0; i < 5; i++) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); } }
-void Scatta(string nome) { Attendi(); w.CaptureRenderedFrame()?.Save(Path.Combine(uscita, nome + ".png")); Console.WriteLine("schermata " + nome); }
+void Scatta(string nome) { Attendi(); w.CaptureRenderedFrame()?.Save(Path.Combine(uscita, prefisso + nome + ".png")); Console.WriteLine("schermata " + prefisso + nome); }
 
 Scatta("01_vuota");
 var esempio = Esempi.CriptaDelBosco();
@@ -60,11 +63,11 @@ Scatta("12_personaggio");
 var fd = new FinestraDialogo(w.Documento, tobia);
 fd.Show();
 
-Attendi(); fd.CaptureRenderedFrame()?.Save(Path.Combine(uscita, "13_dialogo.png"));
+Attendi(); fd.CaptureRenderedFrame()?.Save(Path.Combine(uscita, prefisso + "13_dialogo.png"));
 fd.Close();
 var b = new FinestraBestiario(bestiario) { Width = 1100, Height = 800 };
 b.Show();
 for (int i = 0; i < 5; i++) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); }
-b.CaptureRenderedFrame()?.Save(Path.Combine(uscita, "08_bestiario.png"));
+b.CaptureRenderedFrame()?.Save(Path.Combine(uscita, prefisso + "08_bestiario.png"));
 Console.WriteLine("schermata 08_bestiario");
 Console.WriteLine("ok");

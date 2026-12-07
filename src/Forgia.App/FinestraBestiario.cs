@@ -41,7 +41,7 @@ public sealed class FinestraBestiario : Window
 
         var sinistra = new StackPanel { Margin = new Thickness(8) };
         sinistra.Children.Add(new TextBlock { Text = "I tuoi mostri sono disponibili in tutte le avventure: cercali nella sezione Mostri della casella degli strumenti.",
-            TextWrapping = TextWrapping.Wrap, FontStyle = FontStyles.Italic, Foreground = new SolidColorBrush(Color.FromRgb(0x7A, 0x5C, 0x3A)), Margin = new Thickness(0, 0, 0, 8) });
+            TextWrapping = TextWrapping.Wrap, FontStyle = FontStyles.Italic, Foreground = (Brush)FindResource("NotaTesto"), Margin = new Thickness(0, 0, 0, 8) });
         sinistra.Children.Add(Pulsante("✚  Nuovo mostro vuoto", NuovoMostro));
         sinistra.Children.Add(new TextBlock { Text = "oppure parti da un mostro del manuale:", Margin = new Thickness(0, 10, 0, 0) });
         sinistra.Children.Add(_modello);

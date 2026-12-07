@@ -35,6 +35,11 @@ public partial class App : Application
         // fa cadere il processo in modo nativo, senza eccezioni intercettabili.
         bool gpu = (Impostazioni.Carica().UsaSchedaVideo || e.Args.Contains("--gpu")) && !e.Args.Contains("--software");
         if (!gpu) System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
+        // Tema: dalle impostazioni, oppure --tema <nome> (usato dal collaudo per fotografare tutti i temi)
+        var tema = Temi.Leggi(Impostazioni.Carica().Tema);
+        int i = Array.IndexOf(e.Args, "--tema");
+        if (i >= 0 && i + 1 < e.Args.Length) tema = Temi.Leggi(e.Args[i + 1]);
+        Temi.Applica(this, tema);
         base.OnStartup(e);
     }
 
@@ -64,6 +69,13 @@ public partial class App : Application
             return;
         }
         if (MainWindow is MainWindow { InAutotest: true }) return;
+        if (Environment.GetCommandLineArgs().Contains("--autotest"))
+        {
+            // collaudo senza nessuno davanti: niente finestre di messaggio, si esce con un errore
+            Console.Error.WriteLine("ERRORE prima del collaudo: " + e.Exception);
+            Shutdown(3);
+            return;
+        }
         // Niente finestre a raffica: se l'errore si ripete mentre il messaggio è aperto
         // (per esempio durante un calcolo del layout) lo registriamo e basta.
         if (_inErrore) return;

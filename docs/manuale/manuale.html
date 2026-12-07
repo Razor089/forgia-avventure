@@ -29,36 +29,57 @@
   .schermata { position: relative; display: inline-block; }
   .num { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #1f5fa8;
          color: white; font: bold 11pt/20px Georgia, serif; text-align: center; border: 2px solid white; box-shadow: 0 0 2px #000; }
-  .copertina { height: 247mm; display: flex; flex-direction: column; justify-content: center; text-align: center;
-               background: radial-gradient(ellipse at center, #2a211b 0%, #1b1512 75%); color: #eadbb8; border: 3px double var(--oro); }
-  .copertina h1 { color: var(--oro); font-size: 46pt; margin: 0 0 4px; letter-spacing: 3px; }
-  .copertina .sotto { font-size: 15pt; font-style: italic; margin-bottom: 30px; }
-  .copertina .ver { font-size: 11pt; color: #c9b88f; }
-  .copertina .drago { font-size: 64pt; color: var(--rosso); margin-bottom: 10px; }
+  @font-face { font-family: "Cinzel"; src: url(../../src/Forgia.App/Risorse/Cinzel-Bold.ttf); font-weight: 700; }
+  @font-face { font-family: "Cinzel"; src: url(../../src/Forgia.App/Risorse/Cinzel-Regular.ttf); font-weight: 400; }
+  @page :first { margin: 0; }
+  .copertina { position: relative; width: 210mm; height: 297mm; overflow: hidden; color: #eadbb8; text-align: center; break-after: page; }
+  .copertina .arte { position: absolute; inset: 0; width: 210mm; height: 297mm; }
+  .copertina > div, .copertina h1 { position: absolute; left: 0; right: 0; }
+  .cop-alto { top: 18.5mm; font: 400 9.5pt Cinzel, Georgia, serif; letter-spacing: 6px; color: #d9b45a; text-transform: uppercase; }
+  .cop-titolo { top: 150mm; margin: 0; font: 700 64pt/1 Cinzel, Georgia, serif; letter-spacing: 12px; padding-left: 12px;
+                background: linear-gradient(180deg, #fff6d0 0%, #f0cd72 40%, #b98a2e 70%, #7d561a 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+                filter: drop-shadow(0 1.2mm 0 rgba(0,0,0,.75)) drop-shadow(0 0 4mm rgba(255,170,70,.25)); }
+  .cop-sotto { top: 184mm; font: 400 13.5pt/1.45 Cinzel, Georgia, serif; color: #ecdcb4; letter-spacing: 1px; }
+  .cop-medaglioni { top: 228mm; display: flex; justify-content: center; gap: 4.5mm; }
+  .cop-medaglioni div { width: 21mm; font: 400 6.8pt Cinzel, Georgia, serif; color: #cdb787; letter-spacing: .5px; }
+  .cop-medaglioni span { display: block; width: 12mm; height: 12mm; margin: 0 auto 1.6mm; border-radius: 50%; line-height: 12mm;
+                          font: 15pt "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", serif; color: #2a1a06;
+                          background: radial-gradient(circle at 35% 30%, #fff3c4 0%, #e0b85a 45%, #8a6020 100%);
+                          box-shadow: 0 0.6mm 1.2mm rgba(0,0,0,.7), inset 0 0 0 0.4mm #5a3c0c, inset 0 0 0 0.9mm #f2d78a; }
+  .cop-motto { top: 254mm; font: italic 10pt Georgia, serif; color: #b8a27a; }
+  .cop-piede { top: 266mm; font: 400 8.6pt Cinzel, Georgia, serif; color: #d9b45a; letter-spacing: 1.5px; line-height: 1.6; }
+  .cop-piede span { font-size: 7.2pt; color: #a8916a; letter-spacing: 1px; }
   .indice { columns: 2; column-gap: 24px; font-size: 10pt; }
   .indice a { color: var(--inchiostro); text-decoration: none; }
   .indice li { break-inside: avoid; }
   .passi li { margin-bottom: 6px; }
+  table.campi td:first-child { font-family: Georgia, serif; color: #5a3e24; }
+  table.campi td { font-size: 9.6pt; }
   a { color: var(--rosso); }
 </style>
 </head>
 <body>
 
 <section class="copertina">
-  <div class="drago">⚔</div>
-  <h1>FORGIA</h1>
-  <div class="sotto">Editor di avventure testuali con le regole di Dungeons &amp; Dragons 2024</div>
-  <div>Manuale d'uso</div>
-  <div class="ver" style="margin-top:40px">Versione {{VERSIONE}} · {{DATA}}</div>
+  <img class="arte" src="img/copertina.svg" alt="">
+  <div class="cop-alto">Manuale d'uso</div>
+  <h1 class="cop-titolo">FORGIA</h1>
+  <div class="cop-sotto">Crea avventure testuali in solitaria<br>con le regole di Dungeons &amp; Dragons 2024</div>
+  <div class="cop-medaglioni">
+    <div><span>▢</span>Stanze</div><div><span>☠</span>Mostri</div><div><span>☺</span>Personaggi</div>
+    <div><span>❝</span>Dialoghi</div><div><span>⚿</span>Chiavi</div><div><span>⚔</span>Combattimento</div>
+  </div>
+  <div class="cop-motto">«Ogni grande avventura comincia da una stanza vuota.»</div>
+  <div class="cop-piede">Versione {{VERSIONE}} · {{DATA}}<br><span>Editor per Windows e macOS · gioco in Inform 6 (Glulx)</span></div>
 </section>
 
-<h2 id="indice" style="break-before: page">Indice</h2>
+<h2 id="indice">Indice</h2>
 <ol class="indice">
   <li><a href="#intro">Che cos'è Forgia</a></li>
   <li><a href="#installare">Installazione e primo avvio</a></li>
   <li><a href="#interfaccia">L'interfaccia</a></li>
   <li><a href="#primaavventura">La prima avventura in dieci minuti</a></li>
-  <li><a href="#tutorial">Tutorial: un'avventura completa passo per passo</a></li>
+  <li><a href="#tutorial">Tutorial: la tua prima avventura, dall'idea al gioco finito</a></li>
   <li><a href="#stanze">Stanze</a></li>
   <li><a href="#uscite">Uscite, porte e chiavi</a></li>
   <li><a href="#mostri">Mostri e personaggi</a></li>
@@ -164,6 +185,20 @@ con la spiegazione completa (nei campi delle Proprietà anche l'etichetta intera
   <tr><td>9</td><td>Barra di stato</td><td>Ultimo messaggio e conteggio di stanze, uscite, mostri, oggetti e trappole.</td></tr>
 </table>
 
+<h3>I tre temi dell'editor</h3>
+<p>Dal menu <b>Visualizza → Tema</b> scegli l'aspetto di Forgia. Il tema si applica riavviando il programma: Forgia lo chiede e riapre da solo
+l'avventura (se ci sono modifiche non salvate, prima propone di salvarle). La scelta resta per le volte successive.</p>
+<table>
+  <tr><th style="width:24%">Tema</th><th>Com'è</th></tr>
+  <tr><td><b>Classico</b> (di serie)</td><td>Il «tomo del Master»: cuoio, ottone lucido, pergamena e titoli incisi in oro, la mappa su un tavolo di legno.</td></tr>
+  <tr><td><b>Studio</b></td><td>Skeumorfico scuro, come la plancia di uno strumento da studio di registrazione: moduli in rilievo, campi incassati,
+      la mappa su un display con la griglia a punti, spie luminose, accenti viola per la selezione e arancio per le azioni.</td></tr>
+  <tr><td><b>Neumorfico</b></td><td>Chiaro e morbido: pannelli e pulsanti emergono dallo sfondo con un'ombra in basso a destra e una luce in alto a sinistra,
+      i campi sono scavati, un solo accento azzurro.</td></tr>
+</table>
+<figure><img src="img/tema_studio.png" style="width:88%"><figcaption>Il tema Studio</figcaption></figure>
+<figure><img src="img/tema_neumorfico.png" style="width:88%"><figcaption>Il tema Neumorfico</figcaption></figure>
+<p>All'avvio compare per un attimo la schermata della forgia, con l'icona del programma: l'incudine e il d20 incandescente.</p>
 <h3>Muoversi sulla mappa</h3>
 <ul>
   <li><b>Rotella del mouse</b>: zoom verso il puntatore. <kbd>Ctrl</kbd>+<kbd>0</kbd> inquadra tutta la mappa.</li>
@@ -203,116 +238,488 @@ verde i pacifici, grigio armi e armature, oro chiavi e monete, marrone gli altri
 </ol>
 
 <!-- ================================================================= -->
-<h2 id="tutorial" style="break-before: page">5. Tutorial: un'avventura completa passo per passo</h2>
-<p>In questo tutorial costruiamo <b>Il Mulino dei Lupi</b>, un'avventura di cinque stanze che usa quasi tutto quello che Forgia sa fare:
-un PNG con cui trattare, una porta chiusa a chiave, un forziere, mostri dormienti, una trappola, un luogo sicuro, l'avanzamento di livello
-e un boss da sconfiggere. Ci vuole circa mezz'ora. Ogni passo rimanda al capitolo che spiega i dettagli.</p>
+<h2 id="tutorial">5. Tutorial: la tua prima avventura, dall'idea al gioco finito</h2>
+<p>In questo capitolo costruiamo insieme, un clic alla volta, <b>Il Mulino dei Lupi</b>: un'avventura completa di cinque stanze con una
+vedetta da convincere, due zombi addormentati, un forziere, una porta chiusa a chiave, una trappola, un lupo, il capitano dei banditi
+e un prigioniero da liberare. Non serve aver mai scritto un'avventura testuale, né conoscere a memoria le regole di D&amp;D:
+ti diremo che cosa cliccare, che cosa scrivere in ogni campo (frasi dei personaggi comprese) e che cosa vedrà il giocatore.</p>
+<div class="nota"><b>Quanto ci vuole:</b> da un'ora a un'ora e mezza, con calma. Puoi fermarti dopo ogni passo: salva con
+<kbd>Ctrl</kbd>+<kbd>S</kbd> e riprendi quando vuoi.<br>
+<b>Se ti perdi:</b> <b>File → Nuova dall'esempio (Il Mulino dei Lupi, il tutorial)</b> apre l'avventura già finita, identica a quella
+descritta qui: puoi confrontarla con la tua in qualunque momento.</div>
 
-<h3>Passo 1 — L'idea, su carta</h3>
-<p>Prima di aprire Forgia scrivi in tre righe la trama e la mappa. Per noi: <i>un mugnaio è scomparso; nel suo mulino si è nascosto un capo
-bandito con un lupo addomesticato. Il mugnaio è prigioniero in soffitta.</i></p>
+<h3>5.1 Prima di cominciare: che cos'è un'avventura testuale</h3>
+<p>Un'avventura testuale è un gioco fatto solo di parole. Il gioco <b>descrive</b> il luogo in cui si trova l'eroe; il giocatore
+<b>scrive</b> che cosa vuole fare, con frasi brevi all'imperativo (<span class="cmd">esamina la ruota</span>, <span class="cmd">prendi il borsellino</span>,
+<span class="cmd">nord</span>); il gioco <b>risponde</b> raccontando che cosa succede. Ecco l'inizio del gioco che costruiremo, esattamente come
+lo vedrà il giocatore (le righe che iniziano con <b>&gt;</b> sono i suoi comandi):</p>
+<pre class="gioco">Strada del mulino
+La strada sterrata costeggia il fiume fino al vecchio mulino di Berto. La grande ruota di legno è ferma e
+dal comignolo non esce fumo. A nord, oltre uno steccato divelto, si apre l'aia.
+
+Uscite: nord.
+
+(Questo è un luogo sicuro: puoi fare un RIPOSO LUNGO.)
+
+Puoi vedere un borsellino qui.
+
+Un ululato lungo e basso arriva dal mulino. Poi, di nuovo, silenzio.
+
+&gt;esamina ruota
+Qualcuno ha infilato un tronco tra le pale: la ruota è stata fermata apposta.
+
+&gt;prendi borsellino
+Intaschi 7 monete d'oro.</pre>
+<p>Tu, l'autore, non scrivi codice: con Forgia disegni la mappa, riempi dei campi di testo e scegli da elenchi già pronti.
+Combattimenti, prove di abilità, tiri salvezza, livelli e incantesimi li gestisce il motore secondo le regole di D&amp;D 2024.
+Le parole che userai in questo capitolo:</p>
 <table>
-  <tr><th style="width:26%">Stanza</th><th>Cosa contiene</th><th style="width:22%">Uscite</th></tr>
-  <tr><td>Strada del mulino</td><td>Partenza, luogo sicuro.</td><td>nord → Aia</td></tr>
-  <tr><td>Aia</td><td>Una vedetta dei banditi con cui si può trattare.</td><td>nord → Macina, giù → Cantina</td></tr>
-  <tr><td>Cantina</td><td>Buia. Due zombi dormienti e un forziere con la chiave della soffitta.</td><td>su → Aia</td></tr>
-  <tr><td>Sala della macina</td><td>Un lupo. Una trappola sulla scala per la soffitta.</td><td>su → Soffitta (porta chiusa)</td></tr>
-  <tr><td>Soffitta</td><td>Il capitano dei banditi (boss) e il mugnaio legato.</td><td>giù → Macina</td></tr>
+  <tr><th style="width:24%">Parola</th><th>Che cos'è nel gioco</th></tr>
+  <tr><td>Stanza</td><td>Un luogo: una sala, ma anche una strada o un bosco. Ha un nome e una descrizione.</td></tr>
+  <tr><td>Uscita</td><td>Il collegamento tra due stanze, con una direzione (nord, sud, est, ovest, su, giù…).</td></tr>
+  <tr><td>Porta</td><td>Un'uscita che si può aprire e chiudere, anche a chiave.</td></tr>
+  <tr><td>Oggetto</td><td>Qualcosa che si può prendere: una chiave, una pozione, delle monete, un anello.</td></tr>
+  <tr><td>Forziere</td><td>Un contenitore: dentro ci metti altri oggetti.</td></tr>
+  <tr><td>Mostro</td><td>Una creatura con le statistiche del manuale dei mostri (SRD 5.2.1): può combattere, dormire o trattare.</td></tr>
+  <tr><td>Personaggio (PNG)</td><td>Un personaggio non giocante: un mostro pacifico con cui si parla.</td></tr>
+  <tr><td>Dialogo</td><td>Una conversazione a scelta multipla: il personaggio dice una battuta, il giocatore sceglie la risposta con un numero.</td></tr>
+  <tr><td>Trappola</td><td>Un pericolo nascosto su un'uscita: si scopre, si disinnesca o si subisce.</td></tr>
+  <tr><td>Traguardo</td><td>Un punto di avanzamento: superare stanze e trappole fa salire l'eroe di livello.</td></tr>
+  <tr><td>Vittoria</td><td>La condizione che chiude il gioco con l'epilogo: prendere un oggetto, sconfiggere un mostro o raggiungere una stanza.</td></tr>
 </table>
-<div class="nota">Una regola utile: ogni chiave sta <b>prima</b> della porta che apre, e il boss sta in fondo. Così l'avventura si risolve sempre.</div>
 
-<h3>Passo 2 — Titolo, testi e stanza di partenza</h3>
+<h3>5.2 Passo 0 — Progetta su carta (dieci minuti che ti risparmiano un'ora)</h3>
+<p>Prima di aprire Forgia, prendi un foglio e rispondi a quattro domande. Ecco le nostre risposte:</p>
 <ol class="passi">
-  <li><b>File → Nuova avventura.</b> Clicca un punto vuoto della mappa: il pannello <b>Proprietà</b> mostra l'avventura.</li>
-  <li>Titolo <i>Il Mulino dei Lupi</i>, il tuo nome come autore.</li>
-  <li><b>Introduzione</b> (prima della creazione del personaggio): <i>«Da due giorni nessuno vede il vecchio Berto, il mugnaio. Di notte, dal mulino, si sentono ululati.»</i></li>
-  <li><b>Inizio</b> (subito dopo): <i>«Il sentiero costeggia il fiume fino alla grande ruota di legno.»</i></li>
-  <li>Clicca la stanza «Ingresso»: chiamala <i>Strada del mulino</i>, scrivi la descrizione e spunta <b>Luogo sicuro</b>
-      (lì il giocatore potrà fare un riposo lungo). È già la stanza iniziale (la ★ sulla mappa).</li>
+  <li><b>Qual è la storia, in una frase?</b> <i>Il mugnaio Berto è scomparso: i banditi dei Corvi della Brughiera hanno occupato il suo mulino e lo tengono incatenato in soffitta.</i></li>
+  <li><b>Qual è l'obiettivo dell'eroe?</b> <i>Liberare Berto.</i> (Sarà la condizione di vittoria.)</li>
+  <li><b>Che cosa lo ostacola?</b> <i>Una vedetta sull'aia, due zombi in cantina, un lupo nella sala della macina, un gradino segato sulla scala, la soffitta chiusa a chiave e il capitano dei banditi.</i></li>
+  <li><b>Come si superano gli ostacoli?</b> <i>La vedetta si può convincere, pagare, spaventare o combattere. La chiave della soffitta è nel forziere della cantina. La chiave delle catene ce l'ha il capitano.</i></li>
 </ol>
+<p>Poi disegna la mappa: un riquadro per stanza, una freccia per uscita. La nostra:</p>
+<figure>
+<svg viewBox="0 0 520 250" width="78%" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="12">
+  <defs><marker id="pt" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#8e1b1b"/></marker></defs>
+  <g stroke="#8e1b1b" stroke-width="1.6" marker-start="url(#pt)" marker-end="url(#pt)">
+    <line x1="150" y1="56" x2="150" y2="84"/><line x1="150" y1="126" x2="150" y2="154"/><line x1="150" y1="196" x2="150" y2="214"/><line x1="236" y1="175" x2="300" y2="175"/>
+  </g>
+  <g fill="#f6eedb" stroke="#9c7a44" stroke-width="1.2">
+    <rect x="70" y="14" width="160" height="42" rx="6"/><rect x="70" y="84" width="160" height="42" rx="6"/>
+    <rect x="70" y="154" width="160" height="42" rx="6"/><rect x="300" y="154" width="160" height="42" rx="6"/><rect x="70" y="214" width="160" height="32" rx="6"/>
+  </g>
+  <g fill="#2b1d12" text-anchor="middle">
+    <text x="150" y="32" font-weight="bold">Soffitta</text><text x="150" y="48" font-size="10" font-style="italic">capitano · Berto incatenato</text>
+    <text x="150" y="102" font-weight="bold">Sala della macina</text><text x="150" y="118" font-size="10" font-style="italic">lupo · gradino segato</text>
+    <text x="150" y="172" font-weight="bold">Aia</text><text x="150" y="188" font-size="10" font-style="italic">Ghita, la vedetta</text>
+    <text x="380" y="172" font-weight="bold">Cantina (buia)</text><text x="380" y="188" font-size="10" font-style="italic">2 zombi · forziere con la chiave</text>
+    <text x="150" y="235" font-weight="bold">Strada del mulino ★</text>
+  </g>
+  <g font-size="10" fill="#8e1b1b" font-style="italic">
+    <text x="156" y="74">su / giù — botola chiusa a chiave</text><text x="156" y="144">nord / sud</text><text x="244" y="168">giù / su</text><text x="156" y="210">nord / sud</text>
+  </g>
+</svg>
+<figcaption>La mappa su carta del Mulino dei Lupi. La stella indica la stanza di partenza.</figcaption></figure>
+<div class="nota"><b>La regola d'oro: la chiave prima della porta.</b> Segui sulla mappa il percorso del giocatore: ogni chiave deve trovarsi
+in una stanza che si raggiunge <i>prima</i> della porta che apre (la chiave della soffitta è in cantina, raggiungibile dall'aia), e il nemico più forte
+deve stare in fondo. Così l'avventura si può sempre finire.</div>
 
-<h3>Passo 3 — Le stanze e le uscite</h3>
+<h3>5.3 Come si scrivono i testi</h3>
+<p>Prima di scrivere le descrizioni, cinque consigli che fanno la differenza tra un'avventura piatta e una che si ricorda:</p>
+<ul>
+  <li><b>Seconda persona, tempo presente.</b> «Ti trovi in una cantina…», «Senti un ululato…». Il giocatore è l'eroe.</li>
+  <li><b>Due-quattro frasi per stanza.</b> Una per l'impressione d'insieme, una per i dettagli (un odore, un rumore, la luce), una per le uscite.</li>
+  <li><b>Cita le uscite nella descrizione</b> («a nord si apre la porta della sala della macina»): il gioco le elenca anche da solo, ma nel testo diventano parte della scena.</li>
+  <li><b>Ciò che nomini, il giocatore vorrà esaminarlo.</b> Se scrivi «la grande ruota di legno», qualcuno scriverà <span class="cmd">esamina ruota</span>:
+      preparagli una risposta con un <b>dettaglio della scena</b> (lo vediamo al passo 2). Mostri e oggetti invece <b>non vanno descritti</b> nella stanza:
+      il gioco li elenca da solo, aggiornando l'elenco quando li prendi o li sconfiggi.</li>
+  <li><b>Non decidere per il giocatore.</b> Evita «hai paura e scappi»: descrivi ciò che succede, le reazioni lasciale a lui.</li>
+</ul>
+<p>Per le <b>battute dei personaggi</b>: scrivi tra virgolette quello che dicono e, fuori dalle virgolette, un gesto («Ghita sputa per terra»).
+Dai a ogni personaggio un modo di parlare riconoscibile: la vedetta è sbrigativa e minacciosa, il vecchio mugnaio è grato e un po' sentimentale.</p>
+
+<h3>Passo 1 — Crea l'avventura e scrivi titolo e testi generali</h3>
 <ol class="passi">
-  <li><b>Tasto destro sulla Strada → Nuova stanza collegata → a nord</b>: nasce l'<i>Aia</i>, già collegata nei due sensi.</li>
-  <li>Dall'Aia crea allo stesso modo la <i>Sala della macina</i> (a nord) e la <i>Cantina</i> (giù); dalla Sala della macina la <i>Soffitta</i> (su).</li>
-  <li>Scrivi la descrizione di ogni stanza. Cita gli elementi di scena che il giocatore potrà esaminare («la grande macina di pietra»):
-      mostri e oggetti invece vengono elencati da soli.</li>
-  <li>Nella Cantina spunta <b>Buia</b>: servirà la fiaccola (il personaggio ne ha sempre una).</li>
+  <li>Apri Forgia e scegli <b>File → Nuova avventura</b> (<kbd>Ctrl</kbd>+<kbd>N</kbd>). Sulla mappa compare una sola stanza, «Ingresso».</li>
+  <li><b>Clicca un punto vuoto della mappa.</b> Il pannello <b>Proprietà</b>, a destra, mostra le impostazioni dell'avventura.</li>
+  <li>Compila i campi così:</li>
 </ol>
-<p>Se un collegamento ha la direzione sbagliata, cliccane la linea e correggi la <b>Direzione</b> (capitolo 7).</p>
+<table class="campi">
+  <tr><th style="width:30%">Campo</th><th>Che cosa scrivere</th></tr>
+  <tr><td>Titolo</td><td>Il Mulino dei Lupi</td></tr>
+  <tr><td>Sottotitolo</td><td>Un'avventura per un eroe di 1° livello</td></tr>
+  <tr><td>Autore</td><td>il tuo nome</td></tr>
+  <tr><td>Livello iniziale dell'eroe</td><td>1°</td></tr>
+  <tr><td>Introduzione</td><td>Da due giorni nessuno vede il vecchio Berto, il mugnaio di Roccabassa. Il mulino è chiuso, la ruota è ferma e di notte, dal fiume, si sentono ululati.<br>(una riga vuota)<br>Il borgomastro ti ha offerto venti monete d'oro per scoprire che fine ha fatto.</td></tr>
+  <tr><td>Inizio</td><td>Al tramonto imbocchi la strada sterrata che costeggia il fiume. In lontananza, la sagoma scura del mulino.</td></tr>
+  <tr><td>Epilogo</td><td>Berto si appoggia alla tua spalla e insieme tornate a Roccabassa. Quella sera, per la prima volta da giorni, il forno del villaggio è acceso e il pane è caldo. Il borgomastro conta le venti monete e aggiunge una pagnotta.</td></tr>
+</table>
+<p>L'<b>introduzione</b> si legge prima della creazione del personaggio: serve a dare al giocatore il motivo per partire. L'<b>inizio</b> si legge subito dopo,
+un attimo prima della prima stanza. L'<b>epilogo</b> si legge quando il giocatore vince. La <b>Vittoria</b> e l'<b>Avanzamento</b> li impostiamo al passo 10,
+quando tutti gli elementi esisteranno.</p>
+<figure><img src="img/tut_avventura.png" style="width:92%"><figcaption>Le proprietà dell'avventura, con la mappa del Mulino già finita</figcaption></figure>
 
-<h3>Passo 4 — La vedetta: un PNG con cui trattare</h3>
+<h3>Passo 2 — La prima stanza: la strada del mulino</h3>
 <ol class="passi">
-  <li>Nella casella strumenti, sezione <b>Mostri</b>, cerca <i>bandito</i> e trascinalo sull'Aia. Rinominalo <i>vedetta</i>.</li>
-  <li>In <b>Comportamento</b> scegli <i>«si può trattare (guardingo)»</i>. Compaiono i campi del dialogo:
-    <ul>
-      <li><b>Saluto</b>: <i>«Alt! Il mulino è nostro. Gira al largo.»</i></li>
-      <li><b>Se lo convinci o lo paghi</b>: <i>«Va bene... Il capo sta in soffitta col mugnaio. La chiave? L'ha nascosta giù in cantina, dove nessuno vuole scendere.»</i>
-          È l'indizio che porta il giocatore avanti.</li>
-      <li><b>Se le parole falliscono</b>, <b>Se lo intimidisci</b>, <b>Se gli riparli dopo</b>: altre battute.</li>
-      <li>CD 12 per intimidire e ingannare, 14 per persuadere, prezzo 5 monete.</li>
-    </ul></li>
-  <li>Tasto destro sulla vedetta → <b>Dagli un oggetto (bottino) → Monete d'oro</b>, valore 8: il giocatore le troverà perquisendola se la sconfigge.</li>
+  <li><b>Clicca la stanza «Ingresso»</b> sulla mappa. Nel pannello Proprietà compaiono i suoi campi.</li>
+  <li>Compila:</li>
 </ol>
+<table class="campi">
+  <tr><th style="width:30%">Campo</th><th>Che cosa scrivere</th></tr>
+  <tr><td>Nome</td><td>Strada del mulino</td></tr>
+  <tr><td>Descrizione</td><td>La strada sterrata costeggia il fiume fino al vecchio mulino di Berto. La grande ruota di legno è ferma e dal comignolo non esce fumo. A nord, oltre uno steccato divelto, si apre l'aia.</td></tr>
+  <tr><td>Testo del primo ingresso</td><td>Un ululato lungo e basso arriva dal mulino. Poi, di nuovo, silenzio.</td></tr>
+  <tr><td>Luogo sicuro</td><td>✔ (spuntato: qui il giocatore potrà fare un riposo lungo e recuperare tutti i PF)</td></tr>
+</table>
+<p>Il <b>testo del primo ingresso</b> compare una volta sola, la prima volta che si entra: è perfetto per un evento, un suono, un presentimento.
+La stanza è già quella di partenza: lo dice la <b>★</b> sulla mappa (con il tasto destro su un'altra stanza puoi spostare la partenza).</p>
+<p><b>I dettagli della scena.</b> La descrizione cita la ruota, il fiume e lo steccato. Scendi nel pannello fino alla sezione <b>Dettagli della scena</b>
+e premi tre volte <b>✚ Aggiungi un dettaglio</b>:</p>
+<table class="campi">
+  <tr><th style="width:30%">Parole</th><th>Cosa vede il giocatore</th></tr>
+  <tr><td>ruota, pale</td><td>Qualcuno ha infilato un tronco tra le pale: la ruota è stata fermata apposta.</td></tr>
+  <tr><td>fiume, acqua, riva</td><td>L'acqua corre veloce e fredda. Sulla riva fangosa ci sono impronte di stivali... e di un grosso lupo.</td></tr>
+  <tr><td>steccato</td><td>Le assi sono state abbattute a calci, non da molto: il legno spezzato è ancora chiaro.</td></tr>
+</table>
+<p>Nelle <i>parole</i> metti tutti i modi in cui il giocatore potrebbe chiamare la cosa, separati da virgole. Nota come i dettagli diano
+<b>indizi</b> (la ruota fermata apposta, le impronte del lupo): il giocatore curioso viene premiato.</p>
+<p><b>Un borsellino.</b> Nella casella degli strumenti, gruppo <b>Oggetti</b>, trascina <b>Monete d'oro</b> sopra la stanza. Selezionalo (nell'albero a sinistra
+o sulla mappa) e scrivi: <i>Nome</i> «borsellino», genere maschile, <i>Monete d'oro</i> 7, <i>Descrizione</i> «Un borsellino di cuoio caduto nel fango,
+accanto allo steccato. Dentro tintinna qualche moneta.» Ci servirà per pagare la vedetta.</p>
+<figure><img src="img/tut_strada.png" style="width:92%"><figcaption>La strada del mulino selezionata: nome, descrizione, primo ingresso, luogo sicuro</figcaption></figure>
 
-<h3>Passo 5 — La cantina: mostri dormienti e un forziere</h3>
+<h3>Passo 3 — Le altre quattro stanze</h3>
+<p>Il modo più rapido per creare una stanza già collegata è il <b>tasto destro</b> su quella da cui parte l'uscita:</p>
 <ol class="passi">
-  <li>Trascina due <i>zombi</i> nella Cantina e mettili <b>dormienti</b>: restano immobili finché il giocatore non li provoca o resta troppo nella stanza.</li>
-  <li>Trascina un <b>Forziere</b> nella Cantina. Tasto destro sul forziere → <b>Metti dentro → Chiave</b>: chiamala <i>chiave della soffitta</i>, femminile.
-      Aggiungi anche una <b>Pozione di guarigione</b>.</li>
+  <li>Tasto destro sulla <i>Strada del mulino</i> → <b>▢ Nuova stanza collegata → a nord</b>. Nasce una stanza sopra, collegata nei due sensi
+      (nord dalla strada, sud per tornare).</li>
+  <li>Tasto destro sulla nuova stanza → <b>Nuova stanza collegata → a nord</b> (sarà la sala della macina), poi ancora → <b>a giù</b> (la cantina).</li>
+  <li>Tasto destro sulla sala della macina → <b>Nuova stanza collegata → a su</b> (la soffitta).</li>
+  <li>Trascina le stanze per ordinarle come sul foglio (il contenuto si sposta con loro). Se una direzione è sbagliata, clicca la linea dell'uscita e
+      correggi la <b>Direzione</b>.</li>
 </ol>
+<p>Ora compila le stanze una per una:</p>
+<table class="campi">
+  <tr><th style="width:20%">Stanza</th><th>Descrizione e impostazioni</th></tr>
+  <tr><td><b>Aia</b></td><td>Un cortile di terra battuta coperto di farina sparsa e di penne di gallina. A nord si apre la porta della sala della macina; accanto al pozzo, una botola di legno scende in cantina. Sul tetto del pollaio c'è qualcuno.<br>
+      <i>Dettagli:</i> «pozzo» → Un pozzo di pietra con il secchio rovesciato. L'acqua, laggiù, brilla appena. · «pollaio, tetto, penne, galline» → Il pollaio è vuoto. Le penne sparse raccontano dove sono finite le galline: nella pancia di un lupo.</td></tr>
+  <tr><td><b>Cantina</b></td><td>Una cantina bassa e umida che puzza di muffa e di carne andata a male. Sacchi di farina marciscono contro le pareti; in fondo, due figure stanno immobili nell'ombra, con la testa ciondolante.<br>
+      <i>Primo ingresso:</i> Qualcosa scricchiola sotto i tuoi stivali: ossa di gallina.<br>
+      <i>Buia</i> ✔ · <i>Traguardi quando è superata</i>: 2 · <i>Indizio: Percezione passiva</i>: 12 ·
+      <i>Indizio sui mostri dormienti:</i> Le due figure in fondo non respirano. Non si muovono. Ma non sono cadaveri qualsiasi: meglio non restare qui troppo a lungo.<br>
+      <i>Dettaglio:</i> «sacchi, farina, muffa» → La farina è verde di muffa. Sotto un sacco spunta un mestolo di legno rosicchiato.</td></tr>
+  <tr><td><b>Sala della macina</b></td><td>Una sala alta e polverosa dominata dalla grande macina di pietra. Gli ingranaggi di legno sono fermi da giorni. Una scala ripida sale verso una botola nel soffitto; a sud torni all'aia.<br>
+      <i>Dettagli:</i> «macina, pietra» → Due dischi di pietra grandi come carri. Tra le scanalature c'è ancora farina bianca... e un ciuffo di pelo grigio. · «ingranaggi, ruote» → Ruote dentate di quercia, lucide d'olio. · «scala, gradini» → Una scala di legno stretta e ripida. Alcuni gradini sono più chiari degli altri, come se fossero stati segati.</td></tr>
+  <tr><td><b>Soffitta</b></td><td>Una soffitta stretta, piena di sacchi di grano accatastati. La luce entra a lame tra le assi del tetto. In un angolo, incatenato a una trave, c'è il vecchio Berto.<br>
+      <i>Dettagli:</i> «sacchi, grano» → Il grano di tutto l'inverno: i banditi volevano portarselo via. · «trave, catene, catena» → Una catena robusta, chiusa da un lucchetto di ferro nuovo.</td></tr>
+</table>
+<ul>
+  <li><b>Buia</b> vuol dire che senza luce non si vede niente: l'eroe ha sempre una fiaccola e la accende con <span class="cmd">accendi fiaccola</span>.</li>
+  <li><b>Traguardi quando è superata</b> vale 1 di serie; la cantina ne vale 2 perché lì c'è più pericolo (passo 10).</li>
+  <li>L'<b>indizio</b> lo legge, entrando, solo chi ha la Percezione passiva almeno pari al numero: avverte il giocatore attento che gli zombi stanno solo dormendo.</li>
+</ul>
+<p><b>La botola della cantina.</b> Clicca la linea tra l'aia e la cantina, spunta <b>C'è una porta</b>, <i>Nome della porta</i> «botola», genere femminile,
+<i>Descrizione</i> «Una botola di assi grezze, con un anello di ferro.» Non chiuderla a chiave: il gioco la aprirà da solo quando il giocatore scende.</p>
 
-<h3>Passo 6 — La porta chiusa a chiave</h3>
+<h3>Passo 4 — Ghita, la vedetta: un personaggio con cui trattare</h3>
 <ol class="passi">
-  <li>Clicca la linea che collega la Sala della macina alla Soffitta.</li>
-  <li>Spunta <b>C'è una porta</b>: nome <i>botola della soffitta</i>, femminile, <b>Chiusa a chiave</b>, <b>Chiave che la apre</b>: <i>chiave della soffitta</i>.</li>
-  <li>Lascia le CD per scassinare e sfondare: chi non trova la chiave può ancora provarci con un tiro di dado.</li>
+  <li>Nella casella degli strumenti apri il gruppo <b>Personaggi</b> e trascina <b>Bandito</b> sopra l'aia.</li>
+  <li>Selezionalo e compila:</li>
 </ol>
+<table class="campi">
+  <tr><th style="width:30%">Campo</th><th>Che cosa scrivere</th></tr>
+  <tr><td>Nome (senza articolo)</td><td>Ghita · genere femminile · ✔ Nome proprio</td></tr>
+  <tr><td>Altre parole per indicarlo</td><td>vedetta bandita donna</td></tr>
+  <tr><td>Descrizione</td><td>Una ragazza magra con un arco corto e un mantello nero di piume di corvo. Ti tiene sotto tiro dal tetto del pollaio.</td></tr>
+  <tr><td>Quando vede il personaggio…</td><td>si può trattare (guardingo)</td></tr>
+  <tr><td>Saluto: cosa dice quando ti vede</td><td>Dal tetto del pollaio una ragazza ti punta contro un arco: "Fermo lì! Un altro passo e sei un puntaspilli."</td></tr>
+  <tr><td>Se le parole falliscono</td><td>"Hai finito di chiacchierare?" Ghita scocca la prima freccia.</td></tr>
+  <tr><td>Se lo convinci o lo paghi</td><td>"D'accordo, d'accordo. La chiave della soffitta è in cantina, nel forziere. E sulla scala della macina guarda dove metti i piedi."</td></tr>
+  <tr><td>Se lo intimidisci</td><td>Ghita salta giù dal pollaio e corre verso il bosco senza voltarsi.</td></tr>
+  <tr><td>Se gli riparli dopo</td><td>"Ancora tu? Ti ho già detto tutto quello che so."</td></tr>
+  <tr><td>Prezzo (mo)</td><td>5</td></tr>
+</table>
+<p><b>Nome proprio</b> fa sì che il gioco scriva «Ghita» e non «la Ghita». <b>Guardingo</b> significa che non attacca subito: saluta e aspetta
+che il giocatore parli; se il giocatore la ignora troppo a lungo, attacca. I testi qui sopra valgono per i comandi rapidi
+<span class="cmd">intimidisci</span>, <span class="cmd">persuadi</span>, <span class="cmd">inganna</span> e <span class="cmd">paga</span>; per
+<span class="cmd">parla con Ghita</span> scriviamo ora una vera conversazione. Tasto destro su Ghita → <b>Dagli un oggetto (bottino)</b> → <b>Monete d'oro</b>:
+chiamale «borsellino», 8 monete. Chi la sconfigge le troverà perquisendola.</p>
+<figure><img src="img/tut_ghita.png" style="width:92%"><figcaption>Ghita selezionata: comportamento guardingo, testi sociali e la sezione Conversazione</figcaption></figure>
 
-<h3>Passo 7 — Lupo e trappola nella sala della macina</h3>
+<p><b>Il dialogo.</b> Nella sezione <b>Conversazione (PARLA CON)</b> premi <b>💬 Crea un dialogo…</b>. Si apre l'editor dei dialoghi con una prima battuta.
+Con <b>✚ Nuova battuta</b> crea in tutto sei battute e scrivi in ciascuna, nel campo <i>Cosa dice il personaggio</i>, il testo seguente; nella tendina
+<i>Poi…</i> scegli l'effetto indicato:</p>
+<table class="campi">
+  <tr><th style="width:7%">N.</th><th>Cosa dice il personaggio</th><th style="width:22%">Poi…</th></tr>
+  <tr><td>1</td><td>La ragazza sul pollaio tende l'arco: "Alt! Il mulino è dei Corvi della Brughiera, adesso. Gira al largo, se ci tieni alla pelle."</td><td>niente: il giocatore risponde</td></tr>
+  <tr><td>2</td><td>"Il vecchio? È in soffitta, incatenato. Il capitano dice che ci serve per far girare la macina." Ghita sputa per terra, ma non abbassa l'arco.</td><td>niente: il giocatore risponde</td></tr>
+  <tr><td>3</td><td>Ghita abbassa l'arco. "Va bene... non ti ho visto. La chiave della soffitta il capitano l'ha nascosta in cantina, nel forziere: laggiù non scende nessuno, per via dei morti. E sulla scala della macina guarda dove metti i piedi."</td><td>si calma e lascia passare</td></tr>
+  <tr><td>4</td><td>"Va bene! Va bene! La chiave è in cantina, nel forziere!" Ghita salta giù dal pollaio e corre verso il bosco senza voltarsi.</td><td>se ne va</td></tr>
+  <tr><td>5</td><td>"Credi che sia nata ieri?" Ghita scocca la prima freccia.</td><td>attacca</td></tr>
+  <tr><td>6</td><td>"Saggia scelta. E non tornare."</td><td>la conversazione finisce</td></tr>
+</table>
+<p>Ora seleziona la <b>battuta 1</b> (quella che apre la conversazione) e aggiungi le risposte del giocatore con <b>✚ Nuova risposta</b>:</p>
+<table class="campi">
+  <tr><th>Cosa dice il giocatore</th><th style="width:20%">Prova e CD</th><th style="width:26%">Il personaggio risponde con…</th><th style="width:16%">Altro</th></tr>
+  <tr><td>Cerco Berto, il mugnaio. Dov'è?</td><td>(nessuna)</td><td>battuta 2</td><td>una volta sola</td></tr>
+  <tr><td>Cinque monete d'oro per farmi passare. Che ne dici?</td><td>(nessuna)</td><td>battuta 3</td><td>costo 5 · una volta</td></tr>
+  <tr><td>Abbassa l'arco, o te lo spezzo sulla testa.</td><td>Intimidire, CD 13</td><td>se riesce 4, se fallisce 5</td><td>una volta sola</td></tr>
+  <tr><td>Mi manda il capitano. Non ti ha avvisata?</td><td>Inganno, CD 14</td><td>se riesce 3, se fallisce 5</td><td>una volta sola</td></tr>
+  <tr><td>Me ne vado.</td><td>(nessuna)</td><td>battuta 6</td><td>—</td></tr>
+</table>
+<p>Come funziona: la battuta 2 non ha risposte, quindi dopo averla letta il gioco torna alle domande della battuta 1 (scrivendo
+«Cos'altro vuoi dire?»). Le risposte con una <b>prova</b> fanno tirare un d20 all'eroe con la sua abilità: se il totale raggiunge la CD si va alla
+battuta di successo, altrimenti a quella di fallimento. Il <b>costo</b> toglie monete al giocatore (se non ne ha abbastanza, il gioco glielo dice).
+<b>Una volta sola</b> nasconde la risposta dopo che è stata scelta. In basso, l'<b>anteprima nel gioco</b> ti mostra subito la battuta come la vedrà il giocatore.</p>
+<figure><img src="img/tut_dialogo-ghita.png" style="width:92%"><figcaption>L'editor del dialogo di Ghita, con l'anteprima nel gioco</figcaption></figure>
+<p>Ecco la conversazione nel gioco, con un giocatore che prima chiede di Berto e poi paga:</p>
+<pre class="gioco">&gt;parla con Ghita
+
+La ragazza sul pollaio tende l'arco: "Alt! Il mulino è dei Corvi della Brughiera, adesso. Gira al largo,
+se ci tieni alla pelle."
+
+  1. Cerco Berto, il mugnaio. Dov'è?
+  2. Cinque monete d'oro per farmi passare. Che ne dici? [5 mo]
+  3. Abbassa l'arco, o te lo spezzo sulla testa. [Intimidire]
+  4. Mi manda il capitano. Non ti ha avvisata? [Inganno]
+  5. Me ne vado.
+  0. Congedati
+
+&gt; 1
+
+"Il vecchio? È in soffitta, incatenato. Il capitano dice che ci serve per far girare la macina." Ghita sputa
+per terra, ma non abbassa l'arco.
+
+(Cos'altro vuoi dire?)
+  ...
+&gt; 1
+
+(Paghi 5 monete d'oro.)
+
+Ghita abbassa l'arco. "Va bene... non ti ho visto. La chiave della soffitta il capitano l'ha nascosta in
+cantina, nel forziere: laggiù non scende nessuno, per via dei morti. E sulla scala della macina guarda dove
+metti i piedi."</pre>
+<div class="nota">Nota come Ghita, nelle sue battute, dia al giocatore le <b>informazioni per proseguire</b>: dov'è Berto, dov'è la chiave, che la scala
+è pericolosa. Un buon personaggio non è solo un ostacolo: è anche una guida.</div>
+
+<h3>Passo 5 — La cantina: due zombi addormentati e il forziere</h3>
 <ol class="passi">
-  <li>Trascina un <i>lupo</i> nella Sala della macina (ostile: attacca appena vede il personaggio).</li>
-  <li>Trascina una <b>Trappola</b> (gruppo <i>Oggetti</i> della casella strumenti) nella stanza: <b>Protegge l'uscita verso</b> <i>su</i>. Scrivi i testi (<i>«Un gradino della scala è segato a metà!»</i>),
-      CD per scoprirla e disinnescarla, tiro salvezza su Destrezza, 2d6 contundenti.</li>
+  <li>Nella sezione <b>Mostri</b> della casella strumenti scrivi <i>zombi</i> nella ricerca e trascina <b>Zombi</b> sulla cantina <b>due volte</b>.
+      Nel gioco diventeranno «zombi (1)» e «zombi (2)», così il giocatore può dire quale attaccare.</li>
+  <li>Selezionali uno alla volta: <i>Quando vede il personaggio…</i> → <b>resta immobile finché non lo provochi (dormiente)</b>;
+      <i>Descrizione</i>: «Un contadino morto da settimane, con la pelle grigia e gli occhi bianchi. Indossa ancora il grembiule da fornaio.»</li>
+  <li>Dal gruppo <b>Oggetti</b> trascina un <b>Forziere</b> sulla cantina. <i>Descrizione</i>: «Un forziere di quercia con le cerniere arrugginite, nascosto dietro i sacchi.»</li>
+  <li>Tasto destro sul forziere → <b>✚ Metti dentro</b> → <b>Chiave</b>. Selezionala: <i>Nome</i> «chiave della soffitta», genere femminile,
+      <i>sinonimi</i> «chiave soffitta», <i>Descrizione</i> «Una chiave di ferro lunga un palmo, con un corvo inciso sull'impugnatura.»</li>
+  <li>Ancora tasto destro sul forziere → <b>Metti dentro → Pozione di guarigione</b>: servirà contro il capitano.</li>
 </ol>
+<p>Un mostro <b>dormiente</b> non attacca finché il giocatore non lo colpisce, fa rumore o resta troppo a lungo nella stanza: il giocatore prudente
+prende la chiave ed esce in silenzio; quello impulsivo si ritrova a combattere due zombi al buio.</p>
+<figure><img src="img/tut_forziere.png" style="width:92%"><figcaption>Il forziere della cantina, con la chiave e la pozione dentro</figcaption></figure>
+<pre class="gioco">&gt;accendi fiaccola
+Accendi la fiaccola: una luce calda e tremolante ti circonda.
 
-<h3>Passo 8 — Il boss e la vittoria</h3>
+Cantina
+Una cantina bassa e umida che puzza di muffa e di carne andata a male. [...]
+
+Lo zombi (1) è immobile e non dà segni di vita.
+
+Lo zombi (2) è immobile e non dà segni di vita.
+
+Puoi anche vedere un forziere (che è chiuso) qui.
+
+Qualcosa scricchiola sotto i tuoi stivali: ossa di gallina.
+
+(Percezione passiva) Le due figure in fondo non respirano. Non si muovono. Ma non sono cadaveri qualsiasi:
+meglio non restare qui troppo a lungo.
+
+&gt;apri forziere
+Hai aperto il forziere, trovando una chiave della soffitta e una pozione di guarigione.</pre>
+
+<h3>Passo 6 — La botola della soffitta, chiusa a chiave</h3>
 <ol class="passi">
-  <li>Trascina un <i>capitano dei banditi</i> in Soffitta e scrivi in <b>Cosa succede quando muore</b>: <i>«Il capitano crolla tra i sacchi di farina.»</i></li>
-  <li>Aggiungi un oggetto di scena <i>mugnaio</i> con una descrizione («Berto, legato e imbavagliato, ti guarda con speranza»).</li>
-  <li>Clicca un punto vuoto della mappa. In <b>Vittoria</b> scegli <i>«sconfigge un mostro»</i> e come obiettivo il capitano.
-      Scrivi l'<b>Epilogo</b>: <i>«Sciogli le corde di Berto. Quella sera, al villaggio, il pane è di nuovo caldo.»</i></li>
+  <li>Clicca la linea che collega la sala della macina alla soffitta.</li>
+  <li>Spunta <b>C'è una porta</b> e compila: <i>Nome della porta</i> «botola della soffitta», genere femminile,
+      <i>Descrizione</i> «Una botola rinforzata con strisce di ferro e un grosso lucchetto.», ✔ <b>Chiusa a chiave</b>,
+      <i>Chiave che la apre</i>: <b>chiave della soffitta</b>.</li>
+  <li>Lascia le CD per scassinare e sfondare: chi non trova la chiave potrà comunque provarci con un tiro di dado.</li>
 </ol>
+<p>Quando il giocatore che ha la chiave prova a salire, il gioco apre la botola da solo («Infili la chiave della soffitta nella serratura: gira con uno scatto»).</p>
+<figure><img src="img/tut_porta.png" style="width:92%"><figcaption>L'uscita verso la soffitta con la sua porta chiusa a chiave</figcaption></figure>
 
-<h3>Passo 9 — L'avanzamento di livello</h3>
-<p>Il capitano dei banditi è un osso duro per un eroe di 1° livello: facciamo in modo che arrivi in soffitta al 3°.</p>
+<h3>Passo 7 — La sala della macina: il lupo e il gradino segato</h3>
 <ol class="passi">
-  <li>Nelle proprietà dell'avventura, sezione <b>Avanzamento di livello</b>, lascia <i>a traguardi</i> con le soglie 2 e 4 per il 2° e il 3° livello.</li>
-  <li>Conta i traguardi disponibili prima della soffitta: Aia 1, Cantina 1, Sala della macina 1, trappola 1. Sono 4: il personaggio arriva al 3° livello
-      solo se supera tutto.</li>
-  <li>Per dare un margine, seleziona la Cantina e in <b>Avanzamento</b> porta <b>Traguardi quando è superata</b> a 2: due zombi valgono di più.</li>
-  <li>In alternativa puoi usare una <b>tappa</b>: per esempio sulla chiave della soffitta spunta <i>«Prenderlo fa salire di livello»</i>.</li>
+  <li>Cerca <i>lupo</i> nei Mostri e trascinalo nella sala della macina. Lascialo <b>ostile</b> (attacca subito).
+      <i>Descrizione</i>: «Un lupo grigio enorme, con il muso sporco di farina e una cicatrice sull'occhio. Ringhia senza fermarsi.»
+      <i>Cosa succede quando muore</i>: «Il lupo guaisce, barcolla e si accascia contro la macina.»</li>
+  <li>Dal gruppo <b>Oggetti</b> trascina una <b>Trappola</b> nella stanza e compila:</li>
 </ol>
-<p>Dettagli nel capitolo 12, sezione «Avanzamento di livello».</p>
+<table class="campi">
+  <tr><th style="width:32%">Campo</th><th>Valore</th></tr>
+  <tr><td>Nome</td><td>gradino segato (sinonimi: gradino trappola)</td></tr>
+  <tr><td>Protegge l'uscita verso</td><td>su</td></tr>
+  <tr><td>CD scoprirla / disinnescarla / tiro salvezza</td><td>13 / 12 / 12</td></tr>
+  <tr><td>Tiro salvezza su</td><td>Destrezza</td></tr>
+  <tr><td>Dadi / Facce · Tipo di danno</td><td>2 / 6 · contundente</td></tr>
+  <tr><td>Quando viene scoperta</td><td>Un gradino della scala è stato segato quasi del tutto: basta appoggiarci il piede per farlo cedere.</td></tr>
+  <tr><td>Quando scatta</td><td>Il gradino si spezza con uno schiocco e precipiti sulla pietra della macina!</td></tr>
+</table>
+<p>Ricordi l'avvertimento di Ghita sulla scala? Il giocatore che l'ha ascoltata scriverà <span class="cmd">cerca trappole</span> o
+<span class="cmd">disinnesca gradino</span>. Gli altri possono accorgersene da soli con la Percezione passiva, o cadere: 2d6 danni, dimezzabili
+con un tiro salvezza su Destrezza.</p>
+<figure><img src="img/tut_trappola.png" style="width:92%"><figcaption>La trappola sulla scala della soffitta</figcaption></figure>
 
-<h3>Passo 10 — Controllare, giocare, correggere</h3>
+<h3>Passo 8 — Il capitano dei banditi</h3>
 <ol class="passi">
-  <li><kbd>F7</kbd> (<b>Controlla</b>): correggi gli errori (✖). Gli avvisi (⚠) segnalano dimenticanze, per esempio una stanza senza descrizione.
-      Doppio clic su un problema per andare all'elemento.</li>
-  <li><kbd>F5</kbd> (<b>Gioca</b>): crea un personaggio e prova tutte le strade: tratta con la vedetta, poi riprova attaccandola; prova a sfondare la botola
-      senza chiave. Durante il gioco <span class="cmd">info</span> spiega le regole, utile anche per l'autore.</li>
-  <li>Se un combattimento è troppo facile o difficile, cambia i <b>PF</b>, la <b>CA</b> o il numero di mostri, oppure i traguardi.</li>
-  <li><b>Salva</b> (<kbd>Ctrl</kbd>+<kbd>S</kbd>) e, quando sei soddisfatto, <b>File → Esporta il gioco</b> per condividere il file <code>.ulx</code>.
-      Con <b>Avventura → Mappe da tavolo (PDF)</b> ottieni anche le mappe stampabili delle stanze (capitolo 14).</li>
+  <li>Cerca <i>capitano</i> nei Mostri e trascina <b>Capitano dei banditi</b> nella soffitta.</li>
+  <li><i>Descrizione</i>: «Un uomo alto con un mantello di piume di corvo e due lame alla cintura. Sorride come chi ha già vinto.»</li>
+  <li><i>Grido quando ti vede</i>: «"Chi ha fatto entrare questo topo?" Il capitano dei Corvi sguaina la scimitarra.»</li>
+  <li><i>Cosa succede quando muore</i>: «Il capitano crolla tra i sacchi di grano, sollevando una nuvola di farina.»</li>
+  <li><b>Bilancia lo scontro.</b> Il capitano del manuale dei mostri ha 52 PF e due attacchi per turno: troppo per un eroe di 2° o 3° livello.
+      Nella sezione <b>Statistiche</b> porta i <b>PF</b> a 26 e, in <b>Attacco in mischia</b>, gli <b>Attacchi</b> a 1.</li>
+  <li>Tasto destro sul capitano → <b>Dagli un oggetto (bottino) → Chiave</b>: <i>Nome</i> «chiave delle catene», femminile, sinonimi «chiave catene lucchetto»,
+      descrizione «Una chiavetta di ferro nuova, appesa a un laccio di cuoio.» Il giocatore la troverà con <span class="cmd">perquisisci capitano</span>.</li>
 </ol>
+<figure><img src="img/tut_capitano.png" style="width:92%"><figcaption>Il capitano: grido, testo della morte, statistiche ridotte e la chiave delle catene nel bottino</figcaption></figure>
+<div class="nota"><b>Come si regola la difficoltà.</b> Un mostro è troppo forte? Abbassa i <b>PF</b>, la <b>CA</b>, gli <b>Attacchi</b> o il bonus. Troppo debole?
+Alzali, o aggiungi un secondo mostro (diventano «(1)» e «(2)»). Il numero <b>GS</b> (grado di sfida) ti dà un'idea: per un eroe da solo,
+un mostro di GS pari a metà del suo livello è uno scontro giusto; GS pari al livello è uno scontro da capo.</div>
 
-<h3>Per andare oltre: l'esempio di Rocca Corvina</h3>
-<p><b>File → Nuova dall'esempio (Le Segrete di Rocca Corvina)</b> carica l'avventura da cui è nato Forgia, ricostruita interamente con l'editor
-e senza una riga di codice. Ci sono tutti gli elementi del capitolo 11: il grido della sentinella e la sfida di Grisk,
-le erbe da raccogliere e il pozzo in cui calarsi (o da cui recuperare la fiala con Mano magica), l'iscrizione da interpretare, l'enigma delle
-tre statue che apre la scala sotto l'altare, gli scheletri dormienti che sorvegliano il corridoio, il diario che dà l'Ispirazione, il Sigillo Nero
-da spezzare e Fratello Malvo con il Raggio di infermità, il Passo nebbioso e lo zombi che evoca finché il sigillo è intatto.
-Apri ogni elemento e guarda come è impostato.</p>
+<h3>Passo 9 — Berto, il prigioniero, e il dialogo che chiude l'avventura</h3>
+<ol class="passi">
+  <li>Dal gruppo <b>Personaggi</b> trascina <b>Popolano</b> nella soffitta: <i>Nome</i> «Berto», maschile, ✔ Nome proprio, sinonimi «mugnaio vecchio prigioniero»,
+      <i>Descrizione</i> «Un vecchio con la barba bianca di farina, incatenato a una trave. Ha i polsi segnati dalle catene.» Lascialo <b>pacifico</b>.</li>
+  <li>Tasto destro su Berto → <b>Dagli un oggetto → Oggetto</b>: «anello di rame», maschile, sinonimi «anello rame», descrizione
+      «Un anello di rame consumato. All'interno è inciso: «Berto e Lina, per sempre».»</li>
+  <li>Crea il dialogo con cinque battute:</li>
+</ol>
+<table class="campi">
+  <tr><th style="width:7%">N.</th><th>Cosa dice il personaggio</th><th style="width:24%">Poi…</th></tr>
+  <tr><td>1</td><td>Berto alza la testa e ti guarda con gli occhi lucidi: "Grazie agli dèi! Tirami fuori di qui, ti prego."</td><td>niente</td></tr>
+  <tr><td>2</td><td>"Si fanno chiamare Corvi della Brughiera. Volevano il mio grano per l'inverno, e il mulino come nascondiglio."</td><td>niente</td></tr>
+  <tr><td>3</td><td>Il lucchetto scatta e la catena cade a terra. Berto si massaggia i polsi, poi si sfila un anello dal dito: "Era di mia moglie, Lina. Tienilo tu: porta fortuna, e a me l'hai già portata."</td><td>dà un oggetto al giocatore: anello di rame</td></tr>
+  <tr><td>4</td><td>Tiri con tutte le tue forze, ma la catena non cede. "La chiave ce l'ha il capitano, appesa alla cintura!"</td><td>niente</td></tr>
+  <tr><td>5</td><td>Punti i piedi e tiri: con uno schianto l'anello di ferro si strappa dalla trave. Berto è libero. Si sfila un anello dal dito: "Era di mia moglie, Lina. Tienilo tu: porta fortuna, e a me l'hai già portata."</td><td>dà un oggetto al giocatore: anello di rame</td></tr>
+</table>
+<table class="campi">
+  <tr><th>Risposte della battuta 1</th><th style="width:21%">Prova</th><th style="width:22%">Risponde con…</th><th style="width:22%">Altro</th></tr>
+  <tr><td>Chi sono quei banditi?</td><td>(nessuna)</td><td>2</td><td>una volta sola</td></tr>
+  <tr><td>Apro il lucchetto con la chiave del capitano.</td><td>(nessuna)</td><td>3</td><td>compare solo se il giocatore ha con sé: chiave delle catene</td></tr>
+  <tr><td>Provo a strappare la catena dalla trave.</td><td>Atletica, CD 18</td><td>se riesce 5, se fallisce 4</td><td>una volta sola</td></tr>
+</table>
+<p>La risposta con la chiave compare <b>solo</b> quando il giocatore l'ha presa al capitano; chi è molto forte può tentare la via della forza bruta
+(CD 18 è difficile: ci riesce circa un eroe su quattro). Durante il combattimento non si può parlare con nessuno: prima il capitano, poi Berto.</p>
+
+<h3>Passo 10 — La vittoria e l'avanzamento di livello</h3>
+<ol class="passi">
+  <li><b>Clicca un punto vuoto della mappa</b> per tornare alle proprietà dell'avventura.</li>
+  <li>Nella sezione <b>Vittoria</b>: <i>Il giocatore vince quando…</i> → <b>prende un oggetto</b>, <i>Obiettivo</i> → <b>anello di rame (Soffitta)</b>.
+      Quando Berto consegna l'anello, il gioco mostra l'epilogo: liberare Berto <i>è</i> la vittoria.</li>
+  <li>Nella sezione <b>Avanzamento di livello</b> lascia <b>a traguardi</b>, con 2 traguardi per il 2° livello e 4 per il 3°.</li>
+</ol>
+<p>Contiamo i traguardi che il giocatore può ottenere prima della soffitta: aia superata (Ghita convinta, pagata, spaventata o sconfitta) 1,
+cantina superata 2, sala della macina 1, trappola superata 1. Totale 5: chi affronta tutto arriva al capitano al 3° livello, chi evita gli zombi al 2°.
+Sconfiggere il capitano dà gli ultimi traguardi; l'esempio completo è pensato per essere vinto anche al 2° livello.</p>
+
+<h3>Passo 11 — Controlla l'avventura</h3>
+<p>Premi <kbd>F7</kbd> (<b>Controlla</b>). Forgia rilegge tutto e scrive nell'<b>Elenco errori</b> che cosa non va: ✖ sono errori che impediscono di
+compilare, ⚠ sono avvisi, cioè probabili dimenticanze. Doppio clic su una riga per andare all'elemento. Per esempio, se dimentichi di scegliere
+la chiave della botola:</p>
+<figure><img src="img/tut_errori.png" style="width:92%"><figcaption>Un avviso nell'elenco errori: la botola è chiusa a chiave ma non ha una chiave</figcaption></figure>
+<table>
+  <tr><th style="width:46%">Messaggio (in breve)</th><th>Come si risolve</th></tr>
+  <tr><td>La porta «…» è chiusa a chiave ma non ha una chiave: si potrà solo scassinare o sfondare.</td><td>Clicca l'uscita e scegli la <i>Chiave che la apre</i> (oppure togli <i>Chiusa a chiave</i>).</td></tr>
+  <tr><td>«…» è guardingo: scrivi cosa dice quando ti vede (Saluto).</td><td>Compila il campo <i>Saluto</i> del mostro.</td></tr>
+  <tr><td>Nel dialogo di «…» una risposta porta a una battuta che non esiste più.</td><td>Apri il dialogo e scegli la battuta giusta in <i>risponde con…</i>.</td></tr>
+  <tr><td>«…» viene consegnato da «…» ma non è nel suo bottino.</td><td>Tasto destro sul personaggio → Dagli un oggetto, e sceglilo nell'effetto della battuta.</td></tr>
+  <tr><td>La stanza «…» non è raggiungibile da quella iniziale.</td><td>Collegala con un'uscita a una stanza già raggiungibile.</td></tr>
+  <tr><td>Scegli l'oggetto da prendere per vincere (Avventura → Vittoria).</td><td>Proprietà dell'avventura → Vittoria → Obiettivo.</td></tr>
+</table>
+
+<h3>Passo 12 — Gioca!</h3>
+<p>Premi <kbd>F5</kbd> (<b>Gioca</b>): Forgia compila l'avventura e la apre nell'interprete. Crea un eroe (per una prova veloce scegli la creazione
+<b>rapida</b>) e gioca fino in fondo. Ecco come finisce una partita con un barbaro umano di nome Aldo:</p>
+<pre class="gioco">&gt;su
+Scavalchi con cautela il meccanismo. [Prova di Acrobazia: d20 (7) +1 = 8] Fallimento.
+
+Perdi l'equilibrio! Il gradino si spezza con uno schiocco e precipiti sulla pietra della macina!
+[Tiro salvezza su Destrezza: d20 con vantaggio (16, 9) +1 = 17] contro CD 12: riuscito!
+Ti scansi appena in tempo.
+(con la chiave della soffitta)
+Infili la chiave della soffitta nella serratura: gira con uno scatto. La porta si apre.
+
+Soffitta
+Una soffitta stretta, piena di sacchi di grano accatastati. [...]
+
+Il capitano dei banditi è qui, pronto a combattere (illeso).
+
+Berto è qui.
+
+"Chi ha fatto entrare questo topo?" Il capitano dei Corvi sguaina la scimitarra.
+
+=== COMBATTIMENTO! Tiro per l'iniziativa ===
+  [...]
+Il capitano crolla tra i sacchi di grano, sollevando una nuvola di farina.
+
+=== Il combattimento è finito. ===
+
+&gt;perquisisci capitano
+Perquisisci il capitano dei banditi:
+  una chiave delle catene
+
+&gt;parla con Berto
+
+Berto alza la testa e ti guarda con gli occhi lucidi: "Grazie agli dèi! Tirami fuori di qui, ti prego."
+
+  1. Chi sono quei banditi?
+  2. Apro il lucchetto con la chiave del capitano.
+  3. Provo a strappare la catena dalla trave. [Atletica]
+  0. Congedati
+
+&gt; 2
+
+Il lucchetto scatta e la catena cade a terra. [...] "Era di mia moglie, Lina. Tienilo tu: porta fortuna,
+e a me l'hai già portata."
+
+(Ricevi un anello di rame.)
+
+Berto si appoggia alla tua spalla e insieme tornate a Roccabassa. [...]
+
+    *** Hai vinto ***</pre>
+
+<h3>Passo 13 — Rifinisci: la prova del giocatore distratto</h3>
+<p>La prima partita la giochi da autore, sapendo già tutto. Rigiocala come farebbe qualcuno che non sa niente, e prova le strade sbagliate:</p>
+<ul>
+  <li>Attacca Ghita invece di parlarle. Prova a intimidirla e a ingannarla: le battute di successo e di fallimento hanno senso?</li>
+  <li>Resta in cantina più a lungo, o attacca uno zombi: lo scontro è troppo duro? Al buio senza fiaccola che cosa succede?</li>
+  <li>Sali alla soffitta senza la chiave: prova a scassinare o a sfondare la botola.</li>
+  <li>Esamina tutto ciò che nomini nelle descrizioni (<span class="cmd">esamina pozzo</span>, <span class="cmd">esamina macina</span>…):
+      se manca un dettaglio, aggiungilo.</li>
+  <li>Scrivi <span class="cmd">info</span> durante il gioco: spiega le regole, utile anche per l'autore.</li>
+</ul>
+<p>Ogni volta che qualcosa ti sembra strano, torna in Forgia, correggi, <kbd>F5</kbd> e riprova: è il ciclo di lavoro di ogni autore di avventure.</p>
+
+<h3>Passo 14 — Condividi la tua avventura</h3>
+<ul>
+  <li><b>File → Salva</b> conserva il file <code>.forgia</code>, da riaprire e modificare.</li>
+  <li><b>File → Esporta il gioco con interprete (.html)</b> crea un'unica pagina web con il gioco dentro: mandala a chi vuoi, si apre con un doppio clic
+      in qualunque browser, anche senza Internet (capitolo 13).</li>
+  <li><b>File → Esporta il gioco (.ulx)</b> crea il file per chi ha già un interprete come Gargoyle o Lectrote.</li>
+  <li><b>Avventura → Mappe da tavolo (PDF)</b> stampa le stanze viste dall'alto, per giocarle anche al tavolo con le miniature (capitolo 14).</li>
+</ul>
+
+<h3>Riepilogo: la lista di controllo dell'autore</h3>
+<table>
+  <tr><th style="width:6%">✔</th><th>Prima di pubblicare, verifica che…</th></tr>
+  <tr><td>☐</td><td>introduzione, inizio ed epilogo raccontino una storia completa;</td></tr>
+  <tr><td>☐</td><td>ogni stanza abbia una descrizione di due-quattro frasi che cita le uscite;</td></tr>
+  <tr><td>☐</td><td>ogni cosa nominata nelle descrizioni abbia un dettaglio della scena;</td></tr>
+  <tr><td>☐</td><td>ogni chiave stia prima della porta che apre, e il nemico più forte in fondo;</td></tr>
+  <tr><td>☐</td><td>i personaggi diano indizi per proseguire, e ogni risposta del dialogo porti da qualche parte;</td></tr>
+  <tr><td>☐</td><td>la vittoria abbia il suo obiettivo e i traguardi bastino per arrivare preparati allo scontro finale;</td></tr>
+  <tr><td>☐</td><td><kbd>F7</kbd> non segnali errori, e tu abbia finito l'avventura almeno due volte, per strade diverse.</td></tr>
+</table>
+<p>Hai costruito la tua prima avventura. I prossimi capitoli spiegano ogni elemento nel dettaglio; per vedere tutto quello che Forgia sa fare
+(enigmi con meccanismi, sigilli magici, mostri che evocano e lanciano incantesimi) apri <b>File → Nuova dall'esempio (Le Segrete di Rocca Corvina)</b>.</p>
 
 <!-- ================================================================= -->
 <h2 id="stanze">6. Stanze</h2>
@@ -826,6 +1233,7 @@ ridimensionamenti) e produce schermate, come <code>tests/Forgia.Mac.Anteprima</c
   <li>Forgia e il motore D&amp;D: Nemo (Davide). Sorgenti: <a href="https://github.com/Razor089/forgia-avventure">github.com/Razor089/forgia-avventure</a>.</li>
   <li>Compilatore Inform 6 di Graham Nelson e David Kinder (Artistic License 2.0); Inform Library 6/11 © Graham Nelson; INFIT 2.5 © Giovanni Riccardi.</li>
   <li>Font dei titoli <i>Cinzel</i> di Natanael Gama (SIL Open Font License 1.1, testo in <code>licenze/Cinzel-OFL.txt</code>). Texture del tema generate proceduralmente da <code>scripts/texture.py</code>.</li>
+  <li>I temi Studio e Neumorfico usano i font <i>Inter</i> (Rasmus Andersson e The Inter Project Authors) e <i>Sora</i> (Sora Project Authors), entrambi con licenza SIL Open Font License 1.1: testi in <code>licenze/Inter-OFL.txt</code> e <code>licenze/Sora-OFL.txt</code>. Icona, schermata d'avvio e copertina del manuale sono state disegnate per Forgia.</li>
   <li>Il gioco esportato in HTML incorpora <i>Parchment</i> di Dannii Willis con l'interprete Glulxe (Emglken) di Andrew Plotkin e Dannii Willis
       (licenza MIT), jQuery (MIT) e il font Iosevka (SIL OFL 1.1): testo in <code>licenze/Parchment-LICENZE.txt</code>.</li>
   <li>Statistiche dei mostri dall'SRD 5.2.1 in formato strutturato grazie al progetto Open5e.</li>

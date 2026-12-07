@@ -218,6 +218,14 @@ if (args.Length >= 3)
     vEnigma.Stanze.First(x => x.Nome.StartsWith("Navata")).Contenuto.OfType<Oggetto>().First(o => o.Tipo == TipoOggetto.Meccanismo).Ordine = 3;
     Verifica(Validatore.Controlla(vEnigma).Any(p => p.Gravita == Gravita.Errore && p.Messaggio.Contains("ordini")), "errore: ordini dei meccanismi sbagliati");
     File.WriteAllText(Path.Combine(args[2], "rocca_corvina.forgia"), FileAvventura.Serializza(rocca));
+    // Il Mulino dei Lupi: l'avventura del tutorial del manuale
+    var mulino = Esempi.MulinoDeiLupi();
+    var probMulino = Validatore.Controlla(mulino);
+    foreach (var p in probMulino) Console.WriteLine("   mulino: " + p.Icona + " " + p.Messaggio);
+    Verifica(!probMulino.Any(), "Mulino dei Lupi: nessun errore né avviso");
+    var rMulino = await comp.CompilaAsync(mulino, args[2]);
+    Verifica(rMulino.Riuscita, "Mulino dei Lupi compila");
+    File.WriteAllText(Path.Combine(args[2], "mulino_dei_lupi.forgia"), FileAvventura.Serializza(mulino));
     var vTappe = FileAvventura.Deserializza(json);
     vTappe.Titolo = "Avanzamento a tappe";
     vTappe.Avanzamento = Avanzamento.Tappe;
