@@ -69,6 +69,13 @@ public partial class App : Application
             return;
         }
         if (MainWindow is MainWindow { InAutotest: true }) return;
+        if (Environment.GetCommandLineArgs().Contains("--autotest"))
+        {
+            // collaudo senza nessuno davanti: niente finestre di messaggio, si esce con un errore
+            Console.Error.WriteLine("ERRORE prima del collaudo: " + e.Exception);
+            Shutdown(3);
+            return;
+        }
         // Niente finestre a raffica: se l'errore si ripete mentre il messaggio è aperto
         // (per esempio durante un calcolo del layout) lo registriamo e basta.
         if (_inErrore) return;

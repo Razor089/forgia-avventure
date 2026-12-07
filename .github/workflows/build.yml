@@ -57,7 +57,7 @@ jobs:
             Write-Host "=== Tema $tema ==="
             $reg = "autotest-$tema.txt"
             $p = Start-Process pub/Forgia/Forgia.exe -ArgumentList '--autotest',$reg,'--tema',$tema -PassThru -RedirectStandardError "err-$tema.txt" -RedirectStandardOutput "out-$tema.txt"
-            if (-not $p.WaitForExit(1200000)) { Stop-Process $p -Force; Write-Host "TIMEOUT" }
+            if (-not $p.WaitForExit(900000)) { Stop-Process $p -Force; Write-Host "TIMEOUT" }
             Write-Host "Codice di uscita: $($p.ExitCode)"
             if (Test-Path $reg) { Get-Content $reg | Select-String -Pattern 'ERRORE' -Context 2,30 | Select-Object -First 5; Get-Content $reg -Tail 6 }
             Write-Host "--- stderr ---"; Get-Content "err-$tema.txt" -Tail 40

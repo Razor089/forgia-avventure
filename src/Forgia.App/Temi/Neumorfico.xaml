@@ -50,8 +50,8 @@
     <SolidColorBrush x:Key="InchiostroTenue" Color="{StaticResource ColoreTestoMedio}" />
     <SolidColorBrush x:Key="TestoMedio" Color="{StaticResource ColoreTestoMedio}" />
 
-    <FontFamily x:Key="FontTitoli">pack://application:,,,/Forgia;component/Risorse/#Inter, Segoe UI</FontFamily>
-    <FontFamily x:Key="FontTesto">pack://application:,,,/Forgia;component/Risorse/#Inter, Segoe UI</FontFamily>
+    <FontFamily x:Key="FontTitoli">pack://application:,,,/Forgia;component/Risorse/#Inter</FontFamily>
+    <FontFamily x:Key="FontTesto">pack://application:,,,/Forgia;component/Risorse/#Inter</FontFamily>
     <FontFamily x:Key="FontCodice">Cascadia Mono, Consolas</FontFamily>
     <FontFamily x:Key="FontSimboli">Segoe UI Symbol, Segoe UI Emoji</FontFamily>
 
@@ -1066,8 +1066,8 @@
     <!-- ==================================================================
          Risorse semantiche usate dal codice
          ================================================================== -->
-    <FontFamily x:Key="FontMappa">pack://application:,,,/Forgia;component/Risorse/#Inter, Segoe UI</FontFamily>
-    <FontFamily x:Key="FontMappaTesto">pack://application:,,,/Forgia;component/Risorse/#Inter, Segoe UI</FontFamily>
+    <FontFamily x:Key="FontMappa">pack://application:,,,/Forgia;component/Risorse/#Inter</FontFamily>
+    <FontFamily x:Key="FontMappaTesto">pack://application:,,,/Forgia;component/Risorse/#Inter</FontFamily>
     <SolidColorBrush x:Key="TestoTenue" Color="{StaticResource ColoreTestoTenue}" />
     <SolidColorBrush x:Key="NotaTesto" Color="#FF8A94A6" />
     <SolidColorBrush x:Key="Avviso" Color="#FFC27C0E" />
