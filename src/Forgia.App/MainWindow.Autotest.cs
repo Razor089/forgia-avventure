@@ -151,6 +151,39 @@ public partial class MainWindow
             _doc.Selezione = _doc.Avventura.Stanze.First(s => s.Dettagli.Count > 0);
             await Attendi();
             Fotografa(Path.Combine(cartella, prefisso + "8-dettagli.png"));
+            if (!rapido)
+            {
+                // Schermate del tutorial del manuale: Il Mulino dei Lupi
+                _doc.Carica(Esempi.MulinoDeiLupi(), null);
+                await Attendi(); _mappa.Centra(); await Attendi();
+                var m = _doc.Avventura;
+                _doc.Selezione = null; await Attendi();
+                Fotografa(Path.Combine(cartella, "t1-avventura.png"));
+                _doc.Selezione = m.Stanze.First(x => x.Nome == "Strada del mulino"); await Attendi();
+                Fotografa(Path.Combine(cartella, "t2-strada.png"));
+                var ghita = m.TutteLeEntita().OfType<Personaggio>().First(x => x.Nome == "Ghita");
+                _doc.Selezione = ghita; await Attendi();
+                Fotografa(Path.Combine(cartella, "t3-ghita.png"));
+                var fg = new FinestraDialogo(_doc, ghita) { WindowStartupLocation = WindowStartupLocation.Manual, Left = 0, Top = 0 };
+                fg.Show();
+                await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ContextIdle);
+                fg.UpdateLayout();
+                FotografaFinestra(fg, Path.Combine(cartella, "t4-dialogo-ghita.png"));
+                fg.Close();
+                _doc.Selezione = m.TutteLeEntita().OfType<Oggetto>().First(o => o.Tipo == TipoOggetto.Forziere); await Attendi();
+                Fotografa(Path.Combine(cartella, "t5-forziere.png"));
+                _doc.Selezione = m.Collegamenti.First(c => c.Porta?.ChiusaAChiave == true); await Attendi();
+                Fotografa(Path.Combine(cartella, "t6-porta.png"));
+                _doc.Selezione = m.TutteLeEntita().OfType<Trappola>().First(); await Attendi();
+                Fotografa(Path.Combine(cartella, "t7-trappola.png"));
+                _doc.Selezione = m.TutteLeEntita().OfType<Mostro>().First(x => x.Modello == "bandit_captain"); await Attendi();
+                Fotografa(Path.Combine(cartella, "t8-capitano.png"));
+                // un errore voluto: la porta senza chiave, per mostrare l'elenco errori
+                m.Collegamenti.First(c => c.Porta?.ChiusaAChiave == true).Porta!.ChiaveId = null;
+                Controlla_Click(this, new RoutedEventArgs());
+                _doc.Selezione = null; await Attendi();
+                Fotografa(Path.Combine(cartella, "t9-errori.png"));
+            }
             Log("schermate salvate in " + cartella);
         }
         catch (Exception ex) { errori++; Log("ERRORE schermate: " + ex); }
