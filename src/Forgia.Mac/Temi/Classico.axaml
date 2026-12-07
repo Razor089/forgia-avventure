@@ -5,11 +5,11 @@
          Ridefinisce i pennelli del tema Fluent e dà ai pulsanti un tema d'ottone tutto suo. -->
 
     <!-- Texture piastrellabili (scripts/texture.py) -->
-    <ImageBrush x:Key="TexCuoio" Source="avares://Forgia/Risorse/cuoio.png" TileMode="Tile" DestinationRect="0,0,256,256" Stretch="None" />
-    <ImageBrush x:Key="TexCuoioRosso" Source="avares://Forgia/Risorse/cuoio_rosso.png" TileMode="Tile" DestinationRect="0,0,256,256" Stretch="None" />
-    <ImageBrush x:Key="TexLegno" Source="avares://Forgia/Risorse/legno.png" TileMode="Tile" DestinationRect="0,0,512,256" Stretch="None" />
-    <ImageBrush x:Key="TexOttone" Source="avares://Forgia/Risorse/ottone.png" TileMode="Tile" DestinationRect="0,0,512,64" Stretch="None" />
-    <ImageBrush x:Key="TexPergamena" Source="avares://Forgia/Risorse/pergamena.png" TileMode="Tile" DestinationRect="0,0,512,512" Stretch="None" />
+    <ImageBrush x:Key="TexCuoio" Source="avares://Forgia/Risorse/cuoio.png" TileMode="Tile" DestinationRect="0,0,256,256" Stretch="Fill" />
+    <ImageBrush x:Key="TexCuoioRosso" Source="avares://Forgia/Risorse/cuoio_rosso.png" TileMode="Tile" DestinationRect="0,0,256,256" Stretch="Fill" />
+    <ImageBrush x:Key="TexLegno" Source="avares://Forgia/Risorse/legno.png" TileMode="Tile" DestinationRect="0,0,512,256" Stretch="Fill" />
+    <ImageBrush x:Key="TexOttone" Source="avares://Forgia/Risorse/ottone.png" TileMode="Tile" DestinationRect="0,0,512,64" Stretch="Fill" />
+    <ImageBrush x:Key="TexPergamena" Source="avares://Forgia/Risorse/pergamena.png" TileMode="Tile" DestinationRect="0,0,512,512" Stretch="Fill" />
 
     <LinearGradientBrush x:Key="OttoneLucido" StartPoint="0%,0%" EndPoint="0%,100%">
         <GradientStop Color="#FFFBEDB4" Offset="0" />
@@ -115,7 +115,7 @@
     <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#FF8E1B1B" />
     <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#FFC9A24A" />
     <SolidColorBrush x:Key="ComboBoxForeground" Color="#FF2B1D12" />
-    <ImageBrush x:Key="ComboBoxDropDownBackground" Source="avares://Forgia/Risorse/pergamena.png" TileMode="Tile" DestinationRect="0,0,512,512" Stretch="None" />
+    <ImageBrush x:Key="ComboBoxDropDownBackground" Source="avares://Forgia/Risorse/pergamena.png" TileMode="Tile" DestinationRect="0,0,512,512" Stretch="Fill" />
     <LinearGradientBrush x:Key="ComboBoxDropDownBorderBrush" StartPoint="0%,0%" EndPoint="100%,100%">
         <GradientStop Color="#FFFFF0B0" Offset="0" />
         <GradientStop Color="#FFD7AE4E" Offset="0.35" />
@@ -163,7 +163,7 @@
     <SolidColorBrush x:Key="CheckBoxForegroundChecked" Color="#FF2B1D12" />
 
     <!-- menu e menu contestuali: fogli di pergamena con cornice d'oro -->
-    <ImageBrush x:Key="MenuFlyoutPresenterBackground" Source="avares://Forgia/Risorse/pergamena.png" TileMode="Tile" DestinationRect="0,0,512,512" Stretch="None" />
+    <ImageBrush x:Key="MenuFlyoutPresenterBackground" Source="avares://Forgia/Risorse/pergamena.png" TileMode="Tile" DestinationRect="0,0,512,512" Stretch="Fill" />
     <LinearGradientBrush x:Key="MenuFlyoutPresenterBorderBrush" StartPoint="0%,0%" EndPoint="100%,100%">
         <GradientStop Color="#FFFFF0B0" Offset="0" />
         <GradientStop Color="#FFD7AE4E" Offset="0.35" />
@@ -188,7 +188,7 @@
     <SolidColorBrush x:Key="MenuFlyoutSubItemChevron" Color="#FF2B1D12" />
 
     <!-- suggerimenti -->
-    <ImageBrush x:Key="ToolTipBackground" Source="avares://Forgia/Risorse/pergamena.png" TileMode="Tile" DestinationRect="0,0,512,512" Stretch="None" />
+    <ImageBrush x:Key="ToolTipBackground" Source="avares://Forgia/Risorse/pergamena.png" TileMode="Tile" DestinationRect="0,0,512,512" Stretch="Fill" />
     <LinearGradientBrush x:Key="ToolTipBorderBrush" StartPoint="0%,0%" EndPoint="100%,100%">
         <GradientStop Color="#FFFFF0B0" Offset="0" />
         <GradientStop Color="#FFD7AE4E" Offset="0.35" />
