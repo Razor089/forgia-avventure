@@ -1199,4 +1199,145 @@
         <Setter Property="Background" Value="{StaticResource TexPergamena}" />
         <Setter Property="FontFamily" Value="{StaticResource FontTesto}" />
     </Style>
+
+    <!-- ==================================================================
+         Risorse "semantiche" usate dal codice (mappa, proprietà, barre):
+         ogni tema le definisce con lo stesso nome.
+         ================================================================== -->
+    <FontFamily x:Key="FontMappa">Georgia</FontFamily>
+    <FontFamily x:Key="FontMappaTesto">Palatino Linotype, Book Antiqua, Georgia</FontFamily>
+    <SolidColorBrush x:Key="TestoTenue" Color="#FF8A7A66" />
+    <SolidColorBrush x:Key="NotaTesto" Color="#FF7A5C3A" />
+    <SolidColorBrush x:Key="Avviso" Color="#FF8A5A00" />
+    <SolidColorBrush x:Key="TitoloSezione" Color="{StaticResource ColoreRosso}" />
+    <SolidColorBrush x:Key="TitoloProprieta" Color="{StaticResource ColoreRosso}" />
+    <SolidColorBrush x:Key="TitoloProprietaOmbra" Color="#C0FFFFF4" />
+    <SolidColorBrush x:Key="FregioFilo" Color="#FFA07830" />
+    <SolidColorBrush x:Key="FregioLuce" Color="#90FFFFFF" />
+    <SolidColorBrush x:Key="FregioLosangaBordo" Color="#FF5C3E0E" />
+    <StaticResource x:Key="FregioLosanga" ResourceKey="SmussoOro" />
+    <SolidColorBrush x:Key="CodiceFondo" Color="#FF1E1E1E" />
+    <SolidColorBrush x:Key="CodiceTesto" Color="#FFDCDCDC" />
+    <SolidColorBrush x:Key="TestoStato" Color="{StaticResource ColoreTestoChiaro}" />
+    <SolidColorBrush x:Key="TestoConteggi" Color="{StaticResource ColoreOroChiaro}" />
+
+    <!-- Mappa: il tavolo di legno con la griglia d'oro -->
+    <DrawingBrush x:Key="MappaSfondo" TileMode="Tile" Viewport="0,0,512,256" ViewportUnits="Absolute" Viewbox="0,0,512,256" ViewboxUnits="Absolute" Stretch="None">
+        <DrawingBrush.Drawing>
+            <DrawingGroup>
+                <ImageDrawing ImageSource="pack://application:,,,/Forgia;component/Risorse/legno.png" Rect="0,0,512,256" />
+                <GeometryDrawing Brush="#78100804" Geometry="M0,0 H512 V256 H0 Z" />
+                <GeometryDrawing Geometry="M1.5,0 V256 M33.5,0 V256 M65.5,0 V256 M97.5,0 V256 M129.5,0 V256 M161.5,0 V256 M193.5,0 V256 M225.5,0 V256 M257.5,0 V256 M289.5,0 V256 M321.5,0 V256 M353.5,0 V256 M385.5,0 V256 M417.5,0 V256 M449.5,0 V256 M481.5,0 V256 M0,1.5 H512 M0,33.5 H512 M0,65.5 H512 M0,97.5 H512 M0,129.5 H512 M0,161.5 H512 M0,193.5 H512 M0,225.5 H512">
+                    <GeometryDrawing.Pen><Pen Brush="#30000000" Thickness="1" /></GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <GeometryDrawing Geometry="M0.5,0 V256 M32.5,0 V256 M64.5,0 V256 M96.5,0 V256 M128.5,0 V256 M160.5,0 V256 M192.5,0 V256 M224.5,0 V256 M256.5,0 V256 M288.5,0 V256 M320.5,0 V256 M352.5,0 V256 M384.5,0 V256 M416.5,0 V256 M448.5,0 V256 M480.5,0 V256 M0,0.5 H512 M0,32.5 H512 M0,64.5 H512 M0,96.5 H512 M0,128.5 H512 M0,160.5 H512 M0,192.5 H512 M0,224.5 H512">
+                    <GeometryDrawing.Pen><Pen Brush="#26E8C87A" Thickness="1" /></GeometryDrawing.Pen>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+    <RadialGradientBrush x:Key="MappaVignetta" RadiusX="0.8" RadiusY="0.8">
+        <GradientStop Color="#00000000" Offset="0.5" />
+        <GradientStop Color="#90000000" Offset="1" />
+    </RadialGradientBrush>
+    <SolidColorBrush x:Key="MappaSuggerimentoTesto" Color="#D0EADBB8" />
+    <SolidColorBrush x:Key="MappaSuggerimentoFondo" Color="#B0140A04" />
+    <CornerRadius x:Key="MappaSuggerimentoRaggio">0</CornerRadius>
+    <!-- Blocchi delle stanze -->
+    <StaticResource x:Key="StanzaFondo" ResourceKey="TexPergamena" />
+    <StaticResource x:Key="StanzaBordo" ResourceKey="SmussoOro" />
+    <StaticResource x:Key="StanzaBordoSelezione" ResourceKey="Rosso" />
+    <StaticResource x:Key="StanzaTitolo" ResourceKey="TestoChiaro" />
+    <StaticResource x:Key="StanzaSimboli" ResourceKey="Oro" />
+    <StaticResource x:Key="StanzaTesto" ResourceKey="Inchiostro" />
+    <CornerRadius x:Key="StanzaRaggio">6</CornerRadius>
+    <!-- Ombra portata dei blocchi, disegnata a mano (niente effetti shader) -->
+    <Style x:Key="StanzaOmbra" TargetType="ContentControl">
+        <Setter Property="RenderTransform">
+            <Setter.Value>
+                <TranslateTransform X="4" Y="5" />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid>
+                        <Border CornerRadius="9" Background="#30000000" Margin="-3" />
+                        <Border CornerRadius="7" Background="#50000000" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Uscite -->
+    <StaticResource x:Key="UscitaLinea" ResourceKey="Oro" />
+    <StaticResource x:Key="UscitaSelezione" ResourceKey="Rosso" />
+    <StaticResource x:Key="EtichettaUscitaFondo" ResourceKey="Fondo" />
+    <StaticResource x:Key="EtichettaPortaFondo" ResourceKey="Rosso" />
+    <StaticResource x:Key="EtichettaUscitaBordo" ResourceKey="Oro" />
+    <StaticResource x:Key="EtichettaUscitaTesto" ResourceKey="TestoChiaro" />
+    <SolidColorBrush x:Key="GettoneSelezione" Color="Gold" />
+
+    <!-- Barra degli strumenti: legno con lucentezza e filo d'oro -->
+    <Style x:Key="BarraStrumenti" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid>
+                        <Border Background="{StaticResource TexLegno}" />
+                        <Border>
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#40FFE0B0" Offset="0" />
+                                    <GradientStop Color="#00000000" Offset="0.35" />
+                                    <GradientStop Color="#60000000" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                        <Border BorderBrush="#80FFE8C0" BorderThickness="0,1,0,0" />
+                        <Border BorderBrush="#FF140A04" BorderThickness="0,0,0,1" />
+                        <Border Height="2" VerticalAlignment="Bottom" Background="{StaticResource SmussoOro}" Margin="0,0,0,1" />
+                        <ContentPresenter Margin="6,5,6,7" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Barra di stato: cuoio rosso cucito -->
+    <Style x:Key="BarraStato" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid>
+                        <Border Background="{StaticResource TexCuoioRosso}" />
+                        <Border>
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#30FFFFFF" Offset="0" />
+                                    <GradientStop Color="#50000000" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                        <Border Height="2" VerticalAlignment="Top" Background="{StaticResource SmussoOro}" />
+                        <Rectangle Margin="3,5,3,2" Stroke="#90E8C87A" StrokeThickness="1" StrokeDashArray="3 2" IsHitTestVisible="False" />
+                        <ContentPresenter Margin="12,6,12,5" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="SeparatoreBarra" TargetType="Rectangle">
+        <Setter Property="Width" Value="2" />
+        <Setter Property="Margin" Value="8,3" />
+        <Setter Property="Fill" Value="{StaticResource SmussoOro}" />
+    </Style>
+
+    <!-- Spia della barra di stato: nel tema classico non c'è -->
+    <Style x:Key="SpiaStato" TargetType="Ellipse">
+        <Setter Property="Visibility" Value="Collapsed" />
+    </Style>
 </ResourceDictionary>

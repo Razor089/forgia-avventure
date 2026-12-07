@@ -35,6 +35,11 @@ public partial class App : Application
         // fa cadere il processo in modo nativo, senza eccezioni intercettabili.
         bool gpu = (Impostazioni.Carica().UsaSchedaVideo || e.Args.Contains("--gpu")) && !e.Args.Contains("--software");
         if (!gpu) System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
+        // Tema: dalle impostazioni, oppure --tema <nome> (usato dal collaudo per fotografare tutti i temi)
+        var tema = Temi.Leggi(Impostazioni.Carica().Tema);
+        int i = Array.IndexOf(e.Args, "--tema");
+        if (i >= 0 && i + 1 < e.Args.Length) tema = Temi.Leggi(e.Args[i + 1]);
+        Temi.Applica(this, tema);
         base.OnStartup(e);
     }
 

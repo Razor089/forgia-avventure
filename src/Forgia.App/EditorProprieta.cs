@@ -636,8 +636,8 @@ public sealed class EditorProprieta : ScrollViewer
             Text = testo, FontFamily = (FontFamily)FindResource("FontTitoli"), FontSize = 19, FontWeight = FontWeights.Bold,
             Foreground = colore, Margin = m, TextWrapping = TextWrapping.Wrap,
         };
-        g.Children.Add(T(new SolidColorBrush(Color.FromArgb(0xC0, 0xFF, 0xFF, 0xF4)), new Thickness(0, 1.2, 0, 0)));
-        g.Children.Add(T((Brush)FindResource("Rosso"), new Thickness(0)));
+        g.Children.Add(T((Brush)FindResource("TitoloProprietaOmbra"), new Thickness(0, 1.2, 0, 0)));
+        g.Children.Add(T((Brush)FindResource("TitoloProprieta"), new Thickness(0)));
         _pannello.Children.Add(g);
         _pannello.Children.Add(Fregio());
     }
@@ -652,17 +652,18 @@ public sealed class EditorProprieta : ScrollViewer
     private static UIElement Fregio()
     {
         var g = new Grid { Height = 9, Margin = new Thickness(0, 1, 0, 3), IsHitTestVisible = false };
+        var colore = ((SolidColorBrush)Application.Current.FindResource("FregioFilo")).Color;
         var filo = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
-        filo.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 0xA0, 0x78, 0x30), 0));
-        filo.GradientStops.Add(new GradientStop(Color.FromArgb(0xFF, 0xA0, 0x78, 0x30), 0.25));
-        filo.GradientStops.Add(new GradientStop(Color.FromArgb(0xFF, 0xA0, 0x78, 0x30), 0.75));
-        filo.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 0xA0, 0x78, 0x30), 1));
+        filo.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, colore.R, colore.G, colore.B), 0));
+        filo.GradientStops.Add(new GradientStop(colore, 0.25));
+        filo.GradientStops.Add(new GradientStop(colore, 0.75));
+        filo.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, colore.R, colore.G, colore.B), 1));
         g.Children.Add(new Border { Height = 1, Background = filo, VerticalAlignment = VerticalAlignment.Center });
-        g.Children.Add(new Border { Height = 1, Margin = new Thickness(0, 2, 0, 0), Background = new SolidColorBrush(Color.FromArgb(0x90, 0xFF, 0xFF, 0xFF)), VerticalAlignment = VerticalAlignment.Center, Opacity = 0.6 });
+        g.Children.Add(new Border { Height = 1, Margin = new Thickness(0, 2, 0, 0), Background = (Brush)Application.Current.FindResource("FregioLuce"), VerticalAlignment = VerticalAlignment.Center, Opacity = 0.6 });
         g.Children.Add(new System.Windows.Shapes.Path
         {
-            Data = Geometry.Parse("M 0 4.5 L 4.5 0 L 9 4.5 L 4.5 9 Z"), Fill = (Brush)Application.Current.FindResource("SmussoOro"),
-            Stroke = new SolidColorBrush(Color.FromRgb(0x5C, 0x3E, 0x0E)), StrokeThickness = 0.8, HorizontalAlignment = HorizontalAlignment.Center,
+            Data = Geometry.Parse("M 0 4.5 L 4.5 0 L 9 4.5 L 4.5 9 Z"), Fill = (Brush)Application.Current.FindResource("FregioLosanga"),
+            Stroke = (Brush)Application.Current.FindResource("FregioLosangaBordo"), StrokeThickness = 0.8, HorizontalAlignment = HorizontalAlignment.Center,
         });
         return g;
     }
@@ -672,7 +673,7 @@ public sealed class EditorProprieta : ScrollViewer
     private void Nota(string testo) => _pannello.Children.Add(new TextBlock
     {
         Text = testo, TextWrapping = TextWrapping.Wrap, FontStyle = FontStyles.Italic, FontSize = 11.5,
-        Foreground = new SolidColorBrush(Color.FromRgb(0x7A, 0x5C, 0x3A)), Margin = new Thickness(0, 3, 0, 0),
+        Foreground = (Brush)FindResource("NotaTesto"), Margin = new Thickness(0, 3, 0, 0),
     });
 
     private static Binding Lega(object fonte, string prop) => new(prop)

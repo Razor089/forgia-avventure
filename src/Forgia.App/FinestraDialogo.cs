@@ -69,7 +69,7 @@ public sealed class FinestraDialogo : Window
         {
             Text = "La prima battuta apre la conversazione. Una battuta senza risposte riporta alle domande della prima.",
             TextWrapping = TextWrapping.Wrap, FontStyle = FontStyles.Italic, FontSize = 11.5, Margin = new Thickness(8, 6, 8, 4),
-            Foreground = new SolidColorBrush(Color.FromRgb(0x5A, 0x3E, 0x24)),
+            Foreground = (Brush)FindResource("NotaTesto"),
         };
         DockPanel.SetDock(spiega, Dock.Top);
         sinistra.Children.Add(spiega);
@@ -346,7 +346,7 @@ public sealed class FinestraDialogo : Window
     private void Nota(string testo) => Metti(new TextBlock
     {
         Text = testo, TextWrapping = TextWrapping.Wrap, FontStyle = FontStyles.Italic, FontSize = 11.5,
-        Foreground = new SolidColorBrush(Color.FromRgb(0x7A, 0x5C, 0x3A)), Margin = new Thickness(0, 3, 0, 0),
+        Foreground = (Brush)FindResource("NotaTesto"), Margin = new Thickness(0, 3, 0, 0),
     });
 
     private void Etichetta(string testo) => Metti(new TextBlock { Text = testo, Style = (Style)FindResource("EtichettaCampo"), ToolTip = testo });
