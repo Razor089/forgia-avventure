@@ -34,11 +34,13 @@
     GridaMostri();
 ];
 
-! Il primo sguardo della partita: l'arrivo nella stanza iniziale avviene subito,
-! non dopo il primo comando del giocatore.
+! Il primo sguardo della partita, o la stanza che si vede accendendo la fiaccola:
+! l'arrivo avviene subito, non dopo il comando successivo.
 Global inizio_partita = 1;
 [ LookRoutine;
-    if (inizio_partita && parent(player) == location) { inizio_partita = 0; ArrivoInStanza(); }
+    if (parent(player) ~= location) return;
+    if (inizio_partita) { inizio_partita = 0; ArrivoInStanza(); return; }
+    if (last_room == thedark && location ~= thedark) ArrivoInStanza();
 ];
 
 [ TimePasses;

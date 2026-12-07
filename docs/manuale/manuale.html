@@ -29,12 +29,26 @@
   .schermata { position: relative; display: inline-block; }
   .num { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #1f5fa8;
          color: white; font: bold 11pt/20px Georgia, serif; text-align: center; border: 2px solid white; box-shadow: 0 0 2px #000; }
-  .copertina { height: 247mm; display: flex; flex-direction: column; justify-content: center; text-align: center;
-               background: radial-gradient(ellipse at center, #2a211b 0%, #1b1512 75%); color: #eadbb8; border: 3px double var(--oro); }
-  .copertina h1 { color: var(--oro); font-size: 46pt; margin: 0 0 4px; letter-spacing: 3px; }
-  .copertina .sotto { font-size: 15pt; font-style: italic; margin-bottom: 30px; }
-  .copertina .ver { font-size: 11pt; color: #c9b88f; }
-  .copertina .drago { font-size: 64pt; color: var(--rosso); margin-bottom: 10px; }
+  @font-face { font-family: "Cinzel"; src: url(../../src/Forgia.App/Risorse/Cinzel-Bold.ttf); font-weight: 700; }
+  @font-face { font-family: "Cinzel"; src: url(../../src/Forgia.App/Risorse/Cinzel-Regular.ttf); font-weight: 400; }
+  @page :first { margin: 0; }
+  .copertina { position: relative; width: 210mm; height: 297mm; overflow: hidden; color: #eadbb8; text-align: center; break-after: page; }
+  .copertina .arte { position: absolute; inset: 0; width: 210mm; height: 297mm; }
+  .copertina > div, .copertina h1 { position: absolute; left: 0; right: 0; }
+  .cop-alto { top: 18.5mm; font: 400 9.5pt Cinzel, Georgia, serif; letter-spacing: 6px; color: #d9b45a; text-transform: uppercase; }
+  .cop-titolo { top: 150mm; margin: 0; font: 700 64pt/1 Cinzel, Georgia, serif; letter-spacing: 12px; padding-left: 12px;
+                background: linear-gradient(180deg, #fff6d0 0%, #f0cd72 40%, #b98a2e 70%, #7d561a 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+                filter: drop-shadow(0 1.2mm 0 rgba(0,0,0,.75)) drop-shadow(0 0 4mm rgba(255,170,70,.25)); }
+  .cop-sotto { top: 184mm; font: 400 13.5pt/1.45 Cinzel, Georgia, serif; color: #ecdcb4; letter-spacing: 1px; }
+  .cop-medaglioni { top: 228mm; display: flex; justify-content: center; gap: 4.5mm; }
+  .cop-medaglioni div { width: 21mm; font: 400 6.8pt Cinzel, Georgia, serif; color: #cdb787; letter-spacing: .5px; }
+  .cop-medaglioni span { display: block; width: 12mm; height: 12mm; margin: 0 auto 1.6mm; border-radius: 50%; line-height: 12mm;
+                          font: 15pt "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", serif; color: #2a1a06;
+                          background: radial-gradient(circle at 35% 30%, #fff3c4 0%, #e0b85a 45%, #8a6020 100%);
+                          box-shadow: 0 0.6mm 1.2mm rgba(0,0,0,.7), inset 0 0 0 0.4mm #5a3c0c, inset 0 0 0 0.9mm #f2d78a; }
+  .cop-motto { top: 254mm; font: italic 10pt Georgia, serif; color: #b8a27a; }
+  .cop-piede { top: 266mm; font: 400 8.6pt Cinzel, Georgia, serif; color: #d9b45a; letter-spacing: 1.5px; line-height: 1.6; }
+  .cop-piede span { font-size: 7.2pt; color: #a8916a; letter-spacing: 1px; }
   .indice { columns: 2; column-gap: 24px; font-size: 10pt; }
   .indice a { color: var(--inchiostro); text-decoration: none; }
   .indice li { break-inside: avoid; }
@@ -45,14 +59,19 @@
 <body>
 
 <section class="copertina">
-  <div class="drago">⚔</div>
-  <h1>FORGIA</h1>
-  <div class="sotto">Editor di avventure testuali con le regole di Dungeons &amp; Dragons 2024</div>
-  <div>Manuale d'uso</div>
-  <div class="ver" style="margin-top:40px">Versione {{VERSIONE}} · {{DATA}}</div>
+  <img class="arte" src="img/copertina.svg" alt="">
+  <div class="cop-alto">Manuale d'uso</div>
+  <h1 class="cop-titolo">FORGIA</h1>
+  <div class="cop-sotto">Crea avventure testuali in solitaria<br>con le regole di Dungeons &amp; Dragons 2024</div>
+  <div class="cop-medaglioni">
+    <div><span>▢</span>Stanze</div><div><span>☠</span>Mostri</div><div><span>☺</span>Personaggi</div>
+    <div><span>❝</span>Dialoghi</div><div><span>⚿</span>Chiavi</div><div><span>⚔</span>Combattimento</div>
+  </div>
+  <div class="cop-motto">«Ogni grande avventura comincia da una stanza vuota.»</div>
+  <div class="cop-piede">Versione {{VERSIONE}} · {{DATA}}<br><span>Editor per Windows e macOS · gioco in Inform 6 (Glulx)</span></div>
 </section>
 
-<h2 id="indice" style="break-before: page">Indice</h2>
+<h2 id="indice">Indice</h2>
 <ol class="indice">
   <li><a href="#intro">Che cos'è Forgia</a></li>
   <li><a href="#installare">Installazione e primo avvio</a></li>
