@@ -649,7 +649,7 @@ public sealed class AzioniMac : Operazioni
         var armature = Voce("⛨  Armatura");
         foreach (var w in Catalogo.Armature) { var k = w.Chiave; armature.Items.Add(Voce($"{Maiuscola(w.Nome)}  (CA {w.CaBase})", () => Aggiungi(contenitore, Catalogo.CreaArmatura(k)))); }
         yield return armature;
-        foreach (var t in new[] { TipoOggetto.Generico, TipoOggetto.Pozione, TipoOggetto.Chiave, TipoOggetto.Monete, TipoOggetto.AcquaSanta, TipoOggetto.FuocoAlchimista })
+        foreach (var t in new[] { TipoOggetto.Generico, TipoOggetto.Pozione, TipoOggetto.Chiave, TipoOggetto.Monete, TipoOggetto.AcquaSanta, TipoOggetto.FuocoAlchimista, TipoOggetto.PiedeDiPorco })
         {
             var tipo = t;
             yield return Voce($"{Simboli.Simbolo(tipo)}  {Simboli.NomeTipo(tipo)}", () => Aggiungi(contenitore, Catalogo.CreaOggetto(tipo)));

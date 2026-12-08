@@ -59,7 +59,7 @@ public sealed class Azioni : Operazioni
         yield return armature;
 
         foreach (var t in new[] { TipoOggetto.Generico, TipoOggetto.Pozione, TipoOggetto.Chiave, TipoOggetto.Monete,
-                                  TipoOggetto.AcquaSanta, TipoOggetto.FuocoAlchimista })
+                                  TipoOggetto.AcquaSanta, TipoOggetto.FuocoAlchimista, TipoOggetto.PiedeDiPorco })
         {
             var tipo = t;
             yield return Voce($"{Icone.Simbolo(tipo)}  {Icone.NomeTipo(tipo)}", () => Aggiungi(contenitore, Catalogo.CreaOggetto(tipo)));

@@ -363,6 +363,7 @@ public sealed class GeneratoreInform
                 parti.Add(o.Superiore ? "heal_n 4, heal_d 4, heal_b 4" : "heal_n 2, heal_d 4, heal_b 2");
                 break;
             case TipoOggetto.Chiave: classe = "Chiave"; break;
+            case TipoOggetto.PiedeDiPorco: classe = "PiedeDiPorco"; break;
             case TipoOggetto.Monete: classe = "Monete"; parti.Add($"valore {o.Valore}"); break;
             case TipoOggetto.AcquaSanta: classe = "AcquaSanta"; break;
             case TipoOggetto.FuocoAlchimista: classe = "FuocoAlchimista"; break;
@@ -436,9 +437,35 @@ public sealed class GeneratoreInform
             corpo.Add("rtrue;");
             parti.Add("description [;\n           " + string.Join("\n           ", corpo) + "\n       ]");
         }
+        // Distruzione: prova di Forza (Atletica) con un solo tentativo (RompiOggetto nel motore)
+        if (o.Distruttibile && Oggetto.PuoEssereDistruttibile(o.Tipo))
+        {
+            parti.Add($"cd_rompere {Math.Max(1, o.CdRompere)}, rompi_tentato 0, rompi_rumore {B(o.RompereFaRumore)}");
+            if (!string.IsNullOrWhiteSpace(o.TestoDistrutto)) parti.Add($"testo_rotto {Virgolettata(o.TestoDistrutto)}");
+            if (o.ProvaAzione != AzioneProva.Nessuna && o.ProvaPremioId != null && _ident.ContainsKey(o.ProvaPremioId))
+                parti.Add($"rompi_premio {Id(o.ProvaPremioId)}");
+        }
+        // Se il contenitore va in pezzi: i fragili si rompono al 50%, gli importanti mai
+        if (o.Fragile)
+        {
+            if (!string.IsNullOrWhiteSpace(o.TestoFrantumi)) parti.Add($"frantumi {Virgolettata(o.TestoFrantumi)}");
+            else if (!Oggetto.FragileDiSerie(o.Tipo)) parti.Add("frantumi 1");
+            if (ImportanteEffettivo(o)) parti.Add("importante 1");
+        }
+        else if (Oggetto.FragileDiSerie(o.Tipo)) parti.Add("frantumi 0");
         if (!string.IsNullOrWhiteSpace(o.CodiceAggiuntivo)) parti.Add(o.CodiceAggiuntivo.Trim().TrimEnd(','));
         Scrivi(classe, o, genitore, parti, attr);
     }
+
+    /// <summary>
+    /// Importante per scelta dell'autore o perché senza di lui l'avventura si blocca: l'oggetto della vittoria,
+    /// una chiave usata da porte o forzieri, un oggetto che fa salire di livello.
+    /// </summary>
+    private bool ImportanteEffettivo(Oggetto o) =>
+        o.Importante || o.Tipo == TipoOggetto.Chiave || o.SaleDiLivello
+        || (_a.Vittoria.Tipo == TipoVittoria.PrendereOggetto && _a.Vittoria.BersaglioId == o.Id)
+        || _a.Collegamenti.Any(c => c.Porta?.ChiaveId == o.Id)
+        || _a.TutteLeEntita().OfType<Oggetto>().Any(x => x.ChiaveId == o.Id);
 
     private void ScriviMostro(Mostro m, string genitore)
     {

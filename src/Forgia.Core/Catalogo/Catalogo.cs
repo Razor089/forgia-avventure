@@ -144,6 +144,8 @@ public static class Catalogo
             Descrizione = "Una leva di ferro arrugginita, fissata alla parete." },
         TipoOggetto.Fulcro => new() { Tipo = tipo, Nome = "sigillo", Genere = Genere.Maschile, Sinonimi = "sigillo rune",
             Descrizione = "Un cerchio di rune che pulsa di luce malsana. (Puoi ATTACCARLO, oppure SPEZZARLO con la forza o con la conoscenza arcana.)" },
+        TipoOggetto.PiedeDiPorco => new() { Tipo = tipo, Nome = "piede di porco", Genere = Genere.Maschile, Sinonimi = "leva palanchino",
+            Descrizione = "Una sbarra di ferro con un'estremità piatta e ricurva. Dove si può fare leva dà vantaggio alle prove di Forza." },
         _ => new() { Tipo = tipo, Nome = "oggetto", Genere = Genere.Maschile, Descrizione = "" },
     };
 

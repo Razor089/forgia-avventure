@@ -219,7 +219,7 @@ public class Operazioni
         ("Struttura", true, new[] { ("▢", "Stanza", "stanza") }),
         ("Personaggi", true, Catalogo.Catalogo.ModelliPersonaggi.Select(m => ("☺", $"{Maiuscola(m.Nome)}  ·  GS {m.GradoSfidaTesto}", "personaggio:" + m.Chiave)).ToArray()),
         ("Oggetti", true, new[] { TipoOggetto.Generico, TipoOggetto.Pozione, TipoOggetto.Chiave, TipoOggetto.Monete, TipoOggetto.Forziere, TipoOggetto.Meccanismo, TipoOggetto.Fulcro,
-                                  TipoOggetto.AcquaSanta, TipoOggetto.FuocoAlchimista, TipoOggetto.Scenario }
+                                  TipoOggetto.AcquaSanta, TipoOggetto.FuocoAlchimista, TipoOggetto.PiedeDiPorco, TipoOggetto.Scenario }
             .Select(t => (Simboli.Simbolo(t), Simboli.NomeTipo(t), "oggetto:" + t)).Append(("⚠", "Trappola", "trappola")).ToArray()),
         ("Armi", false, Catalogo.Catalogo.Armi.Select(w => ("⚔", Maiuscola(w.Nome), "arma:" + w.Chiave)).ToArray()),
         ("Armature", false, Catalogo.Catalogo.Armature.Select(w => ("⛨", $"{Maiuscola(w.Nome)}  ·  CA {w.CaBase}", "armatura:" + w.Chiave)).ToArray()),
@@ -273,7 +273,7 @@ public static class Simboli
     {
         TipoOggetto.Arma => "⚔", TipoOggetto.Armatura => "⛨", TipoOggetto.Pozione => "⚗", TipoOggetto.Chiave => "⚷",
         TipoOggetto.Monete => "⛀", TipoOggetto.AcquaSanta => "✚", TipoOggetto.FuocoAlchimista => "♨",
-        TipoOggetto.Forziere => "▣", TipoOggetto.Scenario => "⌂", TipoOggetto.Meccanismo => "⚙", TipoOggetto.Fulcro => "✶", _ => "◆"
+        TipoOggetto.Forziere => "▣", TipoOggetto.Scenario => "⌂", TipoOggetto.Meccanismo => "⚙", TipoOggetto.Fulcro => "✶", TipoOggetto.PiedeDiPorco => "⚒", _ => "◆"
     };
 
     public static string NomeTipo(TipoOggetto t) => t switch
@@ -282,7 +282,7 @@ public static class Simboli
         TipoOggetto.Monete => "Monete d'oro", TipoOggetto.AcquaSanta => "Acqua santa", TipoOggetto.FuocoAlchimista => "Fuoco dell'alchimista",
         TipoOggetto.Forziere => "Forziere", TipoOggetto.Scenario => "Elemento di scena", TipoOggetto.Arma => "Arma",
         TipoOggetto.Meccanismo => "Meccanismo (enigma)", TipoOggetto.Fulcro => "Fulcro magico (sigillo)",
-        TipoOggetto.Armatura => "Armatura", _ => t.ToString()
+        TipoOggetto.Armatura => "Armatura", TipoOggetto.PiedeDiPorco => "Piede di porco", _ => t.ToString()
     };
 
     /// <summary>Colore del gettone sulla mappa (r, g, b).</summary>

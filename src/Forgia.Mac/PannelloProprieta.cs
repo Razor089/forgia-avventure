@@ -321,9 +321,33 @@ public sealed class PannelloProprieta : ScrollViewer
             case TipoOggetto.AcquaSanta: Nota("Si lancia contro un non morto: 2d8 danni radianti se fallisce un TS su Destrezza."); break;
             case TipoOggetto.FuocoAlchimista: Nota("Si lancia contro un nemico: 1d4 danni da fuoco e continua a bruciare."); break;
             case TipoOggetto.Chiave: Nota("Per usarla, sceglila come chiave di una porta o di un forziere."); break;
+            case TipoOggetto.PiedeDiPorco: Nota("Dà vantaggio alle prove di Forza dove si può fare leva: forzare un forziere o un mobile distruttibile, sfondare una porta."); break;
         }
-        if (o.Tipo is not (TipoOggetto.Scenario or TipoOggetto.Monete or TipoOggetto.Forziere))
+        if (o.Tipo is not (TipoOggetto.Scenario or TipoOggetto.Monete or TipoOggetto.Forziere or TipoOggetto.PiedeDiPorco))
             Spunta("Prenderlo fa salire di livello (tappa)", o, nameof(o.SaleDiLivello));
+        if (Oggetto.PuoEssereDistruttibile(o.Tipo))
+        {
+            Sezione("Distruzione (ROMPI, FORZA)");
+            Spunta("Si può distruggere con la forza", o, nameof(o.Distruttibile));
+            if (o.Distruttibile)
+            {
+                Numeri(("CD della prova di Forza (Atletica)", o, nameof(o.CdRompere)));
+                Testo("Quando va in pezzi (facoltativo)", o, nameof(o.TestoDistrutto), 2);
+                Spunta("Il fracasso sveglia i mostri dormienti della stanza", o, nameof(o.RompereFaRumore));
+                Nota("Un solo tentativo: prova di Forza (Atletica) contro la CD, con vantaggio se il personaggio ha un piede di porco o è in ira. " +
+                     "CD 10 facile, 15 media (un forziere di legno), 20 difficile (rinforzato in ferro), 25 molto difficile. " +
+                     "Se riesce, il contenuto cade a terra: gli oggetti fragili hanno il 50% di probabilità di rompersi, quelli importanti mai.");
+            }
+        }
+        var contenitore = _doc.Avventura.TutteLeEntita().OfType<Oggetto>().FirstOrDefault(x => x.Contenuto.Contains(o));
+        if (contenitore is { Distruttibile: true } && o.Tipo is not (TipoOggetto.Scenario or TipoOggetto.Forziere))
+        {
+            Sezione("Se il contenitore va in pezzi");
+            Spunta("Fragile: 50% di probabilità di rompersi", o, nameof(o.Fragile));
+            if (o.Fragile) Testo("Quando si rompe (vuoto = frase di serie)", o, nameof(o.TestoFrantumi), 2);
+            Spunta("Importante: non si rompe mai", o, nameof(o.Importante));
+            Nota("Le pozioni, l'acqua santa e il fuoco dell'alchimista sono fragili di serie. Le chiavi, l'oggetto della vittoria e quelli che fanno salire di livello sono sempre protetti.");
+        }
 
         if (o.Tipo == TipoOggetto.Meccanismo)
         {

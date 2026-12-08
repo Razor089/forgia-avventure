@@ -17,6 +17,14 @@ Property on_wake;     ! routine chiamata quando i mostri dormienti si animano
 Property magehand;    ! effetto dell'incantesimo Mano magica nella stanza
 Property usa;         ! effetto del comando USA su un oggetto
 Property spezza;      ! effetto del comando SPEZZA su un oggetto
+! Oggetti distruttibili (ROMPI, SPEZZA, SFONDA, FORZA): vedi RompiOggetto in dnd_mondo.h
+Property individual cd_rompere;    ! CD della prova di Forza (Atletica) per romperlo; 0 o assente = indistruttibile
+Property individual testo_rotto;   ! cosa succede quando si rompe (stringa)
+Property individual rompi_rumore;  ! 1: il fracasso sveglia i mostri dormienti della stanza
+Property individual rompi_tentato; ! 1: il tentativo è già stato fatto (se ne fa uno solo)
+Property individual rompi_premio;  ! premio nascosto di una prova, che cade a terra se l'oggetto si rompe prima
+Property individual frantumi;      ! oggetto fragile: frase quando va in pezzi insieme al contenitore (0 = non fragile)
+Property individual importante;    ! 1: non si rompe mai, nemmeno se è fragile
 Property livello_su;   ! stanza: 1 all'arrivo, 2 quando è superata; mostro/oggetto: 1 = fa salire di livello
 Property lancio_speciale; ! effetto quando l'oggetto viene lanciato contro un mostro
 

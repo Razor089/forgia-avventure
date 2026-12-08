@@ -170,6 +170,12 @@ classDiagram
         +Ordine (meccanismo)
         +Fulcro* (sigillo)
         +Prova* (prova di abilità)
+        +bool Distruttibile
+        +int CdRompere
+        +bool RompereFaRumore
+        +bool Importante
+        +bool Fragile
+        +string TestoDistrutto, TestoFrantumi
     }
     class Trappola {
         +Direzione Direzione
@@ -573,6 +579,20 @@ La proprietà `dialogo` del mostro punta al primo nodo. Gli effetti che danno un
 degli oggetti presenti, poi cerca le parole del comando (dalla seconda; almeno 4 lettere; prefisso comune ≥ 4 e ≥ lunghezza − 1,
 per i plurali e i troncamenti di INFIT, che taglia «tavoli» in «tavo»). Se ne trova una stampa un messaggio adatto all'azione
 (`action_to_be`) senza ripetere la parola. I `DettaglioScena` dell'editor diventano invece oggetti `scenery` con `name` e `description`.
+
+### Oggetti distruttibili
+
+`ROMPI`, `SPEZZA`, `SFONDA`, `FORZA`, `SFASCIA` (e `APRI … CON IL PIEDE DI PORCO` su un forziere) arrivano a `RompiOggetto(o)` in
+`dnd_mondo.h`, chiamata da `GamePreRoutine` per `##Attack`/`##BreakObj` quando l'oggetto ha `cd_rompere > 0`. Regole (PHB/DMG 2024):
+prova di Forza (Atletica) contro `cd_rompere`, vantaggio con il piede di porco (`HaLeva`) o in ira (già in `CheckRoll`), un solo
+tentativo (`rompi_tentato`), azione in combattimento (`UseAction`). Se riesce l'oggetto viene rimosso e il contenuto va a terra: chi ha
+`frantumi` (stringa; 1 = «X va in pezzi»; 0 = non fragile) e non ha `importante` si rompe con `random(2) == 1`; `rompi_premio` fa cadere anche
+il premio nascosto di una prova. Con `rompi_rumore` il fracasso chiama `WakeDormant(0); StartCombat()` se ci sono dormienti.
+
+Nel generatore: `Distruttibile` → `cd_rompere, rompi_tentato 0, rompi_rumore, testo_rotto`; `Fragile` → `frantumi` (le classi Pozione,
+AcquaSanta e FuocoAlchimista hanno già una frase; `frantumi 0` se l'autore toglie la spunta); `importante 1` se l'oggetto è fragile e
+importante per scelta o perché è una chiave, l'oggetto della vittoria o fa salire di livello (`ImportanteEffettivo`). `Fragile` nel modello
+è calcolato: `FragileScelto ?? FragileDiSerie(Tipo)`, così i file vecchi prendono il valore di serie.
 
 ### Esportazione HTML
 

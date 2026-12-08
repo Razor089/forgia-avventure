@@ -143,7 +143,9 @@ Verb 'perquisisci' 'saccheggia' 'depreda' 'spoglia' * noun -> Search;
 Verb 'usa' 'applica' 'adopera'
     * held                              -> Use
     * held 'su'/'sul'/'sulla'/'sullo'/'sull^'/'con'/'col'/'per'/'contro'/'nella'/'nel'/'nello'/'nell^'/'in' noun -> UseOn;
-Verb 'spezza' 'distruggi' 'frantuma'    * noun -> BreakObj;
+Verb 'spezza' 'distruggi' 'frantuma' 'forza' 'scardina' 'sfascia'
+    * noun                                                  -> BreakObj
+    * noun 'con'/'col' held                                 -> BreakObj;
 
 ! Routine che il gioco può definire
 Stub Epilogo 0;

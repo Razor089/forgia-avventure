@@ -19,7 +19,7 @@ public sealed class Oggetto : Entita
     // Statistiche d'armatura
     private int _caBase = 11, _caDesMax = -1, _caTipo = 1;
 
-    public TipoOggetto Tipo { get => _tipo; set => Set(ref _tipo, value); }
+    public TipoOggetto Tipo { get => _tipo; set { if (Set(ref _tipo, value)) Notifica(nameof(Fragile)); } }
     /// <summary>Voce del catalogo da cui è stato creato (arma o armatura).</summary>
     public string? Modello { get => _modello; set => Set(ref _modello, value); }
     /// <summary>Monete: quante monete d'oro vale.</summary>
@@ -50,6 +50,37 @@ public sealed class Oggetto : Entita
     public int CaDesMax { get => _caDesMax; set => Set(ref _caDesMax, value); }
     /// <summary>1 leggera, 2 media, 3 pesante.</summary>
     public int CaTipo { get => _caTipo; set => Set(ref _caTipo, value); }
+
+    // ---- Distruzione (ROMPI, FORZA: prova di Forza/Atletica, un solo tentativo) ----
+    private bool _distruttibile;
+    private int _cdRompere = 15;
+    private string _testoDistrutto = "";
+    private bool _rompereFaRumore = true;
+    /// <summary>Il giocatore può romperlo con una prova di Forza (Atletica).</summary>
+    public bool Distruttibile { get => _distruttibile; set => Set(ref _distruttibile, value); }
+    /// <summary>CD della prova (15 = media, come la CA del legno nelle regole sugli oggetti).</summary>
+    public int CdRompere { get => _cdRompere; set => Set(ref _cdRompere, value); }
+    /// <summary>Cosa succede quando si rompe (vuoto = frase predefinita).</summary>
+    public string TestoDistrutto { get => _testoDistrutto; set => Set(ref _testoDistrutto, value); }
+    /// <summary>Il fracasso sveglia i mostri dormienti della stanza.</summary>
+    public bool RompereFaRumore { get => _rompereFaRumore; set => Set(ref _rompereFaRumore, value); }
+
+    // ---- Contenuto di un contenitore distruttibile ----
+    private bool _importante;
+    private bool? _fragileScelto;
+    private string _testoFrantumi = "";
+    /// <summary>Non si rompe mai, nemmeno se il contenitore va in pezzi (chiavi, oggetti di missione).</summary>
+    public bool Importante { get => _importante; set => Set(ref _importante, value); }
+    /// <summary>Scelta esplicita dell'autore; null = il valore di serie del tipo.</summary>
+    public bool? FragileScelto { get => _fragileScelto; set { if (Set(ref _fragileScelto, value)) Notifica(nameof(Fragile)); } }
+    /// <summary>Se il contenitore va in pezzi, ha il 50% di probabilità di rompersi.</summary>
+    [JsonIgnore] public bool Fragile { get => _fragileScelto ?? FragileDiSerie(Tipo); set => FragileScelto = value; }
+    /// <summary>Frase quando va in pezzi (vuoto = quella di serie del tipo).</summary>
+    public string TestoFrantumi { get => _testoFrantumi; set => Set(ref _testoFrantumi, value); }
+
+    public static bool FragileDiSerie(TipoOggetto t) => t is TipoOggetto.Pozione or TipoOggetto.AcquaSanta or TipoOggetto.FuocoAlchimista;
+    /// <summary>Tipi che si possono rendere distruttibili.</summary>
+    public static bool PuoEssereDistruttibile(TipoOggetto t) => t is TipoOggetto.Forziere or TipoOggetto.Scenario or TipoOggetto.Generico;
 
     /// <summary>Contenuto (solo forzieri).</summary>
     public ObservableCollection<Oggetto> Contenuto { get; set; } = new();
@@ -126,7 +157,7 @@ public sealed class Oggetto : Entita
     {
         TipoOggetto.Generico => "Oggetto", TipoOggetto.Scenario => "Elemento di scena",
         TipoOggetto.AcquaSanta => "Acqua santa", TipoOggetto.FuocoAlchimista => "Fuoco dell'alchimista",
-        TipoOggetto.Meccanismo => "Meccanismo", TipoOggetto.Fulcro => "Fulcro magico",
+        TipoOggetto.Meccanismo => "Meccanismo", TipoOggetto.Fulcro => "Fulcro magico", TipoOggetto.PiedeDiPorco => "Piede di porco",
         _ => Tipo.ToString()
     };
 }

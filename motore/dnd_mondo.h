@@ -212,8 +212,9 @@ Class Porta
        before [;
          Attack:
            if (self hasnt locked) { if (self hasnt open) { give self open; "La spalanchi con una spinta."; } "È già aperta."; }
-           print "Prendi la rincorsa e ti scagli contro ", (the) self, ". ";
-           if (SkillCheck(SK_ATLETICA, self.cd_sfondare, 0)) { give self ~locked open; "Si spalanca con uno schianto!"; }
+           if (HaLeva()) print "Infili il piede di porco tra la porta e lo stipite e fai leva. ";
+           else print "Prendi la rincorsa e ti scagli contro ", (the) self, ". ";
+           if (SkillCheck(SK_ATLETICA, self.cd_sfondare, HaLeva())) { give self ~locked open; "Si spalanca con uno schianto!"; }
            print "Rimbalzi indietro con una spalla dolorante. ";
            PlayerTakeDamage(1, DT_CONTUNDENTE); new_line; rtrue;
          Unlock:
@@ -222,6 +223,7 @@ Class Porta
                give self ~locked open;
                "Infili ", (the) second, " nella serratura: gira con uno scatto. La porta si apre.";
            }
+           if (second ofclass PiedeDiPorco) <<Attack self>>;
            if (second == strumenti_scasso) {
                print "Armeggi con i grimaldelli nella serratura... ";
                if (SkillCheck(SK_RAPIDITA, self.cd_scasso, 0)) { give self ~locked open; "Clic! La serratura cede e la porta si apre."; }
@@ -329,6 +331,7 @@ Class Monete
 Class AcquaSanta
   with name 'acqua' 'santa' 'fiala' 'fiale' 'santo',
        plural "fiale di acqua santa",
+       frantumi "La fiala di acqua santa si infrange e l'acqua si disperde tra le schegge.",
        description "Una fiala di acqua santa. Lanciala contro un non morto (LANCIA ACQUA SANTA CONTRO ...):
            deve superare un TS su Destrezza o subire 2d8 danni radianti.",
        lancio_speciale [ tgt n;
@@ -345,6 +348,7 @@ Class AcquaSanta
 
 Class FuocoAlchimista
   with name 'fuoco' 'alchimista' 'ampolla' 'bomba',
+       frantumi "L'ampolla di fuoco dell'alchimista si rompe: il liquido sfrigola e divampa per un istante, poi si spegne.",
        description "Un'ampolla di liquido che prende fuoco a contatto con l'aria. Lanciala contro un nemico:
            se fallisce un TS su Destrezza subisce 1d4 danni da fuoco e continua a bruciare.",
        lancio_speciale [ tgt;
@@ -362,6 +366,7 @@ Class Forziere
   with cd_scasso 13,
        before [;
          Unlock:
+           if (second ofclass PiedeDiPorco && self provides cd_rompere && self.cd_rompere > 0) return RompiOggetto(self);
            if (self hasnt locked) "Non è chiuso a chiave.";
            if (second ~= 0 && second == self.with_key) { give self ~locked open; "Giri la chiave e apri ", (the) self, "."; }
            if (second == strumenti_scasso) {
@@ -372,6 +377,74 @@ Class Forziere
          Attack: if (self has locked) "È troppo robusto per forzarlo così. Serve la chiave o gli strumenti da scasso.";
        ],
   has  container openable static;
+
+! ==================================================================
+!  PIEDE DI PORCO (PHB 2024: vantaggio alle prove di Forza dove si può fare leva)
+! ==================================================================
+Class PiedeDiPorco
+  with name 'piede' 'porco' 'leva' 'palanchino' 'piedediporco',
+       description "Una sbarra di ferro con un'estremità piatta e ricurva. Dove si può fare leva ti dà vantaggio
+           alle prove di Forza: FORZA un forziere, SFONDA una porta.";
+
+[ HaLeva  o; objectloop (o in player) if (o ofclass PiedeDiPorco) rtrue; rfalse; ];
+
+! ==================================================================
+!  OGGETTI DISTRUTTIBILI
+!  ROMPI, SPEZZA, SFONDA, FORZA <oggetto> (o APRI <oggetto> CON IL PIEDE DI PORCO): una prova di Forza
+!  (Atletica) contro cd_rompere, con vantaggio se si ha il piede di porco o si è in ira. Un solo tentativo.
+!  Se riesce l'oggetto sparisce e il contenuto cade a terra: gli oggetti "importante" restano integri,
+!  quelli con "frantumi" (fragili) hanno il 50% di probabilità di rompersi.
+!  Con rompi_rumore il fracasso sveglia i dormienti della stanza.
+! ==================================================================
+Array rottami --> 16;
+
+[ RompiOggetto o  x y n i f;
+    if (o provides rompi_tentato && o.rompi_tentato) { print "Ci hai già provato: "; print_ret (the) o, " ha retto e da solo non ce la farai."; }
+    if (in_combat && ~~UseAction()) rtrue;
+    if (o provides rompi_tentato) o.rompi_tentato = 1;
+    if (HaLeva()) print "Infili il piede di porco e fai leva con tutto il peso... ";
+    else print "Ti accanisci contro ", (the) o, " con tutta la forza che hai... ";
+    if (SkillCheck(SK_ATLETICA, o.cd_rompere, HaLeva())) {
+        if (o provides testo_rotto && o.testo_rotto) { print (string) o.testo_rotto; new_line; }
+        else print "Con uno schianto, ", (the) o, " va in pezzi!^";
+        x = child(o);
+        while (x) {
+            y = sibling(x);
+            f = 0;
+            if (x provides frantumi) f = x.frantumi;
+            if (x provides importante && x.importante) f = 0;
+            if (f && random(2) == 1) {
+                if (x.frantumi == 1) { print (The) x; if (x has pluralname) print " vanno"; else print " va"; print " in pezzi.^"; }
+                else { print (string) x.frantumi; new_line; }
+                remove x;
+            } else {
+                move x to location;
+                if (n < 16) { rottami-->n = x; n++; }
+            }
+            x = y;
+        }
+        if (o provides rompi_premio && o.rompi_premio && parent(o.rompi_premio) == 0) {
+            move o.rompi_premio to location;
+            if (n < 16) { rottami-->n = o.rompi_premio; n++; }
+        }
+        remove o;
+        if (n) {
+            print "Tra i rottami trovi ";
+            for (i = 0 : i < n : i++) {
+                if (i) { if (i == n - 1) print " e "; else print ", "; }
+                print (a) rottami-->i;
+            }
+            print ".^";
+        }
+    } else {
+        print "Non cede: ", (the) o, " ha retto. Da solo non ce la farai.^";
+    }
+    if (o provides rompi_rumore && o.rompi_rumore && in_combat == 0 && DormantHere()) {
+        print "^Il fracasso rimbomba tutto intorno...^";
+        WakeDormant(0); StartCombat();
+    }
+    rtrue;
+];
 
 [ AddToInitiative m  i;
     if (init_count >= 12) return;

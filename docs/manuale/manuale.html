@@ -512,6 +512,10 @@ metti i piedi."</pre>
   <li>Tasto destro sul forziere → <b>✚ Metti dentro</b> → <b>Chiave</b>. Selezionala: <i>Nome</i> «chiave della soffitta», genere femminile,
       <i>sinonimi</i> «chiave soffitta», <i>Descrizione</i> «Una chiave di ferro lunga un palmo, con un corvo inciso sull'impugnatura.»</li>
   <li>Ancora tasto destro sul forziere → <b>Metti dentro → Pozione di guarigione</b>: servirà contro il capitano.</li>
+  <li>Seleziona di nuovo il forziere e, nella sezione <b>Distruzione</b>, spunta <b>Si può distruggere con la forza</b>: <i>CD</i> 15,
+      <i>Quando va in pezzi</i> «Il coperchio di quercia si spacca con un rumore secco e le cerniere arrugginite saltano via.» Lascia spuntato
+      <b>Il fracasso sveglia i mostri dormienti</b>: chi sfascia il forziere invece di aprirlo sveglia gli zombi. La chiave non si rompe mai,
+      la pozione (fragile) ha il 50% di probabilità di andare in pezzi.</li>
 </ol>
 <p>Un mostro <b>dormiente</b> non attacca finché il giocatore non lo colpisce, fa rumore o resta troppo a lungo nella stanza: il giocatore prudente
 prende la chiave ed esce in silenzio; quello impulsivo si ritrova a combattere due zombi al buio.</p>
@@ -535,6 +539,16 @@ meglio non restare qui troppo a lungo.
 
 &gt;apri forziere
 Hai aperto il forziere, trovando una chiave della soffitta e una pozione di guarigione.</pre>
+<p>Oppure, per il giocatore che vuole rompere tutto:</p>
+<pre class="gioco">&gt;rompi forziere
+Ti accanisci contro il forziere con tutta la forza che hai... [Prova di Atletica: d20 (13) +5 = 18] Successo!
+Il coperchio di quercia si spacca con un rumore secco e le cerniere arrugginite saltano via.
+La pozione va in frantumi e il liquido si sparge per terra.
+Tra i rottami trovi una chiave della soffitta.
+
+Il fracasso rimbomba tutto intorno...
+
+Con uno scricchiolio sinistro, ciò che sembrava immobile si anima e ti attacca!</pre>
 
 <h3>Passo 6 — La botola della soffitta, chiusa a chiave</h3>
 <ol class="passi">
@@ -779,7 +793,7 @@ nome, genere, descrizione, se è <b>chiusa a chiave</b> e <b>quale chiave</b> la
 <ul>
   <li>Il giocatore apre la porta con <span class="cmd">apri porta</span> o semplicemente andando in quella direzione: se ha la chiave giusta viene usata da sola.</li>
   <li>Senza chiave può <b>scassinarla</b> con gli strumenti da scasso (prova di Rapidità di mano, <i>CD scassinare</i>) o <b>sfondarla</b>
-      (prova di Atletica, <i>CD sfondare</i>; se fallisce si fa male).</li>
+      (prova di Atletica, <i>CD sfondare</i>; se fallisce si fa male). Con un <b>piede di porco</b> la prova si fa con vantaggio.</li>
   <li>La chiave è un oggetto di tipo <i>Chiave</i>: mettila in una stanza, in un forziere o addosso a un mostro.</li>
 </ul>
 <div class="nota">Una porta chiusa a chiave senza chiave non è un errore, ma Forgia lo segnala con un avviso: si potrà solo scassinare o sfondare.</div>
@@ -902,13 +916,37 @@ si trovano perquisendo il corpo (<span class="cmd">perquisisci goblin</span>): m
   <tr><td>Monete d'oro</td><td>Quando si prendono si aggiungono all'oro del personaggio (utile per pagare i guardinghi).</td></tr>
   <tr><td>Acqua santa</td><td>Si lancia contro un non morto: 2d8 danni radianti se fallisce un tiro salvezza su Destrezza.</td></tr>
   <tr><td>Fuoco dell'alchimista</td><td>Si lancia contro un nemico: 1d4 danni da fuoco e continua a bruciare.</td></tr>
-  <tr><td>Forziere</td><td>Contenitore, anche chiuso a chiave (chiave o scasso). <b>Tasto destro → Metti dentro</b> per riempirlo.</td></tr>
+  <tr><td>Forziere</td><td>Contenitore, anche chiuso a chiave (chiave o scasso). <b>Tasto destro → Metti dentro</b> per riempirlo. Può essere distruttibile (vedi sotto).</td></tr>
+  <tr><td>Piede di porco</td><td>Dà <b>vantaggio</b> alle prove di Forza dove si può fare leva: forzare un forziere o un mobile distruttibile, sfondare una porta (regola del Manuale del giocatore 2024).</td></tr>
 </table>
 <p>Per ogni oggetto: <b>nome senza articolo</b> («spada arrugginita»), <b>genere</b> e <b>plurale</b> (servono per frasi corrette come «la prendi» / «li prendi»),
 <b>nome proprio</b> (niente articolo, per «Excalibur»), <b>sinonimi</b> (altre parole con cui il giocatore può indicarlo) e descrizione.</p>
 <div class="nota"><b>Sinonimi.</b> Il gioco riconosce l'oggetto da tutte le parole del nome e dei sinonimi. Per una «coppa d'oro» aggiungi
 per esempio <i>calice tesoro</i>, così funzionano anche <span class="cmd">prendi calice</span> e <span class="cmd">esamina tesoro</span>.</div>
 <p><b>Duplica</b> (<kbd>Ctrl</kbd>+<kbd>D</kbd>) crea una copia dell'elemento selezionato nello stesso posto: comodo per tre goblin uguali.</p>
+
+<h3>Oggetti distruttibili</h3>
+<p>I giocatori amano rompere le cose. Un <b>forziere</b>, un <b>elemento di scena</b> (un armadio, una cassa, una statua di gesso) o un <b>oggetto</b>
+qualsiasi può diventare distruttibile: selezionalo e, nella sezione <b>Distruzione (ROMPI, FORZA)</b>, spunta <b>Si può distruggere con la forza</b>.</p>
+<ul>
+  <li>Il giocatore scrive <span class="cmd">rompi armadio</span>, <span class="cmd">forza il forziere</span>, <span class="cmd">sfonda la cassa</span>,
+      <span class="cmd">spezza</span>, <span class="cmd">sfascia</span> o <span class="cmd">apri il forziere con il piede di porco</span>.</li>
+  <li>Il gioco tira una <b>prova di Forza (Atletica)</b> contro la <b>CD</b> che scegli, con le difficoltà delle regole: 10 facile (un armadio tarlato),
+      15 media (un forziere di legno), 20 difficile (rinforzato in ferro), 25 molto difficile. Il personaggio ha <b>vantaggio</b> se porta un
+      <b>piede di porco</b> o è in ira; l'Ispirazione eroica permette di ritirare il dado come in ogni prova.</li>
+  <li><b>Un solo tentativo</b>: se fallisce, l'oggetto ha retto e non si può riprovare («Da solo non ce la farai»). Se era solo chiuso, resta la chiave
+      o lo scasso. In combattimento il tentativo costa l'azione.</li>
+  <li>Se riesce, l'oggetto sparisce (con la frase <i>Quando va in pezzi</i>, se l'hai scritta) e <b>il contenuto cade a terra</b>.</li>
+  <li><b>Il fracasso sveglia i mostri dormienti</b> della stanza (si può togliere): rompere è sempre possibile, ma ha un prezzo.</li>
+</ul>
+<p>Gli oggetti dentro un contenitore distruttibile hanno, nella sezione <b>Se il contenitore va in pezzi</b>, due caselle:</p>
+<ul>
+  <li><b>Fragile</b>: 50% di probabilità di rompersi, con la sua frase («La pozione va in frantumi e il liquido si sparge per terra.»). Pozioni,
+      acqua santa e fuoco dell'alchimista sono fragili di serie (puoi togliere la spunta, per esempio per una fiasca di ferro); per gli altri
+      oggetti la frase di serie è «Il vaso va in pezzi.». Armi, armature, monete e gli altri oggetti non fragili escono sempre intatti.</li>
+  <li><b>Importante</b>: non si rompe mai, anche se è fragile. Le chiavi, l'oggetto della vittoria e quelli che fanno salire di livello sono
+      protetti da soli, così un'avventura non può diventare impossibile da finire.</li>
+</ul>
 
 <!-- ================================================================= -->
 <h2 id="trappole">10. Trappole</h2>
@@ -1160,6 +1198,8 @@ background e abilità. Poi si scrivono comandi in italiano; <span class="cmd">ai
       Con i guardinghi: <span class="cmd">intimidisci</span>, <span class="cmd">persuadi</span>, <span class="cmd">inganna</span>, <span class="cmd">paga</span></td></tr>
   <tr><td>Furtività e trappole</td><td><span class="cmd">nasconditi</span>, <span class="cmd">cerca trappole</span>, <span class="cmd">disinnesca trappola</span>,
       <span class="cmd">scassina porta</span>, <span class="cmd">sfonda porta</span></td></tr>
+  <tr><td>Rompere</td><td><span class="cmd">rompi armadio</span>, <span class="cmd">forza forziere</span>, <span class="cmd">sfascia cassa</span>,
+      <span class="cmd">apri forziere con il piede di porco</span>: una prova di Forza (Atletica), un solo tentativo, solo sugli oggetti distruttibili</td></tr>
   <tr><td>Dopo lo scontro</td><td><span class="cmd">perquisisci goblin</span>, <span class="cmd">riposa</span> (riposo breve), <span class="cmd">riposo lungo</span> (solo in un luogo sicuro)</td></tr>
   <tr><td>Partita</td><td><span class="cmd">salva</span>, <span class="cmd">carica</span>, <span class="cmd">annulla</span></td></tr>
 </table>
@@ -1244,6 +1284,17 @@ ad <code>AvviaDialogo</code>, che legge i numeri con <code>ReadNumber</code> fin
 (<code>CANTSEE_PE</code>), copia in un buffer la descrizione della stanza e quelle degli oggetti presenti e cerca le parole del comando
 (prefisso comune di almeno 4 lettere, per assorbire plurali e troncamenti di INFIT); se ne trova una risponde con un messaggio adatto
 all'azione, senza ripetere la parola. I <code>DettaglioScena</code> dell'editor diventano invece oggetti <code>scenery</code> veri.</p>
+<h3>Oggetti distruttibili</h3>
+<p><code>RompiOggetto</code> (<code>dnd_mondo.h</code>) è chiamata da <code>GamePreRoutine</code> per <code>##Attack</code> e <code>##BreakObj</code> su un oggetto
+che ha <code>cd_rompere</code> &gt; 0, e dalla serratura del <code>Forziere</code> con il piede di porco. Usa le proprietà individuali dichiarate in
+<code>dnd_core.h</code>: <code>cd_rompere</code>, <code>rompi_tentato</code>, <code>rompi_rumore</code>, <code>testo_rotto</code>, <code>rompi_premio</code> (il premio
+nascosto di una prova, che cade a terra) per il contenitore; <code>frantumi</code> (stringa, 1 = frase generica, 0 = non fragile) e
+<code>importante</code> per il contenuto. Le classi <code>Pozione</code>, <code>AcquaSanta</code> e <code>FuocoAlchimista</code> hanno una frase
+<code>frantumi</code> di serie. La prova è <code>SkillCheck(SK_ATLETICA, cd, HaLeva())</code>: l'ira aggiunge già il vantaggio alle prove di Forza in
+<code>CheckRoll</code>. Nel modello, <code>Oggetto</code> ha <code>Distruttibile</code>, <code>CdRompere</code>, <code>TestoDistrutto</code>,
+<code>RompereFaRumore</code>, <code>Importante</code>, <code>Fragile</code> (calcolato da <code>FragileScelto</code> o dal tipo) e
+<code>TestoFrantumi</code>; il generatore protegge da solo chiavi, oggetto della vittoria e oggetti che fanno salire di livello.</p>
+
 <h3>Esportazione HTML</h3>
 <p><code>Forgia.Core/Esportazione/EsportatoreGioco</code> parte da un modello HTML di Parchment (<code>parchment.html.gz</code>, risorsa
 incorporata con l'interprete Glulxe in WebAssembly) e vi inserisce il gioco compresso con gzip e codificato in base64 in un

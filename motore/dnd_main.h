@@ -75,6 +75,8 @@ Global inizio_partita = 1;
         }
     }
     if (action == ##Open && noun has door && noun has locked) return LockedDoor(noun, 0);
+    if ((action == ##Attack || action == ##BreakObj) && noun && noun hasnt animate
+        && noun provides cd_rompere && noun.cd_rompere > 0) return RompiOggetto(noun);
     if (action == ##Go && in_combat == 0 && noun ofclass CompassDirection) {
         t = TrapHere();
         if (t && t.trap_dir == noun.door_dir) { if (~~PassTrap(t)) rtrue; if (deadflag) rtrue; }
@@ -234,7 +236,9 @@ Global inizio_partita = 1;
     SLOT <n> fa usare al prossimo incantesimo uno slot di livello n (fino al 3°).^^
     ESPLORAZIONE: NASCONDITI fuori dal combattimento ti fa muovere FURTIVAMENTE (SCOPERTO per smettere);
     INTIMIDISCI, PERSUADI, INGANNA, PAGA <creatura>; SCASSINA <porta>; SFONDA <porta>; DISINNESCA (trappole);
-    APRI <porta> (usa da sola la chiave giusta); SALI/SCENDI LE SCALE; SPEZZA <oggetto>; PERQUISISCI <nemico sconfitto> per prendere quello che aveva addosso.^^
+    APRI <porta> (usa da sola la chiave giusta); SALI/SCENDI LE SCALE; SPEZZA <oggetto>;
+    ROMPI o FORZA <forziere, mobile...>: una prova di Forza (Atletica), un solo tentativo, con vantaggio se hai un piede di porco;
+    il contenuto cade a terra, ma ciò che è fragile può andare in pezzi; PERQUISISCI <nemico sconfitto> per prendere quello che aveva addosso.^^
     AVANZAMENTO: "; AiutoAvanzamento(); print "^
     INFO <argomento> spiega una caratteristica, un'abilità, un privilegio, un incantesimo, una condizione o una regola
     (INFO da solo per l'elenco).^

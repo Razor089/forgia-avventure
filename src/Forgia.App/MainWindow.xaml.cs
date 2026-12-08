@@ -223,7 +223,7 @@ public partial class MainWindow : Window
         SezioneMostri();
         Gruppo("Oggetti", true,
             new[] { TipoOggetto.Generico, TipoOggetto.Pozione, TipoOggetto.Chiave, TipoOggetto.Monete, TipoOggetto.Forziere, TipoOggetto.Meccanismo, TipoOggetto.Fulcro,
-                    TipoOggetto.AcquaSanta, TipoOggetto.FuocoAlchimista, TipoOggetto.Scenario }
+                    TipoOggetto.AcquaSanta, TipoOggetto.FuocoAlchimista, TipoOggetto.PiedeDiPorco, TipoOggetto.Scenario }
             .Select(t => (Icone.Simbolo(t), Icone.NomeTipo(t), "oggetto:" + t)).Append(("⚠", "Trappola", "trappola")).ToArray());
         Gruppo("Armi", false, Catalogo.Armi.Select(w => ("⚔", Azioni.Maiuscola(w.Nome), "arma:" + w.Chiave)).ToArray());
         Gruppo("Armature", false, Catalogo.Armature.Select(w => ("⛨", $"{Azioni.Maiuscola(w.Nome)}  ·  CA {w.CaBase}", "armatura:" + w.Chiave)).ToArray());

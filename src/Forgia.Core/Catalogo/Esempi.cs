@@ -99,6 +99,7 @@ public static class Esempi
         chiave.Nome = "chiave di bronzo"; chiave.Descrizione = "Una chiave di bronzo con un cervo inciso.";
         forziere.Contenuto.Add(chiave);
         forziere.Contenuto.Add(Catalogo.CreaOggetto(TipoOggetto.Pozione));
+        forziere.Distruttibile = true; forziere.CdRompere = 15;
         magazzino.Contenuto.Add(forziere);
         portaRe.Porta = new Porta { Nome = "porta di bronzo", Descrizione = "Una porta di bronzo decorata con un cervo.", ChiusaAChiave = true, ChiaveId = chiave.Id };
 
@@ -253,6 +254,9 @@ public static class Esempi
         chiave.Descrizione = "Una chiave di ferro lunga un palmo, con un corvo inciso sull'impugnatura.";
         forziere.Contenuto.Add(chiave);
         forziere.Contenuto.Add(Catalogo.CreaOggetto(TipoOggetto.Pozione));
+        // si può anche sfasciare (prova di Forza, CD 15): il fracasso però sveglia gli zombi, e la pozione può rompersi
+        forziere.Distruttibile = true; forziere.CdRompere = 15;
+        forziere.TestoDistrutto = "Il coperchio di quercia si spacca con un rumore secco e le cerniere arrugginite saltano via.";
         cantina.Contenuto.Add(forziere);
         botolaSoffitta.Porta = new Porta
         {
@@ -512,6 +516,8 @@ public static class Esempi
         armadio.Contenuto.Add(Catalogo.CreaOggetto(TipoOggetto.AcquaSanta));
         armadio.Contenuto.Add(Catalogo.CreaOggetto(TipoOggetto.AcquaSanta));
         armadio.Contenuto.Add(Catalogo.CreaOggetto(TipoOggetto.Pozione));
+        armadio.Distruttibile = true; armadio.CdRompere = 10;
+        armadio.TestoDistrutto = "Le ante tarlate cedono con uno schianto e l'armadio crolla in un mucchio di assi e paramenti.";
         sacrestia.Contenuto.Add(armadio);
         sacrestia.Contenuto.Add(new Oggetto { Tipo = TipoOggetto.Generico, Nome = "diario del priore", Sinonimi = "diario priore",
             Descrizione = "Le ultime pagine, scritte con mano tremante: \"...Fratello Malvo è stato cacciato. Studiava i libri proibiti nella cripta. " +

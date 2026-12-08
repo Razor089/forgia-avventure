@@ -112,6 +112,7 @@ Object scudo_obj "scudo"
 
 Class Pozione
   with heal_n 2, heal_d 4, heal_b 2,
+       frantumi "La pozione va in frantumi e il liquido si sparge per terra.",
        before [;
          Drink, Use, Eat, Rub:
            if (in_combat) { if (~~UseBonusAction()) rtrue; }

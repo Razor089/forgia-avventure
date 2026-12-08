@@ -6,7 +6,7 @@
   "Introduzione": "Da settimane i boscaioli di Valfonda non tornano dal bosco. Si parla di banditi, di morti che camminano, e della vecchia cripta del Re dei Boschi, la cui corona d'argento non è mai stata trovata.\n\nIl capo villaggio ti ha chiesto di scoprire che cosa succede.",
   "TestoInizio": "All'alba ti incammini tra gli alberi...",
   "Epilogo": "Torni a Valfonda con la corona d'argento del Re dei Boschi. Quella sera, per la prima volta da settimane, nel villaggio si canta.",
-  "StanzaInizialeId": "st-b824470b1f",
+  "StanzaInizialeId": "st-0022a2e7e5",
   "MostraUscite": true,
   "CodiceAggiuntivo": "",
   "LivelloIniziale": 1,
@@ -18,11 +18,11 @@
   "Traguardi6": 13,
   "Vittoria": {
     "Tipo": "PrendereOggetto",
-    "BersaglioId": "en-97a57c7ff3"
+    "BersaglioId": "en-7570f4544b"
   },
   "Stanze": [
     {
-      "Id": "st-b824470b1f",
+      "Id": "st-0022a2e7e5",
       "Nome": "Radura",
       "Descrizione": "Una radura silenziosa tra querce secolari. Il sentiero prosegue a nord verso una collinetta di pietra.",
       "TestoPrimoIngresso": "Il vento porta odore di fumo: qualcuno è accampato qui vicino.",
@@ -115,6 +115,12 @@
               "CaBase": 11,
               "CaDesMax": -1,
               "CaTipo": 1,
+              "Distruttibile": false,
+              "CdRompere": 15,
+              "TestoDistrutto": "",
+              "RompereFaRumore": true,
+              "Importante": false,
+              "TestoFrantumi": "",
               "Contenuto": [],
               "Ordine": 1,
               "TestoAttivazione": "",
@@ -138,7 +144,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Pozione",
-              "Id": "en-5f1c20b340",
+              "Id": "en-74e8774714",
               "Nome": "pozione di guarigione",
               "Genere": "Femminile",
               "Plurale": false,
@@ -149,85 +155,85 @@
           ],
           "Dialogo": [
             {
-              "Id": "nd-8982682cd4",
+              "Id": "nd-7162171900",
               "Testo": "Il boscaiolo alza lo sguardo: \"Sei venuto per la cripta? Io ci sono scampato per un pelo.\"",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": [
                 {
-                  "Id": "rd-268c064451",
+                  "Id": "rd-f879bcc22d",
                   "Testo": "Cosa hai visto laggiù?",
                   "Cd": 12,
-                  "SuccessoId": "nd-351dee346d",
+                  "SuccessoId": "nd-4db75aff2a",
                   "Costo": 0,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-ae1513cc2f",
+                  "Id": "rd-7154af06f7",
                   "Testo": "E i banditi all'ingresso?",
                   "Cd": 12,
-                  "SuccessoId": "nd-81bf4667e3",
+                  "SuccessoId": "nd-818fcde818",
                   "Costo": 0,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-0daeda0962",
+                  "Id": "rd-1ffa3b939a",
                   "Testo": "Lascia che ti medichi la ferita.",
                   "Prova": "Medicina",
                   "Cd": 10,
-                  "SuccessoId": "nd-af94631160",
-                  "FallimentoId": "nd-391bcac174",
+                  "SuccessoId": "nd-c3b3011d77",
+                  "FallimentoId": "nd-d1932559aa",
                   "Costo": 0,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-29e0f5b3a8",
+                  "Id": "rd-bda4cf86bf",
                   "Testo": "Devo andare.",
                   "Cd": 12,
-                  "SuccessoId": "nd-42806931ba",
+                  "SuccessoId": "nd-d9331ff2ab",
                   "Costo": 0,
                   "UnaVolta": false
                 }
               ]
             },
             {
-              "Id": "nd-351dee346d",
+              "Id": "nd-4db75aff2a",
               "Testo": "\"Scheletri, nelle nicchie. Sembrano morti, ma se ti fermi troppo nella sala si alzano. E nel corridoio guarda dove metti i piedi.\"",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-81bf4667e3",
+              "Id": "nd-818fcde818",
               "Testo": "\"Il capo dei banditi? Uno che si vende: con qualche moneta ti lascia passare.\"",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-af94631160",
+              "Id": "nd-c3b3011d77",
               "Testo": "Gli pulisci la ferita e stringi una benda nuova. \"Grazie, amico. Prendi questa: a me serve più a te.\"",
               "Effetto": "DaOggetto",
-              "OggettoId": "en-5f1c20b340",
+              "OggettoId": "en-74e8774714",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-391bcac174",
+              "Id": "nd-d1932559aa",
               "Testo": "\"Ahi! Lascia stare, faccio da solo.\"",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-42806931ba",
+              "Id": "nd-d9331ff2ab",
               "Testo": "\"Che il Re dei Boschi ti protegga.\"",
               "Effetto": "Fine",
               "Quantita": 0,
               "Risposte": []
             }
           ],
-          "Id": "en-44065a7d22",
+          "Id": "en-893b94631d",
           "Nome": "Tobia",
           "Genere": "Maschile",
           "Plurale": false,
@@ -254,14 +260,14 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-19025b6ffd",
+          "Id": "dt-f335943c03",
           "Parole": "querce, quercia, alberi",
           "Descrizione": "Querce enormi, con i tronchi coperti di licheni. Su una corteccia qualcuno ha inciso un cervo."
         }
       ]
     },
     {
-      "Id": "st-14d53b6cdb",
+      "Id": "st-c5b816f6ac",
       "Nome": "Ingresso della cripta",
       "Descrizione": "Un arco di pietra coperto di muschio si apre nel fianco della collina. Qualcuno ha acceso un fuoco qui davanti, e ci sono coperte sparse a terra.",
       "TestoPrimoIngresso": "",
@@ -354,6 +360,12 @@
               "CaBase": 11,
               "CaDesMax": -1,
               "CaTipo": 1,
+              "Distruttibile": false,
+              "CdRompere": 15,
+              "TestoDistrutto": "",
+              "RompereFaRumore": true,
+              "Importante": false,
+              "TestoFrantumi": "",
               "Contenuto": [],
               "Ordine": 1,
               "TestoAttivazione": "",
@@ -377,7 +389,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Monete",
-              "Id": "en-9ea9cb3ba2",
+              "Id": "en-ee7fce3e20",
               "Nome": "borsa di monete",
               "Genere": "Femminile",
               "Plurale": false,
@@ -387,7 +399,7 @@
             }
           ],
           "Dialogo": [],
-          "Id": "en-d45bb38afe",
+          "Id": "en-47ca7e7214",
           "Nome": "capo dei banditi",
           "Genere": "Maschile",
           "Plurale": false,
@@ -415,7 +427,7 @@
       "Dettagli": []
     },
     {
-      "Id": "st-f5b6b14046",
+      "Id": "st-4766813699",
       "Nome": "Magazzino dei banditi",
       "Descrizione": "Casse sfondate e sacchi di grano rubato. Puzza di topo.",
       "TestoPrimoIngresso": "",
@@ -492,7 +504,7 @@
           "Prezzo": 0,
           "Bottino": [],
           "Dialogo": [],
-          "Id": "en-0300a719c8",
+          "Id": "en-cd063f83ac",
           "Nome": "ratto gigante",
           "Genere": "Maschile",
           "Plurale": false,
@@ -518,6 +530,12 @@
           "CaBase": 11,
           "CaDesMax": -1,
           "CaTipo": 1,
+          "Distruttibile": true,
+          "CdRompere": 15,
+          "TestoDistrutto": "",
+          "RompereFaRumore": true,
+          "Importante": false,
+          "TestoFrantumi": "",
           "Contenuto": [
             {
               "Tipo": "Chiave",
@@ -536,6 +554,12 @@
               "CaBase": 11,
               "CaDesMax": -1,
               "CaTipo": 1,
+              "Distruttibile": false,
+              "CdRompere": 15,
+              "TestoDistrutto": "",
+              "RompereFaRumore": true,
+              "Importante": false,
+              "TestoFrantumi": "",
               "Contenuto": [],
               "Ordine": 1,
               "TestoAttivazione": "",
@@ -559,7 +583,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Chiave",
-              "Id": "en-71c9a4ef00",
+              "Id": "en-730b812586",
               "Nome": "chiave di bronzo",
               "Genere": "Femminile",
               "Plurale": false,
@@ -584,6 +608,12 @@
               "CaBase": 11,
               "CaDesMax": -1,
               "CaTipo": 1,
+              "Distruttibile": false,
+              "CdRompere": 15,
+              "TestoDistrutto": "",
+              "RompereFaRumore": true,
+              "Importante": false,
+              "TestoFrantumi": "",
               "Contenuto": [],
               "Ordine": 1,
               "TestoAttivazione": "",
@@ -607,7 +637,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Pozione",
-              "Id": "en-cc3a34a933",
+              "Id": "en-d3b77b10b0",
               "Nome": "pozione di guarigione",
               "Genere": "Femminile",
               "Plurale": false,
@@ -638,7 +668,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Forziere",
-          "Id": "en-50052fd0f6",
+          "Id": "en-c0c6e7ddaa",
           "Nome": "forziere",
           "Genere": "Maschile",
           "Plurale": false,
@@ -666,7 +696,7 @@
       "Dettagli": []
     },
     {
-      "Id": "st-359552f136",
+      "Id": "st-efc52d12d1",
       "Nome": "Corridoio buio",
       "Descrizione": "Un corridoio stretto scende nella collina. Le pietre del pavimento sono lisce e regolari.",
       "TestoPrimoIngresso": "",
@@ -689,7 +719,7 @@
           "CdVeleno": 11,
           "TestoTrovata": "Ti fermi di colpo: una lastra del pavimento è leggermente sollevata. Una trappola!",
           "TestoScatto": "Senti un clic sotto i piedi: dai fori nelle pareti schizzano dardi!",
-          "Id": "en-47e2418857",
+          "Id": "en-169a159216",
           "Nome": "piastra a pressione",
           "Genere": "Femminile",
           "Plurale": false,
@@ -717,7 +747,7 @@
       "Dettagli": []
     },
     {
-      "Id": "st-e0a8400f20",
+      "Id": "st-10bb6a409d",
       "Nome": "Sala delle tombe",
       "Descrizione": "Una sala bassa con nicchie scavate nelle pareti. In ogni nicchia giace uno scheletro con un'arma arrugginita sul petto.",
       "TestoPrimoIngresso": "",
@@ -794,7 +824,7 @@
           "Prezzo": 0,
           "Bottino": [],
           "Dialogo": [],
-          "Id": "en-a92f3676da",
+          "Id": "en-554d12a667",
           "Nome": "scheletro",
           "Genere": "Maschile",
           "Plurale": false,
@@ -869,7 +899,7 @@
           "Prezzo": 0,
           "Bottino": [],
           "Dialogo": [],
-          "Id": "en-7847f53de7",
+          "Id": "en-2a051eadab",
           "Nome": "scheletro con l'elmo",
           "Genere": "Maschile",
           "Plurale": false,
@@ -895,6 +925,12 @@
           "CaBase": 11,
           "CaDesMax": -1,
           "CaTipo": 1,
+          "Distruttibile": false,
+          "CdRompere": 15,
+          "TestoDistrutto": "",
+          "RompereFaRumore": true,
+          "Importante": false,
+          "TestoFrantumi": "",
           "Contenuto": [],
           "Ordine": 1,
           "TestoAttivazione": "",
@@ -918,7 +954,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Acqua santa",
-          "Id": "en-012b75565c",
+          "Id": "en-641adbf2d5",
           "Nome": "fiala di acqua santa",
           "Genere": "Femminile",
           "Plurale": false,
@@ -946,7 +982,7 @@
       "Dettagli": []
     },
     {
-      "Id": "st-d314dd5e2a",
+      "Id": "st-89a0236ea8",
       "Nome": "Camera del Re",
       "Descrizione": "Al centro della camera c'è un sarcofago di pietra con il coperchio spostato. Sulle pareti, affreschi di cacciatori e cervi.",
       "TestoPrimoIngresso": "",
@@ -1023,7 +1059,7 @@
           "Prezzo": 0,
           "Bottino": [],
           "Dialogo": [],
-          "Id": "en-f0147f1071",
+          "Id": "en-426c41ee81",
           "Nome": "ghoul",
           "Genere": "Maschile",
           "Plurale": false,
@@ -1049,6 +1085,12 @@
           "CaBase": 11,
           "CaDesMax": -1,
           "CaTipo": 1,
+          "Distruttibile": false,
+          "CdRompere": 15,
+          "TestoDistrutto": "",
+          "RompereFaRumore": true,
+          "Importante": false,
+          "TestoFrantumi": "",
           "Contenuto": [],
           "Ordine": 1,
           "TestoAttivazione": "",
@@ -1072,7 +1114,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Oggetto",
-          "Id": "en-97a57c7ff3",
+          "Id": "en-7570f4544b",
           "Nome": "corona d'argento",
           "Genere": "Femminile",
           "Plurale": false,
@@ -1099,7 +1141,7 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-4da97b722d",
+          "Id": "dt-f4a103ee17",
           "Parole": "affreschi, affresco, cacciatori, cervi, cervo",
           "Descrizione": "Cacciatori con archi e lance inseguono un grande cervo bianco. Il cervo ha una corona tra le corna."
         }
@@ -1108,20 +1150,20 @@
   ],
   "Collegamenti": [
     {
-      "Id": "co-39261a5ce4",
-      "DaStanzaId": "st-b824470b1f",
-      "AStanzaId": "st-14d53b6cdb",
+      "Id": "co-6875fb02bc",
+      "DaStanzaId": "st-0022a2e7e5",
+      "AStanzaId": "st-c5b816f6ac",
       "Direzione": "Nord",
       "SoloAndata": false
     },
     {
-      "Id": "co-a849b056ca",
-      "DaStanzaId": "st-14d53b6cdb",
-      "AStanzaId": "st-f5b6b14046",
+      "Id": "co-ed75e1837c",
+      "DaStanzaId": "st-c5b816f6ac",
+      "AStanzaId": "st-4766813699",
       "Direzione": "Est",
       "SoloAndata": false,
       "Porta": {
-        "Id": "po-e68940e22b",
+        "Id": "po-04adaf074f",
         "Nome": "porta del magazzino",
         "Genere": "Femminile",
         "Descrizione": "Una porta di assi sconnesse.",
@@ -1131,32 +1173,32 @@
       }
     },
     {
-      "Id": "co-775be1db1e",
-      "DaStanzaId": "st-14d53b6cdb",
-      "AStanzaId": "st-359552f136",
+      "Id": "co-fc97588d0d",
+      "DaStanzaId": "st-c5b816f6ac",
+      "AStanzaId": "st-efc52d12d1",
       "Direzione": "Giu",
       "SoloAndata": false
     },
     {
-      "Id": "co-b398532e0f",
-      "DaStanzaId": "st-359552f136",
-      "AStanzaId": "st-e0a8400f20",
+      "Id": "co-8871bb3478",
+      "DaStanzaId": "st-efc52d12d1",
+      "AStanzaId": "st-10bb6a409d",
       "Direzione": "Nord",
       "SoloAndata": false
     },
     {
-      "Id": "co-7ebe85616b",
-      "DaStanzaId": "st-e0a8400f20",
-      "AStanzaId": "st-d314dd5e2a",
+      "Id": "co-beeff5e3f9",
+      "DaStanzaId": "st-10bb6a409d",
+      "AStanzaId": "st-89a0236ea8",
       "Direzione": "Est",
       "SoloAndata": false,
       "Porta": {
-        "Id": "po-972c437eba",
+        "Id": "po-ac02f49f40",
         "Nome": "porta di bronzo",
         "Genere": "Femminile",
         "Descrizione": "Una porta di bronzo decorata con un cervo.",
         "ChiusaAChiave": true,
-        "ChiaveId": "en-71c9a4ef00",
+        "ChiaveId": "en-730b812586",
         "CdScasso": 15,
         "CdSfondare": 17
       }

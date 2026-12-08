@@ -251,6 +251,25 @@ if (args.Length >= 3)
             File.WriteAllLines(Path.Combine(args[2], "interprete.txt"), new[] { exe, rMulino.PercorsoGioco });
         }
     }
+    // oggetti distruttibili: piede di porco, fragile generico, importante, fragile di serie tolto
+    var vRompi = FileAvventura.Deserializza(json);
+    vRompi.Titolo = "Rompere";
+    var radura = vRompi.Stanze.First(st => st.Id == vRompi.StanzaInizialeId);
+    radura.Contenuto.Add(Catalogo.CreaOggetto(TipoOggetto.PiedeDiPorco));
+    var cassa = Catalogo.CreaOggetto(TipoOggetto.Forziere);
+    cassa.Nome = "cassa"; cassa.Genere = Genere.Femminile; cassa.Sinonimi = "cassa"; cassa.ChiusoAChiave = true;
+    cassa.Distruttibile = true; cassa.CdRompere = 12; cassa.RompereFaRumore = false;
+    var vaso = Catalogo.CreaOggetto(TipoOggetto.Generico); vaso.Nome = "vaso"; vaso.Fragile = true;
+    var vaso2 = Catalogo.CreaOggetto(TipoOggetto.Generico); vaso2.Nome = "anfora"; vaso2.Genere = Genere.Femminile; vaso2.Fragile = true; vaso2.Importante = true;
+    var pozFerro = Catalogo.CreaOggetto(TipoOggetto.Pozione); pozFerro.Nome = "pozione in fiasca di ferro"; pozFerro.Fragile = false;
+    var pozVetro = Catalogo.CreaOggetto(TipoOggetto.Pozione); pozVetro.Nome = "pozione blu"; pozVetro.TestoFrantumi = "La fiala blu si spacca e il liquido evapora.";
+    foreach (var x in new[] { vaso, vaso2, pozFerro, pozVetro }) cassa.Contenuto.Add(x);
+    radura.Contenuto.Add(cassa);
+    var codRompi = GeneratoreInform.Genera(vRompi).Testo;
+    Verifica(codRompi.Contains("PiedeDiPorco") && codRompi.Contains("cd_rompere 12, rompi_tentato 0, rompi_rumore 0"), "distruttibile e piede di porco nel codice");
+    Verifica(codRompi.Contains("frantumi 1") && codRompi.Contains("importante 1") && codRompi.Contains("frantumi 0") && codRompi.Contains("frantumi \"La fiala blu"), "fragili, importanti e frasi nel codice");
+    var rRompi = await comp.CompilaAsync(vRompi, args[2]);
+    Verifica(rRompi.Riuscita, "avventura con oggetti distruttibili compila");
     var vTappe = FileAvventura.Deserializza(json);
     vTappe.Titolo = "Avanzamento a tappe";
     vTappe.Avanzamento = Avanzamento.Tappe;
