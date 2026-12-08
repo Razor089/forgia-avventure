@@ -703,6 +703,8 @@ Berto si appoggia alla tua spalla e insieme tornate a Roccabassa. [...]
   <li><b>File → Salva</b> conserva il file <code>.forgia</code>, da riaprire e modificare.</li>
   <li><b>File → Esporta il gioco con interprete (.html)</b> crea un'unica pagina web con il gioco dentro: mandala a chi vuoi, si apre con un doppio clic
       in qualunque browser, anche senza Internet (capitolo 13).</li>
+  <li><b>File → Esporta il gioco come app (Lectrote)</b> crea un vero programma da avviare con un doppio clic, per Windows o per Mac, con il nome
+      della tua avventura: è il modo più "professionale" di distribuirla, per esempio su itch.io (capitolo 13).</li>
   <li><b>File → Esporta il gioco (.ulx)</b> crea il file per chi ha già un interprete come Gargoyle o Lectrote.</li>
   <li><b>Avventura → Mappe da tavolo (PDF)</b> stampa le stanze viste dall'alto, per giocarle anche al tavolo con le miniature (capitolo 14).</li>
 </ul>
@@ -1049,6 +1051,7 @@ I privilegi a scelta (manovre, Colpo guidato, Schivata prodigiosa, Campo protett
   <tr><td><b>Gioca</b> <kbd>F5</kbd></td><td>Compila e apre il gioco nell'interprete.</td></tr>
   <tr><td>File → Esporta il gioco (.ulx)</td><td>Salva il solo file <code>.ulx</code>: si gioca con qualsiasi interprete Glulx (Gargoyle, Lectrote, Spatterlight…).</td></tr>
   <tr><td>File → Esporta il gioco con interprete (.html)</td><td>Salva <b>un unico file HTML</b> che contiene gioco e interprete: si apre con un doppio clic in qualsiasi browser, anche senza Internet. Vedi sotto.</td></tr>
+  <tr><td>File → Esporta il gioco come app (Lectrote)</td><td>Salva uno zip con <b>un'app per Windows o per macOS</b> che contiene gioco e interprete Lectrote, con il nome e l'icona di un gioco vero. Vedi sotto.</td></tr>
   <tr><td>Codice Inform</td><td>La scheda in basso mostra il codice generato, utile per curiosità o per imparare Inform. Non va modificato: Forgia lo riscrive ogni volta.</td></tr>
 </table>
 <p><b>Doppio clic su un problema</b> nell'elenco errori seleziona l'elemento interessato e lo mostra sulla mappa. Anche gli errori del compilatore
@@ -1058,6 +1061,25 @@ vengono ricondotti, quando possibile, all'elemento che li ha causati.</p>
 <a href="https://github.com/curiousdannii/parchment">Parchment</a> con l'interprete Glulxe. Chi la riceve non deve installare nulla:
 basta aprirla con Chrome, Edge, Firefox o Safari, su Windows, Mac, Linux, tablet o telefono. Funziona offline, mostra la riga di stato
 (PF, CA, livello) e i salvataggi restano nel browser di chi gioca. Si può anche caricare su un sito o su itch.io come gioco giocabile online.</p>
+<h3>Esportare un'app per Windows o per Mac</h3>
+<p><b>File → Esporta il gioco come app (Lectrote) → App per Windows</b> (oppure <b>App per macOS</b>) compila l'avventura e salva uno zip
+con un programma vero e proprio: dentro c'è l'interprete <a href="https://github.com/erkyrath/lectrote">Lectrote</a> di Andrew Plotkin,
+lo stesso delle app di <i>Le Segrete di Rocca Corvina</i>, con il gioco già caricato. Su Mac il menu è <b>File → Esporta l'app per macOS</b>
+o <b>per Windows</b>.</p>
+<ul>
+  <li><b>Windows</b>: lo zip contiene la cartella <i>Titolo dell'avventura</i> con <code>Titolo dell'avventura.exe</code>. Chi gioca estrae lo zip
+      e fa doppio clic sull'eseguibile: nessuna installazione.</li>
+  <li><b>macOS</b>: lo zip contiene <code>Titolo dell'avventura.app</code>, che funziona sui Mac Intel e Apple Silicon. Si sposta in Applicazioni e si apre.</li>
+  <li>Il nome della finestra, la schermata "Informazioni" e il <code>LEGGIMI.txt</code> nello zip riportano titolo, sottotitolo e autore che hai scritto
+      nelle proprietà dell'avventura.</li>
+  <li>Da Forgia per Windows puoi creare anche l'app per Mac, e viceversa: i due modelli dell'interprete sono inclusi in Forgia.</li>
+  <li>Lo zip pesa circa 120 MB per Windows e 200 MB per Mac, perché contiene un intero motore di pagine web (Electron). Se il peso è un problema,
+      la pagina HTML resta la scelta più leggera.</li>
+</ul>
+<div class="nota"><b>Il primo avvio.</b> Le app non sono firmate da un editore registrato (costa da circa 200 € all'anno in su), quindi la prima volta
+Windows mostra "Windows ha protetto il PC": si sceglie <i>Ulteriori informazioni → Esegui comunque</i>. Sul Mac si apre con clic destro → <i>Apri</i>;
+se macOS dice che l'app è danneggiata (succede con le app per Mac create da Windows), il <code>LEGGIMI.txt</code> nello zip riporta i due comandi da
+incollare nel Terminale. Forgia per Mac rifà da sola la firma locale dell'app che esporta.</div>
 <p>Il file <code>.ulx</code> resta la scelta migliore per chi ha già un interprete: è più piccolo e i salvataggi sono normali file.</p>
 <h3>L'interprete</h3>
 <p>Forgia cerca Gargoyle nelle cartelle di installazione standard. Se non lo trova te lo chiede la prima volta; puoi cambiarlo da
@@ -1221,6 +1243,21 @@ all'azione, senza ripetere la parola. I <code>DettaglioScena</code> dell'editor 
 incorporata con l'interprete Glulxe in WebAssembly) e vi inserisce il gioco compresso con gzip e codificato in base64 in un
 <code>&lt;script type="text/plain;gzip"&gt;</code>, più le <code>parchment_options</code> (<code>embedded:</code>, formato, titolo).
 Il modello si rigenera da una nuova versione di Parchment con <code>scripts/parchment-modello.py</code>.</p>
+<h3>Esportazione come app (Lectrote)</h3>
+<p>Un'app Electron si costruisce con Node ed <code>electron-packager</code>, che chi usa Forgia non ha. Per questo la CI costruisce una volta due
+<b>modelli</b> con un gioco segnaposto (<code>scripts/modello-lectrote.sh</code> dalla cartella <code>lectrote/</code>) e li mette nei pacchetti di
+Forgia. <code>Forgia.Core/Esportazione/EsportatoreLectrote</code> riscrive lo zip del modello a livello di byte: copia ogni voce compressa così
+com'è con il nuovo percorso (cartella ed eseguibile col nome del gioco) e sostituisce solo il gioco, <code>package.json</code>, <code>play.html</code>,
+<code>about.html</code> e, per il Mac, <code>Info.plist</code>. Così si conservano i permessi Unix e i collegamenti simbolici del framework Electron
+anche quando l'app per Mac nasce su Windows. Forgia per Mac rifà poi la firma ad-hoc con <code>codesign</code>.</p>
+<figure><img src="img/diag_08_esportazione_app.svg" alt="Sequenza dell'esportazione come app" style="width:92%"><figcaption>Sequenza: esportazione dell'app con Lectrote</figcaption></figure>
+<table>
+  <tr><th style="width:30%">Membro di EsportatoreLectrote</th><th>Ruolo</th></tr>
+  <tr><td><code>TrovaModello(sistema, cartella)</code></td><td>Cerca <code>lectrote-windows.zip</code> / <code>lectrote-mac.zip</code> in <code>lectrote/</code> accanto al programma o in <code>Contents/Resources/lectrote</code>.</td></tr>
+  <tr><td><code>NomeApp(titolo)</code>, <code>Slug(titolo)</code></td><td>Nome di cartella ed eseguibile; identificativo ASCII per <code>package.json</code> e il bundle Mac.</td></tr>
+  <tr><td><code>Crea(sistema, modello, ulx, InfoApp, zip)</code></td><td>Riscrive lo zip: copia grezza delle voci, sostituzioni, <code>LEGGIMI.txt</code>, nuova directory centrale.</td></tr>
+  <tr><td><code>InfoApp</code> (record)</td><td>Titolo, sottotitolo, autore e versione scritti nell'app.</td></tr>
+</table>
 
 <h3>Verifiche</h3>
 <p><code>tests/Forgia.Verifiche</code> genera e compila le avventure di prova (esempi, catalogo completo, varianti) e controlla il codice prodotto;
@@ -1236,6 +1273,8 @@ ridimensionamenti) e produce schermate, come <code>tests/Forgia.Mac.Anteprima</c
   <li>I temi Studio e Neumorfico usano i font <i>Inter</i> (Rasmus Andersson e The Inter Project Authors) e <i>Sora</i> (Sora Project Authors), entrambi con licenza SIL Open Font License 1.1: testi in <code>licenze/Inter-OFL.txt</code> e <code>licenze/Sora-OFL.txt</code>. Icona, schermata d'avvio e copertina del manuale sono state disegnate per Forgia.</li>
   <li>Il gioco esportato in HTML incorpora <i>Parchment</i> di Dannii Willis con l'interprete Glulxe (Emglken) di Andrew Plotkin e Dannii Willis
       (licenza MIT), jQuery (MIT) e il font Iosevka (SIL OFL 1.1): testo in <code>licenze/Parchment-LICENZE.txt</code>.</li>
+  <li>Le app esportate usano <i>Lectrote</i> di Andrew Plotkin con il motore Glulx <i>Quixe</i> (licenza MIT) su Electron (MIT, con le licenze di Chromium):
+      i testi delle licenze sono nella cartella di ogni app esportata. L'icona delle app è disegnata per Forgia.</li>
   <li>Statistiche dei mostri dall'SRD 5.2.1 in formato strutturato grazie al progetto Open5e.</li>
   <li>This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at
       https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License,

@@ -226,6 +226,21 @@ if (args.Length >= 3)
     var rMulino = await comp.CompilaAsync(mulino, args[2]);
     Verifica(rMulino.Riuscita, "Mulino dei Lupi compila");
     File.WriteAllText(Path.Combine(args[2], "mulino_dei_lupi.forgia"), FileAvventura.Serializza(mulino));
+    // con un quarto argomento (cartella dei modelli Lectrote veri) esporta il Mulino come app per i due sistemi
+    if (args.Length >= 4 && rMulino.PercorsoGioco != null)
+    {
+        Console.WriteLine("App Lectrote dai modelli veri");
+        foreach (var sis in new[] { SistemaApp.Windows, SistemaApp.Mac })
+        {
+            var mod = Path.Combine(args[3], EsportatoreLectrote.NomeFileModello(sis));
+            var usc = Path.Combine(args[2], "mulino-" + sis.ToString().ToLowerInvariant() + ".zip");
+            EsportatoreLectrote.Crea(sis, mod, File.ReadAllBytes(rMulino.PercorsoGioco),
+                new InfoApp(mulino.Titolo, mulino.Sottotitolo, mulino.Autore), usc);
+            using var z = System.IO.Compression.ZipFile.OpenRead(usc);
+            Verifica(z.Entries.Count > 50 && z.Entries.Any(e => e.FullName.EndsWith("gioco/gioco.ulx") && e.Length == new FileInfo(rMulino.PercorsoGioco).Length),
+                $"app {sis} del Mulino creata ({new FileInfo(usc).Length / 1048576} MB)");
+        }
+    }
     var vTappe = FileAvventura.Deserializza(json);
     vTappe.Titolo = "Avanzamento a tappe";
     vTappe.Avanzamento = Avanzamento.Tappe;
@@ -243,6 +258,79 @@ if (args.Length >= 3)
     vLivello.LivelloIniziale = 6;
     Verifica(GeneratoreInform.Genera(vLivello).Testo.Contains("Constant LIVELLO_INIZIALE = 6;"), "livello iniziale nel codice");
     Verifica((await comp.CompilaAsync(vLivello, args[2])).Riuscita, "avventura con eroe di 6° livello compila");
+}
+
+Console.WriteLine("App Lectrote (modelli di prova)");
+{
+    var dirProva = Path.Combine(Path.GetTempPath(), "forgia-lectrote-" + Environment.ProcessId);
+    Directory.CreateDirectory(dirProva);
+    void Voce(System.IO.Compression.ZipArchive z, string nome, string testo, int modo = 0x81A4)
+    {
+        var e = z.CreateEntry(nome);
+        e.ExternalAttributes = modo << 16;
+        using var w = new StreamWriter(e.Open());
+        w.Write(testo);
+    }
+    var pkg = "{\"name\":\"forgia-avventura\",\"productName\":\"Avventura\",\"version\":\"1.0.0\",\"lectrotePackagedGame\":\"gioco/gioco.ulx\"}";
+    var modWin = Path.Combine(dirProva, "win.zip");
+    using (var z = System.IO.Compression.ZipFile.Open(modWin, System.IO.Compression.ZipArchiveMode.Create))
+    {
+        Voce(z, "Avventura-win32-x64/Avventura.exe", "MZ finto");
+        Voce(z, "Avventura-win32-x64/LICENSE", "MIT");
+        Voce(z, "Avventura-win32-x64/resources/app/package.json", pkg);
+        Voce(z, "Avventura-win32-x64/resources/app/play.html", "<title>{{FORGIA-TITOLO}}</title>");
+        Voce(z, "Avventura-win32-x64/resources/app/about.html", "<h1>{{FORGIA-TITOLO}}</h1><h3>{{FORGIA-AUTORE}}</h3>");
+        Voce(z, "Avventura-win32-x64/resources/app/gioco/gioco.ulx", "Glul");
+    }
+    var modMac = Path.Combine(dirProva, "mac.zip");
+    const string app = "Avventura-darwin-universal/Avventura.app/";
+    using (var z = System.IO.Compression.ZipFile.Open(modMac, System.IO.Compression.ZipArchiveMode.Create))
+    {
+        Voce(z, app + "Contents/MacOS/Avventura", "eseguibile", 0x81ED);
+        Voce(z, app + "Contents/Frameworks/Electron Framework.framework/Electron Framework", "Versions/Current/Electron Framework", 0xA1FF);
+        Voce(z, app + "Contents/Info.plist", "<plist><dict><key>CFBundleName</key>\n<string>Avventura</string><key>CFBundleDisplayName</key><string>Avventura</string><key>CFBundleIdentifier</key><string>io.github.razor089.forgia.avventura</string></dict></plist>");
+        Voce(z, app + "Contents/Resources/app/package.json", pkg);
+        Voce(z, app + "Contents/Resources/app/play.html", "<title>{{FORGIA-TITOLO}}</title>");
+        Voce(z, app + "Contents/Resources/app/about.html", "<h1>{{FORGIA-TITOLO}}</h1>");
+        Voce(z, app + "Contents/Resources/app/gioco/gioco.ulx", "Glul");
+    }
+    var gioco = new byte[5000];
+    new Random(7).NextBytes(gioco);
+    var info = new InfoApp("La Cripta: d'Argento?", "Un'avventura", "Nemo");
+    Verifica(EsportatoreLectrote.NomeApp(info.Titolo) == "La Cripta d'Argento" && EsportatoreLectrote.Slug("Città & Lupi!") == "citta-lupi", "nome e slug dell'app");
+    var uscWin = Path.Combine(dirProva, "out-win.zip");
+    EsportatoreLectrote.Crea(SistemaApp.Windows, modWin, gioco, info, uscWin);
+    using (var z = System.IO.Compression.ZipFile.OpenRead(uscWin))
+    {
+        string T(string n) { using var r = new StreamReader(z.GetEntry(n)!.Open()); return r.ReadToEnd(); }
+        Verifica(z.GetEntry("La Cripta d'Argento/La Cripta d'Argento.exe") != null && z.GetEntry("La Cripta d'Argento/LICENSE") != null, "Windows: cartella ed eseguibile rinominati");
+        using var g = new MemoryStream(); z.GetEntry("La Cripta d'Argento/resources/app/gioco/gioco.ulx")!.Open().CopyTo(g);
+        Verifica(g.ToArray().SequenceEqual(gioco), "Windows: gioco sostituito");
+        Verifica(System.Text.Json.Nodes.JsonNode.Parse(T("La Cripta d'Argento/resources/app/package.json"))!["productName"]!.ToString() == "La Cripta d'Argento"
+                 && T("La Cripta d'Argento/resources/app/package.json").Contains("forgia-la-cripta-d-argento"), "Windows: package.json aggiornato");
+        Verifica(T("La Cripta d'Argento/resources/app/play.html").Contains("La Cripta: d&#39;Argento?") && T("La Cripta d'Argento/resources/app/about.html").Contains("di Nemo"), "Windows: titolo e autore nelle pagine");
+        Verifica(T("La Cripta d'Argento/LEGGIMI.txt").Contains("Esegui comunque"), "Windows: LEGGIMI aggiunto");
+    }
+    var uscMac = Path.Combine(dirProva, "out-mac.zip");
+    EsportatoreLectrote.Crea(SistemaApp.Mac, modMac, gioco, info, uscMac);
+    using (var z = System.IO.Compression.ZipFile.OpenRead(uscMac))
+    {
+        const string a = "La Cripta d'Argento/La Cripta d'Argento.app/";
+        string T(string n) { using var r = new StreamReader(z.GetEntry(n)!.Open()); return r.ReadToEnd(); }
+        Verifica(z.GetEntry(a + "Contents/MacOS/Avventura")?.ExternalAttributes is int ea1 && (uint)ea1 >> 16 == 0x81ED, "Mac: eseguibile con permessi conservati");
+        Verifica(z.GetEntry(a + "Contents/Frameworks/Electron Framework.framework/Electron Framework")?.ExternalAttributes is int ea2 && (uint)ea2 >> 16 == 0xA1FF, "Mac: collegamento simbolico conservato");
+        Verifica(T(a + "Contents/Info.plist").Contains("<string>La Cripta d&apos;Argento</string>") && T(a + "Contents/Info.plist").Contains("io.github.razor089.forgia.la-cripta-d-argento"), "Mac: Info.plist aggiornato");
+        Verifica(z.GetEntry(a + "Contents/Resources/app/gioco/gioco.ulx")!.Length == gioco.Length, "Mac: gioco sostituito");
+        Verifica(T("La Cripta d'Argento/LEGGIMI.txt").Contains("xattr -cr"), "Mac: LEGGIMI aggiunto");
+    }
+    // il campo "creato da" della directory centrale deve dire Unix (3), altrimenti il Mac ignora permessi e link
+    var grezzo = File.ReadAllBytes(uscMac);
+    var fattiDaUnix = 0; var vociCd = 0;
+    for (var i = 0; i + 6 < grezzo.Length; i++)
+        if (BitConverter.ToUInt32(grezzo, i) == 0x02014b50) { vociCd++; if (grezzo[i + 5] == 3) fattiDaUnix++; }
+    // (il modello di prova creato su Windows è "fatto da Windows": il controllo vale solo altrove)
+    Verifica(vociCd == 8 && (OperatingSystem.IsWindows() || fattiDaUnix == 8), "Mac: voci marcate come Unix");
+    Directory.Delete(dirProva, true);
 }
 
 Console.WriteLine($"\n{totali - falliti}/{totali} verifiche superate.");

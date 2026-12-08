@@ -13,7 +13,7 @@ flowchart LR
             Cat["Catalogo<br/>SRD 5.2.1, Esempi, Bestiario"]
             Mappe["Mappe<br/>Pianta, PDF, SVG"]
             Salv["Salvataggio<br/>FileAvventura (.forgia JSON)"]
-            Esp["Esportazione<br/>EsportatoreGioco (.html)"]
+            Esp["Esportazione<br/>EsportatoreGioco (.html)<br/>EsportatoreLectrote (app)"]
         end
     end
     subgraph Gioco["Gioco (Inform 6 · Glulx)"]
@@ -25,6 +25,8 @@ flowchart LR
     Ulx[("avventura.ulx")]
     Interp[["Interprete Glulx<br/>(Gargoyle…)"]]
     Html[("gioco.html<br/>Parchment + Glulxe<br/>+ gioco incorporato")]
+    AppL[("App Windows / macOS<br/>Lectrote + Quixe<br/>+ gioco")]
+    Modelli[["lectrote/*.zip<br/>modelli costruiti in CI"]]
     Verifiche["tests/Forgia.Verifiche<br/>tests/Forgia.Mac.Anteprima"]
 
     App --> Core
@@ -42,5 +44,6 @@ flowchart LR
     Lib --> Inform6
     Inform6 --> Ulx --> Interp
     Ulx --> Esp --> Html
+    Modelli --> Esp --> AppL
     Verifiche -.-> Core
     Verifiche -.-> Inform6

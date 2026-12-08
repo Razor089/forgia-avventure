@@ -24,7 +24,7 @@ flowchart LR
             Cat["Catalogo<br/>SRD 5.2.1, Esempi, Bestiario"]
             Mappe["Mappe<br/>Pianta, PDF, SVG"]
             Salv["Salvataggio<br/>FileAvventura (.forgia JSON)"]
-            Esp["Esportazione<br/>EsportatoreGioco (.html)"]
+            Esp["Esportazione<br/>EsportatoreGioco (.html)<br/>EsportatoreLectrote (app)"]
         end
     end
     subgraph Gioco["Gioco (Inform 6 · Glulx)"]
@@ -36,6 +36,8 @@ flowchart LR
     Ulx[("avventura.ulx")]
     Interp[["Interprete Glulx<br/>(Gargoyle…)"]]
     Html[("gioco.html<br/>Parchment + Glulxe<br/>+ gioco incorporato")]
+    AppL[("App Windows / macOS<br/>Lectrote + Quixe<br/>+ gioco")]
+    Modelli[["lectrote/*.zip<br/>modelli costruiti in CI"]]
     Verifiche["tests/Forgia.Verifiche<br/>tests/Forgia.Mac.Anteprima"]
 
     App --> Core
@@ -53,6 +55,7 @@ flowchart LR
     Lib --> Inform6
     Inform6 --> Ulx --> Interp
     Ulx --> Esp --> Html
+    Modelli --> Esp --> AppL
     Verifiche -.-> Core
     Verifiche -.-> Inform6
 ```
@@ -578,6 +581,59 @@ interprete Glulxe) e sostituisce i segnaposto `{{FORGIA-TITOLO}}` e `<!--FORGIA-
 `<script type="text/plain;gzip" id="gioco.ulx">base64(gzip(ulx))</script>` più `parchment_options`
 (`single_file`, `autoplay`, `story.url = "embedded:gioco.ulx"`, `format`, `title`). Per aggiornare Parchment:
 `node tools/make-single-file.js --story_file=X.ulx` nel suo repository, poi `scripts/parchment-modello.py parchment.html`.
+
+### Esportazione come app (Lectrote)
+
+`Forgia.Core/Esportazione/EsportatoreLectrote` crea un'app autonoma con [Lectrote](https://github.com/erkyrath/lectrote)
+(Andrew Plotkin, MIT: Electron + motore Glulx Quixe), come quella delle release di Rocca Corvina.
+Costruire un'app Electron richiede Node e `electron-packager`, che l'utente non ha: per questo la CI prepara una volta due
+**modelli** con un gioco segnaposto (`scripts/modello-lectrote.sh`, dalla cartella `lectrote/`: `package.json` con
+`productName` "Avventura" e `lectrotePackagedGame` "gioco/gioco.ulx", `play.html` e `about.html` con i segnaposto
+`{{FORGIA-TITOLO}}`, `{{FORGIA-SOTTOTITOLO}}`, `{{FORGIA-AUTORE}}`, icone in `resources/`). I job `modello-windows` e `modello-mac`
+li tengono in cache finché non cambiano `lectrote/` o lo script; i pacchetti di Forgia li includono in `lectrote/` (Windows)
+e in `Forgia.app/Contents/Resources/lectrote/` (Mac).
+
+All'esportazione `Crea(sistema, modello, ulx, InfoApp, zip)` riscrive lo zip **a livello di byte**: legge la directory centrale
+del modello e copia ogni voce compressa così com'è con il nuovo percorso (cartella e `.exe` / `.app` col nome del gioco),
+ricomprimendo solo `gioco/gioco.ulx`, `package.json` (`name`, `productName`, `version`, `description`, `lectroteCopyright`),
+`play.html`, `about.html` e, per il Mac, `Info.plist` (`CFBundleName`, `CFBundleDisplayName`, `CFBundleIdentifier`). Aggiunge
+`LEGGIMI.txt`. La copia grezza conserva gli attributi Unix (eseguibili e collegamenti simbolici del framework Electron) e il
+campo "creato da", che `ZipArchive` su Windows riscriverebbe: così l'app per Mac esportata da Windows si estrae correttamente.
+Il gioco aggiunto invalida la firma ad-hoc del modello: Forgia per Mac la rifà (`ditto -x`, `codesign --force --deep --sign -`,
+`ditto -c`); da Windows non si può, e il LEGGIMI spiega i due comandi da Terminale. Nessuna delle due app è firmata da un
+editore registrato, quindi SmartScreen e Gatekeeper chiedono conferma al primo avvio.
+
+```mermaid
+sequenceDiagram
+    actor U as Autore
+    participant F as Editor (WPF / Avalonia)
+    participant C as CompilatoreInform
+    participant E as EsportatoreLectrote
+    participant M as Modello lectrote-*.zip
+    U->>F: File → Esporta l'app (Windows o macOS)
+    F->>E: TrovaModello(sistema, cartella del programma)
+    F->>C: CompilaAsync(avventura)
+    C-->>F: gioco.ulx
+    U->>F: sceglie dove salvare lo zip
+    F->>E: Crea(sistema, modello, ulx, InfoApp, zip)
+    E->>M: legge la directory centrale
+    loop ogni voce del modello
+        alt gioco.ulx, package.json, play.html, about.html, Info.plist
+            E->>E: sostituisce il contenuto (deflate + CRC-32)
+        else tutte le altre
+            E->>E: copia i byte compressi così come sono, col nuovo percorso
+        end
+    end
+    E->>E: aggiunge LEGGIMI.txt e scrive la directory centrale
+    opt Forgia per Mac, app per macOS
+        F->>F: ditto -x, codesign --force --deep --sign -, ditto -c
+    end
+    F-->>U: zip pronto da condividere
+```
+
+La CI verifica l'esportazione con modelli finti (`Forgia.Verifiche`: nomi, contenuti, permessi, link, "creato da Unix") e con quelli
+veri: esporta il Mulino dei Lupi per i due sistemi, avvia l'app Windows sul runner Windows e, sul runner macOS, controlla link ed
+eseguibile, rifà la firma e avvia l'app per 20 secondi.
 
 ## 5. Verifiche e CI
 

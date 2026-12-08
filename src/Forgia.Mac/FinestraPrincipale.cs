@@ -116,7 +116,8 @@ public sealed class FinestraPrincipale : Window
         menu.Items.Add(MenuVoci("_File",
             ("Nuova avventura", "Cmd+N", () => _ = Nuovo(false)), ("Nuova dall'esempio (La Cripta del Bosco)", "", () => _ = Nuovo(true)), ("Nuova dall'esempio (Il Mulino dei Lupi, il tutorial)", "", () => _ = NuovoMulino()), ("Nuova dall'esempio (Le Segrete di Rocca Corvina)", "", () => _ = NuovoRocca()),
             ("Apri…", "Cmd+O", () => _ = Apri()), ("-", "", null), ("Salva", "Cmd+S", () => _ = Salva(false)), ("Salva con nome…", "", () => _ = Salva(true)),
-            ("-", "", null), ("Esporta il gioco (.ulx)…", "", () => _ = Esporta()), ("Esporta il gioco con interprete (.html)…", "", () => _ = EsportaHtml()), ("Apri la cartella di compilazione", "", ApriCartellaCompilazione)));
+            ("-", "", null), ("Esporta il gioco (.ulx)…", "", () => _ = Esporta()), ("Esporta il gioco con interprete (.html)…", "", () => _ = EsportaHtml()),
+            ("Esporta l'app per macOS (Lectrote)…", "", () => _ = EsportaApp(SistemaApp.Mac)), ("Esporta l'app per Windows (Lectrote)…", "", () => _ = EsportaApp(SistemaApp.Windows)), ("Apri la cartella di compilazione", "", ApriCartellaCompilazione)));
         menu.Items.Add(MenuVoci("_Modifica",
             ("Annulla", "Cmd+Z", () => _doc.Annulla()), ("Ripeti", "Cmd+Shift+Z", () => _doc.Ripeti()), ("-", "", null),
             ("Duplica", "Cmd+D", () => _azioni.Duplica(_doc.Selezione)), ("Elimina", "Canc", () => _azioni.Elimina(_doc.Selezione))));
@@ -225,6 +226,8 @@ public sealed class FinestraPrincipale : Window
         ["Espandi tutte le stanze"] = "Mostra il contenuto di tutte le stanze sulla mappa",
         ["Esporta il gioco (.ulx)…"] = "Compila e salva il gioco Glulx (.ulx) da distribuire o giocare con qualsiasi interprete",
         ["Esporta il gioco con interprete (.html)…"] = "Compila e salva un unico file HTML con gioco e interprete: si gioca offline in qualsiasi browser, senza installare nulla",
+        ["Esporta l'app per macOS (Lectrote)…"] = "Crea un'app per Mac (Intel e Apple Silicon) con il gioco e l'interprete Lectrote, da avviare con un doppio clic",
+        ["Esporta l'app per Windows (Lectrote)…"] = "Crea una cartella con il programma .exe del gioco e l'interprete Lectrote, per giocare su Windows",
         ["File"] = "Nuove avventure, apertura, salvataggio ed esportazione",
         ["Gioca"] = "Compila e apre il gioco nell'interprete",
         ["Guida rapida"] = "Riassunto dei comandi della mappa e delle scorciatoie",
@@ -597,6 +600,66 @@ public sealed class FinestraPrincipale : Window
             Stato("Gioco esportato in " + dest + " — si apre con un doppio clic in qualsiasi browser, anche senza Internet.");
         }
         catch (Exception ex) { await Dialoghi.Messaggio(this, "Impossibile esportare:\n" + ex.Message); }
+    }
+
+    private async Task EsportaApp(SistemaApp sistema)
+    {
+        var modello = EsportatoreLectrote.TrovaModello(sistema, Strumenti.CartellaApp);
+        if (modello == null)
+        {
+            await Dialoghi.Messaggio(this, $"Manca il modello dell'interprete ({EsportatoreLectrote.NomeFileModello(sistema)}) tra le risorse di Forgia.\nScarica di nuovo Forgia completa dalla pagina delle release.");
+            return;
+        }
+        var gioco = await CompilaAsync();
+        if (gioco == null) return;
+        var nome = EsportatoreLectrote.NomeApp(_doc.Avventura.Titolo);
+        var dest = await Dialoghi.SalvaFile(this, "Esporta l'app del gioco", "App compressa", "zip",
+            nome + (sistema == SistemaApp.Mac ? " - Mac" : " - Windows") + ".zip", _imp.UltimaCartella);
+        if (dest == null) return;
+        var a = _doc.Avventura;
+        var info = new InfoApp(a.Titolo, a.Sottotitolo, a.Autore);
+        Stato("Creo l'app con l'interprete Lectrote…");
+        try
+        {
+            var dati = await File.ReadAllBytesAsync(gioco);
+            var firmata = await Task.Run(() =>
+            {
+                EsportatoreLectrote.Crea(sistema, modello, dati, info, dest);
+                return sistema == SistemaApp.Mac && OperatingSystem.IsMacOS() && FirmaAdHoc(dest, nome);
+            });
+            Stato("App esportata in " + dest + (sistema == SistemaApp.Mac
+                ? firmata ? " (firmata ad-hoc) — il LEGGIMI nello zip spiega come aprirla la prima volta." : " — il LEGGIMI nello zip spiega come aprirla la prima volta."
+                : " — si estrae e si avvia con un doppio clic su \"" + nome + ".exe\"."));
+        }
+        catch (Exception ex) { await Dialoghi.Messaggio(this, "Impossibile esportare l'app:\n" + ex.Message); }
+    }
+
+    /// <summary>Sul Mac rifà la firma ad-hoc dell'app esportata (il gioco aggiunto invalida quella del modello).</summary>
+    private static bool FirmaAdHoc(string zip, string nome)
+    {
+        var lavoro = Path.Combine(Path.GetTempPath(), "forgia-firma-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(lavoro);
+            bool Esegui(string cmd, params string[] arg)
+            {
+                var psi = new System.Diagnostics.ProcessStartInfo(cmd) { RedirectStandardError = true, RedirectStandardOutput = true };
+                foreach (var x in arg) psi.ArgumentList.Add(x);
+                using var p = System.Diagnostics.Process.Start(psi)!;
+                p.StandardOutput.ReadToEnd(); p.StandardError.ReadToEnd();
+                p.WaitForExit();
+                return p.ExitCode == 0;
+            }
+            var cartella = Path.Combine(lavoro, nome);
+            if (!Esegui("/usr/bin/ditto", "-x", "-k", zip, lavoro)) return false;
+            if (!Esegui("/usr/bin/codesign", "--force", "--deep", "--sign", "-", Path.Combine(cartella, nome + ".app"))) return false;
+            var nuovo = zip + ".firmato";
+            if (!Esegui("/usr/bin/ditto", "-c", "-k", "--keepParent", cartella, nuovo)) return false;
+            File.Move(nuovo, zip, overwrite: true);
+            return true;
+        }
+        catch { return false; }
+        finally { try { Directory.Delete(lavoro, true); } catch { } }
     }
 
     private void ApriCartellaCompilazione()

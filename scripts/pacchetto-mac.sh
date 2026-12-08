@@ -12,6 +12,10 @@ cp -R "$PUB"/. "$APP/Contents/MacOS/"
 cp "$INFORM6" "$APP/Contents/MacOS/strumenti/inform6"
 chmod +x "$APP/Contents/MacOS/strumenti/inform6" "$APP/Contents/MacOS/Forgia"
 cp grafica/forgia.icns "$APP/Contents/Resources/Forgia.icns"
+# modelli dell'app Lectrote per "Esporta l'app" (se presenti)
+if ls modelli/lectrote-*.zip >/dev/null 2>&1; then
+  mkdir -p "$APP/Contents/Resources/lectrote" && cp modelli/lectrote-*.zip "$APP/Contents/Resources/lectrote/"
+fi
 [ -f Manuale.pdf ] && cp Manuale.pdf "$APP/Contents/MacOS/" && cp Manuale.pdf "$LAVORO/"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

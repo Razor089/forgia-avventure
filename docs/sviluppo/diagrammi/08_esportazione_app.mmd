@@ -1,0 +1,25 @@
+sequenceDiagram
+    actor U as Autore
+    participant F as Editor (WPF / Avalonia)
+    participant C as CompilatoreInform
+    participant E as EsportatoreLectrote
+    participant M as Modello lectrote-*.zip
+    U->>F: File → Esporta l'app (Windows o macOS)
+    F->>E: TrovaModello(sistema, cartella del programma)
+    F->>C: CompilaAsync(avventura)
+    C-->>F: gioco.ulx
+    U->>F: sceglie dove salvare lo zip
+    F->>E: Crea(sistema, modello, ulx, InfoApp, zip)
+    E->>M: legge la directory centrale
+    loop ogni voce del modello
+        alt gioco.ulx, package.json, play.html, about.html, Info.plist
+            E->>E: sostituisce il contenuto (deflate + CRC-32)
+        else tutte le altre
+            E->>E: copia i byte compressi così come sono, col nuovo percorso
+        end
+    end
+    E->>E: aggiunge LEGGIMI.txt e scrive la directory centrale
+    opt Forgia per Mac, app per macOS
+        F->>F: ditto -x, codesign --force --deep --sign -, ditto -c
+    end
+    F-->>U: zip pronto da condividere

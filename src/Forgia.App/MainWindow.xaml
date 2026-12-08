@@ -21,6 +21,10 @@
                 <Separator />
                 <MenuItem Header="Esporta il _gioco (.ulx)…" ToolTip="Compila e salva il gioco Glulx (.ulx) da distribuire o giocare con qualsiasi interprete" Click="Esporta_Click" />
                 <MenuItem Header="Esporta il gioco con _interprete (.html)…" ToolTip="Compila e salva un unico file HTML che contiene gioco e interprete: si gioca offline con un doppio clic, in qualsiasi browser, senza installare nulla" Click="EsportaHtml_Click" />
+                <MenuItem Header="Esporta il gioco come _app (Lectrote)" ToolTip="Crea un'app da scaricare e avviare con un doppio clic, con l'interprete Lectrote incluso">
+                    <MenuItem Header="App per _Windows (.zip)…" Tag="win" ToolTip="Una cartella con il programma .exe del gioco, pronta da zippare e condividere" Click="EsportaApp_Click" />
+                    <MenuItem Header="App per _macOS (.zip)…" Tag="mac" ToolTip="Un'app .app per Mac (Intel e Apple Silicon)" Click="EsportaApp_Click" />
+                </MenuItem>
                 <MenuItem Header="Apri la cartella di _compilazione" ToolTip="Apre la cartella con il codice Inform generato e il gioco compilato" Click="CartellaCompilazione_Click" />
                 <Separator />
                 <MenuItem Header="_Esci" ToolTip="Chiude Forgia (chiede di salvare le modifiche)" Click="Esci_Click" />

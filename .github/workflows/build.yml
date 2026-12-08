@@ -11,8 +11,66 @@ on:
 permissions:
   contents: write
 
+env:
+  LECTROTE_COMMIT: a7ce3015ee1a250d62690baae1e4ca23453aae05
+
 jobs:
+  # Modelli dell'app Lectrote per "Esporta l'app": si ricostruiscono solo se cambia la cartella lectrote/
+  modello-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: modelli
+          key: lectrote-windows-${{ env.LECTROTE_COMMIT }}-${{ hashFiles('lectrote/**', 'scripts/modello-lectrote.sh') }}
+      - uses: actions/setup-node@v4
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          python-version: '3.12'
+      - name: Costruisci il modello per Windows
+        if: steps.cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: scripts/modello-lectrote.sh win32-x64 modelli/lectrote-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modello-windows
+          path: modelli/lectrote-windows.zip
+          retention-days: 3
+
+  modello-mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: modelli
+          key: lectrote-mac-${{ env.LECTROTE_COMMIT }}-${{ hashFiles('lectrote/**', 'scripts/modello-lectrote.sh') }}
+      - uses: actions/setup-node@v4
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          python-version: '3.12'
+      - name: Costruisci il modello per macOS (universale)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: scripts/modello-lectrote.sh darwin-universal modelli/lectrote-mac.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modello-mac
+          path: modelli/lectrote-mac.zip
+          retention-days: 3
+
   windows:
+    needs: [modello-windows, modello-mac]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,6 +85,12 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: modello-*
+          path: modelli
+          merge-multiple: true
 
       - name: Compila il compilatore Inform 6 (MSVC)
         shell: cmd
@@ -44,7 +108,19 @@ jobs:
 
       - name: Verifiche (genera e compila le avventure di prova)
         shell: bash
-        run: dotnet run --project tests/Forgia.Verifiche -c Release --no-build -- strumenti/inform6.exe motore out
+        run: dotnet run --project tests/Forgia.Verifiche -c Release --no-build -- strumenti/inform6.exe motore out modelli
+
+      - name: Prova l'app Windows esportata (il Mulino parte e resta aperto)
+        shell: pwsh
+        run: |
+          Expand-Archive out/mulino-windows.zip -DestinationPath prova-app
+          $exe = Get-ChildItem prova-app -Recurse -Filter *.exe | Where-Object { $_.Name -like 'Il Mulino*' } | Select-Object -First 1
+          Write-Host "Avvio $($exe.FullName)"
+          $p = Start-Process $exe.FullName -PassThru
+          Start-Sleep -Seconds 20
+          if ($p.HasExited) { Write-Host "L'app si e' chiusa da sola (codice $($p.ExitCode))"; exit 1 }
+          Stop-Process -Id $p.Id -Force
+          Get-Process | Where-Object { $_.Path -like "*prova-app*" } | Stop-Process -Force -ErrorAction SilentlyContinue
 
       - name: Pubblica Forgia per Windows
         run: dotnet publish src/Forgia.App/Forgia.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o pub/Forgia
@@ -97,6 +173,8 @@ jobs:
           cp strumenti/inform6.exe pub/Forgia/strumenti/
           cp inform6-src/*icen* pub/Forgia/strumenti/ 2>/dev/null || true
           cp LEGGIMI.txt pub/Forgia/
+          mkdir -p pub/Forgia/lectrote
+          cp modelli/lectrote-windows.zip modelli/lectrote-mac.zip pub/Forgia/lectrote/
           test -f pub/Forgia/motore/dnd_motore.h
           test -f pub/Forgia/esempi/cripta_del_bosco.forgia
           test -f pub/Forgia/esempi/rocca_corvina.forgia
@@ -122,9 +200,16 @@ jobs:
           gh release upload "$VERSIONE" "Forgia-${VERSIONE}-windows.zip" "Forgia-${VERSIONE}-manuale.pdf" --clobber
 
   mac:
+    needs: [modello-windows, modello-mac]
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: modello-*
+          path: modelli
+          merge-multiple: true
 
       - name: Sorgenti di Inform 6.44
         uses: actions/checkout@v4
@@ -144,7 +229,22 @@ jobs:
           mkdir -p ../strumenti-mac && cp inform6 ../strumenti-mac/
 
       - name: Verifiche con il compilatore macOS
-        run: dotnet run --project tests/Forgia.Verifiche -c Release -- strumenti-mac/inform6 motore out
+        run: dotnet run --project tests/Forgia.Verifiche -c Release -- strumenti-mac/inform6 motore out modelli
+
+      - name: Prova l'app macOS esportata (permessi, link, firma, avvio)
+        run: |
+          mkdir prova-app && ditto -x -k out/mulino-mac.zip prova-app
+          APP=$(find prova-app -maxdepth 2 -name "*.app" | head -1)
+          echo "App: $APP"
+          test -L "$APP/Contents/Frameworks/Electron Framework.framework/Electron Framework"
+          test -x "$APP/Contents/MacOS/Avventura"
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep "$APP"
+          "$APP/Contents/MacOS/Avventura" > app.log 2>&1 &
+          PID=$!
+          sleep 20
+          if ! kill -0 $PID 2>/dev/null; then echo "L'app si e' chiusa da sola"; cat app.log; exit 1; fi
+          kill $PID; pkill -f prova-app || true
 
       - name: Schermate dell'editor (Avalonia senza schermo)
         run: |

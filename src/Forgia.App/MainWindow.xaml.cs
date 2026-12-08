@@ -508,6 +508,45 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void EsportaApp_Click(object sender, RoutedEventArgs e)
+    {
+        var sistema = (sender as FrameworkElement)?.Tag as string == "mac" ? SistemaApp.Mac : SistemaApp.Windows;
+        var modello = EsportatoreLectrote.TrovaModello(sistema, AppContext.BaseDirectory);
+        if (modello == null)
+        {
+            MessageBox.Show(this, $"Manca il modello dell'interprete ({EsportatoreLectrote.NomeFileModello(sistema)}) nella cartella \"lectrote\" di Forgia.\nScarica di nuovo Forgia completa dalla pagina delle release.",
+                "Forgia", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        var gioco = await CompilaAsync();
+        if (gioco == null) return;
+        var nome = EsportatoreLectrote.NomeApp(_doc.Avventura.Titolo);
+        var dlg = new SaveFileDialog
+        {
+            Filter = "App compressa (*.zip)|*.zip",
+            FileName = nome + (sistema == SistemaApp.Mac ? " - Mac" : " - Windows") + ".zip",
+            InitialDirectory = _impostazioni.UltimaCartella ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+        };
+        if (dlg.ShowDialog(this) != true) return;
+        var a = _doc.Avventura;
+        var info = new InfoApp(a.Titolo, a.Sottotitolo, a.Autore);
+        Stato("Creo l'app con l'interprete Lectrote…");
+        Mouse.OverrideCursor = Cursors.Wait;
+        try
+        {
+            var dati = await File.ReadAllBytesAsync(gioco);
+            await Task.Run(() => EsportatoreLectrote.Crea(sistema, modello, dati, info, dlg.FileName));
+            Stato("App esportata in " + dlg.FileName + (sistema == SistemaApp.Mac
+                ? " — il LEGGIMI dentro lo zip spiega come aprirla la prima volta sul Mac."
+                : " — si estrae e si avvia con un doppio clic su \"" + nome + ".exe\"."));
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, "Impossibile esportare l'app:\n" + ex.Message, "Forgia", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally { Mouse.OverrideCursor = null; }
+    }
+
     private void CartellaCompilazione_Click(object sender, RoutedEventArgs e)
     {
         var dir = Strumenti.CartellaCompilazione(CompilatoreInform.NomeFile(_doc.Avventura.Titolo));
