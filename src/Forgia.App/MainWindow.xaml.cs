@@ -632,7 +632,15 @@ public partial class MainWindow : Window
     {
         var gioco = await CompilaAsync();
         if (gioco == null) return;
-        var interprete = Strumenti.TrovaInterprete(_impostazioni) ?? ChiediInterprete();
+        // ordine: l'interprete scelto dall'utente, poi Lectrote incluso in Forgia, poi Gargoyle se installato
+        var scelto = !string.IsNullOrEmpty(_impostazioni.Interprete) && File.Exists(_impostazioni.Interprete) ? _impostazioni.Interprete : null;
+        if (scelto == null && await PreparaInterpreteIncluso() is { } incluso)
+        {
+            try { InterpreteIncluso.Gioca(incluso, gioco); Stato("Buona avventura! (interprete Lectrote incluso)"); }
+            catch (Exception ex) { MessageBox.Show(this, "Impossibile avviare l'interprete:\n" + ex.Message, "Forgia", MessageBoxButton.OK, MessageBoxImage.Error); }
+            return;
+        }
+        var interprete = scelto ?? Strumenti.TrovaInterprete(_impostazioni) ?? ChiediInterprete();
         if (interprete == null) return;
         try
         {
@@ -762,6 +770,32 @@ public partial class MainWindow : Window
     {
         if (e.OriginalSource != SchedeOutput) return;
         if (SchedeOutput.SelectedItem == SchedaCodice) TestoCodice.Text = GeneratoreInform.Genera(_doc.Avventura).Testo;
+    }
+
+    /// <summary>Estrae (solo la prima volta) e restituisce Lectrote incluso; null se il modello manca o non si prepara.</summary>
+    private async Task<string?> PreparaInterpreteIncluso()
+    {
+        var modello = EsportatoreLectrote.TrovaModello(SistemaApp.Windows, Strumenti.CartellaApp);
+        if (modello == null) return null;
+        var dati = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Forgia");
+        Stato("Preparo l'interprete incluso (solo la prima volta, qualche secondo)…");
+        Mouse.OverrideCursor = Cursors.Wait;
+        try { return await Task.Run(() => InterpreteIncluso.Prepara(SistemaApp.Windows, modello, dati)); }
+        catch (Exception ex)
+        {
+            Stato("Interprete incluso non disponibile: " + ex.Message);
+            return null;
+        }
+        finally { Mouse.OverrideCursor = null; }
+    }
+
+    private void InterpreteIncluso_Click(object sender, RoutedEventArgs e)
+    {
+        _impostazioni.Interprete = null;
+        _impostazioni.Salva();
+        Stato(EsportatoreLectrote.TrovaModello(SistemaApp.Windows, Strumenti.CartellaApp) != null
+            ? "Gioca userà l'interprete incluso (Lectrote)."
+            : "L'interprete incluso manca da questa copia di Forgia: Gioca cercherà Gargoyle.");
     }
 
     private string? ChiediInterprete()

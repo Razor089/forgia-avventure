@@ -135,7 +135,7 @@ public sealed class FinestraPrincipale : Window
             ("Mostra il codice Inform", "", () => { _codice.Text = GeneratoreInform.Genera(_doc.Avventura).Testo; _schede.SelectedItem = _schedaCodice; }),
             ("-", "", null), ("Mappe da tavolo (PDF)…", "", () => _ = EsportaMappe(null))));
         menu.Items.Add(MenuVoci("_Strumenti", ("Bestiario personale (mostri personalizzati)…", "", () => _ = ApriBestiario(false)),
-            ("Scegli l'interprete per giocare…", "", () => _ = ScegliInterprete())));
+            ("Usa l'interprete incluso (Lectrote)", "", UsaInterpreteIncluso), ("Scegli un altro interprete per giocare…", "", () => _ = ScegliInterprete())));
         menu.Items.Add(MenuVoci("_?", ("Manuale (PDF)", "", ApriManuale), ("Guida rapida", "F1", () => _ = Guida()), ("Informazioni su Forgia", "", () => _ = Informazioni())));
         DockPanel.SetDock(menu, Dock.Top);
         radice.Children.Add(menu);
@@ -228,6 +228,8 @@ public sealed class FinestraPrincipale : Window
         ["Esporta il gioco con interprete (.html)…"] = "Compila e salva un unico file HTML con gioco e interprete: si gioca offline in qualsiasi browser, senza installare nulla",
         ["Esporta l'app per macOS (Lectrote)…"] = "Crea un'app per Mac (Intel e Apple Silicon) con il gioco e l'interprete Lectrote, da avviare con un doppio clic",
         ["Esporta l'app per Windows (Lectrote)…"] = "Crea una cartella con il programma .exe del gioco e l'interprete Lectrote, per giocare su Windows",
+        ["Usa l'interprete incluso (Lectrote)"] = "Gioca apre l'avventura con Lectrote, incluso in Forgia (è la scelta predefinita)",
+        ["Scegli un altro interprete per giocare…"] = "Indica un altro programma da usare per giocare (per esempio Gargoyle) al posto di quello incluso",
         ["File"] = "Nuove avventure, apertura, salvataggio ed esportazione",
         ["Gioca"] = "Compila e apre il gioco nell'interprete",
         ["Guida rapida"] = "Riassunto dei comandi della mappa e delle scorciatoie",
@@ -249,7 +251,6 @@ public sealed class FinestraPrincipale : Window
         ["Ripeti"] = "Ripete la modifica annullata",
         ["Salva"] = "Salva l'avventura nel file corrente",
         ["Salva con nome…"] = "Salva l'avventura in un nuovo file .forgia",
-        ["Scegli l'interprete per giocare…"] = "Indica quale programma usare per giocare (per esempio Gargoyle)",
         ["Strumenti"] = "Bestiario personale e interprete",
         ["Visualizza"] = "Zoom e disposizione della mappa",
         ["Zoom avanti"] = "Ingrandisce la mappa",
@@ -752,7 +753,21 @@ public sealed class FinestraPrincipale : Window
     {
         var gioco = await CompilaAsync();
         if (gioco == null) return;
-        var interprete = Strumenti.TrovaInterprete(_imp);
+        // ordine: l'interprete scelto dall'utente, poi Lectrote incluso in Forgia, poi Gargoyle se installato
+        var scelto = !string.IsNullOrEmpty(_imp.Interprete) && (File.Exists(_imp.Interprete) || Directory.Exists(_imp.Interprete)) ? _imp.Interprete : null;
+        if (scelto == null && OperatingSystem.IsMacOS() && EsportatoreLectrote.TrovaModello(SistemaApp.Mac, Strumenti.CartellaApp) is { } modello)
+        {
+            Stato("Preparo l'interprete incluso (solo la prima volta, qualche secondo)…");
+            try
+            {
+                var exe = await Task.Run(() => InterpreteIncluso.Prepara(SistemaApp.Mac, modello, Impostazioni.Cartella));
+                InterpreteIncluso.Gioca(exe, gioco);
+                Stato("Buona avventura! (interprete Lectrote incluso)");
+                return;
+            }
+            catch (Exception ex) { Stato("Interprete incluso non disponibile: " + ex.Message); }
+        }
+        var interprete = scelto ?? Strumenti.TrovaInterprete(_imp);
         if (interprete == null)
         {
             var r = await Dialoghi.Chiedi(this, "Forgia",
@@ -764,6 +779,15 @@ public sealed class FinestraPrincipale : Window
         }
         try { Strumenti.Gioca(interprete, gioco); Stato("Buona avventura!"); }
         catch (Exception ex) { await Dialoghi.Messaggio(this, "Impossibile avviare l'interprete:\n" + ex.Message); }
+    }
+
+    private void UsaInterpreteIncluso()
+    {
+        _imp.Interprete = null;
+        _imp.Salva();
+        Stato(EsportatoreLectrote.TrovaModello(SistemaApp.Mac, Strumenti.CartellaApp) != null
+            ? "Gioca userà l'interprete incluso (Lectrote)."
+            : "L'interprete incluso manca da questa copia di Forgia: Gioca cercherà Gargoyle.");
     }
 
     private async Task<string?> ScegliInterprete()

@@ -6,10 +6,10 @@ AVVIO
   Non serve installare nient'altro per creare e compilare le avventure.
 
 PER GIOCARE LE AVVENTURE (tasto "Gioca" o F5)
-  Serve un interprete Glulx. Consigliato Gargoyle (gratuito):
-  https://github.com/garglk/garglk/releases
-  Forgia lo trova da solo se è installato nella posizione standard,
-  altrimenti te lo chiede la prima volta (Strumenti > Scegli l'interprete).
+  L'interprete (Lectrote) è incluso nella cartella "lectrote": non serve
+  installare nulla. La prima volta Forgia lo prepara in qualche secondo.
+  Per usare un altro interprete (per esempio Gargoyle):
+  Strumenti > Scegli un altro interprete per giocare.
 
 PRIMI PASSI
   1. File > Nuova dall'esempio: apre "La Cripta del Bosco", un'avventura completa.

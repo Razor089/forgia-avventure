@@ -240,6 +240,16 @@ if (args.Length >= 3)
             Verifica(z.Entries.Count > 50 && z.Entries.Any(e => e.FullName.EndsWith("gioco/gioco.ulx") && e.Length == new FileInfo(rMulino.PercorsoGioco).Length),
                 $"app {sis} del Mulino creata ({new FileInfo(usc).Length / 1048576} MB)");
         }
+        // interprete di "Gioca" preparato dal modello del sistema su cui girano le verifiche
+        if (InterpreteIncluso.SistemaCorrente is { } corrente)
+        {
+            var exe = InterpreteIncluso.Prepara(corrente, Path.Combine(args[3], EsportatoreLectrote.NomeFileModello(corrente)), Path.Combine(args[2], "dati"));
+            Verifica(File.Exists(exe), "interprete incluso preparato: " + exe);
+            var t0 = DateTime.UtcNow;
+            Verifica(InterpreteIncluso.Prepara(corrente, Path.Combine(args[3], EsportatoreLectrote.NomeFileModello(corrente)), Path.Combine(args[2], "dati")) == exe
+                     && DateTime.UtcNow - t0 < TimeSpan.FromSeconds(2), "interprete incluso: la seconda volta è già pronto");
+            File.WriteAllLines(Path.Combine(args[2], "interprete.txt"), new[] { exe, rMulino.PercorsoGioco });
+        }
     }
     var vTappe = FileAvventura.Deserializza(json);
     vTappe.Titolo = "Avanzamento a tappe";
@@ -336,6 +346,16 @@ Console.WriteLine("App Lectrote (modelli di prova)");
         if (BitConverter.ToUInt32(grezzo, i) == 0x02014b50) { vociCd++; if (grezzo[i + 5] == 3) fattiDaUnix++; }
     // (il modello di prova creato su Windows è "fatto da Windows": il controllo vale solo altrove)
     Verifica(vociCd == 10 && (OperatingSystem.IsWindows() || fattiDaUnix == 10), "Mac: voci marcate come Unix");
+    // adattamento dell'interprete di "Gioca" su un modello estratto finto
+    var estratto = Path.Combine(dirProva, "estratto");
+    var appDir = InterpreteIncluso.CartellaApp(SistemaApp.Windows, estratto);
+    Directory.CreateDirectory(appDir);
+    File.WriteAllText(Path.Combine(appDir, "package.json"), pkg);
+    File.WriteAllText(Path.Combine(appDir, "play.html"), "<title>{{FORGIA-TITOLO}}</title> do_vm_autosave: true");
+    File.WriteAllText(Path.Combine(appDir, "about.html"), "<h1>{{FORGIA-TITOLO}}</h1>{{FORGIA-AUTORE}}");
+    InterpreteIncluso.Adatta(SistemaApp.Windows, estratto);
+    Verifica(!File.ReadAllText(Path.Combine(appDir, "package.json")).Contains("lectrotePackagedGame"), "interprete: slegato dal gioco segnaposto");
+    Verifica(File.ReadAllText(Path.Combine(appDir, "play.html")).Contains("do_vm_autosave: false") && !File.ReadAllText(Path.Combine(appDir, "about.html")).Contains("{{"), "interprete: autosalvataggio spento, segnaposto sostituiti");
     Directory.Delete(dirProva, true);
 }
 

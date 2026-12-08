@@ -633,6 +633,28 @@ sequenceDiagram
     F-->>U: zip pronto da condividere
 ```
 
+**Interprete di "Gioca".** `InterpreteIncluso.Prepara(sistema, modello, cartellaDati)` usa lo stesso modello come interprete:
+lo estrae una volta in `<dati>/interprete/windows|mac` (sul Mac con `ditto -x -k`, per i collegamenti simbolici), toglie
+`lectrotePackagedGame` da `package.json` (Lectrote in modalità libera apre il file passato in `argv`; un secondo avvio passa il
+file all'istanza già aperta), imposta `do_vm_autosave: false` in `play.html` (ogni prova riparte da capo), rifirma ad-hoc sul Mac
+e scrive `pronto.txt` con dimensione e data del modello. Ordine di scelta in `Gioca`: interprete scelto dall'utente
+(`Impostazioni.Interprete`), Lectrote incluso, Gargoyle trovato nelle cartelle standard, richiesta all'utente.
+
+```mermaid
+flowchart TD
+    A([Gioca F5]) --> B[CompilaAsync: gioco.ulx]
+    B --> C{Interprete scelto<br/>dall'utente?}
+    C -- sì --> G[Avvia l'interprete scelto con gioco.ulx]
+    C -- no --> D{Modello lectrote-*.zip<br/>per questo sistema?}
+    D -- no --> H{Gargoyle installato?}
+    D -- sì --> E{interprete/…/pronto.txt<br/>uguale al modello?}
+    E -- sì --> F[Avvia Lectrote con gioco.ulx]
+    E -- no --> P[Estrai il modello · togli lectrotePackagedGame ·<br/>autosalvataggio spento · firma ad-hoc sul Mac · scrivi pronto.txt]
+    P --> F
+    H -- sì --> G
+    H -- no --> I[Chiedi all'utente di sceglierne uno]
+```
+
 La CI verifica l'esportazione con modelli finti (`Forgia.Verifiche`: nomi, contenuti, permessi, link, "creato da Unix") e con quelli
 veri: esporta il Mulino dei Lupi per i due sistemi, avvia l'app Windows sul runner Windows e, sul runner macOS, controlla link ed
 eseguibile, rifà la firma e avvia l'app per 20 secondi.

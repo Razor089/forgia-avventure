@@ -16,9 +16,10 @@ QUALE ZIP
   Forgia-...-mac-x64.zip    per i Mac con processore Intel
 
 PER GIOCARE LE AVVENTURE (tasto "Gioca" o F5)
-  Serve un interprete Glulx, per esempio Gargoyle (gratuito):
-  https://github.com/garglk/garglk/releases
-  Forgia lo trova da solo in Applicazioni, altrimenti te lo chiede.
+  L'interprete (Lectrote) è incluso in Forgia: non serve installare nulla.
+  La prima volta Forgia lo prepara in qualche secondo.
+  Per usare un altro interprete (per esempio Gargoyle):
+  Strumenti > Scegli un altro interprete per giocare.
 
 DIFFERENZE RISPETTO ALLA VERSIONE WINDOWS
   Gli elementi della Casella degli strumenti si aggiungono con un clic alla
