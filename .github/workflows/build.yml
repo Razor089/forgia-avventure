@@ -237,10 +237,12 @@ jobs:
           APP=$(find prova-app -maxdepth 2 -name "*.app" | head -1)
           echo "App: $APP"
           test -L "$APP/Contents/Frameworks/Electron Framework.framework/Electron Framework"
-          test -x "$APP/Contents/MacOS/Avventura"
+          NOME=$(basename "$APP" .app)
+          test -x "$APP/Contents/MacOS/$NOME"
+          test -d "$APP/Contents/Frameworks/$NOME Helper (GPU).app"
           codesign --force --deep --sign - "$APP"
           codesign --verify --deep "$APP"
-          "$APP/Contents/MacOS/Avventura" > app.log 2>&1 &
+          "$APP/Contents/MacOS/$NOME" > app.log 2>&1 &
           PID=$!
           sleep 20
           if ! kill -0 $PID 2>/dev/null; then echo "L'app si e' chiusa da sola"; cat app.log; exit 1; fi

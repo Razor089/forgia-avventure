@@ -287,8 +287,10 @@ Console.WriteLine("App Lectrote (modelli di prova)");
     using (var z = System.IO.Compression.ZipFile.Open(modMac, System.IO.Compression.ZipArchiveMode.Create))
     {
         Voce(z, app + "Contents/MacOS/Avventura", "eseguibile", 0x81ED);
+        Voce(z, app + "Contents/Frameworks/Avventura Helper (GPU).app/Contents/MacOS/Avventura Helper (GPU)", "helper", 0x81ED);
+        Voce(z, app + "Contents/Frameworks/Avventura Helper (GPU).app/Contents/Info.plist", "<key>CFBundleExecutable</key><string>Avventura Helper (GPU)</string><key>CFBundleIdentifier</key><string>io.github.razor089.forgia.avventura.helper.GPU</string>");
         Voce(z, app + "Contents/Frameworks/Electron Framework.framework/Electron Framework", "Versions/Current/Electron Framework", 0xA1FF);
-        Voce(z, app + "Contents/Info.plist", "<plist><dict><key>CFBundleName</key>\n<string>Avventura</string><key>CFBundleDisplayName</key><string>Avventura</string><key>CFBundleIdentifier</key><string>io.github.razor089.forgia.avventura</string></dict></plist>");
+        Voce(z, app + "Contents/Info.plist", "<plist><dict><key>CFBundleName</key>\n<string>Avventura</string><key>CFBundleDisplayName</key><string>Avventura</string><key>CFBundleIdentifier</key><string>io.github.razor089.forgia.avventura</string><key>CFBundleExecutable</key><string>Avventura</string></dict></plist>");
         Voce(z, app + "Contents/Resources/app/package.json", pkg);
         Voce(z, app + "Contents/Resources/app/play.html", "<title>{{FORGIA-TITOLO}}</title>");
         Voce(z, app + "Contents/Resources/app/about.html", "<h1>{{FORGIA-TITOLO}}</h1>");
@@ -317,7 +319,11 @@ Console.WriteLine("App Lectrote (modelli di prova)");
     {
         const string a = "La Cripta d'Argento/La Cripta d'Argento.app/";
         string T(string n) { using var r = new StreamReader(z.GetEntry(n)!.Open()); return r.ReadToEnd(); }
-        Verifica(z.GetEntry(a + "Contents/MacOS/Avventura")?.ExternalAttributes is int ea1 && (uint)ea1 >> 16 == 0x81ED, "Mac: eseguibile con permessi conservati");
+        Verifica(z.GetEntry(a + "Contents/Frameworks/La Cripta d'Argento Helper (GPU).app/Contents/MacOS/La Cripta d'Argento Helper (GPU)") != null
+                 && T(a + "Contents/Frameworks/La Cripta d'Argento Helper (GPU).app/Contents/Info.plist").Contains("<string>La Cripta d&apos;Argento Helper (GPU)</string>")
+                 && T(a + "Contents/Frameworks/La Cripta d'Argento Helper (GPU).app/Contents/Info.plist").Contains("forgia.la-cripta-d-argento.helper.GPU"), "Mac: helper rinominati");
+        Verifica(T(a + "Contents/Info.plist").Contains("<key>CFBundleExecutable</key><string>La Cripta d&apos;Argento</string>"), "Mac: eseguibile nell'Info.plist");
+        Verifica(z.GetEntry(a + "Contents/MacOS/La Cripta d'Argento")?.ExternalAttributes is int ea1 && (uint)ea1 >> 16 == 0x81ED, "Mac: eseguibile con permessi conservati");
         Verifica(z.GetEntry(a + "Contents/Frameworks/Electron Framework.framework/Electron Framework")?.ExternalAttributes is int ea2 && (uint)ea2 >> 16 == 0xA1FF, "Mac: collegamento simbolico conservato");
         Verifica(T(a + "Contents/Info.plist").Contains("<string>La Cripta d&apos;Argento</string>") && T(a + "Contents/Info.plist").Contains("io.github.razor089.forgia.la-cripta-d-argento"), "Mac: Info.plist aggiornato");
         Verifica(z.GetEntry(a + "Contents/Resources/app/gioco/gioco.ulx")!.Length == gioco.Length, "Mac: gioco sostituito");
@@ -329,7 +335,7 @@ Console.WriteLine("App Lectrote (modelli di prova)");
     for (var i = 0; i + 6 < grezzo.Length; i++)
         if (BitConverter.ToUInt32(grezzo, i) == 0x02014b50) { vociCd++; if (grezzo[i + 5] == 3) fattiDaUnix++; }
     // (il modello di prova creato su Windows è "fatto da Windows": il controllo vale solo altrove)
-    Verifica(vociCd == 8 && (OperatingSystem.IsWindows() || fattiDaUnix == 8), "Mac: voci marcate come Unix");
+    Verifica(vociCd == 10 && (OperatingSystem.IsWindows() || fattiDaUnix == 10), "Mac: voci marcate come Unix");
     Directory.Delete(dirProva, true);
 }
 

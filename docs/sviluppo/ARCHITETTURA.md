@@ -596,7 +596,9 @@ e in `Forgia.app/Contents/Resources/lectrote/` (Mac).
 All'esportazione `Crea(sistema, modello, ulx, InfoApp, zip)` riscrive lo zip **a livello di byte**: legge la directory centrale
 del modello e copia ogni voce compressa così com'è con il nuovo percorso (cartella e `.exe` / `.app` col nome del gioco),
 ricomprimendo solo `gioco/gioco.ulx`, `package.json` (`name`, `productName`, `version`, `description`, `lectroteCopyright`),
-`play.html`, `about.html` e, per il Mac, `Info.plist` (`CFBundleName`, `CFBundleDisplayName`, `CFBundleIdentifier`). Aggiunge
+`play.html`, `about.html` e, per il Mac, `Info.plist` (`CFBundleName`, `CFBundleDisplayName`, `CFBundleExecutable`, `CFBundleIdentifier`).
+Sul Mac Electron cerca gli helper come `Frameworks/<CFBundleName> Helper….app`: per questo vengono rinominati anche l'eseguibile
+`Contents/MacOS/Avventura`, le cartelle e gli eseguibili `Avventura Helper (GPU|Renderer|Plugin)` e i loro `Info.plist`. Aggiunge
 `LEGGIMI.txt`. La copia grezza conserva gli attributi Unix (eseguibili e collegamenti simbolici del framework Electron) e il
 campo "creato da", che `ZipArchive` su Windows riscriverebbe: così l'app per Mac esportata da Windows si estrae correttamente.
 Il gioco aggiunto invalida la firma ad-hoc del modello: Forgia per Mac la rifà (`ditto -x`, `codesign --force --deep --sign -`,

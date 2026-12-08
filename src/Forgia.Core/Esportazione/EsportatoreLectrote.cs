@@ -77,10 +77,20 @@ public static class EsportatoreLectrote
         var dirApp = sistema == SistemaApp.Windows ? radice + "resources/app/" : bundle + "Contents/Resources/app/";
         var nuovaRadice = nome + "/";
 
+        // Sul Mac Electron cerca gli helper come "Frameworks/<CFBundleName> Helper.app/Contents/MacOS/<CFBundleName> Helper":
+        // per cambiare il nome dell'app vanno rinominati insieme eseguibile, helper e i loro Info.plist.
         string Rinomina(string n)
         {
             if (sistema == SistemaApp.Windows && n == radice + NomeModello + ".exe") return nuovaRadice + nome + ".exe";
-            if (sistema == SistemaApp.Mac && n.StartsWith(bundle, StringComparison.Ordinal)) return nuovaRadice + nome + ".app/" + n[bundle.Length..];
+            if (sistema == SistemaApp.Mac && n.StartsWith(bundle, StringComparison.Ordinal))
+            {
+                var dentro = n[bundle.Length..];
+                if (dentro == "Contents/MacOS/" + NomeModello) dentro = "Contents/MacOS/" + nome;
+                var parti = dentro.Split('/');
+                for (var i = 0; i < parti.Length; i++)
+                    if (parti[i].StartsWith(NomeModello + " Helper", StringComparison.Ordinal)) parti[i] = nome + parti[i][NomeModello.Length..];
+                return nuovaRadice + nome + ".app/" + string.Join('/', parti);
+            }
             return nuovaRadice + n[radice.Length..];
         }
 
@@ -91,7 +101,13 @@ public static class EsportatoreLectrote
             [dirApp + "play.html"] = b => Utf8(Html(Testo(b), info)),
             [dirApp + "about.html"] = b => Utf8(Html(Testo(b), info)),
         };
-        if (sistema == SistemaApp.Mac) sostituzioni[bundle + "Contents/Info.plist"] = b => Utf8(InfoPlist(Testo(b), nome, slug, info.Versione));
+        if (sistema == SistemaApp.Mac)
+        {
+            sostituzioni[bundle + "Contents/Info.plist"] = b => Utf8(InfoPlist(Testo(b), nome, slug, info.Versione));
+            foreach (var v in voci.Where(v => v.Nome.StartsWith(bundle + "Contents/Frameworks/" + NomeModello + " Helper", StringComparison.Ordinal)
+                                              && v.Nome.EndsWith(".app/Contents/Info.plist", StringComparison.Ordinal)))
+                sostituzioni[v.Nome] = b => Utf8(InfoPlistHelper(Testo(b), nome, slug));
+        }
         foreach (var k in sostituzioni.Keys)
             if (!voci.Any(v => v.Nome == k)) throw new InvalidDataException("Il modello Lectrote non contiene " + k);
 
@@ -140,9 +156,18 @@ public static class EsportatoreLectrote
             m => m.Groups[1].Value + System.Security.SecurityElement.Escape(valore) + m.Groups[2].Value);
         s = Imposta(s, "CFBundleName", nome);
         s = Imposta(s, "CFBundleDisplayName", nome);
+        s = Imposta(s, "CFBundleExecutable", nome);
         s = Imposta(s, "CFBundleIdentifier", "io.github.razor089.forgia." + slug);
         s = Imposta(s, "CFBundleShortVersionString", versione);
         return s;
+    }
+
+    /// <summary>Info.plist di un helper ("Avventura Helper (GPU)" e simili): nome, eseguibile e identificativo.</summary>
+    private static string InfoPlistHelper(string s, string nome, string slug)
+    {
+        var esc = System.Security.SecurityElement.Escape(nome)!;
+        s = Regex.Replace(s, "<string>" + Regex.Escape(NomeModello) + " Helper", "<string>" + esc.Replace("$", "$$") + " Helper");
+        return s.Replace("io.github.razor089.forgia.avventura", "io.github.razor089.forgia." + slug);
     }
 
     public static string Leggimi(SistemaApp s, string nome, InfoApp i)

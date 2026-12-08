@@ -1248,7 +1248,7 @@ Il modello si rigenera da una nuova versione di Parchment con <code>scripts/parc
 <b>modelli</b> con un gioco segnaposto (<code>scripts/modello-lectrote.sh</code> dalla cartella <code>lectrote/</code>) e li mette nei pacchetti di
 Forgia. <code>Forgia.Core/Esportazione/EsportatoreLectrote</code> riscrive lo zip del modello a livello di byte: copia ogni voce compressa così
 com'è con il nuovo percorso (cartella ed eseguibile col nome del gioco) e sostituisce solo il gioco, <code>package.json</code>, <code>play.html</code>,
-<code>about.html</code> e, per il Mac, <code>Info.plist</code>. Così si conservano i permessi Unix e i collegamenti simbolici del framework Electron
+<code>about.html</code> e, per il Mac, <code>Info.plist</code>; sul Mac rinomina anche l'eseguibile e gli helper di Electron (<i>Nome Helper (GPU)</i> e simili), che Electron cerca in base al nome dell'app. Così si conservano i permessi Unix e i collegamenti simbolici del framework Electron
 anche quando l'app per Mac nasce su Windows. Forgia per Mac rifà poi la firma ad-hoc con <code>codesign</code>.</p>
 <figure><img src="img/diag_08_esportazione_app.svg" alt="Sequenza dell'esportazione come app" style="width:92%"><figcaption>Sequenza: esportazione dell'app con Lectrote</figcaption></figure>
 <table>
