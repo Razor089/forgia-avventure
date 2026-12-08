@@ -7,8 +7,8 @@
     3. Crea la pagina del progetto su itch.io (vedi PAGINA-ITCH.md), anche come Draft.
 
   Uso:
-    .\carica-su-itch.ps1 -Versione 0.15.0 -Utente <tuo-nome-su-itch>
-    .\carica-su-itch.ps1 -Versione 0.15.0 -Utente <tuo-nome-su-itch> -Prova   (mostra cosa farebbe, senza caricare)
+    .\carica-su-itch.ps1 -Versione 0.15.1 -Utente <tuo-nome-su-itch>
+    .\carica-su-itch.ps1 -Versione 0.15.1 -Utente <tuo-nome-su-itch> -Prova   (mostra cosa farebbe, senza caricare)
 #>
 param(
     [Parameter(Mandatory = $true)][string]$Versione,
