@@ -189,9 +189,18 @@ jobs:
           git commit -qm "Schermate di ${GITHUB_SHA}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" anteprime-win
 
-      - name: Genera il manuale PDF
+      - name: Genera il manuale PDF (per il pubblico e completo)
         shell: bash
-        run: scripts/manuale.sh Manuale.pdf "/c/Program Files/Google/Chrome/Application/chrome.exe"
+        run: |
+          scripts/manuale.sh Manuale.pdf "/c/Program Files/Google/Chrome/Application/chrome.exe"
+          scripts/manuale.sh Manuale-completo.pdf "/c/Program Files/Google/Chrome/Application/chrome.exe" completo
+
+      # la versione completa, con il capitolo per gli sviluppatori, resta solo tra gli artefatti della build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manuale-completo
+          path: Manuale-completo.pdf
+          retention-days: 90
 
       - name: Prepara il pacchetto
         shell: bash

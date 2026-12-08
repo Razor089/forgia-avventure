@@ -679,6 +679,13 @@ La CI verifica l'esportazione con modelli finti (`Forgia.Verifiche`: nomi, conte
 veri: esporta il Mulino dei Lupi per i due sistemi, avvia l'app Windows sul runner Windows e, sul runner macOS, controlla link ed
 eseguibile, rifà la firma e avvia l'app per 20 secondi.
 
+## Manuale per il pubblico e completo
+
+`scripts/manuale.sh` produce di serie il manuale **per il pubblico**: toglie le parti racchiuse tra `<!--SVILUPPATORI-->` e
+`<!--/SVILUPPATORI-->` (il capitolo 18 e la sua voce nell'indice) e rinumera i crediti. È quello incluso nei pacchetti e allegato
+alle release. Con il terzo argomento `completo` include anche il capitolo per gli sviluppatori: la CI lo salva solo come artefatto
+della build (`manuale-completo`, 90 giorni). Per aggiungere altro materiale tecnico al manuale basta racchiuderlo tra gli stessi marcatori.
+
 ## 5. Verifiche e CI
 
 ```
