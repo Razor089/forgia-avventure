@@ -119,6 +119,23 @@ jobs:
           $p = Start-Process $exe.FullName -PassThru
           Start-Sleep -Seconds 20
           if ($p.HasExited) { Write-Host "L'app si e' chiusa da sola (codice $($p.ExitCode))"; exit 1 }
+          # qualche comando e una schermata del gioco (per la pagina itch.io e il manuale)
+          try {
+            Add-Type -AssemblyName System.Drawing, System.Windows.Forms, Microsoft.VisualBasic
+            [Microsoft.VisualBasic.Interaction]::AppActivate($p.Id) | Out-Null
+            Start-Sleep -Seconds 2
+            foreach ($c in @('Aldo','1','1','1','esamina borsellino','prendi borsellino','nord')) {
+              [System.Windows.Forms.SendKeys]::SendWait($c + '{ENTER}'); Start-Sleep -Milliseconds 1500
+            }
+            Start-Sleep -Seconds 2
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            New-Item -ItemType Directory -Force gioco-win | Out-Null
+            $bmp.Save("gioco-win/gioco-mulino.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            Write-Host "Schermata del gioco salvata"
+          } catch { Write-Host "Schermata del gioco non riuscita: $_" }
           Stop-Process -Id $p.Id -Force
           Get-Process | Where-Object { $_.Path -like "*prova-app*" } | Stop-Process -Force -ErrorAction SilentlyContinue
 
@@ -163,6 +180,7 @@ jobs:
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
+          cp gioco-win/*.png schermate-win/ 2>/dev/null || true
           cd schermate-win
           git init -q -b anteprime-win
           git config user.name "forgia-ci"
