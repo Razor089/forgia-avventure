@@ -24,11 +24,18 @@ public sealed class EditorProprieta : ScrollViewer
     private readonly StackPanel _pannello = new() { Margin = new Thickness(10, 4, 10, 16) };
     private readonly List<INotifyPropertyChanged> _osservati = new();
     private bool _ricostruzionePianificata;
+    // Sezioni richiudibili: le aggiunte vanno in _dove (il corpo della sezione aperta per ultima).
+    // Lo stato aperto/chiuso si ricorda finché Forgia è aperta.
+    private StackPanel _dove;
+    private readonly Dictionary<string, bool> _sezioni = new();
+    private readonly HashSet<DettaglioScena> _dettagliAperti = new();
+    private Action? _pulizia;
 
     public EditorProprieta(Documento doc, Azioni azioni)
     {
         _doc = doc;
         _azioni = azioni;
+        _dove = _pannello;
         // Sempre visibile: con «Auto» la barra che compare e scompare cambia la larghezza
         // del contenuto, il testo va a capo in modo diverso e il layout può oscillare.
         VerticalScrollBarVisibility = ScrollBarVisibility.Visible;
@@ -49,7 +56,10 @@ public sealed class EditorProprieta : ScrollViewer
     {
         foreach (var o in _osservati) o.PropertyChanged -= ValoreCambiato;
         _osservati.Clear();
+        _pulizia?.Invoke();
+        _pulizia = null;
         _pannello.Children.Clear();
+        FineSezioni();
         switch (_doc.Selezione)
         {
             case Stanza s: MostraStanza(s); break;
@@ -138,7 +148,8 @@ public sealed class EditorProprieta : ScrollViewer
         // Alcune scelte cambiano i campi da mostrare
         if (e.PropertyName is nameof(Mostro.Comportamento) or nameof(CondizioneVittoria.Tipo) or nameof(Oggetto.ChiusoAChiave) or nameof(Avventura.Avanzamento)
             or nameof(Oggetto.ProvaAzione) or nameof(Oggetto.DaIspirazione) or nameof(Oggetto.CustoditoDaId) or nameof(Mostro.EvocaId)
-            or nameof(Mostro.IncantesimoUsi) or nameof(Mostro.RitirataUsi) or nameof(Stanza.EnigmaUscitaId))
+            or nameof(Mostro.IncantesimoUsi) or nameof(Mostro.RitirataUsi) or nameof(Stanza.EnigmaUscitaId)
+            or nameof(Oggetto.Distruttibile) or nameof(Oggetto.Fragile))
             PianificaMostra();
     }
 
@@ -190,6 +201,7 @@ public sealed class EditorProprieta : ScrollViewer
                     .Select(o => new Voce(o.Id, $"{o.Nome}  ({NomeStanzaDi(a, o)})")),
         };
         Riferimento("Obiettivo", a.Vittoria, nameof(CondizioneVittoria.BersaglioId), bersagli);
+        FineSezioni();
         Nota("Suggerimento: clicca un punto vuoto della mappa per tornare a queste impostazioni.");
     }
 
@@ -234,12 +246,15 @@ public sealed class EditorProprieta : ScrollViewer
         foreach (var d in s.Dettagli.ToList())
         {
             Osserva(d);
+            var sezione = _dove;
+            _dove = GruppoDettaglio(d);
             Testo("Parole (separate da virgole): «affresco, affreschi, dipinto»", d, nameof(d.Parole));
             Testo("Cosa vede il giocatore", d, nameof(d.Descrizione), righe: 2);
             var dd = d;
             Pulsante("✖  Elimina questo dettaglio", () => { _doc.Modifica(() => s.Dettagli.Remove(dd)); Mostra(); });
+            _dove = sezione;
         }
-        Pulsante("✚  Aggiungi un dettaglio", () => { _doc.Modifica(() => s.Dettagli.Add(new DettaglioScena())); Mostra(); })
+        Pulsante("✚  Aggiungi un dettaglio", () => NuovoDettaglio(s))
             .ToolTip = "Un elemento della descrizione con una descrizione propria (ESAMINA)";
 
         Sezione("Avanzate");
@@ -279,11 +294,11 @@ public sealed class EditorProprieta : ScrollViewer
     {
         Sezione("Mappa da tavolo");
         var anteprima = new AnteprimaMappa(_doc, s) { Margin = new Thickness(0, 4, 0, 2), HorizontalAlignment = HorizontalAlignment.Center };
-        _pannello.Children.Add(anteprima);
+        _dove.Children.Add(anteprima);
         // la mappa cambia con descrizione, uscite e contenuto
         PropertyChangedEventHandler h = (_, e) => { if (e.PropertyName is nameof(Stanza.Descrizione) or nameof(Stanza.Nome) or nameof(Stanza.LarghezzaMappa) or nameof(Stanza.AltezzaMappa) or nameof(Stanza.Ambiente)) anteprima.Aggiorna(); };
         s.PropertyChanged += h;
-        anteprima.Unloaded += (_, _) => s.PropertyChanged -= h;
+        _pulizia += () => s.PropertyChanged -= h;
         Nota(s.Arredi.Count == 0
             ? "Gli arredi sono ricavati dalla descrizione (tavoli, colonne, altari, alberi…). Trascinane uno o aggiungine altri per sistemarli a mano."
             : "Arredi sistemati a mano: trascinali per spostarli, tasto destro per ruotarli o toglierli.");
@@ -296,7 +311,7 @@ public sealed class EditorProprieta : ScrollViewer
         });
         var segn = new CheckBox { Content = "Mostra i segnalini di mostri e oggetti", IsChecked = true };
         segn.Click += (_, _) => { anteprima.Segnalini = segn.IsChecked == true; anteprima.Aggiorna(); };
-        _pannello.Children.Add(segn);
+        _dove.Children.Add(segn);
         var aggiungi = Pulsante("✚  Aggiungi un arredo…", null);
         aggiungi.Click += (_, _) =>
         {
@@ -329,7 +344,7 @@ public sealed class EditorProprieta : ScrollViewer
         Sezione("Porta");
         var haPorta = new CheckBox { Content = "C'è una porta", IsChecked = c.Porta != null };
         haPorta.Click += (_, _) => _azioni.ImpostaPorta(c, haPorta.IsChecked == true);
-        _pannello.Children.Add(haPorta);
+        _dove.Children.Add(haPorta);
         if (c.Porta is { } p)
         {
             Osserva(p);
@@ -341,6 +356,7 @@ public sealed class EditorProprieta : ScrollViewer
             Numeri(("CD scassinare", p, nameof(p.CdScasso)), ("CD sfondare", p, nameof(p.CdSfondare)));
             Nota("Senza chiave la porta si può scassinare (strumenti da scasso, Rapidità di mano) o sfondare (Atletica).");
         }
+        FineSezioni();
         Pulsante("✖  Elimina questa uscita", () => _azioni.Elimina(c));
     }
 
@@ -350,7 +366,7 @@ public sealed class EditorProprieta : ScrollViewer
         Titolo($"{Icone.Simbolo(e)}  {e.Categoria}");
         Testo("Nome (senza articolo)", e, nameof(e.Nome));
         var riga = new WrapPanel();
-        _pannello.Children.Add(riga);
+        _dove.Children.Add(riga);
         riga.Children.Add(ComboScelta(e, nameof(e.Genere), Generi, 110));
         riga.Children.Add(Casella("Plurale", e, nameof(e.Plurale), new Thickness(10, 3, 0, 0)));
         riga.Children.Add(Casella("Nome proprio", e, nameof(e.NomeProprio), new Thickness(10, 3, 0, 0)));
@@ -373,7 +389,7 @@ public sealed class EditorProprieta : ScrollViewer
                 foreach (var (bit, nome) in new[] { (Wp.Guerra, "da guerra"), (Wp.Accurata, "accurata"), (Wp.Leggera, "leggera"), (Wp.Pesante, "pesante"),
                                                     (Wp.DueMani, "a due mani"), (Wp.Versatile, "versatile"), (Wp.Lancio, "da lancio"), (Wp.Distanza, "a distanza") })
                     w.Children.Add(Bit(nome, () => o.Proprieta, v => o.Proprieta = v, bit));
-                _pannello.Children.Add(w);
+                _dove.Children.Add(w);
                 Nota("Il gioco descrive le armi da solo, con le loro statistiche. Quantità: solo per le armi da lancio.");
                 break;
             case TipoOggetto.Armatura:
@@ -412,6 +428,7 @@ public sealed class EditorProprieta : ScrollViewer
                 Nota("Dà vantaggio alle prove di Forza dove si può fare leva: forzare un forziere o un mobile distruttibile, sfondare una porta.");
                 break;
         }
+        FineSezioni();
         if (o.Tipo is not (TipoOggetto.Scenario or TipoOggetto.Monete or TipoOggetto.Forziere or TipoOggetto.PiedeDiPorco))
             Spunta("Prenderlo fa salire di livello (tappa)", o, nameof(o.SaleDiLivello));
         if (Oggetto.PuoEssereDistruttibile(o.Tipo))
@@ -554,7 +571,7 @@ public sealed class EditorProprieta : ScrollViewer
         t.Children.Add(Casella("Fuga agile", m, nameof(m.FugaAgile), new Thickness(0, 3, 12, 0)));
         t.Children.Add(Casella("Fugge se resta solo", m, nameof(m.Morale), new Thickness(0, 3, 12, 0)));
         t.Children.Add(Casella("Tempra non morta", m, nameof(m.TempraNonMorta), new Thickness(0, 3, 12, 0)));
-        _pannello.Children.Add(t);
+        _dove.Children.Add(t);
 
         var esp = new Expander { Header = "Resistenze, vulnerabilità e immunità", Margin = new Thickness(0, 8, 0, 0), Foreground = (Brush)FindResource("Inchiostro") };
         var sp = new StackPanel();
@@ -571,7 +588,7 @@ public sealed class EditorProprieta : ScrollViewer
             sp.Children.Add(wp);
         }
         esp.Content = sp;
-        _pannello.Children.Add(esp);
+        _dove.Children.Add(esp);
 
         Sezione("Morte");
         Testo("Cosa succede quando muore (facoltativo)", m, nameof(m.TestoMorte), righe: 2);
@@ -600,6 +617,7 @@ public sealed class EditorProprieta : ScrollViewer
         Nota("Ogni turno il mostro prova, in quest'ordine: sfida, evocazione, ritirata (se è in mischia, una volta su tre), incantesimo; altrimenti attacca normalmente.");
         Testo("Codice Inform aggiuntivo (proprietà del mostro, per esperti)", m, nameof(m.CodiceAggiuntivo), righe: 3);
         Testo("Come appare il corpo («giace a terra, privo di vita»)", m, nameof(m.Resti));
+        FineSezioni();
         Pulsante("✚  Dagli un oggetto (si troverà perquisendolo)…", null).Click += (s, _) => ApriMenuAggiungi((Button)s, m);
         FondoEntita(m);
     }
@@ -624,14 +642,15 @@ public sealed class EditorProprieta : ScrollViewer
 
     private void FondoEntita(Entita e)
     {
-        _pannello.Children.Add(new Separator { Margin = new Thickness(0, 14, 0, 6) });
+        FineSezioni();
+        _dove.Children.Add(new Separator { Margin = new Thickness(0, 14, 0, 6) });
         var riga = new WrapPanel();
         var dup = new Button { Content = "⧉  Duplica", Style = (Style)FindResource("PulsanteBarra") };
         dup.Click += (_, _) => _azioni.Duplica(e);
         var del = new Button { Content = "✖  Elimina", Style = (Style)FindResource("PulsanteBarra") };
         del.Click += (_, _) => _azioni.Elimina(e);
         riga.Children.Add(dup); riga.Children.Add(del);
-        _pannello.Children.Add(riga);
+        _dove.Children.Add(riga);
     }
 
     private void ApriMenuAggiungi(Button origine, object contenitore)
@@ -664,14 +683,51 @@ public sealed class EditorProprieta : ScrollViewer
         };
         g.Children.Add(T((Brush)FindResource("TitoloProprietaOmbra"), new Thickness(0, 1.2, 0, 0)));
         g.Children.Add(T((Brush)FindResource("TitoloProprieta"), new Thickness(0)));
-        _pannello.Children.Add(g);
-        _pannello.Children.Add(Fregio());
+        _dove.Children.Add(g);
+        _dove.Children.Add(Fregio());
     }
+
+    private void NuovoDettaglio(Stanza s)
+    {
+        var d = new DettaglioScena();
+        _dettagliAperti.Add(d);
+        _doc.Modifica(() => s.Dettagli.Add(d));
+        Mostra();
+    }
+
+    /// <summary>Chiude la sezione corrente: quello che segue va in fondo al pannello, sempre visibile.</summary>
+    private void FineSezioni() => _dove = _pannello;
+
+    private static string TitoloDettaglio(DettaglioScena d) => string.IsNullOrWhiteSpace(d.Parole) ? "(nuovo dettaglio)" : d.Parole;
 
     private void Sezione(string testo)
     {
-        _pannello.Children.Add(new TextBlock { Text = testo, Style = (Style)FindResource("SezioneProprieta") });
-        _pannello.Children.Add(Fregio());
+        var chiave = (_doc.Selezione?.GetType().Name ?? nameof(Avventura)) + "/" + testo;
+        FineSezioni();
+        _dove.Children.Add(new Border { Child = Fregio(), Margin = new Thickness(0, 8, 0, 0) }); // separatore del tema
+        _dove = Gruppo(new TextBlock { Text = testo, Style = (Style)FindResource("SezioneProprieta"), Margin = new Thickness(0), ToolTip = testo + ": clic per aprire o chiudere" }, _sezioni.GetValueOrDefault(chiave, true), aperta => _sezioni[chiave] = aperta);
+    }
+
+    /// <summary>Sottosezione di un dettaglio della scena: il titolo segue le parole mentre si scrive.</summary>
+    private StackPanel GruppoDettaglio(DettaglioScena d)
+    {
+        var testa = new TextBlock { Text = TitoloDettaglio(d), FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("Inchiostro"), TextTrimming = TextTrimming.CharacterEllipsis };
+        PropertyChangedEventHandler h = (_, _) => testa.Text = TitoloDettaglio(d);
+        d.PropertyChanged += h;
+        _pulizia += () => d.PropertyChanged -= h;
+        return Gruppo(testa, _dettagliAperti.Contains(d), aperto => { if (aperto) _dettagliAperti.Add(d); else _dettagliAperti.Remove(d); });
+    }
+
+    /// <summary>Aggiunge in _dove un gruppo richiudibile e restituisce il pannello del suo contenuto.</summary>
+    private StackPanel Gruppo(TextBlock testa, bool aperto, Action<bool> cambiato)
+    {
+        var corpo = new StackPanel { Margin = new Thickness(6, 0, 2, 4) };
+        var esp = new Expander { Header = testa, Content = corpo, IsExpanded = aperto, Margin = new Thickness(0, 8, 0, 0) };
+        // gli eventi risalgono dai gruppi interni: conta solo quello di questo
+        esp.Expanded += (_, e) => { if (e.OriginalSource == esp) cambiato(true); };
+        esp.Collapsed += (_, e) => { if (e.OriginalSource == esp) cambiato(false); };
+        _dove.Children.Add(esp);
+        return corpo;
     }
 
     /// <summary>Divisore ornamentale: filo d'oro che sfuma ai lati con una losanga al centro.</summary>
@@ -694,9 +750,9 @@ public sealed class EditorProprieta : ScrollViewer
         return g;
     }
 
-    private void Etichetta(string testo) => _pannello.Children.Add(new TextBlock { Text = testo, Style = (Style)FindResource("EtichettaCampo") });
+    private void Etichetta(string testo) => _dove.Children.Add(new TextBlock { Text = testo, Style = (Style)FindResource("EtichettaCampo") });
 
-    private void Nota(string testo) => _pannello.Children.Add(new TextBlock
+    private void Nota(string testo) => _dove.Children.Add(new TextBlock
     {
         Text = testo, TextWrapping = TextWrapping.Wrap, FontStyle = FontStyles.Italic, FontSize = 11.5,
         Foreground = (Brush)FindResource("NotaTesto"), Margin = new Thickness(0, 3, 0, 0),
@@ -723,11 +779,11 @@ public sealed class EditorProprieta : ScrollViewer
         }
         tb.SetBinding(TextBox.TextProperty, Lega(fonte, prop));
         tb.GotKeyboardFocus += (_, _) => _doc.Istantanea();
-        _pannello.Children.Add(tb);
+        _dove.Children.Add(tb);
     }
 
     private void Spunta(string testo, object fonte, string prop) =>
-        _pannello.Children.Add(Casella(testo, fonte, prop, new Thickness(0, 6, 0, 0)));
+        _dove.Children.Add(Casella(testo, fonte, prop, new Thickness(0, 6, 0, 0)));
 
     private CheckBox Casella(string testo, object fonte, string prop, Thickness margine)
     {
@@ -748,7 +804,7 @@ public sealed class EditorProprieta : ScrollViewer
     private void Scelta(string etichetta, object fonte, string prop, IEnumerable<Voce> voci)
     {
         Etichetta(etichetta);
-        _pannello.Children.Add(ComboScelta(fonte, prop, voci, double.NaN));
+        _dove.Children.Add(ComboScelta(fonte, prop, voci, double.NaN));
     }
 
     private ComboBox ComboScelta(object fonte, string prop, IEnumerable<Voce> voci, double larghezza)
@@ -780,7 +836,7 @@ public sealed class EditorProprieta : ScrollViewer
             sp.Children.Add(tb);
             w.Children.Add(sp);
         }
-        _pannello.Children.Add(w);
+        _dove.Children.Add(w);
     }
 
     private void ApriDialogo(Mostro m)
@@ -793,7 +849,7 @@ public sealed class EditorProprieta : ScrollViewer
     {
         var b = new Button { Content = testo, Style = (Style)FindResource("PulsanteBarra"), HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 3, 0, 0) };
         if (azione != null) b.Click += (_, _) => azione();
-        _pannello.Children.Add(b);
+        _dove.Children.Add(b);
         return b;
     }
 }

@@ -225,6 +225,8 @@ classDiagram
 - I riferimenti tra elementi sono **id** testuali (`ChiaveId`, `BersaglioId`, `CustoditoDaId`…), mai puntatori:
   il file `.forgia` è il modello serializzato in JSON da `FileAvventura`, e `VersioneFormato` va aumentata se il formato cambia
   in modo incompatibile.
+- Nel pannello Proprietà (`EditorProprieta`, `PannelloProprieta`) `Sezione()` apre un gruppo richiudibile e `FineSezioni()` torna in fondo
+  al pannello; le proprietà che fanno comparire altri campi vanno elencate in `ValoreCambiato`/`Cambiato`.
 - Le descrizioni `/// <summary>` delle proprietà diventano i **tooltip** dell'editor: dopo averle cambiate esegui
   `python3 scripts/descrizioni.py`, che rigenera `Modello/Descrizioni.g.cs`.
 - `Gemelli` numera i mostri con lo stesso nome nella stessa stanza: lo usano il generatore (proprietà Inform `mnum`)

@@ -150,7 +150,27 @@ public partial class MainWindow
             fd.Close();
             _doc.Selezione = _doc.Avventura.Stanze.First(s => s.Dettagli.Count > 0);
             await Attendi();
+            // un dettaglio nuovo nasce aperto, quelli già scritti restano chiusi
+            static IEnumerable<DependencyObject> Tutti(DependencyObject d) =>
+                LogicalTreeHelper.GetChildren(d).OfType<DependencyObject>().SelectMany(f => Tutti(f).Prepend(f));
+            var piu = Tutti(_proprieta).OfType<System.Windows.Controls.Button>().First(x => x.Content is "✚  Aggiungi un dettaglio");
+            piu.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            await Attendi();
+            var gruppi = Tutti(_proprieta).OfType<System.Windows.Controls.Expander>().Where(x => x.Header is System.Windows.Controls.TextBlock).ToList();
+            bool Aperto(string t) => gruppi.First(x => ((System.Windows.Controls.TextBlock)x.Header).Text == t).IsExpanded;
+            var stanza = (Stanza)_doc.Selezione!;
+            if (!Aperto("(nuovo dettaglio)") || Aperto(stanza.Dettagli[0].Parole)) { errori++; Log("ERRORE: dettagli aperti o chiusi in modo sbagliato"); }
+            gruppi.First(x => ((System.Windows.Controls.TextBlock)x.Header).Text == "Dettagli della scena").BringIntoView();
+            await Attendi();
             Fotografa(Path.Combine(cartella, prefisso + "8-dettagli.png"));
+            // «Quando va in pezzi» deve comparire appena si spunta «Si può distruggere»
+            bool Contiene(string testo) => Tutti(_proprieta).OfType<System.Windows.Controls.TextBlock>().Any(x => x.Text.StartsWith(testo));
+            var baule = _doc.Avventura.TutteLeEntita().OfType<Oggetto>().First(o => o.Tipo == TipoOggetto.Forziere);
+            _doc.Selezione = baule; baule.Distruttibile = false; await Attendi();
+            bool prima = Contiene("Quando va in pezzi");
+            baule.Distruttibile = true; await Attendi();
+            if (prima || !Contiene("Quando va in pezzi")) { errori++; Log("ERRORE: la sezione Distruzione non segue la spunta"); }
+            Fotografa(Path.Combine(cartella, prefisso + "9-distruzione.png"));
             if (!rapido)
             {
                 // Schermate del tutorial del manuale: Il Mulino dei Lupi
@@ -190,6 +210,7 @@ public partial class MainWindow
         errori += App.ErroriRegistrati;
         Log(errori == 0 ? "AUTOTEST OK" : $"AUTOTEST FALLITO: {errori} errori");
         w.Flush();
+        Closing -= Chiusura; // le prove modificano l'avventura: niente richiesta di salvataggio
         Application.Current.Shutdown(errori == 0 ? 0 : 1);
     }
 }

@@ -45,8 +45,7 @@ Per lavorare sui due repo nella stessa sessione: aprire Claude Code in `Forgia` 
 - **Release**: nuova release GitHub con tag `vX.Y.Z` (pre-release finché è 0.x); la CI allega zip Windows, zip Mac arm64/x64 e manuale.
 
 ## Da fare / in sospeso
-- Pubblicare la release **v0.15.1** (codice già su main: manuale per il pubblico nelle release) e togliere il manuale completo
-  allegato alla v0.15.0.
+- Togliere il manuale completo allegato alla v0.15.0.
 - Pagina itch.io: vedi `distribuzione/itch/PAGINA-ITCH.md`.
 - Da valutare: repository privato (attenzione ai minuti CI macOS), licenza INFIT ("senza compenso") prima di qualunque vendita,
   firma del codice (Microsoft Store MSIX), schermata di avvio con "Dungeons & Dragons" da sostituire, menu di Lectrote in inglese.

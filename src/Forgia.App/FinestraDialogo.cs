@@ -33,6 +33,7 @@ public sealed class FinestraDialogo : Window
         Owner = Application.Current.MainWindow;
         Background = (Brush)FindResource("TexCuoio");
         FontFamily = (FontFamily)FindResource("FontTesto");
+        _anteprima.Foreground = (Brush)FindResource("Inchiostro");
 
         if (_m.Dialogo.Count == 0)
             _doc.Modifica(() => Operazioni.NuovaBattuta(_m, $"\"Salve, viandante.\""));

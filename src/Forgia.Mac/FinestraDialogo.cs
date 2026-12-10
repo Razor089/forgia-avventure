@@ -36,6 +36,7 @@ public sealed class FinestraDialogo : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         Background = Tema.TexCuoio;
         FontFamily = Tema.Testo;
+        _anteprima.Foreground = Tema.Inchiostro;
 
         if (_m.Dialogo.Count == 0) _doc.Modifica(() => Operazioni.NuovaBattuta(_m, "\"Salve, viandante.\""));
 

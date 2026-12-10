@@ -182,7 +182,8 @@ con la spiegazione completa (nei campi delle Proprietà anche l'etichetta intera
   <tr><td>4</td><td>Esplora avventura</td><td>Albero di stanze, contenuti e uscite. Un clic seleziona l'elemento anche sulla mappa.</td></tr>
   <tr><td>5</td><td>Casella degli strumenti</td><td>Stanze, mostri, oggetti, armi, armature e trappole da trascinare sulla mappa.</td></tr>
   <tr><td>6</td><td>Mappa</td><td>Il cuore dell'editor: un blocco per stanza, le linee sono le uscite.</td></tr>
-  <tr><td>7</td><td>Proprietà</td><td>Tutti i dettagli dell'elemento selezionato. Con nulla selezionato mostra le impostazioni dell'avventura.</td></tr>
+  <tr><td>7</td><td>Proprietà</td><td>Tutti i dettagli dell'elemento selezionato. Con nulla selezionato mostra le impostazioni dell'avventura.
+      Le sezioni si aprono e si chiudono con un clic sul titolo; Forgia ricorda la scelta finché resta aperta.</td></tr>
   <tr><td>8</td><td>Elenco errori, Output, Codice Inform</td><td>Problemi trovati, messaggi del compilatore e il codice generato (solo lettura).</td></tr>
   <tr><td>9</td><td>Barra di stato</td><td>Ultimo messaggio e conteggio di stanze, uscite, mostri, oggetti e trappole.</td></tr>
 </table>
@@ -385,8 +386,7 @@ e premi tre volte <b>✚ Aggiungi un dettaglio</b>:</p>
 <p>Nelle <i>parole</i> metti tutti i modi in cui il giocatore potrebbe chiamare la cosa, separati da virgole. Nota come i dettagli diano
 <b>indizi</b> (la ruota fermata apposta, le impronte del lupo): il giocatore curioso viene premiato.</p>
 <p><b>Un borsellino.</b> Nella casella degli strumenti, gruppo <b>Oggetti</b>, trascina <b>Monete d'oro</b> sopra la stanza. Selezionalo (nell'albero a sinistra
-o sulla mappa) e scrivi: <i>Nome</i> «borsellino», genere maschile, <i>Monete d'oro</i> 7, <i>Descrizione</i> «Un borsellino di cuoio caduto nel fango,
-accanto allo steccato. Dentro tintinna qualche moneta.» Ci servirà per pagare la vedetta.</p>
+o sulla mappa) e scrivi: <i>Nome</i> «borsellino», genere maschile, <i>Monete d'oro</i> 7. Ci servirà per pagare la vedetta.</p>
 <figure><img src="img/tut_strada.png" style="width:92%"><figcaption>La strada del mulino selezionata: nome, descrizione, primo ingresso, luogo sicuro</figcaption></figure>
 
 <h3>Passo 3 — Le altre quattro stanze</h3>
@@ -769,7 +769,8 @@ Berto si appoggia alla tua spalla e insieme tornate a Roccabassa. [...]
       davvero assenti.</li>
   <li><b>Con un testo tuo</b>: nella sezione <b>Dettagli della scena</b> della stanza premi <b>Aggiungi un dettaglio</b> e scrivi le
       <i>parole</i> con cui il giocatore può indicarlo, separate da virgole (<i>querce, quercia, alberi</i>) e la <i>descrizione</i> che legge
-      esaminandolo. Il dettaglio non si può prendere e non compare negli elenchi: arricchisce solo la scena.</li>
+      esaminandolo. Ogni dettaglio è una sottosezione che si apre e si chiude, intitolata con le sue parole: quelli già scritti partono
+      chiusi, quello appena aggiunto è aperto. Il dettaglio non si può prendere e non compare negli elenchi: arricchisce solo la scena.</li>
 </ul>
 <p>Il Controllo segnala i dettagli senza parole o senza descrizione.</p>
 <p>Con il tasto destro si può anche impostare la <b>stanza iniziale</b> (★), espandere o comprimere il blocco ed eliminare la stanza
@@ -1265,6 +1266,9 @@ Le classi derivano da <code>Osservabile</code> (<code>INotifyPropertyChanged</co
 <code>Operazioni</code> raccoglie le modifiche comuni alle due interfacce. <code>GeneratoreInform</code> traduce il modello in Inform 6
 (una classe del motore per ogni tipo di elemento), <code>Validatore</code> segnala errori e avvisi prima di compilare,
 <code>CompilatoreInform</code> lancia <code>inform6</code> e riporta i messaggi agli elementi del modello.</p>
+<p>Il pannello Proprietà (<code>EditorProprieta</code> in WPF, <code>PannelloProprieta</code> in Avalonia) si ricostruisce a ogni cambio di selezione:
+<code>Sezione()</code> apre un gruppo richiudibile, <code>GruppoDettaglio()</code> una sottosezione, <code>FineSezioni()</code> torna in fondo al pannello.
+Se una proprietà fa comparire altri campi, va aggiunta all'elenco di <code>ValoreCambiato</code> (<code>Cambiato</code> su Mac).</p>
 <figure><img src="img/diag_03_editor.svg" alt="Diagramma delle classi dell'editor" style="width:100%"><figcaption>Classi dell'editor (Core e interfacce)</figcaption></figure>
 <figure><img src="img/diag_05_compilazione.svg" alt="Sequenza di compilazione" style="width:88%"><figcaption>Sequenza: dal pulsante Gioca all'interprete</figcaption></figure>
 
