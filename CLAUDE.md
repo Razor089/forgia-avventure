@@ -4,6 +4,16 @@ Editor (C#/.NET 8) per creare avventure testuali in solitaria con le regole dell
 Inform 6 + INFIT e lo compila in Glulx. Autore: Nemo (Davide), sviluppatore C#/WPF. Si scrive e si risponde **in italiano**,
 in modo conciso e diretto, con implementazioni minime e pratiche; onestà tecnica prima del consenso.
 
+## Prima configurazione (cloni git affiancati)
+I due repository vanno clonati **uno accanto all'altro** nella stessa cartella (es. `MyProjects`), perché il motore si sincronizza tra i due:
+```bash
+git clone https://github.com/Razor089/forgia-avventure.git Forgia
+git clone https://github.com/Razor089/rocca-corvina.git RoccaCorvina
+```
+Se le cartelle `Forgia` o `RoccaCorvina` esistono già ma non sono cloni git (non contengono `.git`), rinominarle prima
+(es. `Forgia-vecchio`) e clonare da capo; non mescolare file. La cartella `Forgia-prove` contiene solo build scaricate: non toccarla.
+Per lavorare sui due repo nella stessa sessione: aprire Claude Code in `Forgia` e aggiungere l'altro con `/add-dir ../RoccaCorvina`.
+
 ## Struttura
 - `src/Forgia.Core` — modello (`Modello/`), generatore Inform (`Generazione/GeneratoreInform.cs`), compilatore, validatore,
   catalogo (bestiario SRD, esempi in `Catalogo/Esempi.cs`), esportazione (`Esportazione/`: HTML Parchment, app Lectrote, interprete incluso).
