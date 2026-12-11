@@ -245,7 +245,17 @@ jobs:
           test -f portatile/Forgia/.portable
           test -f portatile/Forgia/current/strumenti/inform6.exe
           cd portatile && 7z a -tzip ../Forgia-windows.zip Forgia > /dev/null
-          cp ../rilascio/ForgiaEditor-win-Setup.exe ../Forgia-windows-setup.exe
+          cd ..
+          # installer con la scelta della cartella: avvolge quello di Velopack
+          ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+          test -f "$ISCC" || choco install innosetup -y --no-progress
+          MSYS_NO_PATHCONV=1 "$ISCC" /Q "/DVersione=$VERSIONE" "/DSetupVelopack=$(cygpath -w "$PWD/rilascio/ForgiaEditor-win-Setup.exe")" "/O$(cygpath -w "$PWD")" distribuzione/windows/forgia.iss
+          test -f Forgia-windows-setup.exe
+
+      - name: Prova l'installer (cartella scelta, cartella piena, spostamento)
+        shell: pwsh
+        timeout-minutes: 20
+        run: distribuzione/windows/prova-installer.ps1 -Setup "$PWD\Forgia-windows-setup.exe"
 
       - uses: actions/upload-artifact@v4
         with:
