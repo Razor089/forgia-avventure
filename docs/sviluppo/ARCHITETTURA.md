@@ -756,7 +756,11 @@ classDiagram
     ControlloVersione ..> NuovaVersione
 ```
 
-- **Id del pacchetto `ForgiaEditor`**: Velopack installa in `%LocalAppData%\<id>`; `%LocalAppData%\Forgia` contiene già compilazione e
+- **Installer**: `distribuzione/windows/forgia.iss` (Inno Setup) chiede la cartella e lancia il setup di Velopack con `--silent --installto`.
+  Velopack svuota la cartella di destinazione e la cancella alla disinstallazione: `Problema()` accetta solo cartelle nuove, vuote o con
+  un'installazione di Forgia, scrivibili e con Forgia chiusa. Se Forgia è già altrove, la vecchia copia viene tolta. La CI lo collauda con
+  `prova-installer.ps1` (che installa davvero: non lanciarlo sul proprio PC).
+- **Id del pacchetto `ForgiaEditor`**: senza indicazioni Velopack installa in `%LocalAppData%\<id>`; `%LocalAppData%\Forgia` contiene già compilazione e
   interprete, e la disinstallazione li cancellerebbe.
 - **Niente applicazione automatica all'avvio**: Velopack chiude tutte le copie di Forgia, quindi prima si controlla che non ce ne siano altre.
 - **La cartella `current` viene sostituita**: `Strumenti.NellaCartellaApp` impedisce di salvarci le avventure.

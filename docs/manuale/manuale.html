@@ -121,7 +121,9 @@ l'interprete (Lectrote) è già dentro Forgia. Il motore di regole è lo stesso 
 <ol class="passi">
   <li>Scarica <code>Forgia-…-windows-setup.exe</code> dall'ultima release:
       <a href="https://github.com/Razor089/forgia-avventure/releases">github.com/Razor089/forgia-avventure/releases</a>.</li>
-  <li>Aprilo: installa Forgia senza chiedere nulla (non servono i permessi di amministratore), crea i collegamenti e la avvia. La prima volta Windows SmartScreen potrebbe avvisare che il programma non è firmato:
+  <li>Aprilo, scegli la cartella in cui installare e premi <b>Avanti</b>: non servono i permessi di amministratore e i collegamenti si creano da soli. La cartella deve essere
+      nuova o vuota (Forgia la occupa tutta, e disinstallandola viene cancellata) e non in <i>Programmi</i>, dove Forgia non potrebbe aggiornarsi.
+      Per spostare Forgia basta rilanciare l'installer e indicare un'altra cartella. La prima volta Windows SmartScreen potrebbe avvisare che il programma non è firmato:
       scegli <i>Ulteriori informazioni → Esegui comunque</i>.</li>
   <li>Il tasto <b>Gioca</b> usa l'interprete incluso: la prima volta Forgia lo prepara in qualche secondo.</li>
 </ol>
@@ -1360,6 +1362,8 @@ quando cambia il modello. L'ordine di scelta è: interprete scelto dall'utente, 
 </table>
 
 <h3>Aggiornamenti</h3>
+<p>L'installer (<code>distribuzione/windows/forgia.iss</code>, Inno Setup) chiede la cartella e vi lancia quello di Velopack con <code>--installto</code>, dopo aver
+controllato che non contenga altri file: Velopack la svuoterebbe. <code>prova-installer.ps1</code> lo collauda nella CI.</p>
 <p>Su Windows se ne occupa <b>Velopack</b>: <code>Avvio.Main</code> chiama <code>VelopackApp.Run()</code> prima di WPF e
 <code>MainWindow.Aggiornamenti.cs</code> usa <code>UpdateManager</code> con le release di GitHub (pre-release comprese). Sul Mac
 <code>ControlloVersione</code> (<code>Forgia.Core/Aggiornamenti</code>) legge l'elenco delle release e <code>FinestraPrincipale</code> apre il download.
