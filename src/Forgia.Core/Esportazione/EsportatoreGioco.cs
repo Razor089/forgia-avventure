@@ -45,6 +45,15 @@ public static class EsportatoreGioco
 
         """;
 
+    /// <summary>Safari su iPhone e iPad ingrandisce la pagina quando si scrive in un campo con caratteri sotto i 16 pixel (Parchment ne usa 15).</summary>
+    private const string CaratteriTattili = """
+        <style>@media (any-pointer: coarse) {
+            html:root { --glkote-buffer-size: 16px; }
+            textarea.Input, .asyncglk_ui input, .asyncglk_ui select, .asyncglk_ui textarea { font-size: 16px !important; }
+        }</style>
+
+        """;
+
     /// <summary>Testo delle licenze dei componenti incorporati nella pagina HTML.</summary>
     public static string Licenze => LeggiRisorsa("Parchment-LICENZE.txt", gzip: false);
 
@@ -66,7 +75,7 @@ public static class EsportatoreGioco
             story = new { url = "embedded:" + nomeFile, format = "glulx", title = titolo },
         };
         // JsonSerializer di default codifica < > & come <..., quindi niente "</script>" nel testo
-        var storia = new StringBuilder(MemoriaDiRiserva)
+        var storia = new StringBuilder(CaratteriTattili).Append(MemoriaDiRiserva)
             .Append("<script type=\"text/plain;gzip\" id=\"").Append(nomeFile).Append("\">")
             .Append(Convert.ToBase64String(buf.GetBuffer(), 0, (int)buf.Length)).Append("</script>\n")
             .Append("<script>parchment_options = ").Append(JsonSerializer.Serialize(opzioni)).Append("</script>");
