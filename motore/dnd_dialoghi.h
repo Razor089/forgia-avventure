@@ -74,7 +74,7 @@ Array battute_vis --> 21;
             if (o in location && (o == m || o has guardingo) && o.mhp > 0) give o ~guardingo ~ostile ~ignaro pacifico;
         SocialResolved();
       EFF_OSTILE:
-        give m ~pacifico ~guardingo;
+        give m ~pacifico ~guardingo ~ignaro ostile;
         MakeGroupHostile(m);
         rtrue;
       EFF_FUGGE:

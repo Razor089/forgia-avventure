@@ -68,7 +68,7 @@ public partial class MainWindow
         var larghezze = rapido ? new[] { 1000.0, 1920 } : new[] { 900.0, 1100, 1440, 1700, 1920, 2200, 2560, 3000, 3840 };
         var avventure = new (string, Func<Avventura>)[]
         {
-            ("vuota", Esempi.NuovaVuota), ("Cripta", Esempi.CriptaDelBosco), ("Rocca", Esempi.RoccaCorvina),
+            ("vuota", Esempi.NuovaVuota), ("Cripta", Esempi.CriptaDelBosco), ("Rocca", Esempi.RoccaCorvina), ("Sesta Lama", Esempi.SestaLama),
         };
         try
         {

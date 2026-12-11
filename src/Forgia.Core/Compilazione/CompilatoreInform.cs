@@ -122,6 +122,13 @@ public sealed partial class CompilatoreInform
             var el = nostro ? codice.ElementoAllaRiga(n) : null;
             messaggi.Add(new(gravita, Path.GetFileName(file), n, m.Groups["testo"].Value.Trim(), el?.Id, el?.Nome));
         }
+        // gli errori scoperti a fine compilazione (per esempio un nome che non esiste) non dicono il file: sono del gioco
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(output, @"^line (\d+): Error:\s*(.+?)?$", System.Text.RegularExpressions.RegexOptions.Multiline))
+        {
+            int n = int.Parse(m.Groups[1].Value);
+            var el = codice.ElementoAllaRiga(n);
+            messaggi.Add(new(Gravita.Errore, Path.GetFileName(inf), n, m.Groups[2].Value.Trim(), el?.Id, el?.Nome));
+        }
         if (!output.Contains("line") && output.Contains("Fatal error", StringComparison.OrdinalIgnoreCase))
             messaggi.Add(new(Gravita.Errore, "", 0, output.Trim(), null, null));
 

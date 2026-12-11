@@ -325,7 +325,7 @@ Class Monete
   with name 'monete' 'moneta' 'oro' 'manciata',
        valore 1,
        description [; "Monete: ", self.valore, " mo."; ],
-       before [; Take: remove self; p_gold = p_gold + self.valore; "Intaschi ", self.valore, " monete d'oro."; ]
+       before [; Take, Remove: remove self; p_gold = p_gold + self.valore; "Intaschi ", self.valore, " monete d'oro."; ]
   has  female pluralname;
 
 Class AcquaSanta
@@ -365,6 +365,10 @@ Class FuocoAlchimista
 Class Forziere
   with cd_scasso 13,
        before [;
+         ! Con la chiave giusta in tasca si apre da solo, come le porte
+         Open: if (self has locked && self provides with_key && self.with_key ~= 0 && self.with_key in player) {
+               give self ~locked; print "(con ", (the) self.with_key, ")^"; rfalse;
+           }
          Unlock:
            if (second ofclass PiedeDiPorco && self provides cd_rompere && self.cd_rompere > 0) return RompiOggetto(self);
            if (self hasnt locked) "Non è chiuso a chiave.";

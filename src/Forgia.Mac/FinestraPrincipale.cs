@@ -119,7 +119,7 @@ public sealed class FinestraPrincipale : Window
         // Menu
         var menu = new Menu { Background = Tema.SfondoMenu, Foreground = Tema.TestoMenu, BorderBrush = Tema.BordoMenu, BorderThickness = new Thickness(0, 0, 0, 1) };
         menu.Items.Add(MenuVoci("_File",
-            ("Nuova avventura", "Cmd+N", () => _ = Nuovo(false)), ("Nuova dall'esempio (La Cripta del Bosco)", "", () => _ = Nuovo(true)), ("Nuova dall'esempio (Il Mulino dei Lupi, il tutorial)", "", () => _ = NuovoMulino()), ("Nuova dall'esempio (Le Segrete di Rocca Corvina)", "", () => _ = NuovoRocca()),
+            ("Nuova avventura", "Cmd+N", () => _ = Nuovo(false)), ("Nuova dall'esempio (La Cripta del Bosco)", "", () => _ = Nuovo(true)), ("Nuova dall'esempio (Il Mulino dei Lupi, il tutorial)", "", () => _ = NuovoMulino()), ("Nuova dall'esempio (Le Segrete di Rocca Corvina)", "", () => _ = NuovoRocca()), ("Nuova dall'esempio (La Sesta Lama, vendetta a Sharn)", "", () => _ = NuovoSestaLama()),
             ("Apri…", "Cmd+O", () => _ = Apri()), ("-", "", null), ("Salva", "Cmd+S", () => _ = Salva(false)), ("Salva con nome…", "", () => _ = Salva(true)),
             ("-", "", null), ("Esporta il gioco (.ulx)…", "", () => _ = Esporta()), ("Esporta il gioco con interprete (.html)…", "", () => _ = EsportaHtml()),
             ("Esporta l'app per macOS (Lectrote)…", "", () => _ = EsportaApp(SistemaApp.Mac)), ("Esporta l'app per Windows (Lectrote)…", "", () => _ = EsportaApp(SistemaApp.Windows)), ("Apri la cartella di compilazione", "", ApriCartellaCompilazione)));
@@ -267,6 +267,7 @@ public sealed class FinestraPrincipale : Window
         ["Tema: Neumorfico (chiaro, morbido)"] = "Superfici chiare e morbide con rilievi d'ombra, accento azzurro (si applica riavviando Forgia)",
         ["Nuova dall'esempio (Il Mulino dei Lupi, il tutorial)"] = "Apre l'avventura costruita passo per passo nel tutorial del manuale (capitolo 5)",
         ["Nuova dall'esempio (Le Segrete di Rocca Corvina)"] = "Apre una copia dell'avventura completa Rocca Corvina: enigma, Sigillo Nero, magie di Malvo",
+        ["Nuova dall'esempio (La Sesta Lama, vendetta a Sharn)"] = "Apre una copia dell'avventura grande: ventisei stanze, cinque boss, enigmi, dialoghi e un negozio, dal 1° al 6° livello",
         ["Nuova stanza"] = "Aggiunge una stanza al centro della mappa",
         ["Proprietà dell'avventura"] = "Titolo, introduzione, livello iniziale, avanzamento e condizione di vittoria",
         ["Ripeti"] = "Ripete la modifica annullata",
@@ -560,6 +561,14 @@ public sealed class FinestraPrincipale : Window
         _doc.Carica(Esempi.RoccaCorvina(), null);
         _mappa.Centra();
         Stato("Caricato l'esempio «Le Segrete di Rocca Corvina». Premi F5 per giocarlo.");
+    }
+
+    private async Task NuovoSestaLama()
+    {
+        if (!await ConfermaAbbandono()) return;
+        _doc.Carica(Esempi.SestaLama(), null);
+        _mappa.Centra();
+        Stato("Caricato l'esempio «La Sesta Lama». Premi F5 per giocarlo.");
     }
 
     private async Task Apri()

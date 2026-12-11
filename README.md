@@ -10,7 +10,7 @@ Scarica dall'ultima [release](https://github.com/Razor089/forgia-avventure/relea
 
 Il manuale d'uso (`Manuale.pdf`) è nello zip e tra i file di ogni release; si genera da [`docs/manuale/manuale.html`](docs/manuale/manuale.html) con `scripts/manuale.sh`, quindi va aggiornato insieme alle nuove funzioni.
 
-**File → Nuova dall'esempio** apre *La Cripta del Bosco*, un'avventura completa da giocare (F5) e smontare.
+**File → Nuova dall'esempio** apre le avventure da giocare (F5) e smontare: dalla breve *La Cripta del Bosco* a *La Sesta Lama*, una storia di vendetta in ventisei stanze.
 
 | Cosa | Come |
 |---|---|

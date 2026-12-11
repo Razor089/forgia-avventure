@@ -296,7 +296,9 @@ classDiagram
         <<static>>
         +NuovaVuota()
         +CriptaDelBosco()
+        +MulinoDeiLupi()
         +RoccaCorvina()
+        +SestaLama()
     }
     class MainWindow {
         <<WPF>>
@@ -773,7 +775,17 @@ della build (`manuale-completo`, 90 giorni). Per aggiungere altro materiale tecn
 
 ## 5. Verifiche e CI
 
-Le verifiche giocano l'esempio con `InterpreteGlulx.cs`, un interprete Glulx minimo e deterministico. Si può usare anche a mano:
+«La Sesta Lama» (`Catalogo/EsempioSestaLama.cs`, parte di `Esempi`) è l'avventura d'esempio più grande: usa insieme dialoghi, negozio,
+enigmi, trappole, fulcro, evocazione e codice Inform dell'autore. Attenzione: il suo codice cita gli identificatori generati
+(`og_armadio_dei_sequestr`, `mo_lady_ilyana`...), che `TestoInform.Identificatore` tronca a 20 caratteri: cambiando un nome va cambiato anche lì.
+
+Inform scopre alcuni errori solo alla fine (per esempio un nome inesistente): li scrive come `line N: Error`, senza il file, e produce
+comunque il gioco. `CompilatoreInform` li riconosce e li attribuisce al sorgente generato.
+
+Nel motore, la sconfitta contro un mostro con `mcr` ≥ 2 stampa la sua `testo_sconfitta` (proprietà individuale di `dnd_core.h`), o una frase
+generica se manca; l'effetto `EFF_OSTILE` dei dialoghi rende ostile chi parla, e lo scontro comincia a fine turno.
+
+Le verifiche giocano l'esempio e il prologo della Sesta Lama con `InterpreteGlulx.cs`, un interprete Glulx minimo e deterministico. Si può usare anche a mano:
 `dotnet run --project tests/Forgia.Verifiche -c Release -- gioca <file.ulx> <seme>` (comandi da tastiera, uno per riga).
 
 ```

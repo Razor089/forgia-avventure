@@ -321,6 +321,40 @@ if (args.Length >= 3)
     vEnigma.Stanze.First(x => x.Nome.StartsWith("Navata")).Contenuto.OfType<Oggetto>().First(o => o.Tipo == TipoOggetto.Meccanismo).Ordine = 3;
     Verifica(Validatore.Controlla(vEnigma).Any(p => p.Gravita == Gravita.Errore && p.Messaggio.Contains("ordini")), "errore: ordini dei meccanismi sbagliati");
     File.WriteAllText(Path.Combine(args[2], "rocca_corvina.forgia"), FileAvventura.Serializza(rocca));
+    // Un nome inesistente nel codice dell'autore: Inform lo segnala senza il nome del file e scrive comunque il gioco
+    var vNome = Esempi.CriptaDelBosco(); vNome.Titolo = "nome inesistente";
+    vNome.Stanze[0].CodiceAggiuntivo = "room_turn [; remove og_che_non_esiste; ]";
+    var rNome = await comp.CompilaAsync(vNome, args[2]);
+    Verifica(!rNome.Riuscita && rNome.Messaggi.Any(x => x.Gravita == Gravita.Errore && x.ElementoId == vNome.Stanze[0].Id), "errore del compilatore senza nome di file riconosciuto");
+    // La Sesta Lama: l'avventura grande
+    var sesta = Esempi.SestaLama();
+    var probSesta = Validatore.Controlla(sesta);
+    foreach (var p in probSesta) Console.WriteLine("   sesta lama: " + p.Icona + " " + p.Messaggio);
+    Verifica(!probSesta.Any(), "La Sesta Lama: nessun errore né avviso");
+    var rSesta = await comp.CompilaAsync(sesta, args[2]);
+    foreach (var m in rSesta.Messaggi) Console.WriteLine($"       {m.Gravita} {m.File}:{m.Riga} {m.Testo} [{m.ElementoNome}]");
+    Verifica(rSesta.Riuscita, "La Sesta Lama compila");
+    if (rSesta.PercorsoGioco != null) File.Copy(rSesta.PercorsoGioco, Path.Combine(args[2], "sesta_lama.ulx"), true);
+    if (rSesta.PercorsoGioco != null)
+    {
+        // Il prologo, giocato: equipaggiamento sequestrato, dialogo che fa scoppiare lo scontro, forziere aperto con la chiave
+        var partita = new InterpreteGlulx(File.ReadAllBytes(rSesta.PercorsoGioco), 1);
+        partita.Comando();
+        foreach (var scelta in new[] { "Aldo", "1", "3", "1" }) partita.Comando(scelta);
+        Verifica(partita.Comando("inventario").Contains("Non stai portando niente"), "La Sesta Lama: si comincia senza equipaggiamento");
+        var pietra = partita.Comando("tira la pietra"); if (pietra.Contains("(sì/no)")) pietra = partita.Comando("no");   // l'Ispirazione eroica
+        Verifica(pietra.Contains("chiave della cella"), "La Sesta Lama: la chiave sotto la pietra");
+        partita.Comando("prendi scheggia"); partita.Comando("impugna scheggia");
+        Verifica(partita.Comando("est").Contains("Corridoio delle celle"), "La Sesta Lama: la chiave apre la cella");
+        partita.Comando("parla con Hobb");
+        var rissa = partita.Comando("5");
+        Verifica(rissa.Contains("COMBATTIMENTO"), "dialogo: l'effetto «Attacca» fa scoppiare lo scontro");
+        for (int i = 0; i < 20 && !rissa.Contains("combattimento è finito"); i++) rissa = partita.Comando(rissa.Contains("sì/no") ? "no" : rissa.Contains("PASSA") ? "passa" : "attacca hobb");
+        partita.Comando("perquisisci hobb"); partita.Comando("est");
+        Verifica(partita.Comando("apri armadio").Contains("(con la chiave dei sequestri)"), "forziere: si apre da solo con la chiave giusta");
+        Verifica(partita.Comando("prendi tutto dall'armadio").Contains("Intaschi"), "forziere: PRENDI TUTTO intasca le monete");
+    }
+    File.WriteAllText(Path.Combine(args[2], "la_sesta_lama.forgia"), FileAvventura.Serializza(sesta));
     // Il Mulino dei Lupi: l'avventura del tutorial del manuale
     var mulino = Esempi.MulinoDeiLupi();
     var probMulino = Validatore.Controlla(mulino);

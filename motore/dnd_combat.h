@@ -562,8 +562,8 @@ Class Mostro
 [ StabilizedDefeat  o boss k;
     objectloop (o ofclass Mostro) if (o in location && o has ostile && o.mhp > 0 && o.mcr >= 2) boss = o;
     if (boss) {
-        print "^Mentre giaci inerme, ", (the) boss, " si china su di te con un sorriso. Il tuo corpo
-               diventerà il primo servitore del suo nuovo esercito...^";
+        if (boss provides testo_sconfitta) print "^", (string) boss.testo_sconfitta, "^";
+        else print "^Mentre giaci inerme, ", (the) boss, " si china su di te per l'ultima volta.^";
         deadflag = 1; return;
     }
     print "^I tuoi avversari ti credono morto. Ti frugano nelle tasche, ridacchiando, poi se ne vanno.

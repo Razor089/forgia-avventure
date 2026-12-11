@@ -25,6 +25,7 @@ Property individual rompi_tentato; ! 1: il tentativo è già stato fatto (se ne 
 Property individual rompi_premio;  ! premio nascosto di una prova, che cade a terra se l'oggetto si rompe prima
 Property individual frantumi;      ! oggetto fragile: frase quando va in pezzi insieme al contenitore (0 = non fragile)
 Property individual importante;    ! 1: non si rompe mai, nemmeno se è fragile
+Property individual testo_sconfitta; ! mostro (GS 2 o più): la frase stampata quando sconfigge il PG e lo uccide
 Property livello_su;   ! stanza: 1 all'arrivo, 2 quando è superata; mostro/oggetto: 1 = fa salire di livello
 Property lancio_speciale; ! effetto quando l'oggetto viene lanciato contro un mostro
 

@@ -160,10 +160,12 @@ con un clic alla stanza selezionata invece di trascinarli. I file <code>.forgia<
   <tr><td><code>Manuale.pdf</code></td><td>Questo manuale (anche dal menu <b>? → Manuale</b>).</td></tr>
 </table>
 
-<div class="nota"><b>Da dove cominciare.</b> Nel menu <b>File</b> ci sono due esempi da aprire, giocare (<kbd>F5</kbd>) e studiare:
-<i>La Cripta del Bosco</i> (sei stanze: banditi con cui trattare, scheletri dormienti, una trappola, una porta chiusa a chiave e un ghoul)
-e <i>Le Segrete di Rocca Corvina</i> (undici stanze: goblin, un capo con la chiave, porte e botole chiuse a chiave, una sacrestia sicura,
-scheletri, una trappola avvelenata, un enigma, un sigillo magico da spezzare e un necromante come boss). Il capitolo 5 guida passo per passo la costruzione di un'avventura nuova.</div>
+<div class="nota"><b>Da dove cominciare.</b> Nel menu <b>File</b> ci sono tre esempi da aprire, giocare (<kbd>F5</kbd>) e studiare:
+<i>La Cripta del Bosco</i> (sei stanze: banditi con cui trattare, scheletri dormienti, una trappola, una porta chiusa a chiave e un ghoul),
+<i>Le Segrete di Rocca Corvina</i> (undici stanze: goblin, un capo con la chiave, porte e botole chiuse a chiave, una sacrestia sicura,
+scheletri, una trappola avvelenata, un enigma, un sigillo magico da spezzare e un necromante come boss)
+e <i>La Sesta Lama</i> (ventisei stanze, dal 1° al 6° livello: una vendetta a Sharn, la Città delle Torri, con cinque boss, quattro enigmi, un negozio,
+nove personaggi con cui parlare e oggetti da conquistare per raggiungere il nemico successivo). Il capitolo 5 guida passo per passo la costruzione di un'avventura nuova.</div>
 
 <!-- ================================================================= -->
 <h2 id="interfaccia">3. L'interfaccia</h2>
@@ -748,7 +750,8 @@ Berto si appoggia alla tua spalla e insieme tornate a Roccabassa. [...]
   <tr><td>☐</td><td><kbd>F7</kbd> non segnali errori, e tu abbia finito l'avventura almeno due volte, per strade diverse.</td></tr>
 </table>
 <p>Hai costruito la tua prima avventura. I prossimi capitoli spiegano ogni elemento nel dettaglio; per vedere tutto quello che Forgia sa fare
-(enigmi con meccanismi, sigilli magici, mostri che evocano e lanciano incantesimi) apri <b>File → Nuova dall'esempio (Le Segrete di Rocca Corvina)</b>.</p>
+(enigmi con meccanismi, sigilli magici, mostri che evocano e lanciano incantesimi) apri <b>File → Nuova dall'esempio (Le Segrete di Rocca Corvina)</b>
+o, per un'avventura lunga e ricca di dialoghi, <b>La Sesta Lama</b>.</p>
 
 <!-- ================================================================= -->
 <h2 id="stanze">6. Stanze</h2>
@@ -929,7 +932,7 @@ si trovano perquisendo il corpo (<span class="cmd">perquisisci goblin</span>): m
   <tr><td>Monete d'oro</td><td>Quando si prendono si aggiungono all'oro del personaggio (utile per pagare i guardinghi).</td></tr>
   <tr><td>Acqua santa</td><td>Si lancia contro un non morto: 2d8 danni radianti se fallisce un tiro salvezza su Destrezza.</td></tr>
   <tr><td>Fuoco dell'alchimista</td><td>Si lancia contro un nemico: 1d4 danni da fuoco e continua a bruciare.</td></tr>
-  <tr><td>Forziere</td><td>Contenitore, anche chiuso a chiave (chiave o scasso). <b>Tasto destro → Metti dentro</b> per riempirlo. Può essere distruttibile (vedi sotto).</td></tr>
+  <tr><td>Forziere</td><td>Contenitore, anche chiuso a chiave (chiave o scasso): con la chiave giusta in tasca, <span class="cmd">apri</span> lo apre da solo. <b>Tasto destro → Metti dentro</b> per riempirlo. Può essere distruttibile (vedi sotto).</td></tr>
   <tr><td>Piede di porco</td><td>Dà <b>vantaggio</b> alle prove di Forza dove si può fare leva: forzare un forziere o un mobile distruttibile, sfondare una porta (regola del Manuale del giocatore 2024).</td></tr>
 </table>
 <p>Per ogni oggetto: <b>nome senza articolo</b> («spada arrugginita»), <b>genere</b> e <b>plurale</b> (servono per frasi corrette come «la prendi» / «li prendi»),
@@ -976,7 +979,7 @@ qualsiasi può diventare distruttibile: selezionalo e, nella sezione <b>Distruzi
 <!-- ================================================================= -->
 <h2 id="avanzati">11. Elementi avanzati: enigmi, sigilli, prove e mostri speciali</h2>
 <p>Questi elementi permettono di costruire situazioni che normalmente richiederebbero codice. Sono tutti facoltativi; l'esempio
-<i>Le Segrete di Rocca Corvina</i> li usa tutti.</p>
+<i>Le Segrete di Rocca Corvina</i> li usa tutti, e <i>La Sesta Lama</i> li combina con dialoghi, negozi e codice Inform.</p>
 
 <h3>Enigma dei meccanismi</h3>
 <p>Aggiungi alla stanza due o più <b>Meccanismi ⚙</b> (gruppo <i>Oggetti</i>): statue, leve, pulsanti. In ciascuno scrivi l'<b>Ordine</b> (1, 2, 3...)
@@ -1031,7 +1034,14 @@ oppure anche se fallisce. Con l'opzione «Mano magica» l'incantesimo lo recuper
 <h3>Codice Inform aggiuntivo</h3>
 <p>Per chi conosce Inform 6: ogni stanza, oggetto e mostro ha un campo <b>Codice Inform aggiuntivo</b> con proprietà da aggiungere all'oggetto
 (per esempio <code>before [; Push: "Pesa tonnellate."; ]</code>), e l'avventura ha un campo per routine, oggetti o grammatica da aggiungere
-in fondo al gioco. Forgia lo copia così com'è: se contiene errori, li segnala il compilatore.</p>
+in fondo al gioco. Forgia lo copia così com'è: se contiene errori, li segnala il compilatore. Qualche spunto, preso da <i>La Sesta Lama</i>:</p>
+<ul>
+  <li><code>testo_sconfitta "..."</code> in un mostro di grado di sfida 2 o più: la frase che chiude la partita se è lui a uccidere l'eroe.</li>
+  <li><code>importante 1 has infusa</code> in un'arma: diventa magica (+1 per colpire e ai danni) e non si rompe mai.</li>
+  <li><code>before [; Attack, Fight: "Meglio di no."; ]</code> in un personaggio: nessuno può fargli del male.</li>
+  <li><code>arrival [; long_rest_done = 0; ArrivalStealth(); ]</code> in una stanza sicura: ci si può fare un riposo lungo a ogni visita.</li>
+  <li><code>usa [; remove self; p_hp = p_maxhp; "Ti senti rinascere."; ]</code> in un oggetto: che cosa succede con <span class="cmd">usa</span>.</li>
+</ul>
 
 <!-- ================================================================= -->
 <h2 id="avventura">12. Titolo, introduzione e vittoria</h2>
@@ -1378,6 +1388,7 @@ con un piccolo interprete Glulx (<code>InterpreteGlulx.cs</code>): decine di fra
   <li>This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at
       https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License,
       available at https://creativecommons.org/licenses/by/4.0/legalcode.</li>
+  <li>L'avventura d'esempio <i>La Sesta Lama</i> è un contenuto amatoriale gratuito e non ufficiale, nello spirito della Fan Content Policy di Wizards of the Coast: non è approvata né sostenuta da Wizards. Testi e trama sono originali; Eberron e i suoi luoghi sono proprietà di Wizards of the Coast LLC.</li>
   <li>Forgia non è affiliato a Wizards of the Coast. <i>Dungeons &amp; Dragons</i> è un marchio di Wizards of the Coast LLC.</li>
 </ul>
 <p style="margin-top:30px;font-size:9pt;color:#7a6e60">Questo manuale si genera da <code>docs/manuale/manuale.html</code> a ogni release:
