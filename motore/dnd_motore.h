@@ -1,9 +1,10 @@
 ! ==========================================================================
-!  dnd_motore.h  -  Motore di regole D&D 2024 per Inform 6 + INFIT (Glulx)
-!  Da includere dopo "Parser", "VerbLib" e "Replace". Il gioco deve:
-!    - dichiarare "Replace DrawStatusLine;" e "Replace LanguageToInformese;" prima di Include "Parser"
+!  dnd_motore.h  -  Motore di regole D&D 2024 per Inform 6.12 + Forgia Lingua (Glulx)
+!  Da includere dopo "parser" e "verblib" (compilando con +language_name=forgialingua).
+!  Il gioco deve:
+!    - dichiarare "Replace DrawStatusLine;" prima di Include "parser"
 !    - definire Initialise (chiamando CharacterCreation())
-!    - includere "ItalianG" e poi "dnd_grammar.h" alla fine
+!    - includere "forgialinguag" e poi "dnd_grammar.h" alla fine
 !  Può definire Epilogo() per il testo della vittoria.
 ! ==========================================================================
 Include "dnd_core.h";

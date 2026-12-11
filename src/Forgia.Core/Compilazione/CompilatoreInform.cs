@@ -24,7 +24,7 @@ public sealed class RisultatoCompilazione
 public sealed partial class CompilatoreInform
 {
     public string PercorsoInform6 { get; }
-    /// <summary>Cartella con dnd_motore.h e le sottocartelle inform611 e infit25.</summary>
+    /// <summary>Cartella con dnd_motore.h e le sottocartelle inform612 (libreria Inform 6.12.8) e forgialingua.</summary>
     public string CartellaMotore { get; }
 
     public CompilatoreInform(string percorsoInform6, string cartellaMotore)
@@ -93,7 +93,7 @@ public sealed partial class CompilatoreInform
         };
         foreach (var arg in new[]
         {
-            "-G", "-E0", "-Cu", "$DICT_WORD_SIZE=12", "+language_name=italian",
+            "-G", "-E0", "-Cu", "$DICT_WORD_SIZE=12", "+language_name=forgialingua",
             $"+include_path=.{sep},m{sep}", nome + ".inf", nome + ".ulx"
         }) psi.ArgumentList.Add(arg);
 
@@ -123,7 +123,8 @@ public sealed partial class CompilatoreInform
             messaggi.Add(new(gravita, Path.GetFileName(file), n, m.Groups["testo"].Value.Trim(), el?.Id, el?.Nome));
         }
         // gli errori scoperti a fine compilazione (per esempio un nome che non esiste) non dicono il file: sono del gioco
-        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(output, @"^line (\d+): Error:\s*(.+?)?$", System.Text.RegularExpressions.RegexOptions.Multiline))
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(output, @"^line (\d+): Error:\s*(.+?)
+?$", System.Text.RegularExpressions.RegexOptions.Multiline))
         {
             int n = int.Parse(m.Groups[1].Value);
             var el = codice.ElementoAllaRiga(n);

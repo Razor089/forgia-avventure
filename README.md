@@ -37,7 +37,7 @@ src/Forgia.App       editor per Windows in WPF (net8.0-windows)
 src/Forgia.Mac       editor per macOS in Avalonia 11 (stessa interfaccia, stessa logica)
 tests/Forgia.Verifiche  verifiche automatiche: genera, compila e controlla le avventure di prova
 tests/Forgia.Mac.Anteprima  apre l'editor Mac senza schermo e salva schermate (CI)
-motore/              il motore D&D in Inform 6 (dnd_motore.h + librerie 6/11 e INFIT 2.5)
+motore/              il motore D&D in Inform 6 (dnd_motore.h + libreria 6.12.8 e Forgia Lingua)
 esempi/              avventure di esempio
 ```
 
@@ -56,7 +56,7 @@ dotnet run --project tests/Forgia.Verifiche -- <inform6> motore <cartella-uscita
 ## Crediti e licenze
 
 - Motore D&D e editor: Nemo (Davide).
-- Compilatore [Inform 6](https://github.com/DavidKinder/Inform6) di Graham Nelson e David Kinder (Artistic License 2.0); Inform Library 6/11 © Graham Nelson; INFIT 2.5 © Giovanni Riccardi (vedi `motore/`).
+- Compilatore [Inform 6](https://github.com/DavidKinder/Inform6) di Graham Nelson e David Kinder (Artistic License 2.0); Inform Library 6.12.8 (Artistic License 2.0); Forgia Lingua © Cosimo Davide Viggiano (MIT) (vedi `motore/`).
 - This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 Forgia non è affiliato a Wizards of the Coast. *Dungeons & Dragons* è un marchio di Wizards of the Coast LLC.

@@ -156,7 +156,7 @@ con un clic alla stanza selezionata invece di trascinarli. I file <code>.forgia<
 <table>
   <tr><th>Elemento</th><th>A cosa serve</th></tr>
   <tr><td><code>Forgia.exe</code></td><td>L'editor.</td></tr>
-  <tr><td><code>motore\</code></td><td>Il motore D&amp;D in Inform 6 e le librerie (Inform Library 6/11, INFIT 2.5 per l'italiano). Non modificarlo.</td></tr>
+  <tr><td><code>motore\</code></td><td>Il motore D&amp;D in Inform 6 e le librerie (Inform Library 6.12.8 e Forgia Lingua per l'italiano). Non modificarlo.</td></tr>
   <tr><td><code>strumenti\inform6.exe</code></td><td>Il compilatore Inform 6.44.</td></tr>
   <tr><td><code>esempi\</code></td><td>Avventure di esempio da aprire e studiare.</td></tr>
   <tr><td><code>Manuale.pdf</code></td><td>Questo manuale (anche dal menu <b>? → Manuale</b>).</td></tr>
@@ -1240,7 +1240,9 @@ background e abilità. Poi si scrivono comandi in italiano; <span class="cmd">ai
 <p><b>Scrivere con naturalezza.</b> Il gioco capisce l'imperativo, l'infinito e la prima persona (<span class="cmd">prendi la chiave</span>,
 <span class="cmd">voglio prendere la chiave</span>, <span class="cmd">prendo la chiave</span>), i pronomi (<span class="cmd">prendila</span>,
 <span class="cmd">la prendo</span>, <span class="cmd">dagliela</span>), più azioni insieme (<span class="cmd">apri la porta e poi entra</span>) e le
-eccezioni (<span class="cmd">posa tutto tranne la spada</span>). Gli errori di battitura di una lettera si correggono da soli, e il gioco lo segnala
+eccezioni (<span class="cmd">posa tutto tranne la spada</span>). Si possono unire più comandi anche con la virgola o con «e»
+(<span class="cmd">prendi la lanterna e accendila</span>, <span class="cmd">spegnila, poi posala</span>) e scrivere i numeri anche in lettere
+(<i>centottanta</i> vale quanto <i>180</i>). Gli errori di battitura di una lettera si correggono da soli, e il gioco lo segnala
 (<i>Ho letto «chiave»</i>); per le azioni che non si vogliono sbagliare, come attaccare o bere una pozione, si limita a chiedere <i>Intendevi «attacca»?</i></p>
 <p>Tutti i tiri di dado sono mostrati, con vantaggio, svantaggio e modificatori, come al tavolo.</p>
 
@@ -1327,8 +1329,27 @@ ad <code>AvviaDialogo</code>, che legge i numeri con <code>ReadNumber</code> fin
 (<code>CANTSEE_PE</code>), copia in un buffer la descrizione della stanza e quelle degli oggetti presenti e cerca le parole del comando
 (prefisso comune di almeno 4 lettere, per assorbire i plurali); se ne trova una risponde con un messaggio adatto
 all'azione, senza ripetere la parola. I <code>DettaglioScena</code> dell'editor diventano invece oggetti <code>scenery</code> veri.</p>
-<p>I comandi in italiano: <code>dnd_parser.h</code> definisce <code>BeforeParsing</code>, che riscrive la frase prima del parser di Inform e
-sostituisce <code>LanguageToInformese</code> di INFIT (il gioco la esclude con <code>Replace LanguageToInformese;</code>, i file di INFIT non si toccano):
+<h3>La libreria italiana: Forgia Lingua</h3>
+<p>L'italiano del gioco è <b>Forgia Lingua</b> (<code>motore/forgialingua</code>), una libreria scritta da zero per la libreria Inform
+6.12.8 (<code>motore/inform612</code>) e distribuita con licenza MIT, quindi modificabile e utilizzabile anche in giochi venduti.
+Ha preso il posto di INFIT 2.5, ferma alla libreria 6/11 del 2004 e con una licenza che vieta copie modificate e usi a pagamento.
+Il gioco si compila con <code>+language_name=forgialingua</code> e include <code>"forgialinguag"</code> al posto di <code>"grammar"</code>.</p>
+<table>
+  <tr><th style="width:30%">Parte</th><th>Cosa fa</th></tr>
+  <tr><td><code>LanguageToInformese</code></td><td>Spazio dopo l'apostrofo; pronomi attaccati al verbo (<i>dagliela → dai essa a lui</i>),
+    solo se la radice è un verbo del dizionario; «e» e virgola davanti a un verbo separano due comandi.</td></tr>
+  <tr><td>Articoli</td><td>Tre forme: <i>l'arco, l'hotel, un'ascia</i> · <i>lo scudo, lo gnomo, lo iodio</i> · <i>il pugnale, la spada</i>;
+    plurali <i>gli elmi, i dardi, le monete</i> con i partitivi <i>degli, dei, delle</i>.</td></tr>
+  <tr><td><code>(del) (al) (dal) (nel) (sul) (col)</code></td><td>Preposizioni articolate in stampa, anche con la maiuscola
+    (<code>(CNel)</code>…): <i>sugli elmi, dell'ascia, di Tobia, su di te</i>.</td></tr>
+  <tr><td>Numeri</td><td>Letti e stampati in lettere fino ai miliardi: <i>ventitré, centottanta, milletré</i>.</td></tr>
+  <tr><td><code>LanguageLM</code></td><td>Tutti i messaggi della libreria, in seconda persona, concordati (<i>Presa. Non puoi indossarli.</i>),
+    con le domande del parser complete di preposizione (<i>In cosa vuoi mettere l'arco?</i>).</td></tr>
+</table>
+<figure><img src="img/diag_12_forgialingua.svg" alt="Percorso di un comando in Forgia Lingua" style="width:80%"><figcaption>Dal comando scritto all'azione e alla risposta</figcaption></figure>
+<p>Le verifiche compilano e giocano <code>tests/lingua/prova_lingua.inf</code>, un piccolo gioco con oggetti scelti per mettere alla prova
+articoli, preposizioni, pronomi e numeri.</p>
+<p>I comandi in italiano: dopo Forgia Lingua, <code>dnd_parser.h</code> definisce <code>BeforeParsing</code>, che applica le regole del motore:
 pulizia di apostrofi e accenti, forme verbali e pronomi, parole superflue, azioni concatenate, errori di battitura. I refusi nei nomi si
 confrontano solo con le cose in vista, così il gioco non rivela nulla. <b>Attenzione:</b> il codice Inform aggiuntivo di un'avventura non può
 ridichiarare con <code>Verb</code> un verbo che il motore ha già (per esempio <i>osserva</i>): si usa <code>Extend</code>.</p>
@@ -1391,7 +1412,8 @@ con un piccolo interprete Glulx (<code>InterpreteGlulx.cs</code>): decine di fra
 <h2 id="crediti">19. Crediti e licenze</h2>
 <ul>
   <li>Forgia e il motore D&amp;D: Nemo (Davide). Sorgenti: <a href="https://github.com/Razor089/forgia-avventure">github.com/Razor089/forgia-avventure</a>.</li>
-  <li>Compilatore Inform 6 di Graham Nelson e David Kinder (Artistic License 2.0); Inform Library 6/11 © Graham Nelson; INFIT 2.5 © Giovanni Riccardi.</li>
+  <li>Compilatore Inform 6 di Graham Nelson e David Kinder (Artistic License 2.0); Inform Library 6.12.8 di Graham Nelson, David Griffith e altri (Artistic License 2.0);
+      Forgia Lingua © 2026 Cosimo Davide Viggiano (licenza MIT, testo in <code>motore/forgialingua/LICENZA.txt</code>).</li>
   <li>Font dei titoli <i>Cinzel</i> di Natanael Gama (SIL Open Font License 1.1, testo in <code>licenze/Cinzel-OFL.txt</code>). Texture del tema generate proceduralmente da <code>scripts/texture.py</code>.</li>
   <li>I temi Studio e Neumorfico usano i font <i>Inter</i> (Rasmus Andersson e The Inter Project Authors) e <i>Sora</i> (Sora Project Authors), entrambi con licenza SIL Open Font License 1.1: testi in <code>licenze/Inter-OFL.txt</code> e <code>licenze/Sora-OFL.txt</code>. Icona, schermata d'avvio e copertina del manuale sono state disegnate per Forgia.</li>
   <li>Il gioco esportato in HTML incorpora <i>Parchment</i> di Dannii Willis con l'interprete Glulxe (Emglken) di Andrew Plotkin e Dannii Willis

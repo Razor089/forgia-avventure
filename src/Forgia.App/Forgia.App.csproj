@@ -8,7 +8,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Forgia.App</RootNamespace>
     <AssemblyName>Forgia</AssemblyName>
-    <Version>0.18.2</Version>
+    <Version>0.19.0</Version>
     <Product>Forgia - Editor di avventure D&amp;D</Product>
     <LangVersion>latest</LangVersion>
     <StartupObject>Forgia.App.Avvio</StartupObject>
@@ -38,7 +38,7 @@
     <None Include="..\Forgia.Core\Esportazione\Parchment-LICENZE.txt" Link="licenze\Parchment-LICENZE.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
-  <!-- Il motore D&D (Inform 6 + INFIT) viene copiato accanto all'eseguibile -->
+  <!-- Il motore D&D (Inform 6.12 + Forgia Lingua) viene copiato accanto all'eseguibile -->
   <ItemGroup>
     <None Include="..\..\motore\**\*" Link="motore\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\esempi\*.forgia" Link="esempi\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

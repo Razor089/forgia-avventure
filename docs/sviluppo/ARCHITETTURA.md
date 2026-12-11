@@ -30,7 +30,7 @@ flowchart LR
     subgraph Gioco["Gioco (Inform 6 · Glulx)"]
         direction TB
         Motore["motore/dnd_*.h<br/>regole D&D 2024"]
-        Lib["Inform Library 6/11<br/>+ INFIT 2.5 (italiano)"]
+        Lib["Inform Library 6.12.8<br/>+ Forgia Lingua"]
     end
     Inform6[["inform6.exe<br/>compilatore"]]
     Ulx[("avventura.ulx")]
@@ -550,7 +550,7 @@ invece di sceglierne uno a caso. `ChooseObjects` dà la precedenza a `ultimo_ber
 ```mermaid
 sequenceDiagram
     actor G as Giocatore
-    participant P as Parser (INFIT)
+    participant P as Parser (6.12)
     participant T as TalkToSub (dnd_main.h)
     participant D as AvviaDialogo (dnd_dialoghi.h)
     participant N as NodoDialogo / Battuta
@@ -585,12 +585,56 @@ degli oggetti presenti, poi cerca le parole del comando (dalla seconda; almeno 4
 per i plurali). Se ne trova una stampa un messaggio adatto all'azione
 (`action_to_be`) senza ripetere la parola. I `DettaglioScena` dell'editor diventano invece oggetti `scenery` con `name` e `description`.
 
+### Forgia Lingua (`motore/forgialingua`)
+
+La libreria italiana, scritta da zero per la libreria Inform **6.12.8** (`motore/inform612`, Artistic License 2.0) e distribuita con
+licenza **MIT**: si può modificare e usare in giochi venduti. Fino alla 0.18 Forgia usava la libreria 6/11 con INFIT 2.5, la cui licenza
+non permette copie modificate né usi a pagamento.
+
+- `forgialingua.h` è il file della lingua (si sceglie con `+language_name=forgialingua`). Contiene la bussola, le parole del parser
+  (`*__WD`), pronomi e descrittori, `LanguageToInformese`, articoli e preposizioni articolate, numeri, infiniti dei verbi
+  (`LanguageVerb`, `LanguageCommand` per le domande del parser) e tutti i messaggi (`LanguageLM`).
+- `forgialinguag.h` sostituisce `grammar.h`: verbi di servizio, verbi del gioco con le preposizioni in tutte le forme articolate,
+  `Locale` (senza il blocco della 6.12 che elencava, in inglese, il contenuto dei contenitori di scenario), l'oggetto
+  `FL_Estensione` con `ext_parsenumber` per i numeri in lettere, e la coda di `grammar.h` (`Stub`, `Default`, `LIBRARY_STAGE`).
+- **Articoli**: `LanguageContraction` sceglie fra tre forme (vocale o h + vocale; s impura, z, x, y, gn, ps, pn, pt, i + vocale; il resto).
+  `LanguageArticles` ha quattro gruppi (maschile/femminile × singolare/plurale) di tre forme ciascuno.
+- **Preposizioni articolate**: `FL_PrepArt(o, prep, maiuscola)` e le regole di stampa `(del) (al) (dal) (nel) (sul) (col)` e
+  `(CDel)…`; con `proper` o `articles` la preposizione resta semplice (*di Tobia*), con il giocatore diventa *di te*, *su di te*.
+- **Pronomi attaccati** (`FL_Clitici`): solo a inizio comando, o dopo *e* se la parola non è il nome di un oggetto; il pronome si stacca
+  se quel che resta (anche togliendo la consonante raddoppiata: *dallo → da*) è un verbo del dizionario.
+- **Comandi concatenati**: *e* e la virgola davanti a un verbo diventano un punto, purché il verbo non sia il nome di un oggetto
+  (`FL_SoloVerbo`; il flag `DICT_NOUN` non basta, il compilatore lo dà a ogni parola citata nel codice) e non sia un articolo
+  (*i dardi*). La virgola dopo il primo nome resta (*Tobia, prendi la mela*).
+- **Precedenza in Inform**: nelle condizioni si usano variabili intermedie; `c == a or b || (…)` non fa quello che sembra.
+- **Prove**: `tests/lingua/prova_lingua.inf` (giocato da `Forgia.Verifiche`) e il bot di Rocca Corvina, che deve dare gli stessi
+  risultati di prima. La copia in `RoccaCorvina/lib/forgialingua` dev'essere identica.
+
+```mermaid
+flowchart TB
+    In["Il giocatore scrive<br/><i>prendi la lanterna e accendila</i>"]
+    subgraph FL["Forgia Lingua · forgialingua.h"]
+        direction TB
+        LTI["LanguageToInformese<br/>1. spazio dopo l'apostrofo<br/>2. pronomi attaccati: <i>accendila → accendi essa</i><br/>3. <i>e</i> / virgola davanti a un verbo → <i>.</i>"]
+        Num["ext_parsenumber (forgialinguag.h)<br/><i>centottanta → 180</i>"]
+        LM["LanguageLM, LanguageCommand<br/>messaggi, domande del parser"]
+        Art["LanguageArticles, (del) (nel) (sul)…<br/><i>lo scudo · l'hotel · sugli elmi</i>"]
+    end
+    BP["BeforeParsing (motore, dnd_parser.h)<br/>infiniti, cortesie, refusi"]
+    Par["parser.h · libreria 6.12.8<br/>+ grammatica forgialinguag.h<br/>+ dnd_grammar.h"]
+    Az["Azione<br/>##Take lanterna · ##SwitchOn lanterna"]
+    Out["<i>Presa.<br/>Accendi la lanterna.</i>"]
+
+    In --> LTI --> BP --> Par
+    Par -. "un numero?" .-> Num
+    Par --> Az --> LM --> Out
+    LM --> Art
+```
+
 ### Filtro italiano dei comandi (`dnd_parser.h`)
 
-Il parser vero è quello della libreria Inform (`parserm.h`); INFIT ne è solo lo strato italiano e la sua licenza non permette di
-modificarlo. Il gioco dichiara `Replace LanguageToInformese;` prima di `Include "Parser"` (lo scrivono `GeneratoreInform` e `rocca.inf`),
-così la riscrittura dei comandi di INFIT sparisce; al suo posto `dnd_parser.h` definisce il punto d'ingresso `BeforeParsing`
-(non un'altra `LanguageToInformese`: `parserm.h` la cerca con `#Ifdef` prima che il motore sia letto). Passaggi:
+Il parser vero è quello della libreria Inform (`parser.h`). `LanguageToInformese` di Forgia Lingua sistema apostrofi, pronomi e
+comandi concatenati; poi `dnd_parser.h` applica, nel punto d'ingresso `BeforeParsing`, le regole proprie del motore. Passaggi:
 
 1. `PulisciCaratteri`: apostrofi (quello tipografico arriva come `?`), punteggiatura; `ProvaAccenti` per le parole ignote.
 2. `FormeDellaLibreria`: le forme che grammatica e libreria si aspettano (`tutte` → `tutto`, `tranne` → `eccetto`, `no` → `nov`…).
@@ -794,6 +838,8 @@ generica se manca; l'effetto `EFF_OSTILE` dei dialoghi rende ostile chi parla, e
 
 Le verifiche giocano l'esempio e il prologo della Sesta Lama con `InterpreteGlulx.cs`, un interprete Glulx minimo e deterministico. Si può usare anche a mano:
 `dotnet run --project tests/Forgia.Verifiche -c Release -- gioca <file.ulx> <seme>` (comandi da tastiera, uno per riga).
+Le verifiche compilano e giocano anche `tests/lingua/prova_lingua.inf` (articoli, preposizioni, pronomi, numeri di Forgia Lingua):
+la compilazione non deve dare né errori né avvisi.
 
 ```
 python3 scripts/descrizioni.py                          # tooltip dal modello

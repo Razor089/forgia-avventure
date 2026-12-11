@@ -1,0 +1,132 @@
+!% -G
+!% -Cu
+!% $DICT_WORD_SIZE=12
+!% +language_name=forgialingua
+! ==============================================================================
+!  Gioco di prova di Forgia Lingua: oggetti scelti per mettere alla prova
+!  articoli, elisioni, preposizioni articolate, pronomi e numeri.
+!  Le risposte attese sono in prova_lingua.txt (le verifica Forgia.Verifiche).
+! ==============================================================================
+
+Constant Story "PROVA DI LINGUA";
+Constant Headline "^Gioco di prova di Forgia Lingua^";
+Release 1;
+
+Include "parser";
+Include "verblib";
+
+Object  Sala "Sala delle prove"
+  with  description "Una stanza spoglia. A nord c'è il cortile.",
+        n_to Cortile
+  has   light;
+
+Object  -> tavolo "tavolo"
+  with  name 'tavolo',
+        description "Un tavolo di legno."
+  has   supporter static;
+
+Object  -> -> mela "mela"
+  with  name 'mela' 'rossa',
+        description "Una mela rossa."
+  has   female;
+
+Object  -> baule "baule"
+  with  name 'baule',
+        description "Un vecchio baule."
+  has   container openable static;
+
+Object  -> -> scudo "scudo"
+  with  name 'scudo',
+        description "Uno scudo ammaccato.";
+
+Object  -> ascia "ascia"
+  with  name 'ascia',
+        description "Un'ascia da guerra."
+  has   female;
+
+Object  -> arco "arco"
+  with  name 'arco',
+        description "Un arco di tasso.";
+
+Object  -> gnomo "gnomo di pietra"
+  with  name 'gnomo' 'pietra',
+        description "Uno gnomo scolpito.";
+
+Object  -> zaino "zaino"
+  with  name 'zaino',
+        description "Uno zaino di cuoio."
+  has   container open;
+
+Object  -> monete "monete"
+  with  name 'monete',
+        description "Monete d'argento."
+  has   female pluralname;
+
+Object  -> elmi "elmi"
+  with  name 'elmi',
+        description "Due elmi arrugginiti."
+  has   pluralname;
+
+Object  -> dardi "dardi"
+  with  name 'dardi',
+        description "Dardi per balestra."
+  has   pluralname;
+
+Object  -> iodio "iodio"
+  with  name 'iodio' 'boccetta',
+        description "Una boccetta di iodio.";
+
+Object  -> hotel "hotel di carta"
+  with  name 'hotel' 'carta',
+        description "Un modellino di carta.";
+
+Object  -> scale "scale"
+  with  name 'scale',
+        description "Una scala a pioli."
+  has   female pluralname supporter enterable static;
+
+Object  -> lanterna "lanterna"
+  with  name 'lanterna',
+        description "Una lanterna."
+  has   female switchable light;
+
+Object  -> Tobia "Tobia"
+  with  name 'tobia',
+        description "Un vecchio amico.",
+        life [;
+            Give: move noun to self; "Tobia ringrazia per ", (the) noun, ".";
+        ]
+  has   animate male proper;
+
+Object  -> numerario "numerario"
+  with  name 'numerario',
+        description "Un congegno con un quadrante numerato.",
+        before [;
+            SetTo: "Imposti il quadrante su ", (number) second, " (", second, ").";
+        ]
+  has   static;
+
+Object  Cortile "Cortile"
+  with  description "Un cortile assolato. A sud torni nella sala.",
+        s_to Sala
+  has   light;
+
+[ Initialise;
+    location = Sala;
+    lookmode = 2;
+];
+
+Include "forgialinguag";
+
+Verb 'conta'
+    * number                                    -> Conta;
+[ ContaSub; "Il numero è ", (number) noun, " (", noun, ")."; ];
+
+Verb 'nomina'
+    * noun                                      -> Nomina;
+[ NominaSub;
+    print "Il: ", (the) noun, ". Un: ", (a) noun, ". Di: ", (del) noun,
+        ". A: ", (al) noun, ". Da: ", (dal) noun, ". In: ", (nel) noun,
+        ". Su: ", (sul) noun, ". ";
+    print (CDel) noun, "; ", (The) noun, ".^";
+];

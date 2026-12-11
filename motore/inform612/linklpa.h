@@ -1,9 +1,13 @@
 ! ==============================================================================
 !   LINKLPA:  Link declarations of common properties and attributes.
 !
-!   Supplied for use with Inform 6 -- Release 6/11 -- Serial number 040227
+!   Supplied for use with Inform 6 -- Release 6.12.8 -- Serial number 251226
 !
-!   Copyright Graham Nelson 1993-2004 but freely usable (see manuals)
+!   Copyright Graham Nelson 1993-2004 and David Griffith 2012-2025
+!
+!   This code is licensed under either the traditional Inform license as
+!   described by the DM4 or the Artistic License version 2.0.  See the
+!   file COPYING in the distribution archive.
 !
 !   This file is automatically Included in your game file by "Parser".
 ! ==============================================================================
@@ -28,14 +32,7 @@ Constant WORD_HIGHBIT = $80000000;
 ! ------------------------------------------------------------------------------
 
 Attribute animate;
-#Ifdef USE_MODULES;
-    #Iffalse (animate == 0);
-    Message error "Please move your Attribute declarations after the Include ~Parser~ line:
-                   otherwise it will be impossible to USE_MODULES";
-    #Endif;
-#Endif;
-
-Attribute absent;
+Attribute absent;       Attribute non_floating alias absent;
 Attribute clothing;
 Attribute concealed;
 Attribute container;
@@ -67,6 +64,12 @@ Attribute female;
 Attribute neuter;
 Attribute pluralname;
 
+#Ifdef INFIX;
+#Ifndef infix__watching;
+Attribute infix__watching;
+#Endif;
+#Endif;
+
 ! ------------------------------------------------------------------------------
 
 Property additive before NULL;
@@ -85,13 +88,6 @@ Property u_to;
 Property d_to;
 Property in_to;
 Property out_to;
-
-#Ifdef USE_MODULES;
-    #Iffalse (7 >= n_to);
-    Message error "Please move your Property declarations after the Include ~Parser~ line:
-                   otherwise it will be impossible to USE_MODULES";
-    #Endif;
-#Endif;
 
 Property door_to;
 Property with_key;
