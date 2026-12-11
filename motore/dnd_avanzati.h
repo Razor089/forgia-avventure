@@ -31,7 +31,7 @@ Class Meccanismo
   with ordine 0,
        testo_ok 0,
        before [  st n o;
-         Push, Touch, Turn, Pull, Use:
+         Push, Touch, Turn, Pull, Use, SwitchOn:
            st = parent(self);
            if (st.enigma_risolto) "Non succede più nulla: il meccanismo ha già fatto il suo dovere.";
            objectloop (o in st) if (o ofclass Meccanismo) n++;
@@ -220,7 +220,7 @@ Class Fulcro
     if (testo) print (string) testo; else print "si allontana con un balzo magico. ";
     print " ";
     m.mdist = 30;
-    if (m.r_name) MonsterRanged(m); else new_line;
+    if (m.r_name) { print "Poi "; MonsterRanged(m); } else new_line;
 ];
 
 ! Mano magica recupera il premio di una prova (per esempio dal fondo di un pozzo)

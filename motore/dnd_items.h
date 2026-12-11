@@ -85,8 +85,11 @@ Class Armatura
            if (self has worn) print ". La indossi";
            ".";
        ],
-       before [;
+       before [ o;
          Wear: if (in_combat) "Non puoi indossare un'armatura nel mezzo di un combattimento!";
+               objectloop (o ofclass Armatura)
+                   if (o ~= self && o in player && o has worn)
+                       "Hai già addosso ", (the) o, ": prima devi toglierl", (genderandnumber) o, ".";
                if (self.ca_tipo == 3 && p_class ~= CL_GUERRIERO or CL_PALADINO && p_order ~= 1)
                    "Non hai competenza nelle armature pesanti.";
                if (self.ca_tipo >= 2 && p_class == CL_MAGO or CL_LADRO)
@@ -103,6 +106,7 @@ Object scudo_obj "scudo"
            if (self has worn) print ". Lo imbracci";
            "."; ],
        before [;
+         Wield: <<Wear self>>;   ! IMBRACCIA LO SCUDO
          Wear: if (in_combat) "Non c'è tempo per imbracciare lo scudo adesso.";
                if (p_class == CL_MAGO or CL_LADRO) "Non hai competenza negli scudi.";
                if (arma_impugnata && arma_impugnata.wprops & WP_DUEMANI)

@@ -89,7 +89,7 @@
   <li><a href="#avventura">Titolo, introduzione e vittoria</a></li>
   <li><a href="#compilare">Controllare, compilare e giocare</a></li>
   <li><a href="#mappe">Mappe da tavolo</a></li>
-  <li><a href="#giocatori">Come si gioca (per i giocatori)</a></li>
+  <li><a href="#giocatori">Come si gioca (per i giocatori)</a> e <a href="#soluzione">soluzione della <i>Sesta Lama</i></a></li>
   <li><a href="#tasti">Scorciatoie da tastiera</a></li>
   <li><a href="#problemi">Problemi frequenti</a></li>
 <!--SVILUPPATORI-->  <li><a href="#sviluppatori">Per gli sviluppatori: architettura e diagrammi</a></li>
@@ -676,7 +676,7 @@ Perdi l'equilibrio! Il gradino si spezza con uno schiocco e precipiti sulla piet
 [Tiro salvezza su Destrezza: d20 con vantaggio (16, 9) +1 = 17] contro CD 12: riuscito!
 Ti scansi appena in tempo.
 (con la chiave della soffitta)
-Infili la chiave della soffitta nella serratura: gira con uno scatto. La porta si apre.
+Infili la chiave della soffitta nella serratura: gira con uno scatto. La botola della soffitta si apre.
 
 Soffitta
 Una soffitta stretta, piena di sacchi di grano accatastati. [...]
@@ -986,7 +986,7 @@ qualsiasi può diventare distruttibile: selezionalo e, nella sezione <b>Distruzi
 <h3>Enigma dei meccanismi</h3>
 <p>Aggiungi alla stanza due o più <b>Meccanismi ⚙</b> (gruppo <i>Oggetti</i>): statue, leve, pulsanti. In ciascuno scrivi l'<b>Ordine</b> (1, 2, 3...)
 e, se vuoi, cosa succede quando lo si attiva al momento giusto. Il giocatore li attiva con <span class="cmd">premi</span>, <span class="cmd">spingi</span>,
-<span class="cmd">tira</span>, <span class="cmd">gira</span> o <span class="cmd">usa</span>: un errore riporta tutto all'inizio.</p>
+<span class="cmd">tira</span>, <span class="cmd">gira</span>, <span class="cmd">tocca</span>, <span class="cmd">accendi</span> o <span class="cmd">usa</span>: un errore riporta tutto all'inizio.</p>
 <p>Nella stanza, sezione <b>Enigma dei meccanismi</b>, scegli l'<b>Uscita che si apre</b> (finché l'enigma non è risolto quell'uscita non compare
 nell'elenco e chi ci prova legge il testo «Se si prova a passare prima») e scrivi i testi della soluzione e dell'errore. La soluzione vale un traguardo.
 Lascia un indizio da qualche parte: un'iscrizione, un PNG che parla, un diario.</p>
@@ -1245,6 +1245,70 @@ eccezioni (<span class="cmd">posa tutto tranne la spada</span>). Si possono unir
 (<i>centottanta</i> vale quanto <i>180</i>). Gli errori di battitura di una lettera si correggono da soli, e il gioco lo segnala
 (<i>Ho letto «chiave»</i>); per le azioni che non si vogliono sbagliare, come attaccare o bere una pozione, si limita a chiedere <i>Intendevi «attacca»?</i></p>
 <p>Tutti i tiri di dado sono mostrati, con vantaggio, svantaggio e modificatori, come al tavolo.</p>
+
+<h3 id="soluzione">Soluzione della <i>Sesta Lama</i></h3>
+<div class="nota"><b>Attenzione: questa sezione rivela tutta la trama.</b> Leggila solo se sei bloccato, magari un atto alla volta.
+I dadi cambiano da una partita all'altra: se una prova fallisce, di solito c'è un'altra strada (un'altra risposta, una pozione, un riposo).
+Le frasi tra virgolette sono le risposte da scegliere nei dialoghi.</div>
+<p><b>Il filo della storia.</b> Ogni traditore custodisce ciò che apre la strada al successivo: la chiave del sepolcro di Varg apre il mausoleo
+di Osric; l'occhio di Khyber di Osric apre la porta degli Ingranaggi di Bastione; il nucleo di Bastione fa volare la carrozza verso Ilyana;
+il lasciapassare di Ilyana apre la torre dove aspetta Kessa. Si sale di livello uscendo dalla prigione e a ogni traditore sconfitto (dal 2° al 6°).
+Il Mercato dei Topi è il crocevia: a nord la casa di guarigione (luogo sicuro: <span class="cmd">riposo lungo</span>), a est la bottega di Nona,
+a sud la taverna, giù la Fossa, a nord-est la Città dei Morti, a sud-est gli Ingranaggi, su la stazione delle carrozze.</p>
+<table>
+  <tr><th style="width:18%">Dove</th><th>Che cosa fare</th></tr>
+  <tr><td><b>Atto I</b><br>La prigione</td><td>
+    <span class="cmd">esamina la branda</span>, <span class="cmd">tira la pietra</span>: sotto c'è la chiave della cella. <span class="cmd">prendi la scheggia</span>,
+    <span class="cmd">impugnala</span>, <span class="cmd">apri la porta</span>, <span class="cmd">est</span>.
+    Parla con <b>Tam</b>: «Come si esce di qui?» spiega l'enigma delle ruote; «Vieni con me» ti dà l'anello per sua figlia Nona.
+    Con <b>Hobb</b> intimidiscilo, persuadilo o ingannalo per avere la chiave dei sequestri (se la prova fallisce, sconfiggilo e
+    <span class="cmd">perquisisci Hobb</span>). A est il sergente dorme ma ha il sonno leggero: fai in fretta.
+    <span class="cmd">apri l'armadio</span>, <span class="cmd">prendi tutto dall'armadio</span> (le tue armi, l'armatura, la fiaccola, l'oro),
+    indossa l'armatura, <span class="cmd">imbraccia lo scudo</span>, impugna l'arma; se il sergente si sveglia, sconfiggilo.
+    <span class="cmd">accendi la fiaccola</span> e scendi (<span class="cmd">giù</span>): la cisterna è buia e c'è un ratto.
+    <span class="cmd">scendi nel pozzetto</span> per una pozione. L'ordine delle ruote è quello della creazione: <span class="cmd">gira la ruota di Siberys</span>,
+    poi <i>di Eberron</i>, poi <i>di Khyber</i>. La saracinesca si alza: <span class="cmd">est</span>.</td></tr>
+  <tr><td><b>Atto II</b><br>Dura Inferiore</td><td>
+    Nella casa di guarigione <b>Maelin</b> ti dice dove trovare i cinque e, con «Hai qualcosa per le mie ferite?», ti regala una pozione.
+    Da <b>Nona Vite</b> scegli «Ti porto i saluti di tuo padre, Tam»: ti dà un frammento di Siberys (<span class="cmd">usa il frammento</span>: +6 PF
+    massimi); poi «L'anello è per te». Nella bottega si comprano pozioni, armature e armi magiche.
+    Alla taverna <b>Zugga</b> ti dà il gettone della Fossa («Voglio entrare nella Fossa»); per 3 mo racconta un segreto utile.
+    Giù, all'anticamera della Fossa, mostra il gettone a <b>Skarn</b> («Ho il gettone di Zugga»); vanno bene anche i versi, l'intimidazione o 8 mo.
+    A sud c'è <b>Varg</b>: è forte ma vanitoso e a volte perde il turno a mettersi in posa. Perquisiscilo: chiave del sepolcro e zanna di ferro.
+    Nella sua tana, a ovest, <span class="cmd">leggi il patto</span> (l'ordine dei nomi serve più avanti, e dà l'Ispirazione eroica) e apri il baule
+    con la zanna di ferro: mezza armatura, accetta magica, pozione, monete.</td></tr>
+  <tr><td><b>Atto III</b><br>La Città dei Morti</td><td>
+    Dal mercato <span class="cmd">nord-est</span>. <b>Edda</b> («Devo uccidere un amico») ti dà l'acqua santa e spiega come fermare Osric.
+    Nella cappella a est: <span class="cmd">esamina l'altare</span> (un indizio) e <span class="cmd">apri il reliquiario</span> (acqua santa, pozione, monete).
+    Davanti al mausoleo c'è una lapide-trappola: <span class="cmd">cerca trappole</span> e <span class="cmd">disinnesca la lapide</span>.
+    <span class="cmd">apri la porta</span> (la chiave del sepolcro entra da sola), <span class="cmd">nord</span>. Nella galleria due antenati scheletrici
+    si svegliano se provi a passare: sono vulnerabili ai danni contundenti e all'acqua santa (<span class="cmd">lancia l'acqua santa contro l'antenato</span>).
+    Nella cripta, <b>prima di tutto</b> <span class="cmd">spezza il cristallo</span> (o attaccalo): i servitori crollano e <b>Osric</b> si indebolisce.
+    Sconfitto, lascia l'occhio di Khyber; ora puoi prendere la mazza della Fiamma.</td></tr>
+  <tr><td><b>Atto IV</b><br>Gli Ingranaggi</td><td>
+    Riposa da Maelin, poi dal mercato <span class="cmd">sud-est</span>. Al forgiato <b>Dodici</b> di' «Ho io l'occhio di Khyber»: la porta a sud si apre.
+    Nella fonderia <span class="cmd">leggi la targa</span>: respiro, fuoco, fiato, pugno, cioè <span class="cmd">spingi il mantice</span>,
+    <span class="cmd">accendi la caldaia</span>, <span class="cmd">gira la valvola</span>, <span class="cmd">tira il maglio</span>
+    (se sbagli si ricomincia da capo). <span class="cmd">prendi la chiave a martello</span>. Davanti al portone sud c'è un getto di vapore:
+    <span class="cmd">cerca trappole</span>, <span class="cmd">disinnesca il getto</span>.
+    Prima di proseguire, a est della gola c'è il deposito buio: un forgiato si sveglia e combatte; la <span class="cmd">cassa Cannith</span> si apre
+    con la chiave a martello (armatura completa, balestra magica, una scheggia di Siberys da usare, pozione superiore, monete).
+    A sud della fonderia c'è <b>Bastione</b>: puoi parlargli prima di combattere. È resistente e colpisce forte, ma il fulmine gli fa male.
+    Sconfitto, lascia il nucleo di Bastione.</td></tr>
+  <tr><td><b>Atto V</b><br>Volta del Cielo</td><td>
+    Dal mercato <span class="cmd">su</span>: a <b>Zim</b> di' «Questo può andare?» e la carrozza ti porta a est. Al Giardino dei Simboli (nord)
+    tocca i simboli nell'ordine del patto: <span class="cmd">tocca la maschera</span> (Kessa), <i>la stella</i> (Ilyana), <i>il martello d'argento</i>
+    (Bastione), <i>la zanna d'argento</i> (Varg), <i>la fiamma d'argento</i> (Osric). Nel salone, <b>Ilyana</b> combatte con una spada volante:
+    è una maga, lancia fuoco e fulmini e sparisce per riapparire lontano, quindi stalle addosso. Ti lascia il lasciapassare Lyrandar.
+    Sullo stipite dello studio, a est, c'è un glifo di fuoco (<span class="cmd">cerca trappole</span>, <span class="cmd">disinnesca il glifo</span>).
+    Nello studio <span class="cmd">leggi la lettera</span> (la verità su Maelin) e svuota lo scrigno: lo <b>stocco della Sesta Lama</b>
+    (fulmine, +1), lo scettro di Siberys, due pozioni superiori, una lacrima di Siberys da usare.</td></tr>
+  <tr><td><b>Finale</b></td><td>
+    Fai un riposo lungo (alla casa di guarigione Maelin non c'è più: solo un biglietto). Torna al Viale delle Nubi, <span class="cmd">apri la grata</span>
+    con il lasciapassare e vai a <span class="cmd">sud</span>: una mercenaria sbarra la passerella. A est, sul ponte della <i>Promessa</i>, c'è
+    <b>Kessa</b>: la cangiante ha la tua faccia, due pugnali, una polvere velenosa, e si allontana per lanciare lame. Puoi parlarle prima.
+    Sconfiggerla chiude l'avventura.</td></tr>
+</table>
 
 <!-- ================================================================= -->
 <h2 id="tasti">16. Scorciatoie da tastiera</h2>
