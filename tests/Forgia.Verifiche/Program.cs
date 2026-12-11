@@ -309,6 +309,7 @@ if (args.Length >= 3)
         Verifica(storia.SequenceEqual(File.ReadAllBytes(rRocca.PercorsoGioco)), "HTML con interprete: gioco incorporato intatto");
         Verifica(!html.Contains("FORGIA-") && html.Contains("<title>Le Segrete &lt;di&gt; Rocca</title>") && html.Contains(@"\u003Cdi\u003E") && html.Contains("id=\"glulxe.wasm\""), "HTML con interprete: titolo, opzioni e Glulxe");
         Verifica(html.IndexOf("forgia-avviso") is > 0 and var pAvviso && pAvviso < html.IndexOf("jQuery v") && html.Contains("\"play_in_iframe\":1"), "HTML con interprete: si apre anche come file sui telefoni e nei riquadri");
+        Verifica(!html.Contains("import(`data:") && !html.Contains("fetch(`data:") && html.Contains("window.forgiaGlulxe="), "HTML con interprete: niente caricamenti che Safari rifiuta");
         Verifica(EsportatoreGioco.Licenze.Contains("Parchment"), "HTML con interprete: licenze");
     }
     var codiceRocca = GeneratoreInform.Genera(rocca).Testo;
