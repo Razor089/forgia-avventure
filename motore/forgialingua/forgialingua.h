@@ -713,6 +713,11 @@ Array fl_verbo -> 40;
         for (j = 0 : j < n - 4 : j++) print (char) fl_verbo->j;
         print "ire"; return;
     }
+    ! riflessivi: "tuffati" -> "tuffarti", "calati" -> "calarti"
+    if (n > 4 && fl_verbo->(n - 3) == 'a' && fl_verbo->(n - 2) == 't' && fl_verbo->(n - 1) == 'i') {
+        for (j = 0 : j < n - 3 : j++) print (char) fl_verbo->j;
+        print "arti"; return;
+    }
     if (fl_verbo->(n - 1) == 'i') {
         for (j = 0 : j < n - 1 : j++) print (char) fl_verbo->j;
         print "ere"; return;

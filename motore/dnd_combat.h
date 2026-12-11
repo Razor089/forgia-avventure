@@ -158,7 +158,8 @@ Class Mostro
            print_ret (The) self, " non ha niente da dirti.";
        ],
        life [;
-         Give: if (self has guardingo) { BribeWary(); rtrue; }
+         ! DAI L'OCCHIO A DODICI, MOSTRA IL GETTONE A SKARN: come la battuta che richiede l'oggetto
+         Give, Show: if (DialogoConOggetto(self, noun)) rtrue;
        ],
   has  animate;
 
@@ -278,7 +279,7 @@ Class Mostro
 ];
 
 [ LootCorpse m  o nxt n;
-    if (child(m) == 0) "Frughi addosso ", (artdi) m, ", ma non trovi niente di utile.";
+    if (child(m) == 0) "Perquisisci ", (the) m, ", ma non trovi niente di utile.";
     print "Perquisisci ", (the) m, ":^";
     o = child(m);
     while (o) {

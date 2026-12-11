@@ -73,6 +73,16 @@ dup.Stanze.Add(s2); dup.Stanze.Add(s3);
 dup.Collegamenti.Add(new Collegamento { DaStanzaId = dup.Stanze[0].Id, AStanzaId = s2.Id, Direzione = Direzione.Nord });
 dup.Collegamenti.Add(new Collegamento { DaStanzaId = dup.Stanze[0].Id, AStanzaId = s3.Id, Direzione = Direzione.Nord });
 Verifica(Validatore.Controlla(dup).Any(p => p.Messaggio.Contains("più uscite")), "uscite duplicate");
+// genere e numero dei dettagli della stanza: articolo dell'autore, desinenza, eccezioni
+foreach (var (parole, f, pl) in new (string, bool, bool)[] {
+    ("porta, orbita", true, false), ("catene, catena", true, true), ("sagome", true, true), ("cassaforte", true, false),
+    ("torri, guglie", true, true), ("braciere", false, false), ("ingranaggi", false, true), ("mano", true, false),
+    ("le sabbie", true, true), ("il problema", false, false), ("fiume, acqua", false, false), ("panche", true, true),
+    ("lanterna, luce", true, false), ("lampade", true, true), ("l'altare", false, false), ("lingotti", false, true), ("letto", false, false) })
+{
+    var g = GeneratoreInform.GenereDettaglio(parole.Split(", "));
+    Verifica(g.Femminile == f && g.Plurale == pl, $"dettaglio «{parole}»: {(f ? "femminile" : "maschile")} {(pl ? "plurale" : "singolare")}");
+}
 
 Console.WriteLine("Generazione");
 var codice = GeneratoreInform.Genera(esempio);
@@ -352,7 +362,13 @@ if (args.Length >= 3)
         var rissa = partita.Comando("5");
         Verifica(rissa.Contains("COMBATTIMENTO"), "dialogo: l'effetto «Attacca» fa scoppiare lo scontro");
         for (int i = 0; i < 20 && !rissa.Contains("combattimento è finito"); i++) rissa = partita.Comando(rissa.Contains("sì/no") ? "no" : rissa.Contains("PASSA") ? "passa" : "attacca hobb");
-        partita.Comando("perquisisci hobb"); partita.Comando("est");
+        partita.Comando("perquisisci hobb");
+        partita.Comando("parla con Tam");
+        var uscita = partita.Comando("esamina tam");
+        Verifica(uscita.Contains("Ti congedi da Tam") && uscita.Contains("gnomo"), "dialogo: un comando al posto del numero chiude la conversazione e viene eseguito");
+        Verifica(partita.Comando("dai una moneta a tam").Contains("non vuole il tuo denaro"), "DAI UNA MONETA A ... si capisce");
+        Verifica(partita.Comando("mangia la porta").Contains("immangiabile"), "MANGIA non prende prima la porta");
+        partita.Comando("est");
         Verifica(partita.Comando("apri armadio").Contains("(con la chiave dei sequestri)"), "forziere: si apre da solo con la chiave giusta");
         Verifica(partita.Comando("prendi tutto dall'armadio").Contains("Intaschi"), "forziere: PRENDI TUTTO intasca le monete");
     }

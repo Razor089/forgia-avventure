@@ -420,7 +420,7 @@ public sealed class GeneratoreInform
             var ab2 = o.ProvaAbilita2.HasValue ? ((int)o.ProvaAbilita2.Value).ToString() : "(-1)";
             chiamataProva = $"ProvaOggetto(self, {(int)o.ProvaAbilita}, {ab2}, {o.ProvaCd}, {StringaOZero(o.ProvaSuccesso)}, {StringaOZero(o.ProvaFallimento)}, " +
                             $"{premio}, {B(o.ProvaPremioSempre)}, {o.ProvaDanniN}, {o.ProvaDanniD}, {B(o.ProvaAzione == AzioneProva.Esaminare)});";
-            if (o.ProvaAzione == AzioneProva.Raccogliere) prima.Add($"Take, Search, Pull: {chiamataProva} rtrue;");
+            if (o.ProvaAzione == AzioneProva.Raccogliere) prima.Add($"Take, Search, Pull, Push: {chiamataProva} rtrue;");
             if (o.ProvaAzione == AzioneProva.Calarsi) prima.Add($"Enter, Climb: {chiamataProva} rtrue;");
         }
         if (prima.Count > 0) parti.Add("before [;\n         " + string.Join("\n         ", prima) + "\n       ]");
@@ -548,15 +548,79 @@ public sealed class GeneratoreInform
     private void ScriviDettaglio(DettaglioScena d, string stanza)
     {
         var parole = d.Parole.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var nome = parole.FirstOrDefault() ?? "dettaglio";
+        var (nome, femminile, plurale) = GenereDettaglio(parole);
+        if (parole.Length > 0) parole[0] = nome;
         Segna(d.Id, "dettaglio: " + nome);
         var nomi = ParoleDizionario(string.Join(' ', parole), "");
         var descr = string.IsNullOrWhiteSpace(d.Descrizione) ? "Niente di particolare." : d.Descrizione;
         R($"Object {Id(d.Id)} {Virgolettata(nome)} {stanza}");
         R($"  with name {string.Join(' ', nomi.Select(ParolaInform))},");
         R($"       description {Virgolettata(descr)}");
-        R("  has  scenery;");
+        R($"  has  scenery{(femminile ? " female" : "")}{(plurale ? " pluralname" : "")};");
         R();
+    }
+
+    private static readonly HashSet<string> FemminiliInE = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "gente", "cassaforte", "trave", "torre", "siepe", "pelle", "chiave", "nave", "notte", "parte", "parete", "fonte",
+        "voce", "croce", "luce", "neve", "rete", "morte", "arte", "classe", "legge", "lente", "carne", "polvere", "cenere",
+        "nube", "valle", "madre", "fede", "mente", "sorte", "ape", "fame", "sete", "febbre", "botte", "radice", "foce",
+        "lapide", "base", "fronte", "mole", "quercia", "serpe", "tigre", "volpe", "sorgente", "corrente", "chiave"
+    };
+    private static readonly HashSet<string> MaschiliInE = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "fiume", "ponte", "pane", "sole", "mare", "fiore", "cuore", "nome", "monte", "dente", "piede", "cane", "sangue",
+        "colle", "padre", "latte", "miele", "sale", "re", "verme", "vate", "pesce", "seme", "baule", "orefice", "carcere"
+    };
+    private static readonly HashSet<string> MaschiliInA = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "problema", "sistema", "tema", "clima", "pianeta", "poeta", "programma", "dramma", "schema", "panorama", "diadema",
+        "emblema", "enigma", "stemma", "teorema", "pigiama", "papa", "profeta", "monarca", "patriarca", "cinema", "vaglia"
+    };
+
+    /// <summary>
+    /// Genere e numero di un dettaglio della stanza, dal primo nome: un articolo scritto dall'autore ("le sagome",
+    /// "la trave") decide; altrimenti la desinenza, con le eccezioni più comuni ("la cassaforte", "le torri", "la mano").
+    /// </summary>
+    public static (string Nome, bool Femminile, bool Plurale) GenereDettaglio(string[] parole)
+    {
+        var nome = parole.FirstOrDefault() ?? "dettaglio";
+        var art = System.Text.RegularExpressions.Regex.Match(nome, @"^(?:(il|lo|la|i|gli|le)\s+|(l')\s*)(.+)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        if (art.Success)
+        {
+            var a = (art.Groups[1].Success ? art.Groups[1].Value : art.Groups[2].Value).ToLowerInvariant();
+            var resto = art.Groups[3].Value.Trim();
+            bool fem = a is "la" or "le" || (a == "l'" && Genere1(resto, parole).Femminile);
+            bool plu = a is "i" or "gli" or "le";
+            return (resto, fem, plu);
+        }
+        var g = Genere1(nome, parole);
+        return (nome, g.Femminile, g.Plurale);
+    }
+
+    private static (bool Femminile, bool Plurale) Genere1(string nome, string[] parole)
+    {
+        var w = nome.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()?.ToLowerInvariant() ?? "";
+        if (w.Length < 2) return (false, false);
+        var radice = w[..^1];
+        bool InElenco(string s) => parole.Any(p => string.Equals(p.Trim(), s, StringComparison.OrdinalIgnoreCase));
+        switch (w[^1])
+        {
+            case 'a': return (!MaschiliInA.Contains(w), false);
+            case 'o': return (w is "mano" or "radio" or "foto" or "eco" or "moto" or "auto", false);
+            case 'i':
+                if (FemminiliInE.Contains(radice + "e")) return (true, true);
+                return (false, true);
+            case 'e':
+                if (FemminiliInE.Contains(w) || w.EndsWith("zione") || w.EndsWith("sione") || w.EndsWith("gione") || w.EndsWith("tudine")) return (true, false);
+                if (MaschiliInE.Contains(w)) return (false, false);
+                if (w.EndsWith("che") || w.EndsWith("ghe") || InElenco(radice + "a")) return (true, true);
+                if (w.EndsWith("iere") || w.EndsWith("ere") || w.EndsWith("ore") || w.EndsWith("ale") || w.EndsWith("ile")
+                    || w.EndsWith("are") || w.EndsWith("one") || w.EndsWith("ume") || w.EndsWith("ante") || w.EndsWith("ente")
+                    || w.EndsWith("onte")) return (false, false);
+                return (true, true);
+            default: return (false, false);
+        }
     }
 
     /// <summary>La conversazione di un mostro o PNG: un NodoDialogo per battuta, con le risposte come figli.</summary>

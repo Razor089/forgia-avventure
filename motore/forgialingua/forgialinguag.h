@@ -224,11 +224,12 @@ Verb 'lascia' 'abbandona' 'posa'
 
 Verb 'lancia' 'tira'
     * noun                                      -> Pull
+    * 'su' noun                                 -> Pull
     * held 'a//'/'ad'/'al'/'allo'/'all^'/'alla'/'ai'/'agli'/'alle'/'contro'/'verso'/
       'su'/'sul'/'sullo'/'sull^'/'sulla'/'sui'/'sugli'/'sulle'/'addosso' noun -> ThrowAt;
 
 Verb 'mangia' 'divora'
-    * held                                      -> Eat;
+    * noun                                      -> Eat;   ! niente presa implicita di armadi e altari
 
 Verb 'svuota' 'versa' 'rovescia'
     * noun                                      -> Empty
@@ -321,7 +322,7 @@ Verb 'sbuccia' 'pela'
 Verb 'prega'
     *                                           -> Pray;
 
-Verb 'trascina'
+Verb 'trascina' 'solleva' 'alza'
     * noun                                      -> Pull;
 
 Verb 'spingi' 'premi' 'muovi'
@@ -359,6 +360,7 @@ Verb 'pulisci' 'strofina' 'spolvera' 'lucida' 'lustra'
 
 Verb 'cerca' 'fruga' 'trova'
     * noun                                      -> Search
+    * 'sotto' noun                              -> LookUnder
     * 'dentro'/'in'/'nel'/'nello'/'nell^'/'nella'/'nei'/'negli'/'nelle'/'tra'/'fra' noun -> Search
     * topic 'dentro'/'in'/'nel'/'nello'/'nell^'/'nella'/'nei'/'negli'/'nelle'/'tra'/'fra' noun -> Consult;
 
@@ -396,7 +398,16 @@ Verb 'schiaccia' 'spremi' 'stringi'
     * noun                                      -> Squeeze;
 
 Verb 'nuota' 'tuffati'
-    *                                           -> Swim;
+    *                                           -> Swim
+    * 'in'/'nel'/'nello'/'nell^'/'nella'/'nei'/'negli'/'nelle'/'dentro' noun -> Enter;
+
+Verb 'calati' 'buttati' 'gettati'
+    * 'in'/'nel'/'nello'/'nell^'/'nella'/'nei'/'negli'/'nelle'/'dentro'/'giù'/'giu' noun -> Enter
+    * 'giù'/'giu' 'in'/'nel'/'nello'/'nell^'/'nella'/'dentro' noun -> Enter
+    * noun                                      -> Enter;
+
+Verb 'aziona' 'avvia' 'abbassa' 'manovra'
+    * noun                                      -> Push;
 
 Verb 'dondola' 'oscilla'
     * noun                                      -> Swing
