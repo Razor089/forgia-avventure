@@ -14,6 +14,7 @@
                 <MenuItem Header="Nuova dall'_esempio (La Cripta del Bosco)" ToolTip="Apre una copia della breve avventura d'esempio, da studiare o modificare" Click="NuovoEsempio_Click" />
                 <MenuItem Header="Nuova dall'esempio (Il _Mulino dei Lupi, il tutorial)" ToolTip="Apre l'avventura costruita passo per passo nel tutorial del manuale (capitolo 5): utile per confrontarla con la tua" Click="NuovoEsempioMulino_Click" />
                 <MenuItem Header="Nuova dall'esempio (Le Segrete di _Rocca Corvina)" ToolTip="Apre una copia dell'avventura completa Rocca Corvina: enigma, Sigillo Nero, magie di Malvo" Click="NuovoEsempioRocca_Click" />
+                <MenuItem Header="Nuova dall'esempio (La Sesta _Lama, vendetta a Sharn)" ToolTip="Apre una copia dell'avventura grande: ventisei stanze, cinque boss, enigmi, dialoghi e un negozio, dal 1° al 6° livello" Click="NuovoEsempioSestaLama_Click" />
                 <MenuItem Header="_Apri…" ToolTip="Apre un file .forgia salvato" InputGestureText="Ctrl+O" Click="Apri_Click" />
                 <Separator />
                 <MenuItem Header="_Salva" ToolTip="Salva l'avventura nel file corrente" InputGestureText="Ctrl+S" Click="Salva_Click" />

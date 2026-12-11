@@ -407,6 +407,14 @@ public partial class MainWindow : Window
         Stato("Caricato l'esempio «Le Segrete di Rocca Corvina». Premi F5 per giocarlo.");
     }
 
+    private void NuovoEsempioSestaLama_Click(object sender, RoutedEventArgs e)
+    {
+        if (!ConfermaAbbandono()) return;
+        _doc.Carica(Esempi.SestaLama(), null);
+        _mappa.Centra();
+        Stato("Caricato l'esempio «La Sesta Lama». Premi F5 per giocarlo.");
+    }
+
     private void NuovoEsempioMulino_Click(object sender, RoutedEventArgs e)
     {
         if (!ConfermaAbbandono()) return;

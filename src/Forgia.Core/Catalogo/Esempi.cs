@@ -3,7 +3,7 @@ using Forgia.Core.Modello;
 namespace Forgia.Core.Catalogo;
 
 /// <summary>Avventure di esempio, utili come punto di partenza e come test.</summary>
-public static class Esempi
+public static partial class Esempi
 {
     public static Avventura NuovaVuota()
     {
@@ -587,6 +587,7 @@ public static class Esempi
         malvo.RitirataUsi = 2;
         malvo.RitirataTesto = "arretra sibilando una formula (Passo nebbioso) e riappare dall'altra parte della sala.";
         malvo.TestoMorte = "Fratello Malvo barcolla, guarda incredulo la ferita e crolla sull'altare. \"Il rito... era quasi...\" Le fiamme verdi si spengono una dopo l'altra.";
+        malvo.CodiceAggiuntivo = "testo_sconfitta \"Mentre giaci inerme, Fratello Malvo si china su di te con un sorriso. Il tuo corpo diventerà il primo servitore del suo nuovo esercito...\"";
         malvo.Bottino.Add(Monete(12));
         malvo.Bottino.Add(Catalogo.CreaOggetto(TipoOggetto.Pozione));
         malvo.Bottino.Add(new Oggetto { Tipo = TipoOggetto.Generico, Nome = "amuleto di ossidiana", Sinonimi = "amuleto ossidiana",
