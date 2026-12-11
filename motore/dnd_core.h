@@ -133,6 +133,9 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
         if (w ~= 0 && WordInProperty(w, obj, name)) { n = n + f + 1; f = 0; continue; }
         if (n > 0 && w == 'di' or 'da' or 'dello' or 'della' or 'dei' or 'degli' or 'con' or 'col'
             or 'il' or 'lo' or 'la' or 'l^' or 'le' or 'gli' or 'sulle' or 'd^') { f++; continue; }
+        ! "chiave a martello", "statua del santo", "spada dal manico d'osso"
+        if (n > 0 && w == 'a//' or 'ad' or 'al' or 'allo' or 'alla' or 'all^' or 'ai' or 'agli' or 'alle'
+            or 'del' or 'delle' or 'dell^' or 'dal' or 'dallo' or 'dalla' or 'dall^' or 'dalle') { f++; continue; }
         break;
     }
     if (n < 2) { wn = start; return -1; }
@@ -219,6 +222,19 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
       DT_VELENO: print "da veleno"; DT_TUONO: print "da tuono";
       DT_ACIDO: print "da acido"; DT_FULMINE: print "da fulmine";
       DT_PSICHICO: print "psichici";
+    }
+];
+
+! "1 danno tagliente", "5 danni taglienti"
+[ PrintDanni n t;
+    print n;
+    if (n ~= 1) { print " danni ", (PrintDmgType) t; return; }
+    print " danno ";
+    switch (t) {
+      DT_TAGLIENTE: print "tagliente"; DT_PERFORANTE: print "perforante";
+      DT_CONTUNDENTE: print "contundente"; DT_RADIANTE: print "radiante";
+      DT_NECROTICO: print "necrotico"; DT_PSICHICO: print "psichico";
+      default: print (PrintDmgType) t;
     }
 ];
 

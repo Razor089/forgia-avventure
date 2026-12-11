@@ -540,7 +540,7 @@ public static partial class Esempi
         var dodici = Png("Dodici", "commoner", "Un forgiato piccolo e ammaccato, con un fiore finto infilato in una giuntura. È il dodicesimo di una serie. Gli altri undici sono sul muro, a forma di nomi.", "forgiato guardiano portiere automa", Genere.Maschile);
         NonAttaccabile(dodici, "Dodici ti porge il fiore. Non ce la fai, a colpirlo.");
         var d1 = Nodo(dodici, "«Salve. Questa porta è chiusa. Lo è da milleduecentoquattro giorni. Il seicentodue fu un bel giorno: passò un gatto.»");
-        var d2 = Nodo(dodici, "«Bastione? È il più gentile. Mi ha regalato lui il fiore. Da quando è tornato senza di te, però, si è spento la voce. Dice che non la merita.»");
+        var d2 = Nodo(dodici, "«Bastione? È il più gentile. Mi ha regalato lui il fiore. Da quando è tornato senza di te, però, gli si è spenta la voce. Dice che non la merita.»");
         var d3 = Nodo(dodici, "«Serve l'Occhio. Un frammento di Khyber con il martello. Lo portava un uomo che piangeva e profumava di cera.»");
         var d4 = Nodo(dodici, "Dodici posa l'occhio di Khyber nell'orbita, poi te lo restituisce con un inchino. La porta si apre a spirale. «Giorno milleduecentoquattro: la porta si è aperta. Anche questo è un bel giorno. Non fargli troppo male, per favore.»", EffettoDialogo.AprePassaggio, stanza: gola);
         var d5 = Nodo(dodici, "«Una macchina. La targa la scrissi io: mi piace la poesia. Respiro, fuoco, fiato, pugno: così nasciamo noi.»");
@@ -618,7 +618,7 @@ public static partial class Esempi
         ilyana.IncantesimoUsi = 1; ilyana.IncantesimoTs = Caratteristica.Destrezza; ilyana.IncantesimoCd = 14; ilyana.IncantesimoDanniN = 4; ilyana.IncantesimoDanniD = 6; ilyana.IncantesimoTipo = TipoDanno.Fulmine; ilyana.IncantesimoAvvelena = false;
         ilyana.IncantesimoTesto = "traccia un arco nell'aria: tutte le candele esplodono in un'unica saetta!";
         ilyana.RitirataUsi = 2; ilyana.RitirataTesto = "svanisce in uno sbuffo di profumo e riappare dall'altra parte della sala.";
-        ilyana.TestoMorte = "Ilyana si siede a terra, composta, come a un ricevimento. «Non ho io il Cuore. Me l'ha preso una notte, con la mia stessa faccia.» Indica il medaglione che porta al collo. «Salpa stasera. Vi siete già viste, sai? Ti ha curato le ferite.»";
+        ilyana.TestoMorte = "Ilyana si siede a terra, composta, come a un ricevimento. «Non ho io il Cuore. Me l'ha preso una notte, con la mia stessa faccia.» Indica il medaglione che porta al collo. «Salpa stasera. L'hai già incontrata, sai? Ti ha curato le ferite.»";
         Sconfitta(ilyana, "Ilyana ti adagia sulla sedia vuota in fondo alla tavola e ti versa da bere. «Ecco. Adesso siamo di nuovo tutti.» Le candele si spengono.");
         ilyana.Bottino.Add(chiaveLyrandar); ilyana.Bottino.Add(Monete(40));
         salone.Contenuto.Add(ilyana);
@@ -672,8 +672,10 @@ public static partial class Esempi
         ponte.Contenuto.Add(kessa);
 
         // Alla casa di guarigione si può riposare a ogni visita. Quando Ilyana è morta, «Maelin» è sparita (codice Inform dell'autore)
+        // Maelin sparisce in «initial», prima della descrizione della stanza; la frase arriva subito dopo
         guarigione.CodiceAggiuntivo =
-            "arrival [;\n           long_rest_done = 0;\n           if (mo_lady_ilyana has morto && pg_maelin in self) {\n               remove pg_maelin; move og_biglietto_di_maelin to self;\n" +
+            "maelin_via 0,\n       initial [;\n           if (mo_lady_ilyana has morto && pg_maelin in self) {\n               remove pg_maelin; move og_biglietto_di_maelin to self; self.maelin_via = 1;\n           }\n       ],\n" +
+            "       arrival [;\n           long_rest_done = 0;\n           if (self.maelin_via == 1) {\n               self.maelin_via = 2;\n" +
             "               print \"^Il braciere è spento. Sullo sgabello di Maelin c'è solo un grembiule, piegato con cura, e un biglietto.^\";\n           }\n           ArrivalStealth();\n       ]";
 
         // Un livello all'uscita dalla prigione, poi uno per ciascuno dei primi quattro traditori: Kessa si affronta al 6°

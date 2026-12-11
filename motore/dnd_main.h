@@ -67,6 +67,10 @@ Global inizio_partita = 1;
             if (noun == 0) rfalse;
             o = location.(noun.door_dir);
             if (o == 0) rfalse;
+            ! uscita bloccata (una frase o una routine che non porta altrove) o porta chiusa: niente fuga
+            if (metaclass(o) == String) rfalse;
+            if (metaclass(o) == Routine) { o = RunRoutines(location, noun.door_dir); if (o == 0) rfalse; if (o == 1) rtrue; }
+            if (o has door && o hasnt open) rfalse;
             if (OpportunityAttacks()) rtrue;
             if (deadflag) rtrue;
             print "Ti sottrai al combattimento e fuggi!^";

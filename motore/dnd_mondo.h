@@ -221,7 +221,7 @@ Class Porta
            if (self hasnt locked) { if (self hasnt open) { give self open; "Non era chiusa a chiave: la apri."; } "È già aperta."; }
            if (second ~= 0 && second == self.with_key) {
                give self ~locked open;
-               "Infili ", (the) second, " nella serratura: gira con uno scatto. La porta si apre.";
+               print "Infili ", (the) second, " nella serratura: gira con uno scatto. ", (The) self, " si apre.^"; rtrue;
            }
            if (second ofclass PiedeDiPorco) <<Attack self>>;
            if (second == strumenti_scasso) {

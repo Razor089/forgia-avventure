@@ -103,7 +103,7 @@ Class Mostro
        describe [;
            if (self has morto) {
                new_line; print (The) self, " ";
-               if (self.mresti) print (string) self.mresti; else print "giace a terra, privo di vita";
+               if (self.mresti) print (string) self.mresti; else print "giace a terra, priv", (genderandnumber) self, " di vita";
                if (child(self)) print ". Addosso ha ancora qualcosa (puoi PERQUISIRE il corpo)";
                ".";
            }
@@ -114,9 +114,9 @@ Class Mostro
            new_line; print (The) self;
            if (self.mcond & MC_PRIVOSENSI) print " giace a terra, profondamente addormentat", (genderandnumber) self;
            else if (self.mcond & MC_PARALIZZATO) print " è immobile, paralizzat", (genderandnumber) self;
-           else if (self.mcond & MC_PRONO) print " è a terra, prono";
-           else if (self has ignaro) print " non si è accorto di te";
-           else print " è qui, pronto a combattere";
+           else if (self.mcond & MC_PRONO) print " è a terra, pron", (genderandnumber) self;
+           else if (self has ignaro) print " non si è accort", (genderandnumber) self, " di te";
+           else print " è qui, pront", (genderandnumber) self, " a combattere";
            print " (", (MonsterHealth) self;
            if (in_combat) print ", ", (MonsterRange) self;
            print ").^";
@@ -127,12 +127,12 @@ Class Mostro
            if (self has morto) "Non c'è più bisogno di infierire.";
            <<Fight self second>>;
          Search:
-           if (self hasnt morto) "Non ti lascerebbe frugargli addosso!";
+           if (self hasnt morto) "Non ti lascerebbe mai perquisirl", (genderandnumber) self, "!";
            return LootCorpse(self);
          Examine:
            if (self has morto) {
                print (The) self, " ";
-               if (self.mresti) print (string) self.mresti; else print "giace a terra, privo di vita";
+               if (self.mresti) print (string) self.mresti; else print "giace a terra, priv", (genderandnumber) self, " di vita";
                if (child(self)) { print ". Addosso vedi: "; WriteListFrom(child(self), ENGLISH_BIT); ". (Scrivi PERQUISISCI per prendere tutto.)"; }
                ". Non ha addosso niente di utile.";
            }
@@ -176,17 +176,17 @@ Class Mostro
 ];
 
 [ PrintMonsterConds m;
-    if (m.mcond & MC_PRONO) print ", prono";
-    if (m.mcond & MC_AVVELENATO) print ", avvelenato";
-    if (m.mcond & MC_INCAPACITATO) print ", incapacitato (intorpidito dal sonno)";
-    if (m.mcond & MC_PRIVOSENSI) print ", privo di sensi";
-    if (m.mcond & MC_PARALIZZATO) print ", paralizzato";
-    if (m.mcond & MC_SCACCIATO) print ", spaventato (scacciato)";
-    if (m.mcond & MC_PROSC) print ", indebolito (Prosciugamento)";
-    if (m.mcond & MC_RALLENTATO) print ", rallentato";
+    if (m.mcond & MC_PRONO) print ", pron", (genderandnumber) m;
+    if (m.mcond & MC_AVVELENATO) print ", avvelenat", (genderandnumber) m;
+    if (m.mcond & MC_INCAPACITATO) print ", incapacitat", (genderandnumber) m, " (intorpidit", (genderandnumber) m, " dal sonno)";
+    if (m.mcond & MC_PRIVOSENSI) print ", priv", (genderandnumber) m, " di sensi";
+    if (m.mcond & MC_PARALIZZATO) print ", paralizzat", (genderandnumber) m;
+    if (m.mcond & MC_SCACCIATO) print ", spaventat", (genderandnumber) m, " (scacciat", (genderandnumber) m, ")";
+    if (m.mcond & MC_PROSC) print ", indebolit", (genderandnumber) m, " (Prosciugamento)";
+    if (m.mcond & MC_RALLENTATO) print ", rallentat", (genderandnumber) m;
     if (m.mcond & MC_INFIAMMATO) print ", in fiamme";
-    if (m.vex_t) print ", vessato";
-    if (m.trac_t) print ", segnato dalla luce";
+    if (m.vex_t) print ", vessat", (genderandnumber) m;
+    if (m.trac_t) print ", segnat", (genderandnumber) m, " dalla luce";
 ];
 
 [ MonsterDisabled m;
@@ -244,7 +244,7 @@ Class Mostro
     if (m.mres & bit) { n = n / 2; print "(resistenza) "; }
     if (m.mvul & bit) { n = n * 2; print "(vulnerabilità!) "; }
     if (n < 0) n = 0;
-    print (The) m, " subisce ", n, " danni ", (PrintDmgType) t, ". ";
+    print (The) m, " subisce "; PrintDanni(n, t); print ". ";
     m.mhp = m.mhp - n;
     if (m.mcond & MC_PRIVOSENSI) { m.mcond = m.mcond & (~MC_PRIVOSENSI) & (~MC_INCAPACITATO); print "Si risveglia di soprassalto! "; }
     if (m.mcond & MC_INCAPACITATO) { m.mcond = m.mcond & (~MC_INCAPACITATO); }
@@ -307,7 +307,7 @@ Class Mostro
     if (a == DES && (m.mcond & MC_RALLENTATO)) adv--;
     b = m.&msaves-->a;
     r = D20Mon(adv);
-    print "[TS ", (PrintAbilShort) a, " ", (the) m, ": d20 (", r, ") ", (PrintSigned) b, " = ", r + b, " contro CD ", dc, ": ";
+    print "[TS ", (PrintAbilShort) a, " ", (del) m, ": d20 (", r, ") ", (PrintSigned) b, " = ", r + b, " contro CD ", dc, ": ";
     if (r + b >= dc) { print "riuscito] "; rtrue; }
     print "fallito] "; rfalse;
 ];
@@ -334,7 +334,7 @@ Class Mostro
         if (p_temphp >= n) { p_temphp = p_temphp - n; print "I punti ferita temporanei assorbono il colpo. "; return; }
         n = n - p_temphp; p_temphp = 0;
     }
-    print "Subisci ", n, " danni ", (PrintDmgType) t, ". ";
+    print "Subisci "; PrintDanni(n, t); print ". ";
     p_hp = p_hp - n;
     if (p_hp <= 0) {
         over = -p_hp;
@@ -788,7 +788,7 @@ Class Mostro
     if (m.mdist <= 5) rtrue;
     if (MonsterSpeed(m) + 5 >= m.mdist) {
         m.mdist = 5;
-        print "si avvicina e ti affronta. ";
+        print "si avvicina e ti affronta, poi ";
         rtrue;
     }
     m.mdist = m.mdist - MonsterSpeed(m);

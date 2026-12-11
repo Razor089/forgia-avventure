@@ -51,7 +51,7 @@
             t_move = 0;
             rfalse;
         }
-        print (The) tgt, " è troppo lontano e hai esaurito il movimento. Puoi SCATTARE, attaccare a distanza o PASSARE.^";
+        print (The) tgt, " è troppo lontan", (genderandnumber) tgt, " e hai esaurito il movimento. Puoi SCATTARE, attaccare a distanza o PASSARE.^";
         rfalse;
     }
     t_move = t_move - need;

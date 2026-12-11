@@ -479,7 +479,8 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
         r = random(HitDie()) + AbilMod(COS); if (r < 1) r = 1;
         p_hd--; tot = tot + r; HealPlayer(r); n++;
     }
-    if (n) print "Spendi ", n, " Dadi vita e recuperi ", tot, " PF. ";
+    if (n == 1) print "Spendi 1 Dado vita e recuperi ", tot, " PF. ";
+    else if (n) print "Spendi ", n, " Dadi vita e recuperi ", tot, " PF. ";
     print (PrintHP) 0, ". ";
     if (p_class == CL_BARBARO) { n = RageMax(); if (rage_left < n) { rage_left++; print "Recuperi un uso di Ira. "; } }
     if (p_class == CL_GUERRIERO) { if (sw_left < 2 + (p_level >= 4)) { sw_left++; print "Recuperi un uso di Recuperare energie. "; }
