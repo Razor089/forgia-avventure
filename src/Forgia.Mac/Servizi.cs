@@ -15,6 +15,8 @@ public sealed class Impostazioni
     public string? UltimaCartella { get; set; }
     /// <summary>Tema dell'interfaccia: Classico (di serie), Studio o Neumorfico.</summary>
     public string? Tema { get; set; }
+    /// <summary>All'avvio cerca su GitHub una nuova versione di Forgia.</summary>
+    public bool CercaAggiornamenti { get; set; } = true;
 
     public static string Cartella => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Forgia");
     private static string Percorso => Path.Combine(Cartella, "impostazioni.json");

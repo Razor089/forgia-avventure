@@ -1,5 +1,6 @@
 // Verifiche automatiche di Forgia.Core (nessuna dipendenza esterna).
 // Uso: Forgia.Verifiche [percorso-inform6 cartella-motore cartella-uscita]
+using Forgia.Core.Aggiornamenti;
 using Forgia.Core.Catalogo;
 using Forgia.Core.Compilazione;
 using Forgia.Core.Esportazione;
@@ -24,6 +25,14 @@ var usati = new HashSet<string>();
 Verifica(TestoInform.Identificatore("st", "Sala delle Tombe!", usati) == "st_sala_delle_tombe", "identificatore");
 Verifica(TestoInform.Identificatore("st", "Sala delle tombe", usati) == "st_sala_delle_tombe_2", "identificatore univoco");
 Verifica(TestoInform.Identificatore("og", "Città è perduta", usati) == "og_citta_e_perduta", "identificatore senza accenti");
+
+Console.WriteLine("Aggiornamenti");
+static string Rel(string tag, bool bozza, params string[] file) =>
+    $$"""{"tag_name":"{{tag}}","draft":{{(bozza ? "true" : "false")}},"prerelease":true,"assets":[{{string.Join(",", file.Select(f => $$"""{"name":"{{f}}","browser_download_url":"u/{{f}}"}"""))}}]}""";
+var feed = "[" + string.Join(",", Rel("v0.19.0", true, "F-mac-arm64.zip"), Rel("v0.18.0", false), Rel("v0.9.0", false, "F-mac-arm64.zip"),
+    Rel("v0.17.0", false, "F-mac-x64.zip", "G-mac-arm64.zip"), Rel("prova", false, "F-mac-arm64.zip")) + "]";
+Verifica(ControlloVersione.Scegli(feed, new Version(0, 16, 0, 0), "-mac-arm64.zip") is { Indirizzo: "u/G-mac-arm64.zip" }, "sceglie la release più recente con il file giusto, non bozze né release senza allegati");
+Verifica(ControlloVersione.Scegli(feed, new Version(0, 17, 0, 0), "-mac-arm64.zip") == null, "stessa versione: nessun aggiornamento");
 
 Console.WriteLine("Direzioni");
 Verifica(DirezioniUtil.DaVettore(0, -100) == Direzione.Nord, "sopra = nord");

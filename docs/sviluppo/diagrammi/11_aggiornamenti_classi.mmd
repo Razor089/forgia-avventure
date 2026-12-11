@@ -1,0 +1,26 @@
+classDiagram
+    class Avvio { +Main() }
+    class MainWindow {
+        -UpdateManager _aggiornamenti
+        -CercaAggiornamenti(manuale)
+        -Aggiorna_Click()
+        -AltreCopieAperte() bool
+    }
+    class FinestraPrincipale {
+        -CercaAggiornamenti(manuale)
+        +MostraAggiornamento(nuova)
+    }
+    class ControlloVersione {
+        <<static>>
+        +Cerca(attuale, finaleFile) NuovaVersione
+        +Scegli(json, attuale, finaleFile) NuovaVersione
+    }
+    class NuovaVersione {
+        <<record>>
+        +Version Versione
+        +string Indirizzo
+    }
+    Avvio --> VelopackApp : Run()
+    MainWindow --> UpdateManager : Windows
+    FinestraPrincipale --> ControlloVersione : Mac
+    ControlloVersione ..> NuovaVersione

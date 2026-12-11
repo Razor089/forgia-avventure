@@ -5,6 +5,11 @@ AVVIO
   Scompatta la cartella dove vuoi e avvia Forgia.exe.
   Non serve installare nient'altro per creare e compilare le avventure.
 
+AGGIORNAMENTI
+  Quando esce una nuova versione Forgia mostra un avviso: premi "Aggiorna e
+  riavvia". Non salvare le tue avventure nella sottocartella "current": viene
+  sostituita a ogni aggiornamento.
+
 PER GIOCARE LE AVVENTURE (tasto "Gioca" o F5)
   L'interprete (Lectrote) è incluso nella cartella "lectrote": non serve
   installare nulla. La prima volta Forgia lo prepara in qualche secondo.
@@ -20,7 +25,7 @@ PRIMI PASSI
      e condizione di vittoria.
   F1 apre la guida rapida.
 
-CONTENUTO DELLA CARTELLA
+CONTENUTO DELLA CARTELLA (sottocartella "current")
   Forgia.exe       l'editor
   motore\          il motore D&D in Inform 6 (con Inform Library 6/11 e INFIT 2.5)
   strumenti\       il compilatore Inform 6.44 (licenza Artistic 2.0)

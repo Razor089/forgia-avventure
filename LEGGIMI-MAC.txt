@@ -15,6 +15,10 @@ QUALE ZIP
   Forgia-...-mac-arm64.zip  per i Mac con chip Apple (M1, M2, M3, M4...)
   Forgia-...-mac-x64.zip    per i Mac con processore Intel
 
+AGGIORNAMENTI
+  Quando esce una nuova versione Forgia mostra un avviso: premi "Scarica",
+  chiudi Forgia e sostituisci l'app nella cartella Applicazioni.
+
 PER GIOCARE LE AVVENTURE (tasto "Gioca" o F5)
   L'interprete (Lectrote) è incluso in Forgia: non serve installare nulla.
   La prima volta Forgia lo prepara in qualche secondo.

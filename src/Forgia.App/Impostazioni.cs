@@ -15,6 +15,8 @@ public sealed class Impostazioni
     public bool UsaSchedaVideo { get; set; }
     /// <summary>Tema dell'interfaccia: Classico (di serie), Studio o Neumorfico.</summary>
     public string? Tema { get; set; }
+    /// <summary>All'avvio cerca su GitHub una nuova versione di Forgia.</summary>
+    public bool CercaAggiornamenti { get; set; } = true;
 
     private static string Percorso => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Forgia", "impostazioni.json");
 
@@ -39,6 +41,10 @@ public sealed class Impostazioni
 public static class Strumenti
 {
     public static string CartellaApp => AppContext.BaseDirectory;
+    /// <summary>True se il file sta nella cartella del programma, che a ogni aggiornamento viene sostituita.</summary>
+    public static bool NellaCartellaApp(string percorso) =>
+        Path.GetFullPath(percorso).StartsWith(Path.GetFullPath(CartellaApp), StringComparison.OrdinalIgnoreCase);
+
     public static string CartellaMotore => Path.Combine(CartellaApp, "motore");
     public static string CartellaEsempi => Path.Combine(CartellaApp, "esempi");
 

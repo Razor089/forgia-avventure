@@ -8,14 +8,23 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Forgia.App</RootNamespace>
     <AssemblyName>Forgia</AssemblyName>
-    <Version>0.15.2</Version>
+    <Version>0.16.0</Version>
     <Product>Forgia - Editor di avventure D&amp;D</Product>
     <LangVersion>latest</LangVersion>
+    <StartupObject>Forgia.App.Avvio</StartupObject>
+    <DefineConstants Condition="'$(ProvaAggiornamenti)' == 'true'">$(DefineConstants);PROVA_AGGIORNAMENTI</DefineConstants>
     <ApplicationIcon>Risorse\forgia.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Forgia.Core\Forgia.Core.csproj" />
+  </ItemGroup>
+
+  <!-- App.xaml come pagina normale: il Main è in Avvio.cs, perché Velopack deve partire prima di WPF -->
+  <ItemGroup>
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
 
   <!-- Texture del tema classico (scripts/texture.py), icona, schermata d'avvio e font
@@ -24,7 +33,7 @@
     <Resource Include="Risorse\*.png" Exclude="Risorse\splash.png" />
     <Resource Include="Risorse\*.ttf" />
     <Resource Include="Risorse\forgia.ico" />
-    <SplashScreen Include="Risorse\splash.png" />
+    <Resource Include="Risorse\splash.png" />
     <None Include="Risorse\*-OFL.txt" CopyToOutputDirectory="PreserveNewest" Link="licenze\%(Filename)%(Extension)" />
     <None Include="..\Forgia.Core\Esportazione\Parchment-LICENZE.txt" Link="licenze\Parchment-LICENZE.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

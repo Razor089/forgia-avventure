@@ -42,7 +42,8 @@ Per lavorare sui due repo nella stessa sessione: aprire Claude Code in `Forgia` 
 - CI: `.github/workflows/build.yml` (push su main, release, workflow_dispatch). Job `modello-windows`/`modello-mac` (Lectrote, in cache),
   `windows` (verifiche, prove di avvio delle app esportate, autotest e schermate WPF sul ramo `anteprime-win`), `mac` (pacchetti arm64/x64).
 - Versione: `<Version>` in `src/Forgia.App/Forgia.App.csproj` e `src/Forgia.Mac/Forgia.Mac.csproj` (tenerle uguali).
-- **Release**: nuova release GitHub con tag `vX.Y.Z` (pre-release finché è 0.x); la CI allega zip Windows, zip Mac arm64/x64 e manuale.
+- **Release**: nuova release GitHub con tag `vX.Y.Z` (pre-release finché è 0.x); la CI allega installer e zip Windows, zip Mac arm64/x64,
+  manuale e i file di Velopack per l'aggiornamento automatico (vedi «Aggiornamenti» in `ARCHITETTURA.md`). Il tag deve corrispondere a `<Version>`.
 
 ## Da fare / in sospeso
 - Togliere il manuale completo allegato alla v0.15.0.

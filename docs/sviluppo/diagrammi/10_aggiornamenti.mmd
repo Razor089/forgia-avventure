@@ -1,0 +1,16 @@
+sequenceDiagram
+    actor U as Utente
+    participant F as MainWindow (Windows)
+    participant V as Velopack UpdateManager
+    participant G as GitHub Releases
+    F->>V: CheckForUpdatesAsync() all'avvio
+    V->>G: releases.win.json
+    G-->>V: versioni disponibili
+    V-->>F: UpdateInfo (o null)
+    F-->>U: barra "È disponibile Forgia X.Y.Z"
+    U->>F: Aggiorna e riavvia
+    F->>V: DownloadUpdatesAsync()
+    V->>G: pacchetto differenze o completo
+    F->>U: altre finestre aperte? modifiche da salvare?
+    F->>V: WaitExitThenApplyUpdates(avventura aperta)
+    Note over F,V: Forgia si chiude, Update.exe sostituisce la cartella current e la riapre

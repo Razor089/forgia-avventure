@@ -59,6 +59,9 @@ public partial class MainWindow : Window
         if (argomenti.Length > 1 && File.Exists(argomenti[1])) Loaded += (_, _) => ApriFile(argomenti[1]);
         if (argomenti.Length > 2 && argomenti[1] == "--autotest") Loaded += (_, _) => Autotest(argomenti[2]);
 
+        VoceAggiornamenti.IsChecked = _impostazioni.CercaAggiornamenti;
+        if (_impostazioni.CercaAggiornamenti && !argomenti.Contains("--autotest")) Loaded += async (_, _) => await CercaAggiornamenti(false);
+
         VoceSchedaVideo.IsChecked = _impostazioni.UsaSchedaVideo;
         CostruisciMenuTemi();
         _proprieta.Mostra();
@@ -428,7 +431,7 @@ public partial class MainWindow : Window
         try
         {
             _doc.Carica(FileAvventura.Carica(percorso), percorso);
-            _impostazioni.UltimaCartella = Path.GetDirectoryName(percorso);
+            if (!Strumenti.NellaCartellaApp(percorso)) _impostazioni.UltimaCartella = Path.GetDirectoryName(percorso);
             _impostazioni.Salva();
             _mappa.Centra();
             Stato("Aperto " + percorso);
@@ -445,7 +448,8 @@ public partial class MainWindow : Window
     private bool SalvaDocumento(bool conNome)
     {
         var percorso = _doc.Percorso;
-        if (conNome || percorso == null)
+        // un file aperto dalla cartella del programma (gli esempi) andrebbe perso al primo aggiornamento
+        if (conNome || percorso == null || Strumenti.NellaCartellaApp(percorso))
         {
             var dlg = new SaveFileDialog
             {
@@ -455,6 +459,11 @@ public partial class MainWindow : Window
             };
             if (dlg.ShowDialog(this) != true) return false;
             percorso = dlg.FileName;
+            if (Strumenti.NellaCartellaApp(percorso))
+            {
+                MessageBox.Show(this, "La cartella del programma viene sostituita a ogni aggiornamento e l'avventura andrebbe persa.\n\nScegli un'altra cartella, per esempio Documenti.", "Forgia", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return false;
+            }
         }
         try
         {
@@ -879,7 +888,7 @@ public partial class MainWindow : Window
     private void Manuale_Click(object sender, RoutedEventArgs e)
     {
         var pdf = Path.Combine(Strumenti.CartellaApp, "Manuale.pdf");
-        var dove = File.Exists(pdf) ? pdf : "https://github.com/Razor089/forgia-avventure/releases/latest";
+        var dove = File.Exists(pdf) ? pdf : Forgia.Core.Aggiornamenti.ControlloVersione.PaginaRelease;
         try { Process.Start(new ProcessStartInfo(dove) { UseShellExecute = true }); }
         catch (Exception ex) { MessageBox.Show(this, "Impossibile aprire il manuale:\n" + ex.Message, "Forgia"); }
     }

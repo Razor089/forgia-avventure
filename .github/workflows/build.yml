@@ -216,13 +216,42 @@ jobs:
           test -f pub/Forgia/esempi/cripta_del_bosco.forgia
           test -f pub/Forgia/esempi/rocca_corvina.forgia
           test -f pub/Forgia/esempi/mulino_dei_lupi.forgia
-          cd pub && 7z a -tzip ../Forgia-windows.zip Forgia > /dev/null
+
+      # Installer, pacchetti di aggiornamento e versione portatile (Velopack; vedi MainWindow.Aggiornamenti.cs).
+      # L'id ForgiaEditor non deve diventare "Forgia": Velopack installa in %LocalAppData%\<id> e lì ci sono già i dati dell'utente.
+      - name: Crea installer e aggiornamenti
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DOTNET_ROLL_FORWARD: Major
+        run: |
+          VERSIONE=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/Forgia.App/Forgia.App.csproj)
+          if [ "${{ github.event_name }}" = release ] && [ "${{ github.event.release.tag_name }}" != "v$VERSIONE" ]; then
+            echo "Il tag ${{ github.event.release.tag_name }} non corrisponde alla versione $VERSIONE del progetto"; exit 1
+          fi
+          dotnet tool install -g vpk --version 1.2.161
+          mkdir -p rilascio
+          if [ "${{ github.event_name }}" = release ]; then
+            # con la versione precedente vpk crea anche il pacchetto delle sole differenze; se manca, pazienza
+            vpk download github --repoUrl "https://github.com/${{ github.repository }}" --pre --token "$GH_TOKEN" -o rilascio || echo "Nessuna versione precedente"
+            if ls rilascio/*-"$VERSIONE"-* 2>/dev/null; then rm -rf rilascio; mkdir rilascio; fi
+          fi
+          vpk pack -u ForgiaEditor -v "$VERSIONE" -p pub/Forgia -e Forgia.exe -r win-x64 --packTitle Forgia --packAuthors Nemo -i src/Forgia.App/Risorse/forgia.ico -o rilascio
+          # nello zip portatile tutto sta nella cartella Forgia
+          mkdir -p portatile/Forgia
+          7z x rilascio/ForgiaEditor-win-Portable.zip -oportatile/Forgia > /dev/null
+          cp LEGGIMI.txt Manuale.pdf portatile/Forgia/
+          test -f portatile/Forgia/.portable
+          test -f portatile/Forgia/current/strumenti/inform6.exe
+          cd portatile && 7z a -tzip ../Forgia-windows.zip Forgia > /dev/null
+          cp ../rilascio/ForgiaEditor-win-Setup.exe ../Forgia-windows-setup.exe
 
       - uses: actions/upload-artifact@v4
         with:
           name: Forgia-windows
           path: |
             Forgia-windows.zip
+            Forgia-windows-setup.exe
             Manuale.pdf
 
       - name: Allega alla release
@@ -234,7 +263,10 @@ jobs:
           VERSIONE="${{ github.event.release.tag_name }}"
           cp Forgia-windows.zip "Forgia-${VERSIONE}-windows.zip"
           cp Manuale.pdf "Forgia-${VERSIONE}-manuale.pdf"
-          gh release upload "$VERSIONE" "Forgia-${VERSIONE}-windows.zip" "Forgia-${VERSIONE}-manuale.pdf" --clobber
+          cp Forgia-windows-setup.exe "Forgia-${VERSIONE}-windows-setup.exe"
+          gh release upload "$VERSIONE" "Forgia-${VERSIONE}-windows-setup.exe" "Forgia-${VERSIONE}-windows.zip" "Forgia-${VERSIONE}-manuale.pdf" rilascio/ForgiaEditor-"${VERSIONE#v}"-*.nupkg --clobber
+          # per ultimo: è questo file a far comparire l'avviso in Forgia, quando il resto è già scaricabile
+          gh release upload "$VERSIONE" rilascio/releases.win.json --clobber
 
   mac:
     needs: [modello-windows, modello-mac]

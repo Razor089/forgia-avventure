@@ -6,6 +6,7 @@ using Avalonia.Media;
 using Forgia.Core.Catalogo;
 using Forgia.Core.Compilazione;
 using Forgia.Core.Esportazione;
+using Forgia.Core.Aggiornamenti;
 using Forgia.Core.Editor;
 using Forgia.Core.Generazione;
 using Forgia.Core.Mappe;
@@ -32,6 +33,9 @@ public sealed class FinestraPrincipale : Window
     private readonly TextBlock _stato = new() { Foreground = Tema.TestoStato, Text = "Pronto." };
     private readonly TextBlock _conteggi = new() { Foreground = Tema.Conteggi };
     private readonly TextBlock _titoloMappa = new();
+    private readonly Border _barraAggiornamento = new() { IsVisible = false, Padding = new Thickness(12, 4) };
+    private readonly TextBlock _testoAggiornamento = new() { Foreground = Tema.Inchiostro, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+    private NuovaVersione? _nuovaVersione;
     private bool _sincronizza, _aggiornamento, _compilazione, _chiusuraConfermata;
 
     /// <summary>Per le verifiche automatiche (schermate senza schermo).</summary>
@@ -82,6 +86,7 @@ public sealed class FinestraPrincipale : Window
             _mappa.Centra();
             var file = args.FirstOrDefault(a => a.EndsWith(FileAvventura.Estensione, StringComparison.OrdinalIgnoreCase) && File.Exists(a));
             if (file != null) ApriFile(file);
+            if (OperatingSystem.IsMacOS() && _imp.CercaAggiornamenti) _ = CercaAggiornamenti(false);
         };
 
         _proprieta.Mostra();
@@ -136,7 +141,13 @@ public sealed class FinestraPrincipale : Window
             ("-", "", null), ("Mappe da tavolo (PDF)…", "", () => _ = EsportaMappe(null))));
         menu.Items.Add(MenuVoci("_Strumenti", ("Bestiario personale (mostri personalizzati)…", "", () => _ = ApriBestiario(false)),
             ("Usa l'interprete incluso (Lectrote)", "", UsaInterpreteIncluso), ("Scegli un altro interprete per giocare…", "", () => _ = ScegliInterprete())));
-        menu.Items.Add(MenuVoci("_?", ("Manuale (PDF)", "", ApriManuale), ("Guida rapida", "F1", () => _ = Guida()), ("Informazioni su Forgia", "", () => _ = Informazioni())));
+        var aiuto = MenuVoci("_?", ("Manuale (PDF)", "", ApriManuale), ("Guida rapida", "F1", () => _ = Guida()), ("-", "", null),
+            ("Cerca aggiornamenti", "", () => _ = CercaAggiornamenti(true)), ("Informazioni su Forgia", "", () => _ = Informazioni()));
+        var allAvvio = new MenuItem { Header = "Cerca aggiornamenti all'avvio", ToggleType = MenuItemToggleType.CheckBox, IsChecked = _imp.CercaAggiornamenti };
+        ToolTip.SetTip(allAvvio, "A ogni avvio controlla su GitHub se è uscita una nuova versione");
+        allAvvio.Click += (_, _) => { _imp.CercaAggiornamenti = allAvvio.IsChecked; _imp.Salva(); };
+        aiuto.Items.Insert(aiuto.Items.Count - 1, allAvvio);
+        menu.Items.Add(aiuto);
         DockPanel.SetDock(menu, Dock.Top);
         radice.Children.Add(menu);
 
@@ -160,6 +171,16 @@ public sealed class FinestraPrincipale : Window
         var bordoBarra = Tema.Barra(Tema.TexLegno, barra, false, new Thickness(6, 5, 6, 7));
         DockPanel.SetDock(bordoBarra, Dock.Top);
         radice.Children.Add(bordoBarra);
+
+        // Avviso di nuova versione
+        var dopo = PulsanteBarra("Più tardi", "Nasconde l'avviso fino al prossimo avvio", () => _barraAggiornamento.IsVisible = false);
+        var scarica = PulsanteBarra("Scarica", "Scarica la nuova versione: poi chiudi Forgia e sostituisci l'app in Applicazioni", () => { if (_nuovaVersione != null) Strumenti.Apri(_nuovaVersione.Indirizzo); });
+        var pulsanti = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { scarica, dopo } };
+        DockPanel.SetDock(pulsanti, Dock.Right);
+        _barraAggiornamento.Background = Tema.TexPergamena;
+        _barraAggiornamento.Child = new DockPanel { Children = { pulsanti, _testoAggiornamento } };
+        DockPanel.SetDock(_barraAggiornamento, Dock.Top);
+        radice.Children.Add(_barraAggiornamento);
 
         // Barra di stato
         var stato = new DockPanel();
@@ -850,10 +871,37 @@ public sealed class FinestraPrincipale : Window
     //  Aiuto
     // ==================================================================
 
+    /// <summary>Sul Mac Forgia avvisa e apre il download: l'app non è firmata, quindi non si sostituisce da sola.</summary>
+    private async Task CercaAggiornamenti(bool manuale)
+    {
+        if (manuale) Stato("Cerco aggiornamenti…");
+        try
+        {
+            var mac = System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.Arm64 ? "-mac-arm64.zip" : "-mac-x64.zip";
+            _nuovaVersione = await ControlloVersione.Cerca(typeof(FinestraPrincipale).Assembly.GetName().Version!, mac);
+            if (_nuovaVersione != null) MostraAggiornamento(_nuovaVersione);
+            if (manuale) Stato(_nuovaVersione != null ? "È disponibile una nuova versione." : "Forgia è aggiornata.");
+        }
+        catch (Exception ex)
+        {
+            if (manuale) Stato("Impossibile cercare aggiornamenti: " + ex.Message);
+        }
+    }
+
+    /// <summary>Pubblico per le schermate di prova.</summary>
+    public void MostraAggiornamento(NuovaVersione nuova)
+    {
+        _nuovaVersione = nuova;
+        _testoAggiornamento.Text = $"È disponibile Forgia {nuova.Versione}.";
+        _barraAggiornamento.IsVisible = true;
+    }
+
+    public void NascondiAggiornamento() => _barraAggiornamento.IsVisible = false;
+
     private void ApriManuale()
     {
         var pdf = Path.Combine(Strumenti.CartellaApp, "Manuale.pdf");
-        Strumenti.Apri(File.Exists(pdf) ? pdf : "https://github.com/Razor089/forgia-avventure/releases/latest");
+        Strumenti.Apri(File.Exists(pdf) ? pdf : ControlloVersione.PaginaRelease);
     }
 
     private Task Guida() => Dialoghi.Chiedi(this, "Guida rapida",

@@ -119,13 +119,23 @@ l'interprete (Lectrote) è già dentro Forgia. Il motore di regole è lo stesso 
 <!-- ================================================================= -->
 <h2 id="installare">2. Installazione e primo avvio</h2>
 <ol class="passi">
-  <li>Scarica <code>Forgia-…-windows.zip</code> dall'ultima release:
+  <li>Scarica <code>Forgia-…-windows-setup.exe</code> dall'ultima release:
       <a href="https://github.com/Razor089/forgia-avventure/releases">github.com/Razor089/forgia-avventure/releases</a>.</li>
-  <li>Scompatta lo zip in una cartella a tua scelta (per esempio <code>Documenti\Forgia</code>). Non serve installare nulla.</li>
-  <li>Avvia <b>Forgia.exe</b>. La prima volta Windows SmartScreen potrebbe avvisare che il programma non è firmato:
+  <li>Aprilo: installa Forgia senza chiedere nulla (non servono i permessi di amministratore), crea i collegamenti e la avvia. La prima volta Windows SmartScreen potrebbe avvisare che il programma non è firmato:
       scegli <i>Ulteriori informazioni → Esegui comunque</i>.</li>
   <li>Il tasto <b>Gioca</b> usa l'interprete incluso: la prima volta Forgia lo prepara in qualche secondo.</li>
 </ol>
+<p>Se preferisci non installare nulla, scarica <code>Forgia-…-windows.zip</code>, scompattalo dove vuoi e avvia <b>Forgia.exe</b>: si aggiorna allo stesso modo.</p>
+
+<h3>Aggiornare Forgia</h3>
+<p>All'avvio Forgia controlla se è uscita una nuova versione e, se c'è, mostra un avviso sopra la mappa.</p>
+<ul>
+  <li><b>Windows</b>: <b>Aggiorna e riavvia</b> scarica la nuova versione, chiede di salvare se serve e riapre Forgia con la stessa avventura.</li>
+  <li><b>Mac</b>: <b>Scarica</b> apre il download; chiudi Forgia, sostituisci l'app in Applicazioni e, se macOS la blocca, sbloccala come la prima volta.</li>
+</ul>
+<p>Dal menu <b>?</b> puoi cercare subito gli aggiornamenti o spegnere il controllo all'avvio. Le tue avventure e le impostazioni restano dove sono:
+salvale però fuori dalla cartella del programma, che a ogni aggiornamento viene sostituita.</p>
+<p>Le versioni fino alla 0.15.2 non hanno questa funzione: passa alla 0.16 scaricandola una volta a mano.</p>
 
 <h3>Su Mac</h3>
 <ol class="passi">
@@ -140,6 +150,7 @@ l'interprete (Lectrote) è già dentro Forgia. Il motore di regole è lo stesso 
 con un clic alla stanza selezionata invece di trascinarli. I file <code>.forgia</code> sono identici: un'avventura creata su Windows si apre su Mac e viceversa.</p>
 
 <h3>Contenuto della cartella (Windows)</h3>
+<p>I file del programma sono nella sottocartella <code>current</code>.</p>
 <table>
   <tr><th>Elemento</th><th>A cosa serve</th></tr>
   <tr><td><code>Forgia.exe</code></td><td>L'editor.</td></tr>
@@ -1327,6 +1338,13 @@ quando cambia il modello. L'ordine di scelta è: interprete scelto dall'utente, 
   <tr><td><code>Crea(sistema, modello, ulx, InfoApp, zip)</code></td><td>Riscrive lo zip: copia grezza delle voci, sostituzioni, <code>LEGGIMI.txt</code>, nuova directory centrale.</td></tr>
   <tr><td><code>InfoApp</code> (record)</td><td>Titolo, sottotitolo, autore e versione scritti nell'app.</td></tr>
 </table>
+
+<h3>Aggiornamenti</h3>
+<p>Su Windows se ne occupa <b>Velopack</b>: <code>Avvio.Main</code> chiama <code>VelopackApp.Run()</code> prima di WPF e
+<code>MainWindow.Aggiornamenti.cs</code> usa <code>UpdateManager</code> con le release di GitHub (pre-release comprese). Sul Mac
+<code>ControlloVersione</code> (<code>Forgia.Core/Aggiornamenti</code>) legge l'elenco delle release e <code>FinestraPrincipale</code> apre il download.
+La CI crea i pacchetti con <code>vpk</code> e allega per ultimo <code>releases.win.json</code>, che rende visibile l'aggiornamento.
+Dettagli e diagrammi in <code>ARCHITETTURA.md</code>.</p>
 
 <h3>Verifiche</h3>
 <p><code>tests/Forgia.Verifiche</code> genera e compila le avventure di prova (esempi, catalogo completo, varianti) e controlla il codice prodotto;

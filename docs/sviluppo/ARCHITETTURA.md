@@ -681,6 +681,69 @@ La CI verifica l'esportazione con modelli finti (`Forgia.Verifiche`: nomi, conte
 veri: esporta il Mulino dei Lupi per i due sistemi, avvia l'app Windows sul runner Windows e, sul runner macOS, controlla link ed
 eseguibile, rifà la firma e avvia l'app per 20 secondi.
 
+## Aggiornamenti
+
+Windows usa [Velopack](https://velopack.io) (`Avvio.cs`, `MainWindow.Aggiornamenti.cs`); il Mac, la cui app non è firmata, avvisa e apre
+il download (`Forgia.Core/Aggiornamenti/ControlloVersione.cs`).
+
+```mermaid
+sequenceDiagram
+    actor U as Utente
+    participant F as MainWindow (Windows)
+    participant V as Velopack UpdateManager
+    participant G as GitHub Releases
+    F->>V: CheckForUpdatesAsync() all'avvio
+    V->>G: releases.win.json
+    G-->>V: versioni disponibili
+    V-->>F: UpdateInfo (o null)
+    F-->>U: barra "È disponibile Forgia X.Y.Z"
+    U->>F: Aggiorna e riavvia
+    F->>V: DownloadUpdatesAsync()
+    V->>G: pacchetto differenze o completo
+    F->>U: altre finestre aperte? modifiche da salvare?
+    F->>V: WaitExitThenApplyUpdates(avventura aperta)
+    Note over F,V: Forgia si chiude, Update.exe sostituisce la cartella current e la riapre
+```
+
+```mermaid
+classDiagram
+    class Avvio { +Main() }
+    class MainWindow {
+        -UpdateManager _aggiornamenti
+        -CercaAggiornamenti(manuale)
+        -Aggiorna_Click()
+        -AltreCopieAperte() bool
+    }
+    class FinestraPrincipale {
+        -CercaAggiornamenti(manuale)
+        +MostraAggiornamento(nuova)
+    }
+    class ControlloVersione {
+        <<static>>
+        +Cerca(attuale, finaleFile) NuovaVersione
+        +Scegli(json, attuale, finaleFile) NuovaVersione
+    }
+    class NuovaVersione {
+        <<record>>
+        +Version Versione
+        +string Indirizzo
+    }
+    Avvio --> VelopackApp : Run()
+    MainWindow --> UpdateManager : Windows
+    FinestraPrincipale --> ControlloVersione : Mac
+    ControlloVersione ..> NuovaVersione
+```
+
+- **Id del pacchetto `ForgiaEditor`**: Velopack installa in `%LocalAppData%\<id>`; `%LocalAppData%\Forgia` contiene già compilazione e
+  interprete, e la disinstallazione li cancellerebbe.
+- **Niente applicazione automatica all'avvio**: Velopack chiude tutte le copie di Forgia, quindi prima si controlla che non ce ne siano altre.
+- **La cartella `current` viene sostituita**: `Strumenti.NellaCartellaApp` impedisce di salvarci le avventure.
+- **Release**: il tag deve corrispondere a `<Version>`. I file `.nupkg` e `releases.win.json` non vanno rinominati né tolti.
+  `releases.win.json` si carica per ultimo: è quello che rende visibile l'aggiornamento.
+- **Repository privato**: il controllo smetterebbe di funzionare; servirebbe un repository pubblico per le sole release.
+- **Prova in locale**: pubblicare con `-p:ProvaAggiornamenti=true -p:Version=…` due versioni, impacchettarle con `vpk pack` nella stessa
+  cartella e avviare la prima con la variabile `FORGIA_AGGIORNAMENTI` che indica quella cartella.
+
 ## Manuale per il pubblico e completo
 
 `scripts/manuale.sh` produce di serie il manuale **per il pubblico**: toglie le parti racchiuse tra `<!--SVILUPPATORI-->` e

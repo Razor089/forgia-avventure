@@ -67,6 +67,10 @@
             <MenuItem Header="_?" ToolTip="Manuale e informazioni">
                 <MenuItem Header="_Manuale (PDF)" ToolTip="Apre il manuale completo di Forgia" Click="Manuale_Click" />
                 <MenuItem Header="_Guida rapida" ToolTip="Riassunto dei comandi della mappa e delle scorciatoie" InputGestureText="F1" Click="Guida_Click" />
+                <Separator />
+                <MenuItem Header="_Cerca aggiornamenti" ToolTip="Controlla se è uscita una nuova versione di Forgia" Click="CercaAggiornamenti_Click" />
+                <MenuItem x:Name="VoceAggiornamenti" Header="Cerca aggiornamenti all'_avvio" IsCheckable="True" ToolTip="A ogni avvio controlla su GitHub se è uscita una nuova versione" Click="AggiornamentiAllAvvio_Click" />
+                <Separator />
                 <MenuItem Header="_Informazioni su Forgia" ToolTip="Versione, licenze e riconoscimenti" Click="Informazioni_Click" />
             </MenuItem>
         </Menu>
@@ -94,6 +98,17 @@
                 </StackPanel>
             </DockPanel>
         </ContentControl>
+
+        <!-- NUOVA VERSIONE (MainWindow.Aggiornamenti.cs) -->
+        <Border x:Name="BarraAggiornamento" DockPanel.Dock="Top" Visibility="Collapsed" Background="{StaticResource TexPergamena}" Padding="12,4">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                    <Button x:Name="PulsanteAggiorna" Style="{StaticResource PulsanteBarra}" Content="Aggiorna e riavvia" ToolTip="Scarica la nuova versione, chiede di salvare e riavvia Forgia" Click="Aggiorna_Click" />
+                    <Button Style="{StaticResource PulsanteBarra}" Content="Più tardi" ToolTip="Nasconde l'avviso fino al prossimo avvio" Click="AggiornamentoDopo_Click" />
+                </StackPanel>
+                <TextBlock x:Name="TestoAggiornamento" Foreground="{StaticResource Inchiostro}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </Border>
 
         <!-- BARRA DI STATO -->
         <ContentControl DockPanel.Dock="Bottom" Style="{StaticResource BarraStato}">
