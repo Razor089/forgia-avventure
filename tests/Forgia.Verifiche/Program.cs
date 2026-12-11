@@ -9,6 +9,16 @@ using Forgia.Core.Modello;
 using Forgia.Core.Salvataggio;
 using Forgia.Core.Validazione;
 
+// "gioca <file.ulx> <seme>": partita da riga di comando; ogni risposta del gioco termina con il carattere 0
+if (args is ["gioca", var ulx, var seme])
+{
+    Console.OutputEncoding = Console.InputEncoding = new System.Text.UTF8Encoding(false);
+    var partita = new InterpreteGlulx(File.ReadAllBytes(ulx), int.Parse(seme));
+    Console.Write(partita.Comando() + "\0");
+    while (!partita.Finito && Console.ReadLine() is { } riga) Console.Write(partita.Comando(riga) + "\0");
+    return 0;
+}
+
 int falliti = 0, totali = 0;
 void Verifica(bool cond, string nome)
 {
@@ -134,6 +144,90 @@ if (args.Length >= 3)
     foreach (var p in r2.Problemi.Where(p => p.Gravita == Gravita.Errore)) Console.WriteLine($"       {p.Messaggio}");
     Verifica(r2.Riuscita, "il catalogo compila");
     File.WriteAllText(Path.Combine(args[2], "cripta_del_bosco.forgia"), json);
+
+    // Il parser: si gioca l'esempio. "~" separa i testi da trovare, nell'ordine, nella risposta
+    Console.WriteLine("Comandi in italiano");
+    var gioco = new InterpreteGlulx(File.ReadAllBytes(r.PercorsoGioco!), 1);
+    gioco.Comando();
+    foreach (var scelta in new[] { "Aldo", "1", "1", "1" }) gioco.Comando(scelta);
+    foreach (var (frase, attesa) in new[]
+    {
+        ("esamina tobia", "boscaiolo robusto"),
+        ("guardalo", "boscaiolo robusto"),
+        ("xlo", "boscaiolo robusto"),
+        ("osserva le querce", "Querce enormi"),
+        ("osserva", "Uscite: nord"),
+        ("guarda il sentiero", "parte dell'ambiente"),
+        ("esamina tavoli", "Non vedi nulla"),
+        ("voglio esaminare tobia", "boscaiolo robusto"),
+        ("puoi esaminare tobia?", "boscaiolo robusto"),
+        ("esaminarlo", "boscaiolo robusto"),
+        ("esamino tobia", "boscaiolo robusto"),
+        ("lo esamino", "boscaiolo robusto"),
+        ("guarda bene tobia", "boscaiolo robusto"),
+        ("guarda attentamente tobia", "boscaiolo robusto"),
+        ("esamina tobia per favore", "boscaiolo robusto"),
+        ("per favore, esamina tobia", "boscaiolo robusto"),
+        ("posa la pozione", "Posata."),
+        ("prendila", "Presa."),
+        ("posala e prendila", "Posata.~Presa."),
+        ("posa la pozione, poi prendila", "Posata.~Presa."),
+        ("la poso", "Posata."),
+        ("voglio prenderla", "Presa."),
+        ("posa tutto tranne la fiaccola", "asce da lancio: Posate"),
+        ("inventario", "una fiaccola"),
+        ("prendi tutto", "pozione di guarigione: Presa"),
+        ("dagli la pozione", "Tobia non sembra interessato"),
+        ("dagliela", "Tobia non sembra interessato"),
+        ("mostrargli la pozione", "Tobia non sembra interessato"),
+        ("tobia, vai a nord", "Tobia ha altre cose da fare"),
+        ("chiedi a tobia della cripta", "Tobia non ha altro"),
+        ("cerca", "Ti guardi attorno"),
+        ("cerco trappole", "Ti guardi attorno"),
+        ("guardati intorno", "Uscite: nord"),
+        ("dove sono?", "Uscite: nord"),
+        ("che cosa vedo", "Uscite: nord"),
+        ("chi sono", "Barbaro"),
+        ("esmina tobia", "Ho letto «esamina».~boscaiolo robusto"),
+        ("esamina tobbia", "Ho letto «tobia».~boscaiolo robusto"),
+        ("atacca tobia", "Intendevi «attacca»?"),
+        ("attacca tobbia", "Intendevi «tobia»?"),
+        ("bevi la poxione", "Intendevi «pozione»?"),
+        ("lancia tobbia", "Non"),
+        ("impugna l’ascia bipenne", "Impugni l'ascia bipenne"),
+        ("equipaggia l'ascia bipenne", "Impugni l'ascia bipenne"),
+        ("riponi l'ascia bipenne", "Rinfoderi"),
+        ("equipaggia ascia", "Cosa intendi"),
+        ("guarda", "Uscite: nord"),
+        ("di ciao a tobia", "Nessuna risposta"),
+        ("gli parlo", "Sei venuto per la cripta"),
+        ("0", "Ti congedi"),
+        ("parlare con tobia", "Sei venuto per la cripta"),
+        ("0", "Ti congedi"),
+        ("accendo la fiaccola", "Accendi la fiaccola"),
+        ("spegnila", "Spegni la fiaccola"),
+        ("getta la fiaccola", "Posata."),
+        ("raccoglila", "Presa."),
+        ("scappa", "Da che parte?"),
+        ("mi nascondo", "furtivamente"),
+        ("scoperto", "Smetti di muoverti"),
+        ("mettiti al riparo", "furtivamente"),
+        ("scoperto", "Smetti di muoverti"),
+        ("xyzzy", "Non conosco il verbo «xyzzy»"),
+        ("norde", "Ho letto «nord».~Ingresso della cripta"),
+        ("vai a sud e poi torna a nord", "Radura~Ingresso della cripta"),
+        ("esamina il capo", "tagliagole"),
+        ("ancora", "tagliagole"),
+    })
+    {
+        var risposta = gioco.Comando(frase);
+        int da = 0;
+        bool bene = attesa.Split('~').All(x => (da = risposta.IndexOf(x, da, StringComparison.Ordinal)) >= 0);
+        Verifica(bene, $"«{frase}»" + (bene ? "" : ": " + risposta.ReplaceLineEndings(" ")));
+    }
+
+    foreach (var lunga in new[] { "poi " + string.Join(" ", Enumerable.Repeat("l'ascia me", 30)), string.Concat(Enumerable.Repeat("prendi e ", 40)) })
+        Verifica(Task.Run(() => gioco.Comando(lunga)).Wait(20000), "una frase lunghissima non blocca il gioco");
 
     // Varianti della condizione di vittoria
     var vMostro = FileAvventura.Deserializza(json);

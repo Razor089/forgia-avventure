@@ -202,7 +202,8 @@ Global inizio_partita = 1;
 [ HelpSub;
     print "^COME SI GIOCA^
     Scrivi comandi in italiano: GUARDA, ESAMINA <cosa>, PRENDI, INVENTARIO, NORD/SUD/EST/OVEST (N/S/E/O),
-    SU/GIÙ, APRI, LEGGI, PREMI... Il gioco segue le regole di D&D 2024: i dadi vengono tirati e mostrati.^^
+    SU/GIÙ, APRI, LEGGI, PREMI... Si può scrivere con naturalezza: VOGLIO PRENDERE LA CHIAVE, LA PRENDO, PRENDILA,
+    APRI LA PORTA E POI ENTRA. Il gioco segue le regole di D&D 2024: i dadi vengono tirati e mostrati.^^
     PERSONAGGIO: SCHEDA (caratteristiche, privilegi, risorse), INCANTESIMI, CONDIZIONI.^
     RIPOSO: RIPOSA (riposo breve: spendi Dadi vita, max 2) e RIPOSO LUNGO (solo in un luogo sicuro, una volta).^^
     COMBATTIMENTO (a turni, in ordine di iniziativa). Nel tuo turno hai un'AZIONE, un'AZIONE BONUS,

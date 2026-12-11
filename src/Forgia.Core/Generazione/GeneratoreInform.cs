@@ -141,6 +141,7 @@ public sealed class GeneratoreInform
         R("Constant MANUAL_PRONOUNS;");
         R();
         R("Replace DrawStatusLine;");
+        R("Replace LanguageToInformese;");
         R();
         R("Include \"Parser\";");
         R("Include \"VerbLib\";");

@@ -44,6 +44,8 @@ Per lavorare sui due repo nella stessa sessione: aprire Claude Code in `Forgia` 
 - Versione: `<Version>` in `src/Forgia.App/Forgia.App.csproj` e `src/Forgia.Mac/Forgia.Mac.csproj` (tenerle uguali).
 - **Release**: nuova release GitHub con tag `vX.Y.Z` (pre-release finché è 0.x); la CI allega installer e zip Windows, zip Mac arm64/x64,
   manuale e i file di Velopack per l'aggiornamento automatico (vedi «Aggiornamenti» in `ARCHITETTURA.md`). Il tag deve corrispondere a `<Version>`.
+- **Flusso, senza chiedere altre conferme** (deciso dall'autore l'11/12/2026): a modifiche finite, ramo → pull request → CI verde →
+  unione in `main` → release da `main`. Se la CI fallisce si corregge prima di unire.
 
 ## Da fare / in sospeso
 - Togliere il manuale completo allegato alla v0.15.0.

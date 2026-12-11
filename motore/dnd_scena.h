@@ -92,15 +92,22 @@ Global scena_la = 0;
     return 0;
 ];
 
-[ ParserError pe  pos;
+[ ParserError pe;
+    if (pe == VERB_PE) return ErroreVerbo();
     if (pe ~= CANTSEE_PE) rfalse;
+    if (ErroreScena()) rtrue;
+    if (refuso_parola == 0) rfalse;
+    print "Non vedi nulla del genere. Intendevi «", (address) refuso_parola, "»?^";
+    rtrue;
+];
+
+! "Non vedi nulla del genere", ma la descrizione della stanza ne parla
+[ ErroreScena  pos;
     if (location == thedark || location == 0) rfalse;
     ScenaCostruisci();
     if (scena_len == 0) rfalse;
     pos = ScenaParolaDelComando();
     if (pos == 0) rfalse;
-    ! (non si cita la parola: la libreria italiana separa i pronomi enclitici,
-    !  per cui "tavoli" diventerebbe "tavo")
     switch (action_to_be) {
       ##Examine, ##Search, ##LookUnder, ##Smell, ##Listen:
         "Guardi meglio, ma non noti niente di utile: fa solo parte dell'ambiente.";
