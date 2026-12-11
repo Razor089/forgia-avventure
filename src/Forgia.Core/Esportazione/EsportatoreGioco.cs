@@ -35,10 +35,11 @@ public static class EsportatoreGioco
             if (provvisoria) addEventListener("DOMContentLoaded", function () {
                 var avviso = document.createElement("div");
                 avviso.id = "forgia-avviso";
-                avviso.textContent = "Qui i salvataggi si perdono chiudendo la pagina. Tocca per nascondere.";
+                avviso.textContent = "Qui i salvataggi si perdono chiudendo la pagina.";
                 avviso.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99;padding:10px;background:#7a2e1d;color:#fff;font:14px sans-serif;text-align:center";
                 avviso.onclick = function () { avviso.remove(); };
                 document.body.appendChild(avviso);
+                setTimeout(function () { avviso.remove(); }, 12000);
             });
         })();</script>
 
