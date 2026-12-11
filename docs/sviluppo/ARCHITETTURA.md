@@ -623,7 +623,10 @@ importante per scelta o perché è una chiave, l'oggetto della vittoria o fa sal
 `Forgia.Core/Esportazione/EsportatoreGioco.Html` legge la risorsa `parchment.html.gz` (Parchment single-file con il solo
 interprete Glulxe) e sostituisce i segnaposto `{{FORGIA-TITOLO}}` e `<!--FORGIA-STORIA-->` con il titolo e con
 `<script type="text/plain;gzip" id="gioco.ulx">base64(gzip(ulx))</script>` più `parchment_options`
-(`single_file`, `autoplay`, `story.url = "embedded:gioco.ulx"`, `format`, `title`). Per aggiornare Parchment:
+(`single_file`, `autoplay`, `play_in_iframe`, `story.url = "embedded:gioco.ulx"`, `format`, `title`).
+Lo script `MemoriaDiRiserva`, in testa, sostituisce cookie e memoria del browser quando sono negati (file locali sui telefoni).
+`parchment-modello.py` toglie anche `import("data:…")` e `fetch("data:…")`, che Safari su iPhone rifiuta: il motore Glulxe è uno script normale. `CaratteriTattili`
+porta il testo a 16 pixel sugli schermi tattili: sotto, Safari ingrandisce la pagina appena si scrive. Per aggiornare Parchment:
 `node tools/make-single-file.js --story_file=X.ulx` nel suo repository, poi `scripts/parchment-modello.py parchment.html`.
 
 ### Esportazione come app (Lectrote)
