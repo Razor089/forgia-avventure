@@ -6,7 +6,7 @@
   "Introduzione": "Sharn, Città delle Torri. Anno 998. L'Ultima Guerra è finita da due anni, ma nessuno ha ancora imparato a vivere in pace.\n\nEravate in sei. Vi chiamavano le Sei Lame. C'eri tu, e c'erano Varg, il morfico che rideva nelle risse; Fratello Osric, che pregava la Fiamma Argentea per tutti voi; Bastione, il forgiato che ti portò in spalla per tre giorni nella Landa Gemente; Ilyana ir'Soren, che pagava i conti; e Kessa, la cangiante, che non aveva mai due volte la stessa faccia.\n\nTra le nebbie grigie di Cyre, la nazione morta in un giorno solo, trovaste il Cuore: un cristallo grande come un pugno, in cui sussurrano le voci di chi è scomparso quel giorno. Tu volevi riportarlo ai profughi di Cyre. Gli altri avevano già un compratore.\n\nTi svegliasti con un pugnale insanguinato in mano, accanto al cadavere di un nobile del Casato Cannith. Cinque testimoni giurarono di averti visto colpire. Li conoscevi tutti per nome.",
   "TestoInizio": "La Guardia ti ha tolto tutto: armi, monete, perfino gli stivali buoni. Da trentun giorni conti le gocce che cadono dal soffitto. All'alba del trentaduesimo ti impiccheranno.\n\nStanotte, però, nella scodella della zuppa c'era un biglietto: «La pietra sotto la branda. Un'amica.»",
   "Epilogo": "Il volto di Kessa si scioglie come cera: il tuo, poi quello di Maelin, poi cento altri, e infine uno solo, pallido e senza lineamenti. Il suo. Forse non l'aveva mai mostrato a nessuno.\n\nRaccogli il Cuore di Cyre. È caldo. Le voci che lo abitano tacciono per un istante, poi una, piccola, di bambina, dice: «Grazie.»\n\nSotto di te Sharn accende le sue mille finestre. Da qualche parte, nei quartieri bassi, i profughi di Cyre aspettano da quattro anni notizie dei loro morti. Ora hai qualcosa da portare loro. Cinque nomi sono cancellati dalla lista. Rimane il sesto: il tuo. E, per la prima volta da trentadue giorni, non ti fa male pronunciarlo.\n\nLe Sei Lame non esistono più. Ma la sesta taglia ancora.\n\n(Avventura amatoriale non ufficiale, gratuita, nello spirito della Fan Content Policy di Wizards of the Coast; non è approvata né sostenuta da Wizards. Eberron e i suoi luoghi sono proprietà di Wizards of the Coast LLC.)",
-  "StanzaInizialeId": "st-0f2720897a",
+  "StanzaInizialeId": "st-eb541c4055",
   "MostraUscite": true,
   "CodiceAggiuntivo": "",
   "LivelloIniziale": 1,
@@ -18,11 +18,11 @@
   "Traguardi6": 13,
   "Vittoria": {
     "Tipo": "SconfiggereMostro",
-    "BersaglioId": "en-35e4027332"
+    "BersaglioId": "en-f879baeea5"
   },
   "Stanze": [
     {
-      "Id": "st-0f2720897a",
+      "Id": "st-eb541c4055",
       "Nome": "Cella numero sei",
       "Descrizione": "Tre passi per due di pietra umida, nelle viscere della Guarnigione di Veglia del Pugnale. Una branda marcia è incatenata al muro. Dalla grata filtra la luce malata di una lanterna magica a fiamma fredda, che non scalda e non si spegne mai. Sulla parete ci sono trentuno tacche: le hai incise tu. La porta della cella è a est.",
       "TestoPrimoIngresso": "",
@@ -103,7 +103,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Chiave",
-              "Id": "en-ab8952b34a",
+              "Id": "en-78d0dee2b6",
               "Nome": "chiave della cella",
               "Genere": "Femminile",
               "Plurale": false,
@@ -126,7 +126,7 @@
           "ProvaCd": 10,
           "ProvaSuccesso": "Trovi il punto giusto e la pietra si solleva senza un rumore. Sotto c'è una chiave avvolta in uno straccio, che sa di erbe medicinali.",
           "ProvaFallimento": "Ti spezzi due unghie, ma alla fine la pietra cede. Sotto c'è una chiave avvolta in uno straccio, che sa di erbe medicinali.",
-          "ProvaPremioId": "en-ab8952b34a",
+          "ProvaPremioId": "en-78d0dee2b6",
           "ProvaPremioSempre": true,
           "ProvaDanniN": 0,
           "ProvaDanniD": 6,
@@ -136,7 +136,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Elemento di scena",
-          "Id": "en-181c8b01b1",
+          "Id": "en-8096db33d5",
           "Nome": "pietra chiara",
           "Genere": "Femminile",
           "Plurale": false,
@@ -192,7 +192,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Arma",
-          "Id": "en-dd3806a02a",
+          "Id": "en-27b4a7f6f9",
           "Nome": "scheggia di ferro",
           "Genere": "Femminile",
           "Plurale": false,
@@ -219,24 +219,24 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-ad9b08ac73",
+          "Id": "dt-568899dc21",
           "Parole": "branda, letto, paglia",
           "Descrizione": "Assi marce e paglia che si muove da sola. Sotto, una pietra del pavimento sembra più chiara delle altre. (Prova a TIRARE LA PIETRA.)"
         },
         {
-          "Id": "dt-a70a5b1cbe",
+          "Id": "dt-b05845e2e8",
           "Parole": "tacche, parete, muro, incisioni",
           "Descrizione": "Trentuno tacche. Sotto, cinque nomi graffiati con le unghie: VARG. OSRIC. BASTIONE. ILYANA. KESSA."
         },
         {
-          "Id": "dt-0c3c69613f",
+          "Id": "dt-1268f549a3",
           "Parole": "lanterna, luce, grata, fiamma",
           "Descrizione": "Fuoco freddo: un incantesimo da due soldi che illumina mezza Sharn. Brucerà ancora quando di te non resterà nemmeno il nome."
         }
       ]
     },
     {
-      "Id": "st-9adf62131c",
+      "Id": "st-1a405d1ea3",
       "Nome": "Corridoio delle celle",
       "Descrizione": "Un corridoio basso, scavato nella roccia su cui poggia la città. Migliaia di tonnellate di torri gravano sopra la tua testa, e nel silenzio le senti scricchiolare. Oltre le sbarre di una cella brillano due occhi vispi. A ovest c'è la tua cella; a est, un arco porta al posto di guardia.",
       "TestoPrimoIngresso": "",
@@ -358,7 +358,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Chiave",
-              "Id": "en-f85d1cfb97",
+              "Id": "en-0d91e6fc0f",
               "Nome": "chiave dei sequestri",
               "Genere": "Femminile",
               "Plurale": false,
@@ -412,7 +412,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Monete",
-              "Id": "en-dcbdc9ae52",
+              "Id": "en-151ddbb3d1",
               "Nome": "manciata di monete",
               "Genere": "Femminile",
               "Plurale": false,
@@ -423,99 +423,99 @@
           ],
           "Dialogo": [
             {
-              "Id": "nd-2c0f72dadc",
+              "Id": "nd-d95bd62f96",
               "Testo": "«Ma chi ti ha aperto?»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": [
                 {
-                  "Id": "rd-884359ed05",
+                  "Id": "rd-857fbb98fa",
                   "Testo": "Chi è venuto a trovarmi, in questi giorni?",
                   "Cd": 12,
-                  "SuccessoId": "nd-e6f2a7d9e8",
+                  "SuccessoId": "nd-3e16f93680",
                   "Costo": 0,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-7c47699792",
+                  "Id": "rd-49c77fbabc",
                   "Testo": "Domani impiccherete un innocente. Dammi quella chiave, e dormirai meglio.",
                   "Prova": "Persuasione",
                   "Cd": 12,
-                  "SuccessoId": "nd-23d82abf31",
-                  "FallimentoId": "nd-72e5cb496b",
+                  "SuccessoId": "nd-16467b5e20",
+                  "FallimentoId": "nd-f00176d75e",
                   "Costo": 0,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-d8579bf9e1",
+                  "Id": "rd-143986c20f",
                   "Testo": "Cinque testimoni mi hanno incastrato. Immagina cosa farò al sesto.",
                   "Prova": "Intimidire",
                   "Cd": 11,
-                  "SuccessoId": "nd-23d82abf31",
-                  "FallimentoId": "nd-72e5cb496b",
+                  "SuccessoId": "nd-16467b5e20",
+                  "FallimentoId": "nd-f00176d75e",
                   "Costo": 0,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-7e088e0d08",
+                  "Id": "rd-3d6d3f83cd",
                   "Testo": "Trasferimento. Il capitano vuole le mie cose, subito.",
                   "Prova": "Inganno",
                   "Cd": 12,
-                  "SuccessoId": "nd-23d82abf31",
-                  "FallimentoId": "nd-72e5cb496b",
+                  "SuccessoId": "nd-16467b5e20",
+                  "FallimentoId": "nd-f00176d75e",
                   "Costo": 0,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-36cee29a45",
+                  "Id": "rd-78abaeee8b",
                   "Testo": "Peggio per te.",
                   "Cd": 12,
-                  "SuccessoId": "nd-72e5cb496b",
+                  "SuccessoId": "nd-f00176d75e",
                   "Costo": 0,
                   "UnaVolta": false
                 }
               ]
             },
             {
-              "Id": "nd-23d82abf31",
+              "Id": "nd-16467b5e20",
               "Testo": "Hobb deglutisce e si sfila la chiave dal collo. «Le tue cose sono nell'armadio. Sul verbale scriverò che eravate in dieci.»",
               "Effetto": "Pacifica",
               "Quantita": 0,
               "Risposte": [
                 {
-                  "Id": "rd-58c0f3becf",
+                  "Id": "rd-2b93ae5f10",
                   "Testo": "Da' qua la chiave.",
                   "Cd": 12,
-                  "SuccessoId": "nd-d88c7d6b92",
+                  "SuccessoId": "nd-12b40c45aa",
                   "Costo": 0,
                   "UnaVolta": false
                 }
               ]
             },
             {
-              "Id": "nd-72e5cb496b",
+              "Id": "nd-f00176d75e",
               "Testo": "«Certo, come no.» Hobb alza il manganello.",
               "Effetto": "Attacca",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-e6f2a7d9e8",
+              "Id": "nd-3e16f93680",
               "Testo": "Hobb si gratta il naso. «Un'infermiera. Jorasco, mi pare. Veniva ogni sera a curare i prigionieri. Strano: ieri aveva gli occhi azzurri, oggi verdi.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-d88c7d6b92",
+              "Id": "nd-12b40c45aa",
               "Testo": "Te la mette in mano. «Il sergente dorme, di là. Se si sveglia, io non ti ho mai visto.»",
               "Effetto": "DaOggetto",
-              "OggettoId": "en-f85d1cfb97",
+              "OggettoId": "en-0d91e6fc0f",
               "Quantita": 0,
               "Risposte": []
             }
           ],
-          "Id": "en-f9cb1883b2",
+          "Id": "en-647fd7e605",
           "Nome": "Hobb",
           "Genere": "Maschile",
           "Plurale": false,
@@ -635,7 +635,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Oggetto",
-              "Id": "en-334dc952b6",
+              "Id": "en-061761992b",
               "Nome": "anello di Tam",
               "Genere": "Maschile",
               "Plurale": false,
@@ -646,61 +646,61 @@
           ],
           "Dialogo": [
             {
-              "Id": "nd-a88f5a086c",
+              "Id": "nd-40c015a08a",
               "Testo": "«Ah! La cella numero sei! Lo sapevo che il boia sarebbe rimasto a bocca asciutta. Ci avevo scommesso una pagnotta.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": [
                 {
-                  "Id": "rd-375407fa61",
+                  "Id": "rd-350f57aea6",
                   "Testo": "Come si esce di qui?",
                   "Cd": 12,
-                  "SuccessoId": "nd-1e03273c3b",
+                  "SuccessoId": "nd-263bea14dc",
                   "Costo": 0,
                   "UnaVolta": false
                 },
                 {
-                  "Id": "rd-a10ecb31b8",
+                  "Id": "rd-44046c971d",
                   "Testo": "Vieni con me.",
                   "Cd": 12,
-                  "SuccessoId": "nd-09b93162c6",
+                  "SuccessoId": "nd-53cbdcc545",
                   "Costo": 0,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-29c366bdc5",
+                  "Id": "rd-457e260466",
                   "Testo": "Cinque persone devono morire.",
                   "Cd": 12,
-                  "SuccessoId": "nd-d4c3466415",
+                  "SuccessoId": "nd-e6ddd9245d",
                   "Costo": 0,
                   "UnaVolta": true
                 }
               ]
             },
             {
-              "Id": "nd-1e03273c3b",
+              "Id": "nd-263bea14dc",
               "Testo": "«Per uscire? La cisterna, giù dal posto di guardia. Ci sono tre ruote. Devi rifare il mondo, capisci? Com'è nato. Prima ciò che splende lassù, poi ciò che ci sostiene quaggiù, infine ciò che ci divora là sotto. Sbagli, e ricominci. Come tutti.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-09b93162c6",
+              "Id": "nd-53cbdcc545",
               "Testo": "«Io sto bene qui, il vitto è pessimo ma la compagnia va e viene. Però... mia figlia Nona ha una bottega a Dura Inferiore. Portale questo. Dille che suo padre è vivo e che le sue saldature fanno ancora schifo.»",
               "Effetto": "DaOggetto",
-              "OggettoId": "en-334dc952b6",
+              "OggettoId": "en-061761992b",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-d4c3466415",
+              "Id": "nd-e6ddd9245d",
               "Testo": "Lo gnomo smette di sorridere. «La vendetta è come questa prigione: ha una porta comodissima per entrare. Uno dei cinque ti mentirà fino all'ultimo. Guarda sempre gli occhi.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             }
           ],
-          "Id": "en-24c3a250dd",
+          "Id": "en-09cc84ad6f",
           "Nome": "Tam",
           "Genere": "Maschile",
           "Plurale": false,
@@ -727,19 +727,19 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-30d382623e",
+          "Id": "dt-092def5087",
           "Parole": "sbarre, celle",
           "Descrizione": "Sbarre di ferro benedetto dal Casato Kundarak. I nani della custodia non fanno le cose a metà."
         },
         {
-          "Id": "dt-8a1ce35ee8",
+          "Id": "dt-76f18dfcce",
           "Parole": "scale, scala",
           "Descrizione": "Portano su, alla caserma. Cattiva idea."
         }
       ]
     },
     {
-      "Id": "st-956a3a268f",
+      "Id": "st-57134fafea",
       "Nome": "Posto di guardia",
       "Descrizione": "Una stanza soffocante che puzza di birra e di olio per armature. Un tavolo è coperto di carte da gioco; contro la parete c'è un grosso armadio di ferro con un'etichetta: SEQUESTRI. Una grata nel pavimento scende verso un rumore d'acqua.",
       "TestoPrimoIngresso": "",
@@ -754,7 +754,7 @@
           "Tipo": "Forziere",
           "Valore": 10,
           "ChiusoAChiave": true,
-          "ChiaveId": "en-f85d1cfb97",
+          "ChiaveId": "en-0d91e6fc0f",
           "CdScasso": 12,
           "Superiore": false,
           "SaleDiLivello": false,
@@ -821,7 +821,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Monete",
-              "Id": "en-710f7aa838",
+              "Id": "en-69e27cb132",
               "Nome": "borsa sequestrata",
               "Genere": "Femminile",
               "Plurale": false,
@@ -852,7 +852,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Forziere",
-          "Id": "en-cdb81018d7",
+          "Id": "en-56b9c9b59c",
           "Nome": "armadio dei sequestri",
           "Genere": "Maschile",
           "Plurale": false,
@@ -972,7 +972,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Monete",
-              "Id": "en-ad58aa9fc2",
+              "Id": "en-5e2b9ef3de",
               "Nome": "manciata di monete",
               "Genere": "Femminile",
               "Plurale": false,
@@ -1026,7 +1026,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Pozione",
-              "Id": "en-16397f6a2e",
+              "Id": "en-1cc8e2487c",
               "Nome": "pozione della Guardia",
               "Genere": "Femminile",
               "Plurale": false,
@@ -1036,7 +1036,7 @@
             }
           ],
           "Dialogo": [],
-          "Id": "en-b881b8cdf0",
+          "Id": "en-9a9ed9905f",
           "Nome": "sergente",
           "Genere": "Maschile",
           "Plurale": false,
@@ -1064,14 +1064,14 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-d44d13f0a1",
+          "Id": "dt-955ce73a77",
           "Parole": "tavolo, carte",
           "Descrizione": "Una mano di Conquista lasciata a metà. Chiunque giocasse il Re di Galifar stava perdendo. Come sempre."
         }
       ]
     },
     {
-      "Id": "st-f599ec0da3",
+      "Id": "st-b43796e09e",
       "Nome": "Cisterna sotterranea",
       "Descrizione": "L'acqua nera ti arriva alle caviglie. Sharn non seppellisce le sue vergogne: le lascia scorrere in basso, e qui sotto c'è tutto ciò che la città ha voluto dimenticare. Sul muro, un antico mosaico raffigura tre draghi; sotto ciascuno c'è una ruota di bronzo: la ruota di Siberys, la ruota di Eberron e la ruota di Khyber. In un angolo gorgoglia un pozzetto. A est, una saracinesca grande come un portone sbarra il canale.",
       "TestoPrimoIngresso": "Qualcosa di grasso e peloso si tuffa al tuo passaggio. Poi torna indietro.",
@@ -1098,12 +1098,12 @@
           "TsIntelligenza": -4,
           "TsSaggezza": 0,
           "TsCarisma": -3,
-          "NomeAttacco": "un colpo",
-          "BonusAttacco": 0,
+          "NomeAttacco": "un morso",
+          "BonusAttacco": 4,
           "DanniN": 1,
           "DanniD": 4,
-          "BonusDanni": 0,
-          "TipoDanno": "Contundente",
+          "BonusDanni": 1,
+          "TipoDanno": "Perforante",
           "NumeroAttacchi": 1,
           "NomeAttaccoDistanza": "",
           "BonusDistanza": 0,
@@ -1193,7 +1193,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Monete",
-              "Id": "en-e16306ac49",
+              "Id": "en-879667bfdd",
               "Nome": "manciata di monete",
               "Genere": "Femminile",
               "Plurale": false,
@@ -1203,7 +1203,7 @@
             }
           ],
           "Dialogo": [],
-          "Id": "en-6fd35cf118",
+          "Id": "en-309f1f2399",
           "Nome": "ratto delle fogne",
           "Genere": "Maschile",
           "Plurale": false,
@@ -1258,7 +1258,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Meccanismo",
-          "Id": "en-79eb764912",
+          "Id": "en-ec2bc48cf6",
           "Nome": "ruota di Siberys",
           "Genere": "Femminile",
           "Plurale": false,
@@ -1313,7 +1313,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Meccanismo",
-          "Id": "en-f96bc9b9a2",
+          "Id": "en-c4501ceab0",
           "Nome": "ruota di Eberron",
           "Genere": "Femminile",
           "Plurale": false,
@@ -1368,7 +1368,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Meccanismo",
-          "Id": "en-c7fb1de7e2",
+          "Id": "en-f8f5fd2524",
           "Nome": "ruota di Khyber",
           "Genere": "Femminile",
           "Plurale": false,
@@ -1447,7 +1447,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Pozione",
-              "Id": "en-20035d5b7e",
+              "Id": "en-2c8897415c",
               "Nome": "fiala verde",
               "Genere": "Femminile",
               "Plurale": false,
@@ -1470,7 +1470,7 @@
           "ProvaCd": 11,
           "ProvaSuccesso": "Ti cali trattenendo il respiro e risali con una fiala intatta. «Grazie» dici all'evaso. Non risponde.",
           "ProvaFallimento": "Scivoli e picchi la testa sul fondo.",
-          "ProvaPremioId": "en-20035d5b7e",
+          "ProvaPremioId": "en-2c8897415c",
           "ProvaPremioSempre": true,
           "ProvaDanniN": 1,
           "ProvaDanniD": 4,
@@ -1480,7 +1480,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Elemento di scena",
-          "Id": "en-c85580888b",
+          "Id": "en-21c70a95dc",
           "Nome": "pozzetto",
           "Genere": "Maschile",
           "Plurale": false,
@@ -1496,7 +1496,7 @@
       "SaleDiLivello": "Mai",
       "TestoSuperata": "",
       "UsciteBloccate": "",
-      "EnigmaUscitaId": "co-a3c77d7c99",
+      "EnigmaUscitaId": "co-002c9f6740",
       "EnigmaChiusa": "La saracinesca è di bronzo massiccio. Le tre ruote del mosaico devono comandarla.",
       "EnigmaRisolto": "I tre draghi del mosaico si illuminano: oro in alto, verde al centro, viola in fondo. Con un gemito di secoli la saracinesca si solleva, e un fiume d'aria fresca ti investe il viso.",
       "EnigmaErrore": "Le ruote girano all'indietro da sole con uno stridio e tutto torna com'era.",
@@ -1508,19 +1508,19 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-267913ab8e",
+          "Id": "dt-812d8f399e",
           "Parole": "mosaico, draghi, drago",
           "Descrizione": "Siberys, il drago lassù, il cui corpo spezzato è l'anello dorato del cielo. Eberron, il drago quaggiù, che avvolse il mondo con le sue spire. Khyber, il drago di sotto, imprigionato nel buio. Ogni bambino conosce la storia: prima c'era chi splende, poi chi sostiene, infine chi divora."
         },
         {
-          "Id": "dt-86eae18220",
+          "Id": "dt-ad863dccd0",
           "Parole": "saracinesca, acqua, canale",
           "Descrizione": "Oltre la saracinesca senti il brusio di un mercato. La libertà odora di cavolo bollito."
         }
       ]
     },
     {
-      "Id": "st-4001ecb15f",
+      "Id": "st-713c042771",
       "Nome": "Mercato dei Topi",
       "Descrizione": "Dura Inferiore, il fondo della Città delle Torri. Sopra di te le guglie salgono per un miglio, legate da ponti sottili come fili di ragno, finché il cielo non è che una crepa luminosa. Quaggiù non piove mai: gocciola. Goblin, orchi e forgiati senza lavoro si accalcano tra bancarelle di funghi fritti e armi rimaste dalla guerra.\n\nA nord c'è la casa di guarigione; a est la bottega di Nona Vite; a sud l'insegna del Dente Rotto; a nord-est si sale alla Città dei Morti; a sud-est un montacarichi cala negli Ingranaggi. Una scala scende alla Fossa, un'altra sale alla stazione delle carrozze volanti.",
       "TestoPrimoIngresso": "Emergi da un tombino tra le gambe di un troll che vende ombrelli. Nessuno ti degna di uno sguardo: a Dura Inferiore gli evasi sono una clientela come un'altra.\n\nTi guardi le mani. Tremano. Non di freddo. Cinque nomi.",
@@ -1548,24 +1548,24 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-fa925f8bb6",
+          "Id": "dt-675c444b3c",
           "Parole": "torri, guglie, ponti, cielo",
           "Descrizione": "Lassù, oltre le nubi, brilla Volta del Cielo: palazzi che galleggiano sopra le torri, tenuti su dalla magia e dall'arroganza. Ilyana abita là."
         },
         {
-          "Id": "dt-93b65f4f90",
+          "Id": "dt-f60cb49dc4",
           "Parole": "bancarelle, bancarella, funghi, folla, goblin, orchi, forgiati",
           "Descrizione": "Si vende di tutto: funghi, amuleti contro le nebbie della Landa Gemente, pezzi di forgiato. Alcuni dei forgiati in fila li guardano in silenzio."
         },
         {
-          "Id": "dt-f77ed405b2",
+          "Id": "dt-65a615d694",
           "Parole": "troll, ombrelli",
           "Descrizione": "«Ombrello? Ripara da quello che buttano giù dai piani alti.» Un affare, per chi vive quaggiù."
         }
       ]
     },
     {
-      "Id": "st-908afd283b",
+      "Id": "st-8c7ae7adb8",
       "Nome": "Casa di guarigione",
       "Descrizione": "Una stanza calda che profuma di erbe e lenzuola pulite. Il grifone del Casato Jorasco è dipinto sopra la porta, un po' storto. Due letti, un braciere e mazzi di radici appesi alle travi.",
       "TestoPrimoIngresso": "",
@@ -1687,7 +1687,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Pozione",
-              "Id": "en-ec6b4eca4a",
+              "Id": "en-036d9a10cc",
               "Nome": "pozione di Maelin",
               "Genere": "Femminile",
               "Plurale": false,
@@ -1741,7 +1741,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Pozione",
-              "Id": "en-b8630983da",
+              "Id": "en-3780c7c130",
               "Nome": "tisana di guarigione",
               "Genere": "Femminile",
               "Plurale": false,
@@ -1752,137 +1752,137 @@
           ],
           "Dialogo": [
             {
-              "Id": "nd-101586cfd0",
+              "Id": "nd-ae67b3cca2",
               "Testo": "«Ce l'hai fatta!» Maelin ti abbraccia e ti accompagna vicino al braciere. «Ero io, il biglietto. Ho visto troppi innocenti sulla forca. Riposa, poi dimmi: da chi cominciamo?»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": [
                 {
-                  "Id": "rd-10720d493a",
+                  "Id": "rd-083dd50c89",
                   "Testo": "Dove trovo Varg?",
                   "Cd": 12,
-                  "SuccessoId": "nd-0612b90f17",
+                  "SuccessoId": "nd-49d735f2b8",
                   "Costo": 0,
                   "UnaVolta": false
                 },
                 {
-                  "Id": "rd-e6f47a2dd2",
+                  "Id": "rd-3d7bcfc2bc",
                   "Testo": "Dove trovo Osric?",
                   "Cd": 12,
-                  "SuccessoId": "nd-c0b77923de",
+                  "SuccessoId": "nd-3d77f0ada1",
                   "Costo": 0,
                   "UnaVolta": false
                 },
                 {
-                  "Id": "rd-4a92aff88b",
+                  "Id": "rd-e926172581",
                   "Testo": "Dove trovo Bastione?",
                   "Cd": 12,
-                  "SuccessoId": "nd-519750b9ae",
+                  "SuccessoId": "nd-4747a4b21b",
                   "Costo": 0,
                   "UnaVolta": false
                 },
                 {
-                  "Id": "rd-986116045c",
+                  "Id": "rd-5a8ec0d842",
                   "Testo": "Dove trovo Ilyana?",
                   "Cd": 12,
-                  "SuccessoId": "nd-854b212d54",
+                  "SuccessoId": "nd-97e2074e9d",
                   "Costo": 0,
                   "UnaVolta": false
                 },
                 {
-                  "Id": "rd-0e7679552f",
+                  "Id": "rd-a28c689832",
                   "Testo": "E Kessa?",
                   "Cd": 12,
-                  "SuccessoId": "nd-bd83c0e731",
+                  "SuccessoId": "nd-00024adf71",
                   "Costo": 0,
                   "UnaVolta": false
                 },
                 {
-                  "Id": "rd-79f7fd357c",
+                  "Id": "rd-4e90452eb4",
                   "Testo": "Perché mi aiuti?",
                   "Cd": 12,
-                  "SuccessoId": "nd-cb66fee447",
+                  "SuccessoId": "nd-03f128f11d",
                   "Costo": 0,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-6a56d77983",
+                  "Id": "rd-f36768f490",
                   "Testo": "Hai qualcosa per le mie ferite?",
                   "Cd": 12,
-                  "SuccessoId": "nd-d1936b5d7d",
+                  "SuccessoId": "nd-eebb976f14",
                   "Costo": 0,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-7d59fda450",
+                  "Id": "rd-5faf61d354",
                   "Testo": "Vendimi una tisana di guarigione.",
                   "Cd": 12,
-                  "SuccessoId": "nd-500eb09e01",
+                  "SuccessoId": "nd-72b7eeceb4",
                   "Costo": 12,
                   "UnaVolta": true
                 }
               ]
             },
             {
-              "Id": "nd-0612b90f17",
+              "Id": "nd-49d735f2b8",
               "Testo": "«Varg. Combatte nella Fossa, qui sotto: scendi dalle scale del mercato. Ha lui la chiave del mausoleo dove si nasconde il prete. È forte ma vanitoso: prima di colpire fa sempre spettacolo. Approfittane.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-c0b77923de",
+              "Id": "nd-3d77f0ada1",
               "Testo": "«Osric prega i morti, nella Città dei Morti, a nord-est. Attinge la sua forza da un cristallo di Khyber: se lo spezzi, i suoi servitori crollano. E prendi ciò che gli resta: aprirà la porta degli Ingranaggi.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-519750b9ae",
+              "Id": "nd-4747a4b21b",
               "Testo": "«Il forgiato sorveglia una forgia proibita, negli Ingranaggi, a sud-est. Non gli serve dormire. Non gli serve mangiare. Però i fulmini gli fanno male.» Esita. «Ti voleva bene, sai? Più di tutti.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-854b212d54",
+              "Id": "nd-97e2074e9d",
               "Testo": "«Ilyana vive a Volta del Cielo, dove i poveri non arrivano. Serve una carrozza volante: chiedi a Zim, alla stazione sopra il mercato. E per entrare in casa sua devi ricordare come nacquero le Lame.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-bd83c0e731",
+              "Id": "nd-00024adf71",
               "Testo": "Il sorriso di Maelin non si muove. «La cangiante? Sparita. Nessuno l'ha più vista. Al tuo posto la lascerei per ultima: prima pensa agli altri quattro.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-d1936b5d7d",
+              "Id": "nd-eebb976f14",
               "Testo": "«Tieni. Niente soldi, tra amici.»",
               "Effetto": "DaOggetto",
-              "OggettoId": "en-ec6b4eca4a",
+              "OggettoId": "en-036d9a10cc",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-500eb09e01",
+              "Id": "nd-72b7eeceb4",
               "Testo": "«Per te, prezzo di favore.»",
               "Effetto": "DaOggetto",
-              "OggettoId": "en-b8630983da",
+              "OggettoId": "en-3780c7c130",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-cb66fee447",
+              "Id": "nd-03f128f11d",
               "Testo": "«Perché odio i traditori.» Lo dice guardando il fuoco. «Davvero. Sapessi quanto.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             }
           ],
-          "Id": "en-d4acbff960",
+          "Id": "en-d34d5b90a1",
           "Nome": "Maelin",
           "Genere": "Femminile",
           "Plurale": false,
@@ -1909,19 +1909,19 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-f37073b35c",
+          "Id": "dt-3930f5be75",
           "Parole": "grifone, insegna, simbolo",
           "Descrizione": "Il grifone di Jorasco. La vernice è fresca: lo stemma è stato dipinto da poco."
         },
         {
-          "Id": "dt-b68e0f699d",
+          "Id": "dt-a644e2888b",
           "Parole": "letti, letto, coperta, braciere",
           "Descrizione": "Il letto più vicino al braciere è preparato. Sembra che ti aspettassero."
         }
       ]
     },
     {
-      "Id": "st-c049a996c6",
+      "Id": "st-d9d6b00d8a",
       "Nome": "Taverna del Dente Rotto",
       "Descrizione": "Il soffitto è la chiglia rovesciata di un'aeronave precipitata durante la guerra; i tavoli sono le sue porte. Si beve in silenzio, si paga in anticipo e si muore fuori. Dietro il bancone, una goblin con una benda di seta asciuga sempre lo stesso boccale.",
       "TestoPrimoIngresso": "",
@@ -2043,7 +2043,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Oggetto",
-              "Id": "en-1f78491d13",
+              "Id": "en-fa42f5c1f4",
               "Nome": "gettone della Fossa",
               "Genere": "Maschile",
               "Plurale": false,
@@ -2054,85 +2054,85 @@
           ],
           "Dialogo": [
             {
-              "Id": "nd-65ad7d0550",
+              "Id": "nd-4964eb6616",
               "Testo": "«Chi non muore si rivede! La tua impiccagione era quotata uno a uno. Bevi qualcosa o chiedi qualcosa: costa uguale.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": [
                 {
-                  "Id": "rd-6bd811cccb",
+                  "Id": "rd-545373d718",
                   "Testo": "Che cosa si dice delle Sei Lame?",
                   "Cd": 12,
-                  "SuccessoId": "nd-8ba1671a6b",
+                  "SuccessoId": "nd-a6ea20bf64",
                   "Costo": 0,
                   "UnaVolta": false
                 },
                 {
-                  "Id": "rd-a7c1d3ad1c",
+                  "Id": "rd-aa656a1bf6",
                   "Testo": "Voglio entrare nella Fossa.",
                   "Cd": 12,
-                  "SuccessoId": "nd-727726d5fd",
+                  "SuccessoId": "nd-e28715cc8a",
                   "Costo": 0,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-f3c602a225",
+                  "Id": "rd-ac8d9e188f",
                   "Testo": "Un bicchiere, e un segreto vero.",
                   "Cd": 12,
-                  "SuccessoId": "nd-8c68e93947",
+                  "SuccessoId": "nd-17adb530d4",
                   "Costo": 3,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-981466bc71",
+                  "Id": "rd-4c3691509c",
                   "Testo": "Ti racconto come si evade da Veglia del Pugnale.",
                   "Prova": "Intrattenere",
                   "Cd": 12,
-                  "SuccessoId": "nd-addfb6dc64",
-                  "FallimentoId": "nd-5d906efbfc",
+                  "SuccessoId": "nd-9f60a90541",
+                  "FallimentoId": "nd-af48fa6477",
                   "Costo": 0,
                   "UnaVolta": true
                 }
               ]
             },
             {
-              "Id": "nd-8ba1671a6b",
+              "Id": "nd-a6ea20bf64",
               "Testo": "«Le Sei Lame? Da quando ti hanno venduto nuotano nell'oro. Ma si odiano. Il forgiato non parla, il prete beve sangue, la nobile non esce. E tutti cercano il Cuore. Sai chi ce l'ha? Nessuno lo sa. Strano, eh?»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-727726d5fd",
+              "Id": "nd-e28715cc8a",
               "Testo": "Ti lancia un dischetto di ferro. «Gettone da sfidante. Mostralo a Skarn, il buttafuori. Se vinci, bevi gratis. Se perdi, ti servo in umido.»",
               "Effetto": "DaOggetto",
-              "OggettoId": "en-1f78491d13",
+              "OggettoId": "en-fa42f5c1f4",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-8c68e93947",
+              "Id": "nd-17adb530d4",
               "Testo": "Zugga si china sul bancone. «Occhio alle facce. L'altra sera Ilyana è scesa fin qui, incappucciata, a litigare con una halfling. La halfling, uscendo, era alta come te.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-addfb6dc64",
+              "Id": "nd-9f60a90541",
               "Testo": "La goblin ride fino alle lacrime. «Bella! Questa la racconto ai clienti.» Ti fa scivolare delle monete. «Per lo spettacolo.»",
               "Effetto": "DaMonete",
               "Quantita": 8,
               "Risposte": []
             },
             {
-              "Id": "nd-5d906efbfc",
+              "Id": "nd-af48fa6477",
               "Testo": "Silenzio. Uno sbadiglio. «Con quella faccia speravo di meglio.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             }
           ],
-          "Id": "en-bd63cb4992",
+          "Id": "en-c1ded27e74",
           "Nome": "Zugga",
           "Genere": "Femminile",
           "Plurale": false,
@@ -2159,19 +2159,19 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-3df525f76c",
+          "Id": "dt-35ae6f6ab2",
           "Parole": "soffitto, chiglia, aeronave",
           "Descrizione": "Si legge ancora il nome sulla fiancata: GLORIA DI GALIFAR. È caduta su un mulino."
         },
         {
-          "Id": "dt-5527f49675",
+          "Id": "dt-f58e633bb6",
           "Parole": "tavoli, bancone, boccale",
           "Descrizione": "Sul bancone qualcuno ha inciso: QUI FINÌ LA GUERRA. NESSUNO CI HA AVVISATI."
         }
       ]
     },
     {
-      "Id": "st-bf613e8be1",
+      "Id": "st-baea8970ba",
       "Nome": "Bottega di Nona Vite",
       "Descrizione": "Scaffali fino al soffitto: elmi ammaccati, orologi che battono ore di altri piani, una mano di forgiato che saluta chi entra. Al banco, sotto una lente d'ingrandimento più grande di lei, lavora una gnoma dai capelli verde rame.",
       "TestoPrimoIngresso": "",
@@ -2293,7 +2293,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Pozione",
-              "Id": "en-534c93309d",
+              "Id": "en-02099a38b1",
               "Nome": "pozione scarlatta",
               "Genere": "Femminile",
               "Plurale": false,
@@ -2347,7 +2347,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Pozione",
-              "Id": "en-d55bed026a",
+              "Id": "en-e50f7caceb",
               "Nome": "pozione ambrata",
               "Genere": "Femminile",
               "Plurale": false,
@@ -2401,7 +2401,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Pozione",
-              "Id": "en-e1f565bed4",
+              "Id": "en-a0c2bd0055",
               "Nome": "pozione dorata",
               "Genere": "Femminile",
               "Plurale": false,
@@ -2455,7 +2455,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Fuoco dell'alchimista",
-              "Id": "en-ecb4d45f60",
+              "Id": "en-eee4fc695c",
               "Nome": "fuoco dell'alchimista",
               "Genere": "Maschile",
               "Plurale": false,
@@ -2509,7 +2509,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Piede di porco",
-              "Id": "en-5f5d3dcdb5",
+              "Id": "en-18eb7ccce2",
               "Nome": "piede di porco",
               "Genere": "Maschile",
               "Plurale": false,
@@ -2564,7 +2564,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Armatura",
-              "Id": "en-cc35928788",
+              "Id": "en-3b0cb0f32e",
               "Nome": "armatura di cuoio borchiato",
               "Genere": "Femminile",
               "Plurale": false,
@@ -2619,7 +2619,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Armatura",
-              "Id": "en-2ad8b94345",
+              "Id": "en-75682b4e19",
               "Nome": "corazza della Guardia",
               "Genere": "Femminile",
               "Plurale": false,
@@ -2674,7 +2674,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Armatura",
-              "Id": "en-de52e4f4b5",
+              "Id": "en-6c54b5ceb5",
               "Nome": "armatura a strisce",
               "Genere": "Femminile",
               "Plurale": false,
@@ -2729,7 +2729,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "importante 1 has infusa",
               "Categoria": "Arma",
-              "Id": "en-5d2537bdff",
+              "Id": "en-11abdac4ee",
               "Nome": "spada di Cyre",
               "Genere": "Femminile",
               "Plurale": false,
@@ -2784,7 +2784,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "importante 1 has infusa",
               "Categoria": "Arma",
-              "Id": "en-cc1a96ff80",
+              "Id": "en-8438f9513a",
               "Nome": "ascia di Droaam",
               "Genere": "Femminile",
               "Plurale": false,
@@ -2839,7 +2839,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "importante 1 has infusa",
               "Categoria": "Arma",
-              "Id": "en-cf399626ff",
+              "Id": "en-152c098ca1",
               "Nome": "arco di Valenar",
               "Genere": "Maschile",
               "Plurale": false,
@@ -2894,7 +2894,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "importante 1 has infusa",
               "Categoria": "Arma",
-              "Id": "en-622c0f362f",
+              "Id": "en-23ea94a45f",
               "Nome": "daga di Zilargo",
               "Genere": "Femminile",
               "Plurale": false,
@@ -2949,7 +2949,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "importante 1 has infusa",
               "Categoria": "Arma",
-              "Id": "en-2748d0ebd5",
+              "Id": "en-8399dcf6d0",
               "Nome": "verga di legno livido",
               "Genere": "Femminile",
               "Plurale": false,
@@ -3003,7 +3003,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "usa [; remove self; p_maxhp = p_maxhp + 6; p_hp = p_hp + 6; \"Stringi il cristallo nel pugno. La luce dorata di Siberys ti scorre nelle vene come miele caldo, poi la pietra diventa polvere. (+6 punti ferita massimi.)\"; ]",
               "Categoria": "Oggetto",
-              "Id": "en-45fbea3d39",
+              "Id": "en-383bd081fa",
               "Nome": "frammento di Siberys",
               "Genere": "Maschile",
               "Plurale": false,
@@ -3014,330 +3014,330 @@
           ],
           "Dialogo": [
             {
-              "Id": "nd-611f947ba6",
+              "Id": "nd-345c51fccd",
               "Testo": "«Nona Vite, per servirvi! Riparo, baratto e non chiedo da dove viene. Se esplode, era già rotto.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": [
                 {
-                  "Id": "rd-7e581eb401",
+                  "Id": "rd-619c2cec2a",
                   "Testo": "Mostrami pozioni e attrezzi.",
                   "Cd": 12,
-                  "SuccessoId": "nd-0a5d5b7a5d",
+                  "SuccessoId": "nd-a60647d4e1",
                   "Costo": 0,
                   "UnaVolta": false
                 },
                 {
-                  "Id": "rd-d9ede045c4",
+                  "Id": "rd-75a93142fd",
                   "Testo": "Mostrami le armature.",
                   "Cd": 12,
-                  "SuccessoId": "nd-7206bd1b29",
+                  "SuccessoId": "nd-1ab0d7779a",
                   "Costo": 0,
                   "UnaVolta": false
                 },
                 {
-                  "Id": "rd-35071d0d18",
+                  "Id": "rd-2ffa503b3e",
                   "Testo": "Mostrami le armi.",
                   "Cd": 12,
-                  "SuccessoId": "nd-7197ae9342",
+                  "SuccessoId": "nd-14a98e1d49",
                   "Costo": 0,
                   "UnaVolta": false
                 },
                 {
-                  "Id": "rd-b353261880",
+                  "Id": "rd-c8dd7a666a",
                   "Testo": "Ti porto i saluti di tuo padre, Tam.",
                   "Cd": 12,
-                  "SuccessoId": "nd-368cc61d1d",
-                  "RichiedeId": "en-334dc952b6",
+                  "SuccessoId": "nd-f753ca27f1",
+                  "RichiedeId": "en-061761992b",
                   "Costo": 0,
                   "UnaVolta": true
                 }
               ]
             },
             {
-              "Id": "nd-0a5d5b7a5d",
+              "Id": "nd-a60647d4e1",
               "Testo": "«Intrugli e attrezzi! Le pozioni sono garantite: se muori, rimborso.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": [
                 {
-                  "Id": "rd-4e1e293446",
+                  "Id": "rd-fa8eacc177",
                   "Testo": "La pozione scarlatta (2d4+2 PF).",
                   "Cd": 12,
-                  "SuccessoId": "nd-e4cbe16dde",
+                  "SuccessoId": "nd-1d6c6a9d86",
                   "Costo": 15,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-e4120aeded",
+                  "Id": "rd-7daff640fa",
                   "Testo": "La pozione ambrata (2d4+2 PF).",
                   "Cd": 12,
-                  "SuccessoId": "nd-a021cf5aee",
+                  "SuccessoId": "nd-d836e3e75a",
                   "Costo": 15,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-93719f5821",
+                  "Id": "rd-204d7f083d",
                   "Testo": "La pozione dorata (4d4+4 PF).",
                   "Cd": 12,
-                  "SuccessoId": "nd-6cca3c3108",
+                  "SuccessoId": "nd-3370b207c3",
                   "Costo": 35,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-dd05ea8971",
+                  "Id": "rd-406997e868",
                   "Testo": "Un'ampolla di fuoco dell'alchimista.",
                   "Cd": 12,
-                  "SuccessoId": "nd-e9657d74b6",
+                  "SuccessoId": "nd-20050a27fb",
                   "Costo": 12,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-aac5c9f535",
+                  "Id": "rd-e948b16409",
                   "Testo": "Un piede di porco.",
                   "Cd": 12,
-                  "SuccessoId": "nd-300ecb63fa",
+                  "SuccessoId": "nd-c9c28b4064",
                   "Costo": 4,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-43a5d062f5",
+                  "Id": "rd-2b8c2875cf",
                   "Testo": "Vediamo altro.",
                   "Cd": 12,
-                  "SuccessoId": "nd-611f947ba6",
+                  "SuccessoId": "nd-345c51fccd",
                   "Costo": 0,
                   "UnaVolta": false
                 }
               ]
             },
             {
-              "Id": "nd-7206bd1b29",
+              "Id": "nd-1ab0d7779a",
               "Testo": "«Tutte di reduci. Qualche buco, ma i precedenti proprietari non si lamentano più.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": [
                 {
-                  "Id": "rd-ec5c5c171d",
+                  "Id": "rd-387ac57e75",
                   "Testo": "L'armatura di cuoio borchiato (leggera, CA 12).",
                   "Cd": 12,
-                  "SuccessoId": "nd-5dc2d4fbaa",
+                  "SuccessoId": "nd-320f292ea2",
                   "Costo": 20,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-a3eb45487c",
+                  "Id": "rd-a52079e3bf",
                   "Testo": "La corazza della Guardia (media, CA 14).",
                   "Cd": 12,
-                  "SuccessoId": "nd-bd7c5c7426",
+                  "SuccessoId": "nd-adfae9c70c",
                   "Costo": 30,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-6426f3d842",
+                  "Id": "rd-b981b77913",
                   "Testo": "L'armatura a strisce (pesante, CA 17).",
                   "Cd": 12,
-                  "SuccessoId": "nd-e1353da47e",
+                  "SuccessoId": "nd-9833c10ecd",
                   "Costo": 55,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-27d23dbf76",
+                  "Id": "rd-5ca65b599f",
                   "Testo": "Vediamo altro.",
                   "Cd": 12,
-                  "SuccessoId": "nd-611f947ba6",
+                  "SuccessoId": "nd-345c51fccd",
                   "Costo": 0,
                   "UnaVolta": false
                 }
               ]
             },
             {
-              "Id": "nd-7197ae9342",
+              "Id": "nd-14a98e1d49",
               "Testo": "«Incantate da me. Cioè, quasi tutte da me. Tagliano, di questo sono certa.» Ti mostra le dita fasciate.",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": [
                 {
-                  "Id": "rd-f49207f623",
+                  "Id": "rd-b0118b1dc2",
                   "Testo": "La spada di Cyre (spada lunga +1).",
                   "Cd": 12,
-                  "SuccessoId": "nd-df3945e093",
+                  "SuccessoId": "nd-cda46442cc",
                   "Costo": 45,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-e0b5d57f43",
+                  "Id": "rd-420418cfa9",
                   "Testo": "L'ascia di Droaam (ascia bipenne +1).",
                   "Cd": 12,
-                  "SuccessoId": "nd-fea5350b77",
+                  "SuccessoId": "nd-0b9cd9c8e1",
                   "Costo": 45,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-408028ff6a",
+                  "Id": "rd-fd3ee6fd7a",
                   "Testo": "L'arco di Valenar (arco corto +1).",
                   "Cd": 12,
-                  "SuccessoId": "nd-f5f6902406",
+                  "SuccessoId": "nd-17f9ef57cd",
                   "Costo": 40,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-aee32fa773",
+                  "Id": "rd-facb41705a",
                   "Testo": "La daga di Zilargo (spada corta +1).",
                   "Cd": 12,
-                  "SuccessoId": "nd-7f04215e67",
+                  "SuccessoId": "nd-25cae25b20",
                   "Costo": 40,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-0bfe79915a",
+                  "Id": "rd-bc8d4f696f",
                   "Testo": "La verga di legno livido (bastone +1).",
                   "Cd": 12,
-                  "SuccessoId": "nd-e10badafaa",
+                  "SuccessoId": "nd-58ff22073b",
                   "Costo": 35,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-f70297a8c9",
+                  "Id": "rd-867fc0951d",
                   "Testo": "Vediamo altro.",
                   "Cd": 12,
-                  "SuccessoId": "nd-611f947ba6",
+                  "SuccessoId": "nd-345c51fccd",
                   "Costo": 0,
                   "UnaVolta": false
                 }
               ]
             },
             {
-              "Id": "nd-e4cbe16dde",
+              "Id": "nd-1d6c6a9d86",
               "Testo": "«Sa di ciliegia. Non chiedere perché.»",
               "Effetto": "DaOggetto",
-              "OggettoId": "en-534c93309d",
+              "OggettoId": "en-02099a38b1",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-a021cf5aee",
+              "Id": "nd-d836e3e75a",
               "Testo": "«Agitare prima dell'uso. No, non così!»",
               "Effetto": "DaOggetto",
-              "OggettoId": "en-d55bed026a",
+              "OggettoId": "en-e50f7caceb",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-6cca3c3108",
+              "Id": "nd-3370b207c3",
               "Testo": "«La migliore che ho. Profuma di casa, per ognuno diversa.»",
               "Effetto": "DaOggetto",
-              "OggettoId": "en-e1f565bed4",
+              "OggettoId": "en-a0c2bd0055",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-e9657d74b6",
+              "Id": "nd-20050a27fb",
               "Testo": "«Lato aperto verso il nemico. NEMICO.»",
               "Effetto": "DaOggetto",
-              "OggettoId": "en-ecb4d45f60",
+              "OggettoId": "en-eee4fc695c",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-300ecb63fa",
+              "Id": "nd-c9c28b4064",
               "Testo": "«La chiave universale.»",
               "Effetto": "DaOggetto",
-              "OggettoId": "en-5f5d3dcdb5",
+              "OggettoId": "en-18eb7ccce2",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-5dc2d4fbaa",
+              "Id": "nd-320f292ea2",
               "Testo": "«Apparteneva a una spia. Non ne ho mai saputo il nome, ovviamente.»",
               "Effetto": "DaOggetto",
-              "OggettoId": "en-cc35928788",
+              "OggettoId": "en-3b0cb0f32e",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-bd7c5c7426",
+              "Id": "nd-adfae9c70c",
               "Testo": "«Gira al largo dalle pattuglie. Ne contano una in meno.»",
               "Effetto": "DaOggetto",
-              "OggettoId": "en-2ad8b94345",
+              "OggettoId": "en-75682b4e19",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-e1353da47e",
+              "Id": "nd-9833c10ecd",
               "Testo": "«Ferro di Karrnath. Puzza un po' di zombi, ma passa.»",
               "Effetto": "DaOggetto",
-              "OggettoId": "en-de52e4f4b5",
+              "OggettoId": "en-6c54b5ceb5",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-df3945e093",
+              "Id": "nd-cda46442cc",
               "Testo": "«Viene dalla Landa Gemente. Di notte piange un poco.»",
               "Effetto": "DaOggetto",
-              "OggettoId": "en-5d2537bdff",
+              "OggettoId": "en-11abdac4ee",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-fea5350b77",
+              "Id": "nd-0b9cd9c8e1",
               "Testo": "«Ci serve in due a sollevarla. In tre, se uno sono io.»",
               "Effetto": "DaOggetto",
-              "OggettoId": "en-cc1a96ff80",
+              "OggettoId": "en-8438f9513a",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-f5f6902406",
+              "Id": "nd-17f9ef57cd",
               "Testo": "«Gli elfi dicono che contenga lo spirito di un antenato. Mira lui, tu tira.»",
               "Effetto": "DaOggetto",
-              "OggettoId": "en-cf399626ff",
+              "OggettoId": "en-152c098ca1",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-7f04215e67",
+              "Id": "nd-25cae25b20",
               "Testo": "«Da noi gnomi si usa per tagliare corto le discussioni.»",
               "Effetto": "DaOggetto",
-              "OggettoId": "en-622c0f362f",
+              "OggettoId": "en-23ea94a45f",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-e10badafaa",
+              "Id": "nd-58ff22073b",
               "Testo": "«Legno di Karrnath: cresce solo dove è morto qualcuno.»",
               "Effetto": "DaOggetto",
-              "OggettoId": "en-2748d0ebd5",
+              "OggettoId": "en-8399dcf6d0",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-368cc61d1d",
+              "Id": "nd-f753ca27f1",
               "Testo": "Nona si toglie tutti e sei gli occhiali. Rimane zitta a lungo. «È vivo? Quel vecchio... è VIVO?» Si soffia il naso in una cotta di maglia e ti mette in mano una pietra che brilla come un'alba. «Frammento di Siberys. USALO quando vuoi più forza. Non osare pagarmi.»",
               "Effetto": "DaOggetto",
-              "OggettoId": "en-45fbea3d39",
+              "OggettoId": "en-383bd081fa",
               "Quantita": 0,
               "Risposte": [
                 {
-                  "Id": "rd-32de67b1ba",
+                  "Id": "rd-ffb671c296",
                   "Testo": "L'anello è per te.",
                   "Cd": 12,
-                  "SuccessoId": "nd-c1a34e6a25",
-                  "RichiedeId": "en-334dc952b6",
+                  "SuccessoId": "nd-ae9a2bf8ed",
+                  "RichiedeId": "en-061761992b",
                   "Costo": 0,
                   "UnaVolta": false
                 }
               ]
             },
             {
-              "Id": "nd-c1a34e6a25",
+              "Id": "nd-ae9a2bf8ed",
               "Testo": "Nona si infila l'anello. Le sta largo. «Le mie saldature fanno schifo? Adesso vado a farlo evadere solo per dirgli che si sbaglia.»",
               "Effetto": "PrendeOggetto",
-              "OggettoId": "en-334dc952b6",
+              "OggettoId": "en-061761992b",
               "Quantita": 0,
               "Risposte": []
             }
           ],
-          "Id": "en-c4cea11735",
+          "Id": "en-fd3ea04123",
           "Nome": "Nona Vite",
           "Genere": "Femminile",
           "Plurale": false,
@@ -3364,19 +3364,19 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-a397cb1ba0",
+          "Id": "dt-8d64c53fb7",
           "Parole": "scaffali, orologi, elmi",
           "Descrizione": "Ogni pezzo ha un cartellino scritto minuscolo. Su uno leggi: «Quasi sicuro.»"
         },
         {
-          "Id": "dt-4158c9c54f",
+          "Id": "dt-9bca811d63",
           "Parole": "mano, dita",
           "Descrizione": "La mano di forgiato ti saluta. Poi, vedendo che la fissi, si copre pudicamente con uno straccio."
         }
       ]
     },
     {
-      "Id": "st-2b4e3addd9",
+      "Id": "st-fa24290b8c",
       "Nome": "Anticamera della Fossa",
       "Descrizione": "Una scala di ferro scende in un vestibolo tappezzato di manifesti strappati. Su tutti lo stesso volto ferino e lo stesso nome: ZANNA ROSSA, CENTO VITTORIE. Il pavimento trema al ritmo di una folla invisibile. A sud, un cancello dà sull'arena.",
       "TestoPrimoIngresso": "",
@@ -3498,7 +3498,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Monete",
-              "Id": "en-2b722f628b",
+              "Id": "en-00f03a06ff",
               "Nome": "manciata di monete",
               "Genere": "Femminile",
               "Plurale": false,
@@ -3509,80 +3509,80 @@
           ],
           "Dialogo": [
             {
-              "Id": "nd-2234c8f78f",
+              "Id": "nd-50954442d0",
               "Testo": "«Tu sei la sesta Lama. Ti credevo sulla forca: avevo già scritto l'elegia.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": [
                 {
-                  "Id": "rd-eac5cf1679",
+                  "Id": "rd-c3d7b77fa7",
                   "Testo": "Ho il gettone di Zugga.",
                   "Cd": 12,
-                  "SuccessoId": "nd-0a305557c1",
-                  "RichiedeId": "en-1f78491d13",
+                  "SuccessoId": "nd-23c45332e3",
+                  "RichiedeId": "en-fa42f5c1f4",
                   "Costo": 0,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-6dfe9a94d5",
+                  "Id": "rd-4546e38af2",
                   "Testo": "«Cinque fratelli spezzarono il pane; al sesto lasciarono solo le lame.»",
                   "Prova": "Intrattenere",
                   "Cd": 12,
-                  "SuccessoId": "nd-5eaaf55003",
-                  "FallimentoId": "nd-7284233e65",
+                  "SuccessoId": "nd-d7479d1ab3",
+                  "FallimentoId": "nd-a5bcac31c5",
                   "Costo": 0,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-e263095987",
+                  "Id": "rd-79ebf8232d",
                   "Testo": "Sono qui per Varg. Vuoi davvero metterti in mezzo?",
                   "Prova": "Intimidire",
                   "Cd": 13,
-                  "SuccessoId": "nd-c1efecdfb5",
-                  "FallimentoId": "nd-7284233e65",
+                  "SuccessoId": "nd-f226f04b30",
+                  "FallimentoId": "nd-a5bcac31c5",
                   "Costo": 0,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-d9ce61ae3d",
+                  "Id": "rd-eb2aa7e8b3",
                   "Testo": "Ecco un contributo per la tua prossima raccolta.",
                   "Cd": 12,
-                  "SuccessoId": "nd-5eaaf55003",
+                  "SuccessoId": "nd-d7479d1ab3",
                   "Costo": 8,
                   "UnaVolta": true
                 }
               ]
             },
             {
-              "Id": "nd-0a305557c1",
+              "Id": "nd-23c45332e3",
               "Testo": "L'orco esamina il gettone e si inchina. «Una sfida! Prego. Il tuo ex amico fa sempre la stessa entrata: ruggisce, si mette in posa, perde tempo. È lì che devi colpire.»",
               "Effetto": "Pacifica",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-5eaaf55003",
+              "Id": "nd-d7479d1ab3",
               "Testo": "«Bella metrica.» Skarn si asciuga un occhio e apre il cancello. «Va', e fagli male da parte della poesia.»",
               "Effetto": "Pacifica",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-7284233e65",
+              "Id": "nd-a5bcac31c5",
               "Testo": "«Non ci siamo. Proprio non ci siamo.» Skarn si toglie la giacca.",
               "Effetto": "Attacca",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-c1efecdfb5",
+              "Id": "nd-f226f04b30",
               "Testo": "Ti guarda. Ti guarda meglio. «Conosco quello sguardo: l'ho messo in rima.» Si allontana su per le scale.",
               "Effetto": "Fugge",
               "Quantita": 0,
               "Risposte": []
             }
           ],
-          "Id": "en-e36ad55d30",
+          "Id": "en-1fd6b41d3c",
           "Nome": "Skarn",
           "Genere": "Maschile",
           "Plurale": false,
@@ -3609,14 +3609,14 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-ba1f3fb481",
+          "Id": "dt-6b6f203a2b",
           "Parole": "manifesti, manifesto, volto",
           "Descrizione": "Varg. Ti insegnò a combattere sporco, in una trincea del Thrane. «Se combatti pulito, muori pulito.» Sorride, nel ritratto."
         }
       ]
     },
     {
-      "Id": "st-0fe7fda789",
+      "Id": "st-45478df7e2",
       "Nome": "La Fossa",
       "Descrizione": "Un cratere di sabbia nera sotto una cupola di ferro. Attorno, centinaia di scommettitori urlano da gradinate fatte con rottami di torri crollate. Sulla sabbia restano i segni di chi ha perso. A ovest si apre la tana dei gladiatori; a nord, l'uscita.",
       "TestoPrimoIngresso": "La folla ammutolisce. Un uomo enorme, coperto di cicatrici e di pelo rossiccio, smette di salutare il pubblico e ti fissa. Il suo sorriso si spegne piano, come una candela.",
@@ -3738,7 +3738,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Chiave",
-              "Id": "en-a70db30246",
+              "Id": "en-923ad02055",
               "Nome": "chiave del sepolcro",
               "Genere": "Femminile",
               "Plurale": false,
@@ -3792,7 +3792,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Monete",
-              "Id": "en-07d7f90127",
+              "Id": "en-dcb312a498",
               "Nome": "manciata di monete",
               "Genere": "Femminile",
               "Plurale": false,
@@ -3846,7 +3846,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Chiave",
-              "Id": "en-90f5f6d119",
+              "Id": "en-38a6833884",
               "Nome": "zanna di ferro",
               "Genere": "Femminile",
               "Plurale": false,
@@ -3856,7 +3856,7 @@
             }
           ],
           "Dialogo": [],
-          "Id": "en-612312570c",
+          "Id": "en-1c029e15cd",
           "Nome": "Varg",
           "Genere": "Maschile",
           "Plurale": false,
@@ -3883,19 +3883,19 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-cc26644507",
+          "Id": "dt-72573b5245",
           "Parole": "sabbia, segni, sangue",
           "Descrizione": "Sabbia vulcanica di Xen'drik, dicono. Ha il vantaggio che il sangue non si vede."
         },
         {
-          "Id": "dt-f72f47678f",
+          "Id": "dt-367a372e8c",
           "Parole": "folla, gradinate, scommettitori",
           "Descrizione": "Nessuno ha scommesso su di te. Peccato per loro."
         }
       ]
     },
     {
-      "Id": "st-3c08a0faee",
+      "Id": "st-24a88ca56f",
       "Nome": "Tana di Varg",
       "Descrizione": "Una stanza scavata nella roccia: pelli ammucchiate, bottiglie vuote e cento tacche alla parete. Sai cosa si prova a contare. Su un tavolo c'è una pergamena macchiata di vino; in fondo, un baule con una testa di lupo.",
       "TestoPrimoIngresso": "",
@@ -3952,7 +3952,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Oggetto",
-          "Id": "en-daa90e893c",
+          "Id": "en-1df60a34b9",
           "Nome": "patto delle Sei Lame",
           "Genere": "Maschile",
           "Plurale": false,
@@ -3965,7 +3965,7 @@
           "Tipo": "Forziere",
           "Valore": 10,
           "ChiusoAChiave": true,
-          "ChiaveId": "en-90f5f6d119",
+          "ChiaveId": "en-38a6833884",
           "CdScasso": 12,
           "Superiore": false,
           "SaleDiLivello": false,
@@ -4032,7 +4032,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Monete",
-              "Id": "en-0634b43893",
+              "Id": "en-4fb4b717d2",
               "Nome": "manciata di monete",
               "Genere": "Femminile",
               "Plurale": false,
@@ -4086,7 +4086,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Pozione",
-              "Id": "en-cff402de04",
+              "Id": "en-6039275f1c",
               "Nome": "pozione del gladiatore",
               "Genere": "Femminile",
               "Plurale": false,
@@ -4141,7 +4141,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Armatura",
-              "Id": "en-7d1d5863ea",
+              "Id": "en-5fdc312744",
               "Nome": "mezza armatura",
               "Genere": "Femminile",
               "Plurale": false,
@@ -4196,7 +4196,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "importante 1 has infusa",
               "Categoria": "Arma",
-              "Id": "en-75e6b45e57",
+              "Id": "en-a1661bb65d",
               "Nome": "accetta di Varg",
               "Genere": "Femminile",
               "Plurale": false,
@@ -4227,7 +4227,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Forziere",
-          "Id": "en-474723421b",
+          "Id": "en-bfece4837a",
           "Nome": "baule di Varg",
           "Genere": "Maschile",
           "Plurale": false,
@@ -4254,14 +4254,14 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-4054d65423",
+          "Id": "dt-186554113e",
           "Parole": "pelli, bottiglie, tacche",
           "Descrizione": "Cento tacche, una per vittoria. Più in basso, da sola, una centunesima, cancellata con furia. Accanto c'è il tuo nome."
         }
       ]
     },
     {
-      "Id": "st-7f2982998a",
+      "Id": "st-a257106b0f",
       "Nome": "Viale dei sepolcri",
       "Descrizione": "Sul crinale sopra la città il vento odora di cipresso e di pioggia. La Città dei Morti di Sharn allinea i suoi sepolcri fino all'orizzonte: cripte grandi come palazzi per chi poté pagarle, buche senza nome per la guerra. In alto brilla l'Anello di Siberys, una falce d'oro da un capo all'altro del cielo. A nord, il mausoleo della famiglia Halden; a est, una cappella dal tetto sfondato.",
       "TestoPrimoIngresso": "",
@@ -4284,7 +4284,7 @@
           "CdVeleno": 10,
           "TestoTrovata": "Davanti al mausoleo una lapide orizzontale è più pulita delle altre. Sotto i bordi luccicano punte sottili.",
           "TestoScatto": "Una lapide sprofonda sotto il tuo piede e dalle fessure scattano spine d'osso intinte di veleno!",
-          "Id": "en-4ac256c9ff",
+          "Id": "en-b947a8ba0f",
           "Nome": "lapide mobile",
           "Genere": "Femminile",
           "Plurale": false,
@@ -4404,7 +4404,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Acqua santa",
-              "Id": "en-3ac9a5b4d7",
+              "Id": "en-7cc6240aeb",
               "Nome": "fiala di acqua santa",
               "Genere": "Femminile",
               "Plurale": false,
@@ -4415,61 +4415,61 @@
           ],
           "Dialogo": [
             {
-              "Id": "nd-d33e91e84b",
+              "Id": "nd-69889b796d",
               "Testo": "«Parla piano. Alcuni dormono da poco.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": [
                 {
-                  "Id": "rd-9be560908b",
+                  "Id": "rd-b8cce2325f",
                   "Testo": "Chi riposa nel mausoleo?",
                   "Cd": 12,
-                  "SuccessoId": "nd-461a97820d",
+                  "SuccessoId": "nd-1865b5b8a6",
                   "Costo": 0,
                   "UnaVolta": false
                 },
                 {
-                  "Id": "rd-39d9ec508f",
+                  "Id": "rd-617be3cbd9",
                   "Testo": "Come si ferma Osric?",
                   "Cd": 12,
-                  "SuccessoId": "nd-80b6bf5179",
+                  "SuccessoId": "nd-25cfb3a57b",
                   "Costo": 0,
                   "UnaVolta": false
                 },
                 {
-                  "Id": "rd-3d4a96b786",
+                  "Id": "rd-847d9c0630",
                   "Testo": "Devo uccidere un amico.",
                   "Cd": 12,
-                  "SuccessoId": "nd-e3e29ebf36",
+                  "SuccessoId": "nd-c452de3b71",
                   "Costo": 0,
                   "UnaVolta": true
                 }
               ]
             },
             {
-              "Id": "nd-461a97820d",
+              "Id": "nd-1865b5b8a6",
               "Testo": "«Da noi, ad Aerenal, i morti più saggi li teniamo svegli, perché ci consiglino. Il prete degli Halden li tiene svegli perché obbediscano. È la differenza tra l'amore e tutto il resto.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-80b6bf5179",
+              "Id": "nd-25cfb3a57b",
               "Testo": "«Ha piantato un cristallo di Khyber nella cripta. Finché pulsa, i morti lo ascoltano e il suo potere cresce. SPEZZALO. I tre draghi ti ringrazieranno. Beh, due.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-e3e29ebf36",
+              "Id": "nd-c452de3b71",
               "Testo": "L'elfa ti studia il viso. «Cerchi vendetta? Siediti con me a spazzare tombe. In cinquant'anni passa.» Poi sospira e ti porge una fiala. «Immagino tu abbia fretta. LANCIALA contro chi non vuole stare sdraiato.»",
               "Effetto": "DaOggetto",
-              "OggettoId": "en-3ac9a5b4d7",
+              "OggettoId": "en-7cc6240aeb",
               "Quantita": 0,
               "Risposte": []
             }
           ],
-          "Id": "en-7e3b2c8694",
+          "Id": "en-813765d43a",
           "Nome": "Edda",
           "Genere": "Femminile",
           "Plurale": false,
@@ -4496,19 +4496,19 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-9bae042a0e",
+          "Id": "dt-a5e7fb0d65",
           "Parole": "anello, cielo, stelle",
           "Descrizione": "L'Anello di Siberys. Dicono che sia tutto ciò che resta di un drago che perse una lite di famiglia."
         },
         {
-          "Id": "dt-9a968a9d32",
+          "Id": "dt-e974644d4c",
           "Parole": "sepolcri, tombe, cipressi",
           "Descrizione": "Su una lapide piccola e nuova leggi: «Dalian d'Cannith. Ucciso da un amico.» È l'uomo che ti accusano di aver ammazzato. Qualcuno ha scelto le parole con molta cura."
         }
       ]
     },
     {
-      "Id": "st-3d70866cee",
+      "Id": "st-258fed4a44",
       "Nome": "Cappella della Fiamma Spenta",
       "Descrizione": "Era una cappella della Fiamma Argentea. Il braciere d'argento al centro è freddo, e sull'altare qualcuno ha rovesciato cera nera. Dietro l'altare si intravede un reliquiario. Tra le panche spezzate cresce l'erba.",
       "TestoPrimoIngresso": "",
@@ -4566,7 +4566,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Elemento di scena",
-          "Id": "en-f6a696d044",
+          "Id": "en-b376fdb249",
           "Nome": "altare",
           "Genere": "Maschile",
           "Plurale": false,
@@ -4645,7 +4645,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Acqua santa",
-              "Id": "en-5c5b7142ec",
+              "Id": "en-d6ab731fca",
               "Nome": "fiala di acqua santa",
               "Genere": "Femminile",
               "Plurale": false,
@@ -4699,7 +4699,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Pozione",
-              "Id": "en-a93b57388f",
+              "Id": "en-6156617004",
               "Nome": "pozione benedetta",
               "Genere": "Femminile",
               "Plurale": false,
@@ -4753,7 +4753,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Monete",
-              "Id": "en-1f29930b0a",
+              "Id": "en-ccf44f42a6",
               "Nome": "manciata di monete",
               "Genere": "Femminile",
               "Plurale": false,
@@ -4784,7 +4784,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Forziere",
-          "Id": "en-89e2aaf877",
+          "Id": "en-2b28be0f8f",
           "Nome": "reliquiario",
           "Genere": "Maschile",
           "Plurale": false,
@@ -4811,19 +4811,19 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-00b7edd315",
+          "Id": "dt-a95fc473a3",
           "Parole": "braciere, cenere",
           "Descrizione": "La Fiamma che qui ardeva da duecento anni si è spenta la notte del tuo arresto. Osric era di turno."
         },
         {
-          "Id": "dt-79f0f15c86",
+          "Id": "dt-54d8d5baf6",
           "Parole": "panche, erba, cera",
           "Descrizione": "La cera nera forma un disegno: una goccia di sangue con dentro un teschio di drago. Il Sangue di Vol."
         }
       ]
     },
     {
-      "Id": "st-6fe9f326fd",
+      "Id": "st-c7a1bb58a4",
       "Nome": "Galleria delle ossa",
       "Descrizione": "Una lunga galleria fredda. Ai lati, in piedi nelle nicchie, gli antenati degli Halden aspettano in armatura. Le loro orbite seguono la tua luce. Almeno, speri che sia la luce a muoversi. A nord, un bagliore rosso.",
       "TestoPrimoIngresso": "",
@@ -4945,7 +4945,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Monete",
-              "Id": "en-b94a739ab0",
+              "Id": "en-f719adc98f",
               "Nome": "manciata di monete",
               "Genere": "Femminile",
               "Plurale": false,
@@ -4955,7 +4955,7 @@
             }
           ],
           "Dialogo": [],
-          "Id": "en-c83815c4bc",
+          "Id": "en-96762fd462",
           "Nome": "antenato corazzato",
           "Genere": "Maschile",
           "Plurale": false,
@@ -5075,7 +5075,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Monete",
-              "Id": "en-1d46a1a238",
+              "Id": "en-e4dfbdc893",
               "Nome": "manciata di monete",
               "Genere": "Femminile",
               "Plurale": false,
@@ -5085,7 +5085,7 @@
             }
           ],
           "Dialogo": [],
-          "Id": "en-ea4eb22581",
+          "Id": "en-de257c7b84",
           "Nome": "antenata velata",
           "Genere": "Femminile",
           "Plurale": false,
@@ -5113,14 +5113,14 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-ac5aa1320c",
+          "Id": "dt-dbbb1cf7b9",
           "Parole": "nicchie, nicchia, orbite, armature",
           "Descrizione": "Generali, vescovi, eroi. Osric ne parlava con orgoglio. Ora li usa come cani da guardia."
         }
       ]
     },
     {
-      "Id": "st-e2d3b1ae6d",
+      "Id": "st-410d0189e1",
       "Nome": "Cripta degli Halden",
       "Descrizione": "Una sala rotonda di marmo nero, illuminata da lampade piene di sangue. Al centro pulsa un grande cristallo scuro, piantato nel pavimento come un cuore di Khyber; i suoi capillari di luce violacea corrono fino alle tombe aperte.",
       "TestoPrimoIngresso": "Un uomo in abiti talari sta inginocchiato di spalle. «Ti ho visto in sogno ogni notte» dice Fratello Osric, senza voltarsi. «Pensavo fosse rimorso. Invece era una profezia.»",
@@ -5173,9 +5173,9 @@
           "Grido": "Osric si alza. Piange e sorride insieme. «O mi salverò uccidendoti, o mi salverai uccidendomi. In ogni caso, sia lode.»",
           "InRiserva": false,
           "Sfida": "",
-          "EvocaId": "en-221fdc95e8",
+          "EvocaId": "en-192575c52d",
           "EvocaTesto": "intona una preghiera al contrario: da una tomba aperta esce, in ginocchio, un penitente!",
-          "EvocaFulcroId": "en-cf2ceb7b35",
+          "EvocaFulcroId": "en-8affd3884a",
           "IncantesimoUsi": 1,
           "IncantesimoTesto": "si strappa le bende: il suo sangue si alza come fumo e ti entra nei polmoni!",
           "IncantesimoTs": "Costituzione",
@@ -5244,7 +5244,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Oggetto",
-              "Id": "en-44e819696d",
+              "Id": "en-9ec6f51ef4",
               "Nome": "occhio di Khyber",
               "Genere": "Maschile",
               "Plurale": false,
@@ -5298,7 +5298,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Monete",
-              "Id": "en-bd8bfa9d71",
+              "Id": "en-35436f5bdf",
               "Nome": "manciata di monete",
               "Genere": "Femminile",
               "Plurale": false,
@@ -5308,7 +5308,7 @@
             }
           ],
           "Dialogo": [],
-          "Id": "en-650afc8cd8",
+          "Id": "en-b4eaa515fe",
           "Nome": "Fratello Osric",
           "Genere": "Maschile",
           "Plurale": false,
@@ -5383,7 +5383,7 @@
           "Prezzo": 0,
           "Bottino": [],
           "Dialogo": [],
-          "Id": "en-221fdc95e8",
+          "Id": "en-192575c52d",
           "Nome": "penitente",
           "Genere": "Maschile",
           "Plurale": false,
@@ -5422,7 +5422,7 @@
           "FulcroPf": 10,
           "FulcroCd": 13,
           "FulcroTesto": "Il cristallo si spacca con il suono di cento respiri trattenuti.",
-          "FulcroLegatoId": "en-650afc8cd8",
+          "FulcroLegatoId": "en-b4eaa515fe",
           "FulcroTestoLegato": "«NO!» Osric si stringe il petto. La fiamma nera tra le sue dita si riduce a una scintilla.",
           "FulcroNonMorti": true,
           "ProvaAzione": "Nessuna",
@@ -5439,7 +5439,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Fulcro magico",
-          "Id": "en-cf2ceb7b35",
+          "Id": "en-8affd3884a",
           "Nome": "cristallo di sangue",
           "Genere": "Maschile",
           "Plurale": false,
@@ -5492,11 +5492,11 @@
           "ProvaManoMagica": false,
           "DaIspirazione": false,
           "TestoIspirazione": "",
-          "CustoditoDaId": "en-650afc8cd8",
+          "CustoditoDaId": "en-b4eaa515fe",
           "TestoCustodito": "Osric si mette tra te e la reliquia: «Quella non la merita nessuno dei due!»",
           "CodiceAggiuntivo": "importante 1 has infusa",
           "Categoria": "Arma",
-          "Id": "en-171657784c",
+          "Id": "en-a9bf32dab9",
           "Nome": "mazza della Fiamma",
           "Genere": "Femminile",
           "Plurale": false,
@@ -5523,14 +5523,14 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-f91dd62f04",
+          "Id": "dt-5dc06f4503",
           "Parole": "lampade, sangue, tombe",
           "Descrizione": "Sangue vero. Molto. Quello di Osric: ha le braccia fasciate fino ai gomiti."
         }
       ]
     },
     {
-      "Id": "st-cf1182a38c",
+      "Id": "st-09da5f2372",
       "Nome": "Gola degli Ingranaggi",
       "Descrizione": "Il montacarichi scende per un tempo interminabile, finché l'aria sa di ferro e di zolfo. Gli Ingranaggi: le viscere di fuoco su cui Sharn digerisce se stessa. Fiumi di lava domata alimentano fonderie grandi come quartieri. A sud una porta circolare porta il martello del Casato Cannith; a est si apre un vecchio deposito.",
       "TestoPrimoIngresso": "",
@@ -5608,77 +5608,77 @@
           "Bottino": [],
           "Dialogo": [
             {
-              "Id": "nd-189b7e21a3",
+              "Id": "nd-6fe6ec3c27",
               "Testo": "«Salve. Questa porta è chiusa. Lo è da milleduecentoquattro giorni. Il seicentodue fu un bel giorno: passò un gatto.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": [
                 {
-                  "Id": "rd-fa38868e9b",
+                  "Id": "rd-4ce074b325",
                   "Testo": "Conosci Bastione?",
                   "Cd": 12,
-                  "SuccessoId": "nd-2b12f1d547",
+                  "SuccessoId": "nd-dd8e8cf6dc",
                   "Costo": 0,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-ece3180aac",
+                  "Id": "rd-379e26c403",
                   "Testo": "Come si apre la porta?",
                   "Cd": 12,
-                  "SuccessoId": "nd-5c7bdfb419",
+                  "SuccessoId": "nd-526a142eb8",
                   "Costo": 0,
                   "UnaVolta": false
                 },
                 {
-                  "Id": "rd-ceb48f4696",
+                  "Id": "rd-4ff43f7f47",
                   "Testo": "Che cosa c'è oltre la porta?",
                   "Cd": 12,
-                  "SuccessoId": "nd-d6227b4b45",
+                  "SuccessoId": "nd-cd41e28697",
                   "Costo": 0,
                   "UnaVolta": false
                 },
                 {
-                  "Id": "rd-a6f2ac5984",
+                  "Id": "rd-d9672079f9",
                   "Testo": "Ho io l'occhio di Khyber.",
                   "Cd": 12,
-                  "SuccessoId": "nd-1d8fca237f",
-                  "RichiedeId": "en-44e819696d",
+                  "SuccessoId": "nd-cbae37744c",
+                  "RichiedeId": "en-9ec6f51ef4",
                   "Costo": 0,
                   "UnaVolta": true
                 }
               ]
             },
             {
-              "Id": "nd-2b12f1d547",
+              "Id": "nd-dd8e8cf6dc",
               "Testo": "«Bastione? È il più gentile. Mi ha regalato lui il fiore. Da quando è tornato senza di te, però, gli si è spenta la voce. Dice che non la merita.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-5c7bdfb419",
+              "Id": "nd-526a142eb8",
               "Testo": "«Serve l'Occhio. Un frammento di Khyber con il martello. Lo portava un uomo che piangeva e profumava di cera.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-1d8fca237f",
+              "Id": "nd-cbae37744c",
               "Testo": "Dodici posa l'occhio di Khyber nell'orbita, poi te lo restituisce con un inchino. La porta si apre a spirale. «Giorno milleduecentoquattro: la porta si è aperta. Anche questo è un bel giorno. Non fargli troppo male, per favore.»",
               "Effetto": "AprePassaggio",
-              "OggettoId": "st-cf1182a38c",
+              "OggettoId": "st-09da5f2372",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-d6227b4b45",
+              "Id": "nd-cd41e28697",
               "Testo": "«Una macchina. La targa la scrissi io: mi piace la poesia. Respiro, fuoco, fiato, pugno: così nasciamo noi.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             }
           ],
-          "Id": "en-ff59ec7b76",
+          "Id": "en-c8a2cd7989",
           "Nome": "Dodici",
           "Genere": "Maschile",
           "Plurale": false,
@@ -5694,7 +5694,7 @@
       "SaleDiLivello": "Mai",
       "TestoSuperata": "",
       "UsciteBloccate": "",
-      "EnigmaUscitaId": "co-395962dea9",
+      "EnigmaUscitaId": "co-e82babaeb5",
       "EnigmaChiusa": "La porta circolare non ha maniglia né serratura, solo un'orbita vuota al centro. Il forgiato che le sta accanto ti osserva.",
       "EnigmaRisolto": "",
       "EnigmaErrore": "",
@@ -5706,19 +5706,19 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-e5acc7e3b3",
+          "Id": "dt-e6f25723e9",
           "Parole": "lava, fiumi, fuoco",
           "Descrizione": "Elementali del fuoco legati nella roccia, secoli fa. Ogni tanto un volto di fiamma affiora e ti guarda con odio."
         },
         {
-          "Id": "dt-2763a73b78",
+          "Id": "dt-62def5e404",
           "Parole": "porta, orbita",
           "Descrizione": "Al centro c'è un incavo rotondo, della misura di un cristallo di Khyber."
         }
       ]
     },
     {
-      "Id": "st-76b100f506",
+      "Id": "st-3510cc283b",
       "Nome": "Fonderia muta",
       "Descrizione": "Una cattedrale di ferro spento. Catene alte come torri pendono immobili sopra una grande macchina: il mantice, la caldaia, la valvola e il maglio. Su una targa d'ottone c'è un'iscrizione. A sud, un portone di bronzo alto dieci metri.",
       "TestoPrimoIngresso": "",
@@ -5775,7 +5775,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Elemento di scena",
-          "Id": "en-badacf60a2",
+          "Id": "en-e213312474",
           "Nome": "targa",
           "Genere": "Femminile",
           "Plurale": false,
@@ -5830,7 +5830,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Meccanismo",
-          "Id": "en-f731e0f4a5",
+          "Id": "en-c7477334e6",
           "Nome": "mantice",
           "Genere": "Maschile",
           "Plurale": false,
@@ -5885,7 +5885,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Meccanismo",
-          "Id": "en-b86272b258",
+          "Id": "en-7279abb84e",
           "Nome": "caldaia",
           "Genere": "Femminile",
           "Plurale": false,
@@ -5940,7 +5940,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Meccanismo",
-          "Id": "en-09aec1c514",
+          "Id": "en-5e9a4a9167",
           "Nome": "valvola",
           "Genere": "Femminile",
           "Plurale": false,
@@ -5995,7 +5995,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Meccanismo",
-          "Id": "en-0b7934d5a1",
+          "Id": "en-f48a78b023",
           "Nome": "maglio",
           "Genere": "Maschile",
           "Plurale": false,
@@ -6016,7 +6016,7 @@
           "CdVeleno": 0,
           "TestoTrovata": "Davanti al portone un tubo incrinato vibra a intervalli regolari: basta un passo sbagliato per prendersi una vampata.",
           "TestoScatto": "Un tubo esplode in un getto di vapore bollente!",
-          "Id": "en-a788ed8f60",
+          "Id": "en-98141bea14",
           "Nome": "getto di vapore",
           "Genere": "Maschile",
           "Plurale": false,
@@ -6071,7 +6071,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Chiave",
-          "Id": "en-696f80fc65",
+          "Id": "en-080cc8bdf2",
           "Nome": "chiave a martello",
           "Genere": "Femminile",
           "Plurale": false,
@@ -6087,7 +6087,7 @@
       "SaleDiLivello": "Mai",
       "TestoSuperata": "",
       "UsciteBloccate": "",
-      "EnigmaUscitaId": "co-78cda4a149",
+      "EnigmaUscitaId": "co-b9c1187b5f",
       "EnigmaChiusa": "Il portone pesa quanto una torre: solo la macchina può muoverlo.",
       "EnigmaRisolto": "Il mantice soffia, il fuoco ruggisce, il vapore fischia e il maglio cala. UNO. Il colpo ti fa tremare i denti. Il portone di bronzo si apre come una palpebra.",
       "EnigmaErrore": "La macchina tossisce, sbuffa fuliggine e si ferma. Dovrai ricominciare da capo.",
@@ -6099,14 +6099,14 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-c69e01a9e0",
+          "Id": "dt-ad3ca93355",
           "Parole": "catene, catena, macchina",
           "Descrizione": "Tutto spento da anni. Dopo il Trattato di Fortetrono nessuno può più fabbricare forgiati. Ufficialmente."
         }
       ]
     },
     {
-      "Id": "st-2dce13e3b9",
+      "Id": "st-1c187a11d0",
       "Nome": "Deposito dei dimenticati",
       "Descrizione": "File di forgiati dismessi, seduti spalla a spalla contro il muro con la testa china, come reclute che aspettano il treno. A ognuno hanno tolto qualcosa: un braccio, il petto, il nome. In fondo c'è una cassa con il sigillo del Casato Cannith.",
       "TestoPrimoIngresso": "",
@@ -6183,7 +6183,7 @@
           "Prezzo": 0,
           "Bottino": [],
           "Dialogo": [],
-          "Id": "en-b0c2c165cd",
+          "Id": "en-71aff4c006",
           "Nome": "forgiato smarrito",
           "Genere": "Maschile",
           "Plurale": false,
@@ -6196,7 +6196,7 @@
           "Tipo": "Forziere",
           "Valore": 10,
           "ChiusoAChiave": true,
-          "ChiaveId": "en-696f80fc65",
+          "ChiaveId": "en-080cc8bdf2",
           "CdScasso": 13,
           "Superiore": false,
           "SaleDiLivello": false,
@@ -6264,7 +6264,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Armatura",
-              "Id": "en-69ead1538b",
+              "Id": "en-8ce63eef50",
               "Nome": "armatura completa",
               "Genere": "Femminile",
               "Plurale": false,
@@ -6319,7 +6319,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "importante 1 has infusa",
               "Categoria": "Arma",
-              "Id": "en-561fc6ee37",
+              "Id": "en-d3340441ea",
               "Nome": "balestra Cannith",
               "Genere": "Femminile",
               "Plurale": false,
@@ -6373,7 +6373,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "usa [; remove self; p_maxhp = p_maxhp + 6; p_hp = p_hp + 6; \"Stringi il cristallo nel pugno. La luce dorata di Siberys ti scorre nelle vene come miele caldo, poi la pietra diventa polvere. (+6 punti ferita massimi.)\"; ]",
               "Categoria": "Oggetto",
-              "Id": "en-a04a6a8651",
+              "Id": "en-bbe88fc165",
               "Nome": "scheggia di Siberys",
               "Genere": "Femminile",
               "Plurale": false,
@@ -6427,7 +6427,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Monete",
-              "Id": "en-0cf6ce1a14",
+              "Id": "en-1b69312d84",
               "Nome": "manciata di monete",
               "Genere": "Femminile",
               "Plurale": false,
@@ -6481,7 +6481,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Pozione",
-              "Id": "en-70bebd6688",
+              "Id": "en-be6ba92821",
               "Nome": "pozione Cannith",
               "Genere": "Femminile",
               "Plurale": false,
@@ -6512,7 +6512,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Forziere",
-          "Id": "en-6959f6336a",
+          "Id": "en-f27f284773",
           "Nome": "cassa Cannith",
           "Genere": "Femminile",
           "Plurale": false,
@@ -6539,14 +6539,14 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-1fddeec6cf",
+          "Id": "dt-1adac6bae1",
           "Parole": "file, dismessi, teste, muro",
           "Descrizione": "Li costruirono per una guerra e poi li congedarono con una stretta di mano. Molti non avevano più la mano."
         }
       ]
     },
     {
-      "Id": "st-79fe0a996d",
+      "Id": "st-7d2e6811f9",
       "Nome": "Forgia di Cenere Nera",
       "Descrizione": "Il cuore proibito degli Ingranaggi: una forgia della creazione, abbastanza grande da partorire un esercito. Sagome di forgiati mai nati pendono dai ganci come abiti in un armadio. L'aria trema davanti alla bocca del fuoco.",
       "TestoPrimoIngresso": "",
@@ -6668,7 +6668,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Oggetto",
-              "Id": "en-19e6943317",
+              "Id": "en-9b0b48b670",
               "Nome": "nucleo di Bastione",
               "Genere": "Maschile",
               "Plurale": false,
@@ -6722,7 +6722,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Monete",
-              "Id": "en-4bd9d2e3be",
+              "Id": "en-3441b87ec6",
               "Nome": "manciata di monete",
               "Genere": "Femminile",
               "Plurale": false,
@@ -6733,75 +6733,75 @@
           ],
           "Dialogo": [
             {
-              "Id": "nd-a38a710c5e",
+              "Id": "nd-5ca19007bf",
               "Testo": "«Puoi parlare. Io ascolto. Poi dobbiamo combattere.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": [
                 {
-                  "Id": "rd-e360c9733d",
+                  "Id": "rd-34c9b7acd8",
                   "Testo": "Perché hai testimoniato contro di me?",
                   "Cd": 12,
-                  "SuccessoId": "nd-5ffb982786",
+                  "SuccessoId": "nd-7441338d80",
                   "Costo": 0,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-fc7e3c0023",
+                  "Id": "rd-dd9bfaf450",
                   "Testo": "Vieni via con me.",
                   "Cd": 12,
-                  "SuccessoId": "nd-008d387ff8",
+                  "SuccessoId": "nd-a560b52b31",
                   "Costo": 0,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-b6d98bfdfc",
+                  "Id": "rd-5ba8b0148d",
                   "Testo": "Ti perdono, Bastione.",
                   "Cd": 12,
-                  "SuccessoId": "nd-ccc109eb8b",
+                  "SuccessoId": "nd-bb08b65b38",
                   "Costo": 0,
                   "UnaVolta": false
                 },
                 {
-                  "Id": "rd-0bd6c1ab39",
+                  "Id": "rd-ac385c3124",
                   "Testo": "Basta parole.",
                   "Cd": 12,
-                  "SuccessoId": "nd-2a448c5b4c",
+                  "SuccessoId": "nd-c5c4a82592",
                   "Costo": 0,
                   "UnaVolta": false
                 }
               ]
             },
             {
-              "Id": "nd-5ffb982786",
+              "Id": "nd-7441338d80",
               "Testo": "«Una notte ti vidi vendere il Cuore. Era la tua voce. La tua FACCIA. Contavi le monete. Quando capii che non eri tu, avevo già giurato davanti al giudice. Un forgiato non sa mentire: nessuno dubitò di me.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-008d387ff8",
+              "Id": "nd-a560b52b31",
               "Testo": "«Il Casato mi ha messo a guardia della forgia. Se abbandono il posto, il mio nucleo si spegne. Se resto, devo fermare chi entra. Ho fatto i conti milleduecento volte. Finiscono tutti con te che mi abbatti.» Una pausa. «È una bella fine. La preferisco alle altre.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-ccc109eb8b",
+              "Id": "nd-bb08b65b38",
               "Testo": "Sembra che sorrida, ma non ha una bocca. «Lo so. Per questo adesso posso colpirti senza paura: so che vincerai. In guardia, piccola spada.»",
               "Effetto": "Attacca",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-2a448c5b4c",
+              "Id": "nd-c5c4a82592",
               "Testo": "«Giusto.» Bastione solleva il maglio. «Mi avresti deluso.»",
               "Effetto": "Attacca",
               "Quantita": 0,
               "Risposte": []
             }
           ],
-          "Id": "en-eec3bfcf6d",
+          "Id": "en-56c60fa832",
           "Nome": "Bastione",
           "Genere": "Maschile",
           "Plurale": false,
@@ -6828,14 +6828,14 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-2174fa9101",
+          "Id": "dt-b1eaabbc75",
           "Parole": "sagome, ganci, stampi",
           "Descrizione": "Stampi di dita, di volti. Uno ha il tuo profilo: lo aveva scolpito lui, per ricordarsi di te."
         }
       ]
     },
     {
-      "Id": "st-c937afc08c",
+      "Id": "st-aa1a7c0550",
       "Nome": "Stazione delle carrozze",
       "Descrizione": "Una piattaforma di vento a mezzo miglio da terra. Tra le torri sfrecciano le carrozze volanti, barche eleganti senza acqua sotto, e in lontananza il treno folgore entra ad Approdo di Tavick in una corona di scintille. All'ormeggio dondola una vecchia carrozza scrostata.",
       "TestoPrimoIngresso": "",
@@ -6913,62 +6913,62 @@
           "Bottino": [],
           "Dialogo": [
             {
-              "Id": "nd-028b26a2da",
+              "Id": "nd-d405728fba",
               "Testo": "«La Zia Pina è la carrozza più veloce di Sharn! Quando vola. Cioè, adesso no. Le hanno rubato il nucleo elementale. Senza, è una vasca da bagno con delle ambizioni.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": [
                 {
-                  "Id": "rd-53eaab8393",
+                  "Id": "rd-2a7a1b3e3a",
                   "Testo": "Dove lo trovo, un nucleo?",
                   "Cd": 12,
-                  "SuccessoId": "nd-157c9bbc8a",
+                  "SuccessoId": "nd-17de459737",
                   "Costo": 0,
                   "UnaVolta": false
                 },
                 {
-                  "Id": "rd-a425c84451",
+                  "Id": "rd-e6d8c5be2a",
                   "Testo": "Devo andare a Volta del Cielo.",
                   "Cd": 12,
-                  "SuccessoId": "nd-122caacb1a",
+                  "SuccessoId": "nd-a7da0fa702",
                   "Costo": 0,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-124ee74a96",
+                  "Id": "rd-2b7b75e7be",
                   "Testo": "Questo può andare?",
                   "Cd": 12,
-                  "SuccessoId": "nd-7673d68852",
-                  "RichiedeId": "en-19e6943317",
+                  "SuccessoId": "nd-e5db708119",
+                  "RichiedeId": "en-9b0b48b670",
                   "Costo": 0,
                   "UnaVolta": true
                 }
               ]
             },
             {
-              "Id": "nd-157c9bbc8a",
+              "Id": "nd-17de459737",
               "Testo": "«Un nucleo? Ci vorrebbe un elementale dell'aria imbottigliato. Li montano sui forgiati più grossi, giù negli Ingranaggi. Ma chi è così pazzo da chiederlo a uno di loro?»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-7673d68852",
+              "Id": "nd-e5db708119",
               "Testo": "Zim avvita il nucleo al suo posto, sfrattando i piccioni con mille scuse. La Zia Pina tossisce, si scuote e si alza a un palmo dalla piattaforma. «VOLA! Ti porto fin lassù, e anche indietro, quante volte vuoi. Destinazione est!»",
               "Effetto": "AprePassaggio",
-              "OggettoId": "st-c937afc08c",
+              "OggettoId": "st-aa1a7c0550",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-122caacb1a",
+              "Id": "nd-a7da0fa702",
               "Testo": "«Da noi si dice: se insegui due dinosauri, uno ti mangia. Tu quanti ne insegui? Cinque? Per tutti gli spiriti.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             }
           ],
-          "Id": "en-371246741d",
+          "Id": "en-1b4c37b1b9",
           "Nome": "Zim",
           "Genere": "Maschile",
           "Plurale": false,
@@ -6984,7 +6984,7 @@
       "SaleDiLivello": "Mai",
       "TestoSuperata": "",
       "UsciteBloccate": "",
-      "EnigmaUscitaId": "co-220036c5b0",
+      "EnigmaUscitaId": "co-312ad0edb8",
       "EnigmaChiusa": "Tra te e Volta del Cielo c'è solo aria. Tanta. Ti serve una carrozza.",
       "EnigmaRisolto": "",
       "EnigmaErrore": "",
@@ -6996,19 +6996,19 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-9d910025d2",
+          "Id": "dt-baf8f197ba",
           "Parole": "carrozza, barca, ormeggio",
           "Descrizione": "La ZIA PINA, dice la scritta sulla prua. Dove dovrebbe esserci il nucleo elementale c'è un buco con dentro un nido di piccioni."
         },
         {
-          "Id": "dt-e638323cc2",
+          "Id": "dt-1337be1639",
           "Parole": "treno, folgore, torri, vento",
           "Descrizione": "Il treno folgore corre su una fila di pietre, senza toccarle. Un elementale dell'aria lo trascina urlando. I passeggeri lo chiamano progresso."
         }
       ]
     },
     {
-      "Id": "st-facbaa9019",
+      "Id": "st-a0b9e88690",
       "Nome": "Viale delle Nubi",
       "Descrizione": "Volta del Cielo. La strada è di marmo bianco e galleggia nel nulla. Siepi di rose gelate, musica d'arpa, gente bellissima che finge di non vedere le tue cicatrici. Sotto, molto sotto, le nubi nascondono tutto ciò che è brutto: cioè la città. A nord la villa degli ir'Soren; a sud, una torre d'attracco del Casato Lyrandar.",
       "TestoPrimoIngresso": "",
@@ -7036,19 +7036,19 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-4f1000fae1",
+          "Id": "dt-ba44ada485",
           "Parole": "siepi, rose, marmo",
           "Descrizione": "Le rose non appassiscono: un artefice le visita ogni notte. Costa quanto un anno di cibo per Dura Inferiore."
         },
         {
-          "Id": "dt-1092b9bccd",
+          "Id": "dt-2673a6a4e0",
           "Parole": "gente, musica, nobili",
           "Descrizione": "Una dama si porta un fazzoletto profumato al naso. Le sorridi. Cambia strada."
         }
       ]
     },
     {
-      "Id": "st-986f3cec6a",
+      "Id": "st-a0641a5daa",
       "Nome": "Giardino dei Simboli",
       "Descrizione": "Un giardino pensile silenzioso. Davanti alla villa si alza un cancello di vetro, e nel vetro sono incastonati cinque simboli d'argento: la fiamma, la maschera, la zanna, la stella e il martello. Sotto, una scritta elegante: «Chi mi conosce sa in quale ordine nacque la nostra leggenda.»",
       "TestoPrimoIngresso": "",
@@ -7105,7 +7105,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Meccanismo",
-          "Id": "en-61c27a6547",
+          "Id": "en-924f1f3e63",
           "Nome": "maschera d'argento",
           "Genere": "Femminile",
           "Plurale": false,
@@ -7160,7 +7160,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Meccanismo",
-          "Id": "en-9b82bd452a",
+          "Id": "en-d895d90044",
           "Nome": "stella d'argento",
           "Genere": "Femminile",
           "Plurale": false,
@@ -7215,7 +7215,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Meccanismo",
-          "Id": "en-532f8f6c7f",
+          "Id": "en-37b6d5a7b8",
           "Nome": "martello d'argento",
           "Genere": "Maschile",
           "Plurale": false,
@@ -7270,7 +7270,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Meccanismo",
-          "Id": "en-a235560abe",
+          "Id": "en-10c23f4a55",
           "Nome": "zanna d'argento",
           "Genere": "Femminile",
           "Plurale": false,
@@ -7325,7 +7325,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Meccanismo",
-          "Id": "en-a7f500594a",
+          "Id": "en-2b49c70e11",
           "Nome": "fiamma d'argento",
           "Genere": "Femminile",
           "Plurale": false,
@@ -7341,7 +7341,7 @@
       "SaleDiLivello": "Mai",
       "TestoSuperata": "",
       "UsciteBloccate": "",
-      "EnigmaUscitaId": "co-0f7983cd94",
+      "EnigmaUscitaId": "co-19e33c07e5",
       "EnigmaChiusa": "Il cancello di vetro non si scalfisce nemmeno. I cinque simboli attendono.",
       "EnigmaRisolto": "I cinque simboli si accendono insieme. Al centro del cancello ne appare un sesto, una spada, incrinata da parte a parte. La tua. Poi il vetro si scioglie in nebbia.",
       "EnigmaErrore": "Un rintocco di cristallo, quasi una risata. I simboli si spengono.",
@@ -7353,14 +7353,14 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-a86de9e2a2",
+          "Id": "dt-6b377fd837",
           "Parole": "cancello, vetro, scritta, simboli, simbolo",
           "Descrizione": "Cinque simboli per cinque Lame: la maschera di Kessa, la stella di Ilyana, il martello di Bastione, la zanna di Varg, la fiamma di Osric. Il tuo non c'è. L'ordine... lo scriveste nero su bianco, il giorno del patto."
         }
       ]
     },
     {
-      "Id": "st-5bb17fc91c",
+      "Id": "st-264ed2b36f",
       "Nome": "Salone di Ilyana",
       "Descrizione": "Una sala da ballo senza soffitto, aperta sull'Anello di Siberys. Cento candele galleggiano nell'aria. Su un cavalletto c'è un ritratto: le Sei Lame, il giorno della prima vittoria. La tua figura è stata coperta con una mano di nero. A est c'è la porta di uno studio.",
       "TestoPrimoIngresso": "Ilyana ir'Soren posa il calice. Ha lo stesso vestito del ritratto. «Finalmente. Ho fatto aggiungere un posto a tavola.» Schiocca le dita, e una spada si stacca dalla parete.",
@@ -7482,7 +7482,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Chiave",
-              "Id": "en-2a41650279",
+              "Id": "en-4ff56a81b5",
               "Nome": "lasciapassare Lyrandar",
               "Genere": "Maschile",
               "Plurale": false,
@@ -7536,7 +7536,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Monete",
-              "Id": "en-0df7622e28",
+              "Id": "en-c06fecec18",
               "Nome": "manciata di monete",
               "Genere": "Femminile",
               "Plurale": false,
@@ -7546,7 +7546,7 @@
             }
           ],
           "Dialogo": [],
-          "Id": "en-7c96196279",
+          "Id": "en-af6a725f5d",
           "Nome": "Lady Ilyana",
           "Genere": "Femminile",
           "Plurale": false,
@@ -7621,7 +7621,7 @@
           "Prezzo": 0,
           "Bottino": [],
           "Dialogo": [],
-          "Id": "en-dc1b9df272",
+          "Id": "en-340b3b2742",
           "Nome": "spada da parata",
           "Genere": "Femminile",
           "Plurale": false,
@@ -7642,7 +7642,7 @@
           "CdVeleno": 0,
           "TestoTrovata": "Sullo stipite della porta a est riluce un glifo sottile: lo studio è sorvegliato dalla magia.",
           "TestoScatto": "Un glifo sullo stipite avvampa in una fiammata!",
-          "Id": "en-e120045279",
+          "Id": "en-16fb066350",
           "Nome": "glifo di fuoco",
           "Genere": "Maschile",
           "Plurale": false,
@@ -7669,19 +7669,19 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-d30cd23614",
+          "Id": "dt-e31d2010a8",
           "Parole": "ritratto, quadro, cavalletto",
           "Descrizione": "Sotto la vernice nera si intravede ancora il tuo sorriso. Eri felice, quel giorno. Guardavi loro."
         },
         {
-          "Id": "dt-00b9666b08",
+          "Id": "dt-9895085d19",
           "Parole": "candele, anello",
           "Descrizione": "Se fosse una notte qualsiasi, sarebbe bellissimo."
         }
       ]
     },
     {
-      "Id": "st-dbda402c3d",
+      "Id": "st-b1bf9cdf4e",
       "Nome": "Studio privato",
       "Descrizione": "Una stanzetta foderata di libri. Una scrivania di legno livido di Karrnath, una cassaforte aperta e vuota, uno scrigno di madreperla. Sulla scrivania c'è una lettera.",
       "TestoPrimoIngresso": "",
@@ -7738,7 +7738,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Oggetto",
-          "Id": "en-13492a2d3a",
+          "Id": "en-d80d13edbc",
           "Nome": "lettera di Ilyana",
           "Genere": "Femminile",
           "Plurale": false,
@@ -7818,7 +7818,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "importante 1 has infusa",
               "Categoria": "Arma",
-              "Id": "en-201a2df724",
+              "Id": "en-0bb1758e65",
               "Nome": "stocco della Sesta Lama",
               "Genere": "Maschile",
               "Plurale": false,
@@ -7873,7 +7873,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "importante 1 has infusa",
               "Categoria": "Arma",
-              "Id": "en-70330e33d6",
+              "Id": "en-65d52ebe23",
               "Nome": "scettro di Siberys",
               "Genere": "Maschile",
               "Plurale": false,
@@ -7927,7 +7927,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Pozione",
-              "Id": "en-e546e78b3e",
+              "Id": "en-b13df2e6ee",
               "Nome": "pozione di stelle",
               "Genere": "Femminile",
               "Plurale": false,
@@ -7981,7 +7981,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Pozione",
-              "Id": "en-d0a21018ef",
+              "Id": "en-f424d1ca76",
               "Nome": "pozione d'argento",
               "Genere": "Femminile",
               "Plurale": false,
@@ -8035,7 +8035,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "usa [; remove self; p_maxhp = p_maxhp + 6; p_hp = p_hp + 6; \"Stringi il cristallo nel pugno. La luce dorata di Siberys ti scorre nelle vene come miele caldo, poi la pietra diventa polvere. (+6 punti ferita massimi.)\"; ]",
               "Categoria": "Oggetto",
-              "Id": "en-f1359eec9c",
+              "Id": "en-39f7476f28",
               "Nome": "lacrima di Siberys",
               "Genere": "Femminile",
               "Plurale": false,
@@ -8066,7 +8066,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Forziere",
-          "Id": "en-31823dd47e",
+          "Id": "en-d4819e1bcb",
           "Nome": "scrigno di madreperla",
           "Genere": "Maschile",
           "Plurale": false,
@@ -8093,14 +8093,14 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-c8b8a50aad",
+          "Id": "dt-2a57ea88b2",
           "Parole": "cassaforte, libri",
           "Descrizione": "La cassaforte è vuota. Sul velluto c'è l'impronta di qualcosa grande come un pugno: il Cuore era qui."
         }
       ]
     },
     {
-      "Id": "st-0ffacfe562",
+      "Id": "st-4567d4a06f",
       "Nome": "Torre d'attracco",
       "Descrizione": "L'ultima torre, la più alta. Il temporale ti colpisce come uno schiaffo. Alla fine della passerella, a est, freme un'aeronave del Casato Lyrandar: uno scafo snello stretto in un anello di fuoco vivo, l'elementale che la spinge nel cielo. Sulla prua, in lettere d'oro: PROMESSA.",
       "TestoPrimoIngresso": "",
@@ -8222,7 +8222,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Pozione",
-              "Id": "en-33d59b6d3c",
+              "Id": "en-cb468639da",
               "Nome": "pozione da viaggio",
               "Genere": "Femminile",
               "Plurale": false,
@@ -8232,7 +8232,7 @@
             }
           ],
           "Dialogo": [],
-          "Id": "en-724f11c22a",
+          "Id": "en-4f19a55e1d",
           "Nome": "mercenaria",
           "Genere": "Femminile",
           "Plurale": false,
@@ -8259,14 +8259,14 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-94a2f44e3a",
+          "Id": "dt-d4de4690bc",
           "Parole": "aeronave, anello, scafo, fuoco",
           "Descrizione": "L'elementale ruggisce nella sua prigione ad anello. Sai esattamente come si sente."
         }
       ]
     },
     {
-      "Id": "st-b1ff8fff65",
+      "Id": "st-87d3e0d9d9",
       "Nome": "Ponte della Promessa",
       "Descrizione": "L'aeronave si stacca dalla torre e Sharn sprofonda sotto di te, una foresta di pietra e di luci. La pioggia evapora contro l'anello di fuoco in nuvole di vapore. Non c'è più nessun posto dove andare. Per nessuno dei due.",
       "TestoPrimoIngresso": "Appoggiata al parapetto c'è Maelin, la guaritrice, con il Cuore di Cyre in grembo. «Quanto ci hai messo» dice. Poi il suo volto scorre come acqua, e davanti a te ci sei tu: le tue cicatrici, i tuoi occhi, il tuo sorriso del ritratto.",
@@ -8388,7 +8388,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Oggetto",
-              "Id": "en-66b973e263",
+              "Id": "en-54090b2ac9",
               "Nome": "biglietto di Maelin",
               "Genere": "Maschile",
               "Plurale": false,
@@ -8399,75 +8399,75 @@
           ],
           "Dialogo": [
             {
-              "Id": "nd-7b711c19f4",
+              "Id": "nd-c21e9f8f93",
               "Testo": "«Chiedi pure. Te lo devo. E poi, da domani, dovrò sapere cosa rispondere quando mi chiameranno con il tuo nome.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": [
                 {
-                  "Id": "rd-4d4657273e",
+                  "Id": "rd-7f4a910fc4",
                   "Testo": "Perché proprio io?",
                   "Cd": 12,
-                  "SuccessoId": "nd-40df47117f",
+                  "SuccessoId": "nd-82db447a0f",
                   "Costo": 0,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-f116c49fb1",
+                  "Id": "rd-9ff048fc57",
                   "Testo": "Che cosa vuoi fare del Cuore?",
                   "Cd": 12,
-                  "SuccessoId": "nd-185fee5eaf",
+                  "SuccessoId": "nd-7c9ae28183",
                   "Costo": 0,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-9d33988da9",
+                  "Id": "rd-200ce38ce9",
                   "Testo": "Mi fai pena.",
                   "Cd": 12,
-                  "SuccessoId": "nd-c5c3c93e97",
+                  "SuccessoId": "nd-1a268efb26",
                   "Costo": 0,
                   "UnaVolta": false
                 },
                 {
-                  "Id": "rd-3f1e01cf91",
+                  "Id": "rd-0190688b06",
                   "Testo": "Varg. Osric. Bastione. Ilyana.",
                   "Cd": 12,
-                  "SuccessoId": "nd-4a6c6b01e8",
+                  "SuccessoId": "nd-493e5ea1c5",
                   "Costo": 0,
                   "UnaVolta": false
                 }
               ]
             },
             {
-              "Id": "nd-40df47117f",
+              "Id": "nd-82db447a0f",
               "Testo": "«Perché eri l'unica cosa vera di quella compagnia. Gli altri erano facili: desideri, paure, debiti. Tu volevi solo riportare a casa dei morti. Non sapevo come si imita, una cosa così. Ci ho provato per tre anni.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-185fee5eaf",
+              "Id": "nd-7c9ae28183",
               "Testo": "«Diecimila voci, e nessuno che le ascolti. I Cannith pagherebbero una nazione per sapere come morì Cyre. E io, con quell'oro, potrei essere chiunque. Perfino te.»",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-c5c3c93e97",
+              "Id": "nd-1a268efb26",
               "Testo": "Per un istante il viso le trema, e sotto non c'è niente: una pagina bianca. «Non osare.» La voce non è più la tua. «Non osare avere pietà di me!»",
               "Effetto": "Attacca",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-4a6c6b01e8",
+              "Id": "nd-493e5ea1c5",
               "Testo": "«E cinque.» Sorride con la tua bocca. «Vediamo chi di noi due è la sesta.»",
               "Effetto": "Attacca",
               "Quantita": 0,
               "Risposte": []
             }
           ],
-          "Id": "en-35e4027332",
+          "Id": "en-f879baeea5",
           "Nome": "Kessa",
           "Genere": "Femminile",
           "Plurale": false,
@@ -8494,12 +8494,12 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-f73831b3a9",
+          "Id": "dt-5ea4d5d0ba",
           "Parole": "cuore, cristallo",
           "Descrizione": "Pulsa piano tra le sue mani. Le voci di Cyre sussurrano un nome. Il tuo."
         },
         {
-          "Id": "dt-2a9fe8fa80",
+          "Id": "dt-0e36249484",
           "Parole": "parapetto, pioggia, sharn",
           "Descrizione": "Un miglio di vuoto. A Sharn lo chiamano «il lungo addio»."
         }
@@ -8508,207 +8508,207 @@
   ],
   "Collegamenti": [
     {
-      "Id": "co-277284ae1c",
-      "DaStanzaId": "st-0f2720897a",
-      "AStanzaId": "st-9adf62131c",
+      "Id": "co-03fd6570ec",
+      "DaStanzaId": "st-eb541c4055",
+      "AStanzaId": "st-1a405d1ea3",
       "Direzione": "Est",
       "SoloAndata": false,
       "Porta": {
-        "Id": "po-ed0ddb3e92",
+        "Id": "po-834a8587a9",
         "Nome": "porta della cella",
         "Genere": "Femminile",
         "Descrizione": "Ferro e quercia, con lo stemma del Casato Kundarak: una manticora che non dorme mai.",
         "ChiusaAChiave": true,
-        "ChiaveId": "en-ab8952b34a",
+        "ChiaveId": "en-78d0dee2b6",
         "CdScasso": 15,
         "CdSfondare": 20
       }
     },
     {
-      "Id": "co-5e9b1c53ef",
-      "DaStanzaId": "st-9adf62131c",
-      "AStanzaId": "st-956a3a268f",
+      "Id": "co-b008e73a55",
+      "DaStanzaId": "st-1a405d1ea3",
+      "AStanzaId": "st-57134fafea",
       "Direzione": "Est",
       "SoloAndata": false
     },
     {
-      "Id": "co-52c95e36ec",
-      "DaStanzaId": "st-956a3a268f",
-      "AStanzaId": "st-f599ec0da3",
+      "Id": "co-7c4fd2d22a",
+      "DaStanzaId": "st-57134fafea",
+      "AStanzaId": "st-b43796e09e",
       "Direzione": "Giu",
       "SoloAndata": false
     },
     {
-      "Id": "co-a3c77d7c99",
-      "DaStanzaId": "st-f599ec0da3",
-      "AStanzaId": "st-4001ecb15f",
+      "Id": "co-002c9f6740",
+      "DaStanzaId": "st-b43796e09e",
+      "AStanzaId": "st-713c042771",
       "Direzione": "Est",
       "SoloAndata": false
     },
     {
-      "Id": "co-42779b24d4",
-      "DaStanzaId": "st-4001ecb15f",
-      "AStanzaId": "st-908afd283b",
+      "Id": "co-2e8fa0d939",
+      "DaStanzaId": "st-713c042771",
+      "AStanzaId": "st-8c7ae7adb8",
       "Direzione": "Nord",
       "SoloAndata": false
     },
     {
-      "Id": "co-cb8893eba6",
-      "DaStanzaId": "st-4001ecb15f",
-      "AStanzaId": "st-c049a996c6",
+      "Id": "co-4d2bb7f956",
+      "DaStanzaId": "st-713c042771",
+      "AStanzaId": "st-d9d6b00d8a",
       "Direzione": "Sud",
       "SoloAndata": false
     },
     {
-      "Id": "co-c65efa5412",
-      "DaStanzaId": "st-4001ecb15f",
-      "AStanzaId": "st-bf613e8be1",
+      "Id": "co-ab3cd3103c",
+      "DaStanzaId": "st-713c042771",
+      "AStanzaId": "st-baea8970ba",
       "Direzione": "Est",
       "SoloAndata": false
     },
     {
-      "Id": "co-2df47ec00c",
-      "DaStanzaId": "st-4001ecb15f",
-      "AStanzaId": "st-2b4e3addd9",
+      "Id": "co-f03dc6779c",
+      "DaStanzaId": "st-713c042771",
+      "AStanzaId": "st-fa24290b8c",
       "Direzione": "Giu",
       "SoloAndata": false
     },
     {
-      "Id": "co-2bb1303bad",
-      "DaStanzaId": "st-2b4e3addd9",
-      "AStanzaId": "st-0fe7fda789",
+      "Id": "co-79726943d7",
+      "DaStanzaId": "st-fa24290b8c",
+      "AStanzaId": "st-45478df7e2",
       "Direzione": "Sud",
       "SoloAndata": false
     },
     {
-      "Id": "co-b8b938c0a3",
-      "DaStanzaId": "st-0fe7fda789",
-      "AStanzaId": "st-3c08a0faee",
+      "Id": "co-27786bacfd",
+      "DaStanzaId": "st-45478df7e2",
+      "AStanzaId": "st-24a88ca56f",
       "Direzione": "Ovest",
       "SoloAndata": false
     },
     {
-      "Id": "co-0e65904f2d",
-      "DaStanzaId": "st-4001ecb15f",
-      "AStanzaId": "st-7f2982998a",
+      "Id": "co-f5204f6947",
+      "DaStanzaId": "st-713c042771",
+      "AStanzaId": "st-a257106b0f",
       "Direzione": "NordEst",
       "SoloAndata": false
     },
     {
-      "Id": "co-7e2964e00a",
-      "DaStanzaId": "st-7f2982998a",
-      "AStanzaId": "st-3d70866cee",
+      "Id": "co-2f269311d2",
+      "DaStanzaId": "st-a257106b0f",
+      "AStanzaId": "st-258fed4a44",
       "Direzione": "Est",
       "SoloAndata": false
     },
     {
-      "Id": "co-24070c737c",
-      "DaStanzaId": "st-7f2982998a",
-      "AStanzaId": "st-6fe9f326fd",
+      "Id": "co-45aefc5131",
+      "DaStanzaId": "st-a257106b0f",
+      "AStanzaId": "st-c7a1bb58a4",
       "Direzione": "Nord",
       "SoloAndata": false,
       "Porta": {
-        "Id": "po-8e9e29e1e0",
+        "Id": "po-029ca9dab5",
         "Nome": "porta del mausoleo",
         "Genere": "Femminile",
         "Descrizione": "Un portale di granito con lo stemma degli Halden. Non c'è leva che lo smuova: serve la chiave.",
         "ChiusaAChiave": true,
-        "ChiaveId": "en-a70db30246",
+        "ChiaveId": "en-923ad02055",
         "CdScasso": 40,
         "CdSfondare": 40
       }
     },
     {
-      "Id": "co-32266676b6",
-      "DaStanzaId": "st-6fe9f326fd",
-      "AStanzaId": "st-e2d3b1ae6d",
+      "Id": "co-30065be2d6",
+      "DaStanzaId": "st-c7a1bb58a4",
+      "AStanzaId": "st-410d0189e1",
       "Direzione": "Nord",
       "SoloAndata": false
     },
     {
-      "Id": "co-f040bdaf82",
-      "DaStanzaId": "st-4001ecb15f",
-      "AStanzaId": "st-cf1182a38c",
+      "Id": "co-b46da6ab97",
+      "DaStanzaId": "st-713c042771",
+      "AStanzaId": "st-09da5f2372",
       "Direzione": "SudEst",
       "SoloAndata": false
     },
     {
-      "Id": "co-a3ee73c241",
-      "DaStanzaId": "st-cf1182a38c",
-      "AStanzaId": "st-2dce13e3b9",
+      "Id": "co-dfbc07cd6f",
+      "DaStanzaId": "st-09da5f2372",
+      "AStanzaId": "st-1c187a11d0",
       "Direzione": "Est",
       "SoloAndata": false
     },
     {
-      "Id": "co-395962dea9",
-      "DaStanzaId": "st-cf1182a38c",
-      "AStanzaId": "st-76b100f506",
+      "Id": "co-e82babaeb5",
+      "DaStanzaId": "st-09da5f2372",
+      "AStanzaId": "st-3510cc283b",
       "Direzione": "Sud",
       "SoloAndata": false
     },
     {
-      "Id": "co-78cda4a149",
-      "DaStanzaId": "st-76b100f506",
-      "AStanzaId": "st-79fe0a996d",
+      "Id": "co-b9c1187b5f",
+      "DaStanzaId": "st-3510cc283b",
+      "AStanzaId": "st-7d2e6811f9",
       "Direzione": "Sud",
       "SoloAndata": false
     },
     {
-      "Id": "co-65563a0d7a",
-      "DaStanzaId": "st-4001ecb15f",
-      "AStanzaId": "st-c937afc08c",
+      "Id": "co-b6547a9f82",
+      "DaStanzaId": "st-713c042771",
+      "AStanzaId": "st-aa1a7c0550",
       "Direzione": "Su",
       "SoloAndata": false
     },
     {
-      "Id": "co-220036c5b0",
-      "DaStanzaId": "st-c937afc08c",
-      "AStanzaId": "st-facbaa9019",
+      "Id": "co-312ad0edb8",
+      "DaStanzaId": "st-aa1a7c0550",
+      "AStanzaId": "st-a0b9e88690",
       "Direzione": "Est",
       "SoloAndata": false
     },
     {
-      "Id": "co-3beb8f9a78",
-      "DaStanzaId": "st-facbaa9019",
-      "AStanzaId": "st-986f3cec6a",
+      "Id": "co-ca8d8486e6",
+      "DaStanzaId": "st-a0b9e88690",
+      "AStanzaId": "st-a0641a5daa",
       "Direzione": "Nord",
       "SoloAndata": false
     },
     {
-      "Id": "co-0f7983cd94",
-      "DaStanzaId": "st-986f3cec6a",
-      "AStanzaId": "st-5bb17fc91c",
+      "Id": "co-19e33c07e5",
+      "DaStanzaId": "st-a0641a5daa",
+      "AStanzaId": "st-264ed2b36f",
       "Direzione": "Nord",
       "SoloAndata": false
     },
     {
-      "Id": "co-d8dff1adc4",
-      "DaStanzaId": "st-5bb17fc91c",
-      "AStanzaId": "st-dbda402c3d",
+      "Id": "co-f965618952",
+      "DaStanzaId": "st-264ed2b36f",
+      "AStanzaId": "st-b1bf9cdf4e",
       "Direzione": "Est",
       "SoloAndata": false
     },
     {
-      "Id": "co-bb61b1f8f9",
-      "DaStanzaId": "st-facbaa9019",
-      "AStanzaId": "st-0ffacfe562",
+      "Id": "co-2b57f54640",
+      "DaStanzaId": "st-a0b9e88690",
+      "AStanzaId": "st-4567d4a06f",
       "Direzione": "Sud",
       "SoloAndata": false,
       "Porta": {
-        "Id": "po-b12524162f",
+        "Id": "po-ec300f3d3d",
         "Nome": "grata della torre",
         "Genere": "Femminile",
         "Descrizione": "Una grata di mithral con il kraken del Casato Lyrandar. Si apre solo con un lasciapassare.",
         "ChiusaAChiave": true,
-        "ChiaveId": "en-2a41650279",
+        "ChiaveId": "en-4ff56a81b5",
         "CdScasso": 40,
         "CdSfondare": 40
       }
     },
     {
-      "Id": "co-080128c15e",
-      "DaStanzaId": "st-0ffacfe562",
-      "AStanzaId": "st-b1ff8fff65",
+      "Id": "co-d550bf8b13",
+      "DaStanzaId": "st-4567d4a06f",
+      "AStanzaId": "st-87d3e0d9d9",
       "Direzione": "Est",
       "SoloAndata": false
     }
