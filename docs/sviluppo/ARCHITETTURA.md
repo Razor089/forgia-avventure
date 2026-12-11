@@ -750,6 +750,13 @@ La CI verifica l'esportazione con modelli finti (`Forgia.Verifiche`: nomi, conte
 veri: esporta il Mulino dei Lupi per i due sistemi, avvia l'app Windows sul runner Windows e, sul runner macOS, controlla link ed
 eseguibile, rifà la firma e avvia l'app per 20 secondi.
 
+### Bestiario SRD
+`src/Forgia.Core/Catalogo/bestiario_srd.json` si rigenera con `python3 scripts/bestiario_srd.py <cartella>`, dove la cartella contiene
+`Creature.json`, `CreatureAction.json`, `CreatureActionAttack.json` e `CreatureTrait.json` di Open5e
+(`open5e-api`, `data/v2/wizards-of-the-coast/srd-2024`). Quando un'azione non ha l'attacco in forma strutturata, lo script lo legge dal
+testo («Melee Attack Roll: +5 … 10 (2d6 + 3) Slashing damage plus 3 (1d6) Acid damage»); i nomi italiani degli attacchi sono nel
+dizionario `ARMI`. Solo le creature senza attacchi nell'SRD (mosca gigante, ippocampo, fungo urlante) ricevono un colpo generico.
+
 ## Aggiornamenti
 
 Windows usa [Velopack](https://velopack.io) (`Avvio.cs`, `MainWindow.Aggiornamenti.cs`); il Mac, la cui app non è firmata, avvisa e apre

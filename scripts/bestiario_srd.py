@@ -72,6 +72,14 @@ ARMI = {
     'whirlwind': 'il vortice', 'tongue': 'la lingua', 'proboscis': 'la proboscide', 'blood drain': 'un morso', 'antennae': 'le antenne',
     'wing': 'le ali', 'wings': 'le ali', 'flame': 'le fiamme', 'life drain': 'un tocco gelido', 'withering touch': 'un tocco avvizzente',
     'rotting touch': 'un tocco putrescente', 'chilling touch': 'un tocco gelido', 'burning touch': 'un tocco ardente',
+    'bites': 'i morsi', 'beaks': 'i becchi', 'scratch': 'gli artigli', 'rake': 'i rami', 'pistol': 'la pistola',
+    'light hammer': 'il martello leggero', 'hammer': 'il martello', 'bow': "l'arco", 'sword': 'la spada', 'blade': 'la lama',
+    'axe': "l'ascia", 'cudgel': 'il randello', 'fork': 'il forcone', 'ray': 'un raggio', 'storm bolt': 'un fulmine',
+    'thunderbolt': 'un fulmine', 'bolt': 'un dardo', 'eldritch burst': 'un lampo occulto', 'gouge': 'il becco', 'swipe': 'un artiglio',
+    'shock': 'una scossa', 'burn': 'le fiamme', 'slime': 'la melma', 'foreleg': 'le zampe', 'tendril': 'i viticci',
+    'harpoon': "l'arpione", 'lash': 'la frusta', 'smother': 'una stretta', 'crush': 'una stretta', 'shred': 'gli artigli',
+    'hands': 'le mani', 'thundercloud': 'un tuono', 'lob': 'un lancio', 'bark': 'la corteccia', 'thorn burst': 'le spine',
+    'strike': 'un colpo', 'verdant wisp': 'un fuoco fatuo',
 }
 GENERICI = {'Tagliente': 'un fendente', 'Perforante': 'un affondo', 'Contundente': 'un colpo'}
 
@@ -96,6 +104,22 @@ def gs_testo(cr):
 def slug(s):
     return re.sub(r'[^a-z0-9]+', '_', s.lower()).strip('_')
 
+RE_TIRO = re.compile(r'(Melee|Ranged)(?: or Ranged)? Attack Roll:\s*\+(\d+)')
+RE_DANNO = re.compile(r'(\d+)(?: \((\d+)d(\d+)(?: ?([+-]) ?(\d+))?\))? (\w+) damage')
+
+def attacco_da_testo(nome, desc):
+    t = RE_TIRO.search(desc)
+    if not t: return None
+    danni = RE_DANNO.findall(desc[t.end():])
+    if not danni: return None
+    fisso, n, d, segno, b, tipo = danni[0]
+    if n: n, d, b = int(n), int(d), (int(b) if b else 0) * (-1 if segno == '-' else 1)
+    else: n, d, b = 1, 1, int(fisso) - 1          # danno fisso ("1 Piercing damage")
+    dt = DANNI.get(tipo.lower(), 'Contundente')
+    extra = sum(int(x[0]) for x in danni[1:2]) if ' plus ' in desc[t.end():] else 0
+    return {'nome': nome_attacco(nome, dt), 'bonus': int(t.group(2)), 'n': n, 'd': d, 'danni': b + extra, 'tipo': dt,
+            'media': n * (d + 1) / 2 + b + extra, 'distanza': t.group(1) == 'Ranged'}
+
 azioni_di = defaultdict(list)
 for a in azioni: azioni_di[a['fields']['parent']].append(a)
 attacchi_di = defaultdict(list)
@@ -117,6 +141,10 @@ for c in creature:
             m = re.search(r'makes (one|two|three|four|five|six)\b', af['desc'] or '')
             if m: multi = NUMERI[m.group(1)]
             continue
+        if not attacchi_di[a['pk']]:
+            # attacco senza dati strutturati: si legge dal testo ("Melee Attack Roll: +5, ... 10 (2d6 + 3) Slashing damage plus 3 (1d6) Acid damage")
+            v = attacco_da_testo(af['name'], af['desc'] or '')
+            if v: (distanza if v.pop('distanza') else mischia).append(v)
         for k in attacchi_di[a['pk']]:
             kf = k['fields']
             dt = DANNI.get(kf['damage_type'] or '', 'Contundente')
@@ -132,6 +160,7 @@ for c in creature:
     mischia.sort(key=lambda v: -v['media']); distanza.sort(key=lambda v: -v['media'])
     m = mischia[0] if mischia else (distanza[0] if distanza else None)
     if m is None:
+        print('senza attacco:', f['name'], file=sys.stderr)
         fm = mod(f['ability_score_strength'])
         m = {'nome': 'un colpo', 'bonus': fm + 2, 'n': 1, 'd': 4, 'danni': max(fm, 0), 'tipo': 'Contundente'}
     r = distanza[0] if distanza else None

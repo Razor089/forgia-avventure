@@ -333,6 +333,8 @@ public static partial class Esempi
         var ratto = Catalogo.CreaMostro("giant_rat");
         ratto.Nome = "ratto delle fogne"; ratto.Genere = Genere.Maschile; ratto.Sinonimi = "ratto topo fogne"; ratto.Descrizione = "Grande come un cane e molto meno affettuoso.";
         ratto.Grido = "Un ratto enorme ti soffia contro, con gli occhi rossi nella luce.";
+        // tarato come Hobb e il sergente: chi esce dalla cella ha ancora le ferite della prigione
+        ratto.BonusAttacco = 4; ratto.DanniN = 1; ratto.DanniD = 4; ratto.BonusDanni = 1;
         ratto.Bottino.Add(Monete(3));
         cisterna.Contenuto.Add(ratto);
         Meccanismo(cisterna, "ruota di Siberys", "siberys oro dorata", Genere.Femminile, "Una ruota di bronzo con un drago d'oro che vola tra le stelle.", 1, "La ruota gira e in alto, nel mosaico, si accende una luce d'oro.");

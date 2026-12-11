@@ -84,6 +84,12 @@ foreach (var (parole, f, pl) in new (string, bool, bool)[] {
     Verifica(g.Femminile == f && g.Plurale == pl, $"dettaglio «{parole}»: {(f ? "femminile" : "maschile")} {(pl ? "plurale" : "singolare")}");
 }
 
+// bestiario: attacchi letti anche dal testo dell'SRD (prima il ratto gigante aveva un colpo generico +0 1d4)
+var rattoSrd = Catalogo.CreaMostro("giant_rat");
+Verifica(rattoSrd.NomeAttacco == "un morso" && rattoSrd.BonusAttacco == 5 && rattoSrd.DanniD == 4 && rattoSrd.BonusDanni == 3, "bestiario: ratto gigante, morso +5 1d4+3");
+var ankheg = Catalogo.CreaMostro("ankheg");
+Verifica(ankheg.NomeAttacco == "un morso" && ankheg.DanniN == 2 && ankheg.DanniD == 6, "bestiario: ankheg, morso 2d6");
+
 Console.WriteLine("Generazione");
 var codice = GeneratoreInform.Genera(esempio);
 Verifica(codice.Testo.Contains("Include \"dnd_motore.h\";"), "include del motore");

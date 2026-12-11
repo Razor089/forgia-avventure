@@ -318,12 +318,12 @@
 -2
 ],
 "attacco": {
-"nome": "un colpo",
+"nome": "un morso",
 "bonus": 5,
-"n": 1,
-"d": 4,
-"danni": 3,
-"tipo": "Contundente"
+"n": 2,
+"d": 6,
+"danni": 6,
+"tipo": "Tagliente"
 },
 "attacchi": 1,
 "distanza": null,
@@ -359,12 +359,12 @@
 -2
 ],
 "attacco": {
-"nome": "un colpo",
-"bonus": 0,
+"nome": "gli artigli",
+"bonus": 4,
 "n": 1,
 "d": 4,
-"danni": 0,
-"tipo": "Contundente"
+"danni": 2,
+"tipo": "Tagliente"
 },
 "attacchi": 1,
 "distanza": null,
@@ -441,12 +441,12 @@
 -2
 ],
 "attacco": {
-"nome": "un colpo",
-"bonus": -2,
+"nome": "i rami",
+"bonus": 1,
 "n": 1,
-"d": 4,
+"d": 1,
 "danni": 0,
-"tipo": "Contundente"
+"tipo": "Tagliente"
 },
 "attacchi": 1,
 "distanza": null,
@@ -776,7 +776,7 @@
 -2
 ],
 "attacco": {
-"nome": "un affondo",
+"nome": "il becco",
 "bonus": 4,
 "n": 2,
 "d": 6,
@@ -858,7 +858,7 @@
 6
 ],
 "attacco": {
-"nome": "un attacco",
+"nome": "la lama",
 "bonus": 14,
 "n": 3,
 "d": 8,
@@ -1241,10 +1241,10 @@
 -1
 ],
 "attacco": {
-"nome": "un colpo",
+"nome": "il martello leggero",
 "bonus": 4,
-"n": 2,
-"d": 6,
+"n": 3,
+"d": 4,
 "danni": 2,
 "tipo": "Contundente"
 },
@@ -1282,6 +1282,15 @@
 0
 ],
 "attacco": {
+"nome": "la morning star",
+"bonus": 5,
+"n": 2,
+"d": 8,
+"danni": 3,
+"tipo": "Perforante"
+},
+"attacchi": 2,
+"distanza": {
 "nome": "un giavellotto",
 "bonus": 5,
 "n": 3,
@@ -1289,8 +1298,6 @@
 "danni": 3,
 "tipo": "Perforante"
 },
-"attacchi": 2,
-"distanza": null,
 "resistenze": 0,
 "vulnerabilita": 0,
 "immunita": 0,
@@ -1496,7 +1503,7 @@
 },
 "attacchi": 2,
 "distanza": {
-"nome": "un affondo",
+"nome": "la pistola",
 "bonus": 5,
 "n": 1,
 "d": 10,
@@ -1640,7 +1647,7 @@
 },
 "attacchi": 3,
 "distanza": {
-"nome": "un affondo",
+"nome": "la pistola",
 "bonus": 7,
 "n": 2,
 "d": 10,
@@ -1775,10 +1782,10 @@
 -3
 ],
 "attacco": {
-"nome": "un colpo",
+"nome": "una carica",
 "bonus": 2,
 "n": 1,
-"d": 4,
+"d": 1,
 "danni": 0,
 "tipo": "Contundente"
 },
@@ -2616,12 +2623,12 @@
 -2
 ],
 "attacco": {
-"nome": "un colpo",
-"bonus": -2,
+"nome": "il becco",
+"bonus": 4,
 "n": 1,
-"d": 4,
+"d": 1,
 "danni": 0,
-"tipo": "Contundente"
+"tipo": "Perforante"
 },
 "attacchi": 1,
 "distanza": null,
@@ -3190,7 +3197,7 @@
 1
 ],
 "attacco": {
-"nome": "un fendente",
+"nome": "la lama",
 "bonus": 4,
 "n": 1,
 "d": 8,
@@ -3231,7 +3238,7 @@
 -3
 ],
 "attacco": {
-"nome": "un colpo",
+"nome": "i viticci",
 "bonus": 7,
 "n": 1,
 "d": 6,
@@ -3354,7 +3361,7 @@
 8
 ],
 "attacco": {
-"nome": "un affondo",
+"nome": "il forcone",
 "bonus": 10,
 "n": 2,
 "d": 8,
@@ -3580,15 +3587,22 @@
 5
 ],
 "attacco": {
-"nome": "un colpo",
-"bonus": 7,
-"n": 1,
-"d": 4,
-"danni": 5,
-"tipo": "Contundente"
+"nome": "la lama",
+"bonus": 9,
+"n": 2,
+"d": 6,
+"danni": 12,
+"tipo": "Tagliente"
 },
 "attacchi": 3,
-"distanza": null,
+"distanza": {
+"nome": "un fulmine",
+"bonus": 9,
+"n": 3,
+"d": 8,
+"danni": 0,
+"tipo": "Tuono"
+},
 "resistenze": 0,
 "vulnerabilita": 0,
 "immunita": 5120,
@@ -3621,12 +3635,12 @@
 -4
 ],
 "attacco": {
-"nome": "un colpo",
-"bonus": -2,
+"nome": "un morso",
+"bonus": 5,
 "n": 1,
-"d": 4,
+"d": 1,
 "danni": 0,
-"tipo": "Contundente"
+"tipo": "Perforante"
 },
 "attacchi": 1,
 "distanza": null,
@@ -3704,10 +3718,10 @@
 ],
 "attacco": {
 "nome": "un colpo",
-"bonus": 2,
-"n": 1,
-"d": 4,
-"danni": 0,
+"bonus": 6,
+"n": 2,
+"d": 6,
+"danni": 4,
 "tipo": "Contundente"
 },
 "attacchi": 2,
@@ -5015,7 +5029,7 @@
 4
 ],
 "attacco": {
-"nome": "un fendente",
+"nome": "la frusta",
 "bonus": 6,
 "n": 1,
 "d": 8,
@@ -5024,7 +5038,7 @@
 },
 "attacchi": 1,
 "distanza": {
-"nome": "un affondo",
+"nome": "le spine",
 "bonus": 6,
 "n": 1,
 "d": 6,
@@ -5063,7 +5077,7 @@
 1
 ],
 "attacco": {
-"nome": "un affondo",
+"nome": "le zampe",
 "bonus": 7,
 "n": 2,
 "d": 8,
@@ -5120,7 +5134,7 @@
 },
 "attacchi": 2,
 "distanza": {
-"nome": "un attacco",
+"nome": "un fuoco fatuo",
 "bonus": 5,
 "n": 3,
 "d": 6,
@@ -5159,7 +5173,7 @@
 8
 ],
 "attacco": {
-"nome": "un fendente",
+"nome": "la lama",
 "bonus": 10,
 "n": 2,
 "d": 6,
@@ -5248,7 +5262,7 @@
 -2
 ],
 "attacco": {
-"nome": "un attacco",
+"nome": "le fiamme",
 "bonus": 6,
 "n": 2,
 "d": 6,
@@ -5419,7 +5433,7 @@
 8
 ],
 "attacco": {
-"nome": "un fendente",
+"nome": "la spada",
 "bonus": 8,
 "n": 2,
 "d": 8,
@@ -5590,12 +5604,12 @@
 -2
 ],
 "attacco": {
-"nome": "un colpo",
-"bonus": -1,
+"nome": "gli artigli",
+"bonus": 5,
 "n": 1,
-"d": 4,
+"d": 1,
 "danni": 0,
-"tipo": "Contundente"
+"tipo": "Tagliente"
 },
 "attacchi": 1,
 "distanza": null,
@@ -5795,7 +5809,7 @@
 0
 ],
 "attacco": {
-"nome": "un affondo",
+"nome": "la spada",
 "bonus": 6,
 "n": 1,
 "d": 4,
@@ -5803,7 +5817,14 @@
 "tipo": "Perforante"
 },
 "attacchi": 1,
-"distanza": null,
+"distanza": {
+"nome": "l'arco",
+"bonus": 6,
+"n": 1,
+"d": 1,
+"danni": 0,
+"tipo": "Perforante"
+},
 "resistenze": 0,
 "vulnerabilita": 0,
 "immunita": 0,
@@ -5918,7 +5939,7 @@
 0
 ],
 "attacco": {
-"nome": "un attacco",
+"nome": "una scossa",
 "bonus": 4,
 "n": 2,
 "d": 8,
@@ -6000,12 +6021,12 @@
 -2
 ],
 "attacco": {
-"nome": "un colpo",
-"bonus": -2,
+"nome": "gli artigli",
+"bonus": 4,
 "n": 1,
-"d": 4,
+"d": 1,
 "danni": 0,
-"tipo": "Contundente"
+"tipo": "Tagliente"
 },
 "attacchi": 1,
 "distanza": null,
@@ -6173,7 +6194,7 @@
 },
 "attacchi": 2,
 "distanza": {
-"nome": "un colpo",
+"nome": "il martello",
 "bonus": 11,
 "n": 3,
 "d": 10,
@@ -6212,7 +6233,7 @@
 4
 ],
 "attacco": {
-"nome": "un fendente",
+"nome": "l'ascia",
 "bonus": 9,
 "n": 2,
 "d": 12,
@@ -6221,7 +6242,7 @@
 },
 "attacchi": 2,
 "distanza": {
-"nome": "un affondo",
+"nome": "l'arco",
 "bonus": 9,
 "n": 2,
 "d": 10,
@@ -6269,7 +6290,7 @@
 },
 "attacchi": 2,
 "distanza": {
-"nome": "un colpo",
+"nome": "un lancio",
 "bonus": 8,
 "n": 2,
 "d": 10,
@@ -6317,7 +6338,7 @@
 },
 "attacchi": 2,
 "distanza": {
-"nome": "un attacco",
+"nome": "un tuono",
 "bonus": 12,
 "n": 3,
 "d": 6,
@@ -6404,7 +6425,7 @@
 9
 ],
 "attacco": {
-"nome": "un fendente",
+"nome": "la spada",
 "bonus": 14,
 "n": 4,
 "d": 6,
@@ -6413,7 +6434,7 @@
 },
 "attacchi": 2,
 "distanza": {
-"nome": "un attacco",
+"nome": "un fulmine",
 "bonus": 14,
 "n": 2,
 "d": 12,
@@ -6543,7 +6564,7 @@
 },
 "attacchi": 1,
 "distanza": {
-"nome": "un affondo",
+"nome": "l'arco",
 "bonus": 3,
 "n": 1,
 "d": 10,
@@ -6762,7 +6783,7 @@
 },
 "attacchi": 2,
 "distanza": {
-"nome": "un attacco",
+"nome": "un dardo",
 "bonus": 10,
 "n": 8,
 "d": 8,
@@ -6810,7 +6831,7 @@
 },
 "attacchi": 2,
 "distanza": {
-"nome": "un attacco",
+"nome": "un dardo",
 "bonus": 9,
 "n": 4,
 "d": 10,
@@ -6890,10 +6911,10 @@
 -4
 ],
 "attacco": {
-"nome": "un colpo",
-"bonus": 0,
+"nome": "gli artigli",
+"bonus": 2,
 "n": 1,
-"d": 4,
+"d": 1,
 "danni": 0,
 "tipo": "Contundente"
 },
@@ -7054,7 +7075,7 @@
 -2
 ],
 "attacco": {
-"nome": "un colpo",
+"nome": "il randello",
 "bonus": 5,
 "n": 1,
 "d": 6,
@@ -7177,12 +7198,12 @@
 -2
 ],
 "attacco": {
-"nome": "un colpo",
-"bonus": -2,
+"nome": "gli artigli",
+"bonus": 3,
 "n": 1,
-"d": 4,
+"d": 1,
 "danni": 0,
-"tipo": "Contundente"
+"tipo": "Tagliente"
 },
 "attacchi": 1,
 "distanza": null,
@@ -7348,12 +7369,12 @@
 0
 ],
 "attacco": {
-"nome": "un colpo",
-"bonus": -1,
+"nome": "un morso",
+"bonus": 4,
 "n": 1,
-"d": 4,
+"d": 1,
 "danni": 0,
-"tipo": "Contundente"
+"tipo": "Perforante"
 },
 "attacchi": 1,
 "distanza": null,
@@ -7799,7 +7820,7 @@
 -4
 ],
 "attacco": {
-"nome": "un attacco",
+"nome": "la melma",
 "bonus": 2,
 "n": 1,
 "d": 4,
@@ -7890,7 +7911,7 @@
 },
 "attacchi": 3,
 "distanza": {
-"nome": "un attacco",
+"nome": "un lampo occulto",
 "bonus": 12,
 "n": 4,
 "d": 12,
@@ -7929,12 +7950,12 @@
 -4
 ],
 "attacco": {
-"nome": "un colpo",
-"bonus": -2,
+"nome": "un morso",
+"bonus": 2,
 "n": 1,
-"d": 4,
+"d": 1,
 "danni": 0,
-"tipo": "Contundente"
+"tipo": "Perforante"
 },
 "attacchi": 1,
 "distanza": null,
@@ -8394,7 +8415,7 @@
 -3
 ],
 "attacco": {
-"nome": "un colpo",
+"nome": "una stretta",
 "bonus": 5,
 "n": 1,
 "d": 6,
@@ -8435,7 +8456,7 @@
 10
 ],
 "attacco": {
-"nome": "un fendente",
+"nome": "la lama",
 "bonus": 10,
 "n": 1,
 "d": 10,
@@ -8526,7 +8547,7 @@
 },
 "attacchi": 2,
 "distanza": {
-"nome": "un attacco",
+"nome": "un raggio",
 "bonus": 5,
 "n": 2,
 "d": 8,
@@ -8902,7 +8923,7 @@
 },
 "attacchi": 2,
 "distanza": {
-"nome": "un affondo",
+"nome": "l'arpione",
 "bonus": 6,
 "n": 2,
 "d": 6,
@@ -8982,12 +9003,12 @@
 -1
 ],
 "attacco": {
-"nome": "uno pseudopodo",
+"nome": "un morso",
 "bonus": 5,
 "n": 1,
 "d": 8,
 "danni": 3,
-"tipo": "Contundente"
+"tipo": "Perforante"
 },
 "attacchi": 1,
 "distanza": null,
@@ -9278,7 +9299,7 @@
 },
 "attacchi": 3,
 "distanza": {
-"nome": "un attacco",
+"nome": "un raggio",
 "bonus": 6,
 "n": 6,
 "d": 6,
@@ -9447,7 +9468,7 @@
 -1
 ],
 "attacco": {
-"nome": "un attacco",
+"nome": "un artiglio",
 "bonus": 4,
 "n": 1,
 "d": 6,
@@ -9497,7 +9518,7 @@
 },
 "attacchi": 2,
 "distanza": {
-"nome": "un attacco",
+"nome": "un raggio",
 "bonus": 5,
 "n": 2,
 "d": 6,
@@ -9953,12 +9974,12 @@
 -3
 ],
 "attacco": {
-"nome": "un colpo",
-"bonus": -2,
+"nome": "un morso",
+"bonus": 4,
 "n": 1,
-"d": 4,
+"d": 1,
 "danni": 0,
-"tipo": "Contundente"
+"tipo": "Perforante"
 },
 "attacchi": 1,
 "distanza": null,
@@ -10035,12 +10056,12 @@
 -4
 ],
 "attacco": {
-"nome": "un colpo",
-"bonus": -2,
+"nome": "un morso",
+"bonus": 5,
 "n": 1,
-"d": 4,
+"d": 1,
 "danni": 0,
-"tipo": "Contundente"
+"tipo": "Perforante"
 },
 "attacchi": 1,
 "distanza": null,
@@ -10117,7 +10138,7 @@
 12
 ],
 "attacco": {
-"nome": "un fendente",
+"nome": "la spada",
 "bonus": 12,
 "n": 2,
 "d": 6,
@@ -10322,7 +10343,7 @@
 0
 ],
 "attacco": {
-"nome": "un attacco",
+"nome": "un artiglio",
 "bonus": 7,
 "n": 2,
 "d": 6,
@@ -10527,12 +10548,12 @@
 -4
 ],
 "attacco": {
-"nome": "un colpo",
-"bonus": -2,
+"nome": "un morso",
+"bonus": 4,
 "n": 1,
-"d": 4,
-"danni": 0,
-"tipo": "Contundente"
+"d": 1,
+"danni": 2,
+"tipo": "Perforante"
 },
 "attacchi": 1,
 "distanza": null,
@@ -10732,12 +10753,12 @@
 -4
 ],
 "attacco": {
-"nome": "un colpo",
-"bonus": -3,
+"nome": "un morso",
+"bonus": 3,
 "n": 1,
-"d": 4,
+"d": 1,
 "danni": 0,
-"tipo": "Contundente"
+"tipo": "Perforante"
 },
 "attacchi": 1,
 "distanza": null,
@@ -10814,12 +10835,12 @@
 -3
 ],
 "attacco": {
-"nome": "un colpo",
-"bonus": -2,
+"nome": "un morso",
+"bonus": 2,
 "n": 1,
-"d": 4,
+"d": 1,
 "danni": 0,
-"tipo": "Contundente"
+"tipo": "Perforante"
 },
 "attacchi": 1,
 "distanza": null,
@@ -10855,12 +10876,12 @@
 -3
 ],
 "attacco": {
-"nome": "un colpo",
-"bonus": 0,
+"nome": "un morso",
+"bonus": 5,
 "n": 1,
 "d": 4,
-"danni": 0,
-"tipo": "Contundente"
+"danni": 3,
+"tipo": "Perforante"
 },
 "attacchi": 1,
 "distanza": null,
@@ -11320,12 +11341,12 @@
 -4
 ],
 "attacco": {
-"nome": "un colpo",
+"nome": "un morso",
 "bonus": 1,
 "n": 1,
-"d": 4,
+"d": 1,
 "danni": 0,
-"tipo": "Contundente"
+"tipo": "Fuoco"
 },
 "attacchi": 1,
 "distanza": null,
@@ -11532,7 +11553,7 @@
 -2
 ],
 "attacco": {
-"nome": "un affondo",
+"nome": "i becchi",
 "bonus": 4,
 "n": 1,
 "d": 6,
@@ -11573,7 +11594,7 @@
 -5
 ],
 "attacco": {
-"nome": "un attacco",
+"nome": "i morsi",
 "bonus": 3,
 "n": 2,
 "d": 4,
@@ -11614,7 +11635,7 @@
 -3
 ],
 "attacco": {
-"nome": "un attacco",
+"nome": "le mani",
 "bonus": 4,
 "n": 4,
 "d": 8,
@@ -11655,7 +11676,7 @@
 -3
 ],
 "attacco": {
-"nome": "un affondo",
+"nome": "i morsi",
 "bonus": 4,
 "n": 2,
 "d": 4,
@@ -11696,12 +11717,12 @@
 -4
 ],
 "attacco": {
-"nome": "un colpo",
-"bonus": 3,
-"n": 1,
+"nome": "i morsi",
+"bonus": 5,
+"n": 2,
 "d": 4,
-"danni": 1,
-"tipo": "Contundente"
+"danni": 3,
+"tipo": "Perforante"
 },
 "attacchi": 1,
 "distanza": null,
@@ -11737,7 +11758,7 @@
 -4
 ],
 "attacco": {
-"nome": "un affondo",
+"nome": "i morsi",
 "bonus": 2,
 "n": 2,
 "d": 4,
@@ -11778,7 +11799,7 @@
 -4
 ],
 "attacco": {
-"nome": "un affondo",
+"nome": "i morsi",
 "bonus": 6,
 "n": 1,
 "d": 8,
@@ -11908,12 +11929,12 @@
 -4
 ],
 "attacco": {
-"nome": "un colpo",
-"bonus": -2,
+"nome": "il pungiglione",
+"bonus": 2,
 "n": 1,
-"d": 4,
-"danni": 0,
-"tipo": "Contundente"
+"d": 1,
+"danni": 3,
+"tipo": "Perforante"
 },
 "attacchi": 1,
 "distanza": null,
@@ -12031,7 +12052,7 @@
 0
 ],
 "attacco": {
-"nome": "un colpo",
+"nome": "il martello",
 "bonus": 5,
 "n": 1,
 "d": 10,
@@ -12236,12 +12257,12 @@
 -3
 ],
 "attacco": {
-"nome": "un colpo",
-"bonus": -1,
+"nome": "un morso",
+"bonus": 4,
 "n": 1,
-"d": 4,
-"danni": 0,
-"tipo": "Contundente"
+"d": 1,
+"danni": 5,
+"tipo": "Perforante"
 },
 "attacchi": 1,
 "distanza": null,
@@ -12489,7 +12510,7 @@
 10
 ],
 "attacco": {
-"nome": "un fendente",
+"nome": "la spada",
 "bonus": 15,
 "n": 4,
 "d": 6,
@@ -12660,12 +12681,12 @@
 -3
 ],
 "attacco": {
-"nome": "un colpo",
+"nome": "un morso",
 "bonus": 6,
-"n": 1,
-"d": 4,
+"n": 3,
+"d": 6,
 "danni": 4,
-"tipo": "Contundente"
+"tipo": "Perforante"
 },
 "attacchi": 1,
 "distanza": null,
@@ -12742,12 +12763,12 @@
 -3
 ],
 "attacco": {
-"nome": "un colpo",
-"bonus": 8,
-"n": 1,
-"d": 4,
+"nome": "un morso",
+"bonus": 9,
+"n": 3,
+"d": 10,
 "danni": 6,
-"tipo": "Contundente"
+"tipo": "Perforante"
 },
 "attacchi": 2,
 "distanza": null,
@@ -12865,7 +12886,7 @@
 -5
 ],
 "attacco": {
-"nome": "un colpo",
+"nome": "una stretta",
 "bonus": 5,
 "n": 2,
 "d": 6,
@@ -12988,12 +13009,12 @@
 -3
 ],
 "attacco": {
-"nome": "un colpo",
+"nome": "un morso",
 "bonus": 2,
 "n": 1,
-"d": 4,
+"d": 1,
 "danni": 0,
-"tipo": "Contundente"
+"tipo": "Perforante"
 },
 "attacchi": 1,
 "distanza": null,
@@ -13250,7 +13271,7 @@
 },
 "attacchi": 2,
 "distanza": {
-"nome": "un affondo",
+"nome": "la corteccia",
 "bonus": 10,
 "n": 4,
 "d": 10,
@@ -13665,7 +13686,7 @@
 2
 ],
 "attacco": {
-"nome": "un affondo",
+"nome": "gli artigli",
 "bonus": 6,
 "n": 2,
 "d": 6,
@@ -13706,7 +13727,7 @@
 2
 ],
 "attacco": {
-"nome": "un fendente",
+"nome": "la spada",
 "bonus": 4,
 "n": 1,
 "d": 8,
@@ -13715,7 +13736,7 @@
 },
 "attacchi": 2,
 "distanza": {
-"nome": "un affondo",
+"nome": "l'arco",
 "bonus": 4,
 "n": 1,
 "d": 8,
