@@ -1,8 +1,14 @@
 name: Build
 
 on:
+  # su main solo quando cambia Lectrote (o questo file, che ne fissa la versione): la cache dei modelli
+  # vale per tutti i rami solo se nasce su main. Il resto lo provano già la pull request e la release
   push:
     branches: [main]
+    paths:
+      - 'lectrote/**'
+      - 'scripts/modello-lectrote.sh'
+      - '.github/workflows/build.yml'
   pull_request:
   workflow_dispatch:
   release:
