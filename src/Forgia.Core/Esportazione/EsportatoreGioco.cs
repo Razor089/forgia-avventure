@@ -14,6 +14,36 @@ public static class EsportatoreGioco
     private const string SegnapostoStoria = "<!--FORGIA-STORIA-->";
     private const string SegnapostoTitolo = "{{FORGIA-TITOLO}}";
 
+    /// <summary>
+    /// I telefoni negano cookie e memoria del browser alle pagine aperte come file, e Parchment senza si blocca:
+    /// in quel caso si sostituiscono con una memoria che dura finché la pagina resta aperta, avvisando chi gioca.
+    /// </summary>
+    private const string MemoriaDiRiserva = """
+        <script>(function () {
+            var provvisoria = false;
+            try { document.cookie; } catch (e) { Object.defineProperty(document, "cookie", { value: "", writable: true }); }
+            ["localStorage", "sessionStorage"].forEach(function (nome) {
+                try { if (window[nome]) { window[nome].getItem("forgia"); return; } } catch (e) { }
+                var memoria = Object.create({
+                    getItem: function (k) { return Object.prototype.hasOwnProperty.call(this, k) ? this[k] : null; },
+                    setItem: function (k, v) { this[k] = String(v); },
+                    removeItem: function (k) { delete this[k]; }
+                });
+                Object.defineProperty(window, nome, { value: memoria });
+                provvisoria = true;
+            });
+            if (provvisoria) addEventListener("DOMContentLoaded", function () {
+                var avviso = document.createElement("div");
+                avviso.id = "forgia-avviso";
+                avviso.textContent = "Qui i salvataggi si perdono chiudendo la pagina. Tocca per nascondere.";
+                avviso.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99;padding:10px;background:#7a2e1d;color:#fff;font:14px sans-serif;text-align:center";
+                avviso.onclick = function () { avviso.remove(); };
+                document.body.appendChild(avviso);
+            });
+        })();</script>
+
+        """;
+
     /// <summary>Testo delle licenze dei componenti incorporati nella pagina HTML.</summary>
     public static string Licenze => LeggiRisorsa("Parchment-LICENZE.txt", gzip: false);
 
@@ -31,10 +61,11 @@ public static class EsportatoreGioco
         {
             single_file = 1,
             autoplay = 1,
+            play_in_iframe = 1, // itch.io mostra il gioco in un riquadro: altrimenti Parchment vuole aprire un'altra scheda
             story = new { url = "embedded:" + nomeFile, format = "glulx", title = titolo },
         };
         // JsonSerializer di default codifica < > & come <..., quindi niente "</script>" nel testo
-        var storia = new StringBuilder()
+        var storia = new StringBuilder(MemoriaDiRiserva)
             .Append("<script type=\"text/plain;gzip\" id=\"").Append(nomeFile).Append("\">")
             .Append(Convert.ToBase64String(buf.GetBuffer(), 0, (int)buf.Length)).Append("</script>\n")
             .Append("<script>parchment_options = ").Append(JsonSerializer.Serialize(opzioni)).Append("</script>");

@@ -1125,6 +1125,15 @@ vengono ricondotti, quando possibile, all'elemento che li ha causati.</p>
 <a href="https://github.com/curiousdannii/parchment">Parchment</a> con l'interprete Glulxe. Chi la riceve non deve installare nulla:
 basta aprirla con Chrome, Edge, Firefox o Safari, su Windows, Mac, Linux, tablet o telefono. Funziona offline, mostra la riga di stato
 (PF, CA, livello) e i salvataggi restano nel browser di chi gioca. Si può anche caricare su un sito o su itch.io come gioco giocabile online.</p>
+<h3>Giocare su telefono e tablet (iPhone, iPad, Android)</h3>
+<p>Esporta la pagina <code>.html</code> e <b>mettila su Internet</b>: chi gioca apre un link, senza installare nulla, e può salvare la partita. Con <a href="https://itch.io">itch.io</a> è gratis:</p>
+<ol class="passi">
+  <li>Su itch.io scegli <b>Create new project</b> e, in <b>Kind of project</b>, <b>HTML</b>.</li>
+  <li>Carica il file <code>.html</code> e spunta <b>This file will be played in the browser</b>.</li>
+  <li>In <b>Embed options</b> spunta <b>Mobile friendly</b>, salva e manda il link della pagina.</li>
+</ol>
+<p>Mandare il file da solo (per posta o in chat) è meno comodo: su iPhone e iPad si apre in un'anteprima limitata, in cui il gioco potrebbe non partire e
+<b>i salvataggi si perdono</b> chiudendo la pagina. In alternativa, su iPhone e iPad l'app gratuita <b>Frotz</b> legge i giochi Glulx: esporta il <code>.ulx</code> e aprilo da lì.</p>
 <h3>Esportare un'app per Windows o per Mac</h3>
 <p><b>File → Esporta il gioco come app (Lectrote) → App per Windows</b> (oppure <b>App per macOS</b>) compila l'avventura e salva uno zip
 con un programma vero e proprio: dentro c'è l'interprete <a href="https://github.com/erkyrath/lectrote">Lectrote</a> di Andrew Plotkin,
@@ -1337,7 +1346,8 @@ nascosto di una prova, che cade a terra) per il contenitore; <code>frantumi</cod
 <h3>Esportazione HTML</h3>
 <p><code>Forgia.Core/Esportazione/EsportatoreGioco</code> parte da un modello HTML di Parchment (<code>parchment.html.gz</code>, risorsa
 incorporata con l'interprete Glulxe in WebAssembly) e vi inserisce il gioco compresso con gzip e codificato in base64 in un
-<code>&lt;script type="text/plain;gzip"&gt;</code>, più le <code>parchment_options</code> (<code>embedded:</code>, formato, titolo).
+<code>&lt;script type="text/plain;gzip"&gt;</code>, più le <code>parchment_options</code> (<code>embedded:</code>, formato, titolo). Davanti mette <code>MemoriaDiRiserva</code>, uno script che sostituisce
+cookie, <code>localStorage</code> e <code>sessionStorage</code> quando il browser li nega (file locali sui telefoni): Parchment altrimenti si ferma con un <code>SecurityError</code>.
 Il modello si rigenera da una nuova versione di Parchment con <code>scripts/parchment-modello.py</code>.</p>
 <h3>Esportazione come app (Lectrote)</h3>
 <p>Un'app Electron si costruisce con Node ed <code>electron-packager</code>, che chi usa Forgia non ha. Per questo la CI costruisce una volta due
