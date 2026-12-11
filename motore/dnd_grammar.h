@@ -1,5 +1,5 @@
 ! ==========================================================================
-!  dnd_grammar.h  -  Verbi del motore D&D (includere dopo "ItalianG")
+!  dnd_grammar.h  -  Verbi del motore D&D (includere dopo "forgialinguag")
 ! ==========================================================================
 ! ==========================================================================
 Extend 'attacca' replace

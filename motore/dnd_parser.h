@@ -1,10 +1,9 @@
 ! ==========================================================================
 !  dnd_parser.h  -  Filtro italiano dei comandi
 !
-!  Riscrive la frase del giocatore prima che la legga il parser di Inform.
-!  Prende il posto di LanguageToInformese di INFIT, che il gioco deve escludere con
-!  "Replace LanguageToInformese;" prima di Include "Parser" (i file di INFIT
-!  restano intatti). Nell'ordine:
+!  Riscrive la frase del giocatore prima che la legga il parser di Inform,
+!  dopo LanguageToInformese di Forgia Lingua (apostrofi e pronomi attaccati
+!  al verbo): qui le regole proprie del motore. Nell'ordine:
 !    1. pulizia: apostrofi e accenti (compresi quelli tipografici), "?", "!";
 !    2. parole che la libreria vuole in un'altra forma (tutte -> tutto...);
 !    3. verbo: prefissi di cortesia, infiniti, prima persona e pronomi

@@ -124,7 +124,7 @@ public sealed class GeneratoreInform
         R("!% -G");
         R("!% -Cu");
         R("!% $DICT_WORD_SIZE=12");
-        R("!% +language_name=italian");
+        R("!% +language_name=forgialingua");
         R("! ==========================================================================");
         R($"!  {_a.Titolo.ToUpperInvariant()}");
         R("!  File generato da Forgia - non modificarlo a mano: le modifiche andrebbero perse.");
@@ -141,11 +141,9 @@ public sealed class GeneratoreInform
         R("Constant MANUAL_PRONOUNS;");
         R();
         R("Replace DrawStatusLine;");
-        R("Replace LanguageToInformese;");
         R();
-        R("Include \"Parser\";");
-        R("Include \"VerbLib\";");
-        R("Include \"Replace\";");
+        R("Include \"parser\";");
+        R("Include \"verblib\";");
         R();
         if (_a.LivelloIniziale > 1) R($"Constant LIVELLO_INIZIALE = {_a.LivelloIniziale};");
         if (_a.Avanzamento != Avanzamento.Traguardi) R($"Constant AVANZAMENTO = {(int)_a.Avanzamento};");
@@ -618,7 +616,7 @@ public sealed class GeneratoreInform
         if (!string.IsNullOrWhiteSpace(_a.TestoInizio)) R($"    print \"^^{Stringa(_a.TestoInizio)}^\";");
         R("];");
         R();
-        R("Include \"ItalianG\";");
+        R("Include \"forgialinguag\";");
         R("Include \"dnd_grammar.h\";");
         if (!string.IsNullOrWhiteSpace(_a.CodiceAggiuntivo))
         {

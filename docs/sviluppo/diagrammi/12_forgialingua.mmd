@@ -1,0 +1,18 @@
+flowchart TB
+    In["Il giocatore scrive<br/><i>prendi la lanterna e accendila</i>"]
+    subgraph FL["Forgia Lingua · forgialingua.h"]
+        direction TB
+        LTI["LanguageToInformese<br/>1. spazio dopo l'apostrofo<br/>2. pronomi attaccati: <i>accendila → accendi essa</i><br/>3. <i>e</i> / virgola davanti a un verbo → <i>.</i>"]
+        Num["ext_parsenumber (forgialinguag.h)<br/><i>centottanta → 180</i>"]
+        LM["LanguageLM, LanguageCommand<br/>messaggi, domande del parser"]
+        Art["LanguageArticles, (del) (nel) (sul)…<br/><i>lo scudo · l'hotel · sugli elmi</i>"]
+    end
+    BP["BeforeParsing (motore, dnd_parser.h)<br/>infiniti, cortesie, refusi"]
+    Par["parser.h · libreria 6.12.8<br/>+ grammatica forgialinguag.h<br/>+ dnd_grammar.h"]
+    Az["Azione<br/>##Take lanterna · ##SwitchOn lanterna"]
+    Out["<i>Presa.<br/>Accendi la lanterna.</i>"]
+
+    In --> LTI --> BP --> Par
+    Par -. "un numero?" .-> Num
+    Par --> Az --> LM --> Out
+    LM --> Art

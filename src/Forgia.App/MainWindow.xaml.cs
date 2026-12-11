@@ -917,7 +917,7 @@ public partial class MainWindow : Window
     private void Informazioni_Click(object sender, RoutedEventArgs e) => MessageBox.Show(this,
         "Forgia " + typeof(MainWindow).Assembly.GetName().Version?.ToString(3) + "\n" +
         "Editor visuale di avventure testuali con le regole di Dungeons & Dragons 2024.\n\n" +
-        "Genera codice Inform 6 (libreria 6/11 + INFIT 2.5) per il motore di «Le Segrete di Rocca Corvina» e lo compila in un gioco Glulx.\n\n" +
+        "Genera codice Inform 6 (libreria 6.12.8 + Forgia Lingua) per il motore di «Le Segrete di Rocca Corvina» e lo compila in un gioco Glulx.\n\n" +
         "Contiene materiale dal System Reference Document 5.2.1 di Wizards of the Coast LLC, con licenza CC-BY-4.0.",
         "Informazioni su Forgia", MessageBoxButton.OK, MessageBoxImage.Information);
 }

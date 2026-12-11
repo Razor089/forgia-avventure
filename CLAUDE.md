@@ -1,7 +1,7 @@
 # Forgia — istruzioni per Claude Code
 
 Editor (C#/.NET 8) per creare avventure testuali in solitaria con le regole della **quinta edizione 2024**; genera codice
-Inform 6 + INFIT e lo compila in Glulx. Autore: Nemo (Davide), sviluppatore C#/WPF. Si scrive e si risponde **in italiano**,
+Inform 6 (libreria 6.12.8 + Forgia Lingua) e lo compila in Glulx. Autore: Nemo (Davide), sviluppatore C#/WPF. Si scrive e si risponde **in italiano**,
 in modo conciso e diretto, con implementazioni minime e pratiche; onestà tecnica prima del consenso.
 
 ## Prima configurazione (cloni git affiancati)
@@ -19,6 +19,8 @@ Per lavorare sui due repo nella stessa sessione: aprire Claude Code in `Forgia` 
   catalogo (bestiario SRD, esempi in `Catalogo/Esempi.cs`), esportazione (`Esportazione/`: HTML Parchment, app Lectrote, interprete incluso).
 - `src/Forgia.App` — editor **WPF** per Windows (temi in `Temi/`: Classico, Studio, Neumorfico).
 - `src/Forgia.Mac` — editor **Avalonia** per macOS (stesse funzioni: ogni modifica all'interfaccia va fatta in **entrambi**).
+- `motore/forgialingua` — **Forgia Lingua**, libreria italiana nostra (MIT) per la libreria Inform 6.12.8 (`motore/inform612`);
+  copia identica in `RoccaCorvina/lib/forgialingua`. Prove: `tests/lingua/prova_lingua.inf` (lo giocano le verifiche).
 - `motore/` — motore D&D in Inform (`dnd_*.h`) **condiviso con Rocca Corvina** (`Razor089/rocca-corvina`, cartella `src/`):
   ogni modifica va copiata identica nell'altro repo e verificata con il bot della Rocca.
 - `lectrote/` — sorgente dei modelli Lectrote (app esportate e tasto Gioca), costruiti dalla CI con `scripts/modello-lectrote.sh`.
@@ -50,5 +52,5 @@ Per lavorare sui due repo nella stessa sessione: aprire Claude Code in `Forgia` 
 ## Da fare / in sospeso
 - Togliere il manuale completo allegato alla v0.15.0.
 - Pagina itch.io: vedi `distribuzione/itch/PAGINA-ITCH.md`.
-- Da valutare: repository privato (attenzione ai minuti CI macOS), licenza INFIT ("senza compenso") prima di qualunque vendita,
+- Da valutare: repository privato (attenzione ai minuti CI macOS),
   firma del codice (Microsoft Store MSIX), schermata di avvio con "Dungeons & Dragons" da sostituire, menu di Lectrote in inglese.

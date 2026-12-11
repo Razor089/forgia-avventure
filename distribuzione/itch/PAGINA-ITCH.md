@@ -18,7 +18,7 @@ Su itch.io: **Dashboard → Create new project**. I campi sono nell'ordine in cu
 | Campo | Valore |
 |---|---|
 | **Pricing** | **$0 or donate** |
-| **Suggested donation** | lascia vuoto (niente prezzo "consigliato": la donazione deve restare davvero libera, anche per la licenza di INFIT) |
+| **Suggested donation** | lascia vuoto (niente prezzo "consigliato": la donazione deve restare davvero libera) |
 
 In **Dashboard → Settings → Payment** colleghi PayPal o Stripe e scegli la modalità di incasso; nella stessa sezione regoli la percentuale che lasci a itch.io (puoi metterla a 0%).
 

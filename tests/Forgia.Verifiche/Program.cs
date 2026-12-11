@@ -179,8 +179,8 @@ if (args.Length >= 3)
         ("prendi tutto", "pozione di guarigione: Presa"),
         ("dagli la pozione", "Tobia non sembra interessato"),
         ("dagliela", "Tobia non sembra interessato"),
-        ("mostrargli la pozione", "Tobia non sembra interessato"),
-        ("tobia, vai a nord", "Tobia ha altre cose da fare"),
+        ("mostrargli la pozione", "Tobia non sembra colpito"),
+        ("tobia, vai a nord", "Tobia ha di meglio da fare"),
         ("chiedi a tobia della cripta", "Tobia non ha altro"),
         ("cerca", "Ti guardi attorno"),
         ("cerco trappole", "Ti guardi attorno"),
@@ -197,7 +197,7 @@ if (args.Length >= 3)
         ("impugna l’ascia bipenne", "Impugni l'ascia bipenne"),
         ("equipaggia l'ascia bipenne", "Impugni l'ascia bipenne"),
         ("riponi l'ascia bipenne", "Rinfoderi"),
-        ("equipaggia ascia", "Cosa intendi"),
+        ("equipaggia ascia", "Quale intendi"),
         ("guarda", "Uscite: nord"),
         ("di ciao a tobia", "Nessuna risposta"),
         ("gli parlo", "Sei venuto per la cripta"),
@@ -343,7 +343,7 @@ if (args.Length >= 3)
         var partita = new InterpreteGlulx(File.ReadAllBytes(rSesta.PercorsoGioco), 1);
         partita.Comando();
         foreach (var scelta in new[] { "Aldo", "1", "3", "1" }) partita.Comando(scelta);
-        Verifica(partita.Comando("inventario").Contains("Non stai portando niente"), "La Sesta Lama: si comincia senza equipaggiamento");
+        Verifica(partita.Comando("inventario").Contains("Non hai niente con te"), "La Sesta Lama: si comincia senza equipaggiamento");
         var pietra = partita.Comando("tira la pietra"); if (pietra.Contains("(sì/no)")) pietra = partita.Comando("no");   // l'Ispirazione eroica
         Verifica(pietra.Contains("chiave della cella"), "La Sesta Lama: la chiave sotto la pietra");
         partita.Comando("prendi scheggia"); partita.Comando("impugna scheggia");
@@ -426,6 +426,74 @@ if (args.Length >= 3)
     vLivello.LivelloIniziale = 6;
     Verifica(GeneratoreInform.Genera(vLivello).Testo.Contains("Constant LIVELLO_INIZIALE = 6;"), "livello iniziale nel codice");
     Verifica((await comp.CompilaAsync(vLivello, args[2])).Riuscita, "avventura con eroe di 6° livello compila");
+}
+
+Console.WriteLine("Forgia Lingua (tests/lingua/prova_lingua.inf)");
+{
+    // Il gioco di prova della lingua, compilato con la libreria 6.12 e Forgia Lingua soltanto (senza motore D&D)
+    var motore = Path.GetFullPath(args[1]);
+    var inf = Path.Combine(Path.GetDirectoryName(motore)!, "tests", "lingua", "prova_lingua.inf");
+    var dir = Path.Combine(Path.GetFullPath(args[2]), "lingua");
+    Directory.CreateDirectory(dir);
+    foreach (var sotto in new[] { "inform612", "forgialingua" })
+        foreach (var h in Directory.GetFiles(Path.Combine(motore, sotto), "*.h")) File.Copy(h, Path.Combine(dir, Path.GetFileName(h)), true);
+    File.Copy(inf, Path.Combine(dir, "prova_lingua.inf"), true);
+    var psi = new System.Diagnostics.ProcessStartInfo(Path.GetFullPath(args[0])) { WorkingDirectory = dir, RedirectStandardOutput = true, UseShellExecute = false };
+    foreach (var a in new[] { "-G", "-Cu", "$DICT_WORD_SIZE=12", "+language_name=forgialingua", "+include_path=./", "prova_lingua.inf", "prova_lingua.ulx" }) psi.ArgumentList.Add(a);
+    using (var p = System.Diagnostics.Process.Start(psi)!)
+    {
+        var uscita = p.StandardOutput.ReadToEnd(); p.WaitForExit();
+        var errori = uscita.Contains("Error") || uscita.Contains("Warning");
+        if (errori) Console.WriteLine(uscita);
+        Verifica(!errori && File.Exists(Path.Combine(dir, "prova_lingua.ulx")), "la prova di lingua compila senza errori né avvisi");
+    }
+    if (File.Exists(Path.Combine(dir, "prova_lingua.ulx")))
+    {
+        var g = new InterpreteGlulx(File.ReadAllBytes(Path.Combine(dir, "prova_lingua.ulx")), 1);
+        Verifica(g.Comando().Contains("uno zaino (vuoto), delle monete, degli elmi, dei dardi, uno iodio, un hotel di carta"), "articoli indeterminativi: uno zaino, degli elmi, uno iodio, un hotel");
+        foreach (var (cmd, atteso) in new[]
+        {
+            ("nomina ascia", "Il: l'ascia. Un: un'ascia. Di: dell'ascia. A: all'ascia."),
+            ("nomina gnomo", "Il: lo gnomo di pietra. Un: uno gnomo di pietra. Di: dello gnomo di pietra."),
+            ("nomina iodio", "Il: lo iodio."),
+            ("nomina hotel", "Il: l'hotel di carta."),
+            ("nomina elmi", "Il: gli elmi. Un: degli elmi. Di: degli elmi. A: agli elmi. Da: dagli elmi. In: negli elmi. Su: sugli elmi."),
+            ("nomina dardi", "Il: i dardi. Un: dei dardi. Di: dei dardi. A: ai dardi."),
+            ("nomina monete", "Il: le monete. Un: delle monete."),
+            ("nomina zaino", "Su: sullo zaino. Dello zaino; Lo zaino."),
+            ("nomina tobia", "Il: Tobia. Un: Tobia. Di: di Tobia."),
+            ("nomina me", "Di: di te. A: a te."),
+            ("prendi la mela", "Presa."),
+            ("posala", "Posata."),
+            ("prendi l'ascia", "Presa."),
+            ("mettila nello zaino", "Metti l'ascia nello zaino."),
+            ("guarda nello zaino", "Nello zaino c'è un'ascia."),
+            ("apri il baule", "Apri il baule e trovi uno scudo."),
+            ("prendi lo scudo dal baule", "Preso."),
+            ("dallo a tobia", "Tobia ringrazia per lo scudo."),
+            ("prendi le monete e dalle a tobia", "Prese.\nTobia ringrazia per le monete."),
+            ("prendi la lanterna e accendila", "Presa.\nAccendi la lanterna."),
+            ("spegnila, poi posala", "Spegni la lanterna.\nPosata."),
+            ("prendi gli elmi, i dardi e lo iodio", "elmi: Presi.\ndardi: Presi.\niodio: Preso."),
+            ("indossa gli elmi", "Non puoi indossarli."),
+            ("sali sul tavolo", "Arrampicarti sul tavolo non servirebbe a molto."),
+            ("conta ventitré", "Il numero è ventitré (23)."),
+            ("conta centottanta", "Il numero è centottanta (180)."),
+            ("conta milletré", "Il numero è milletré (1003)."),
+            ("conta duemilacinquecento", "Il numero è duemilacinquecento (2500)."),
+            ("conta 38", "Il numero è trentotto (38)."),
+            ("conta 103", "Il numero è centotré (103)."),
+            ("imposta il numerario a 1999", "millenovecentonovantanove (1999)"),
+            ("no", "Non puoi andare da quella parte."),
+            ("xyzzy", "Non conosco questo verbo."),
+            ("metti l'arco nel", "In cosa vuoi mettere l'arco?"),
+            ("apri", "Cosa vuoi aprire?"),
+        })
+        {
+            var r = g.Comando(cmd).Replace("\r", "");
+            Verifica(r.Contains(atteso), $"lingua: «{cmd}» → {atteso.Replace("\n", " / ")}" + (r.Contains(atteso) ? "" : $"  (ho avuto: {r.Trim().Replace("\n", " / ")})"));
+        }
+    }
 }
 
 Console.WriteLine("App Lectrote (modelli di prova)");
