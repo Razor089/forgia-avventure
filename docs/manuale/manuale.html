@@ -1216,6 +1216,11 @@ background e abilità. Poi si scrivono comandi in italiano; <span class="cmd">ai
   <tr><td>Dopo lo scontro</td><td><span class="cmd">perquisisci goblin</span>, <span class="cmd">riposa</span> (riposo breve), <span class="cmd">riposo lungo</span> (solo in un luogo sicuro)</td></tr>
   <tr><td>Partita</td><td><span class="cmd">salva</span>, <span class="cmd">carica</span>, <span class="cmd">annulla</span></td></tr>
 </table>
+<p><b>Scrivere con naturalezza.</b> Il gioco capisce l'imperativo, l'infinito e la prima persona (<span class="cmd">prendi la chiave</span>,
+<span class="cmd">voglio prendere la chiave</span>, <span class="cmd">prendo la chiave</span>), i pronomi (<span class="cmd">prendila</span>,
+<span class="cmd">la prendo</span>, <span class="cmd">dagliela</span>), più azioni insieme (<span class="cmd">apri la porta e poi entra</span>) e le
+eccezioni (<span class="cmd">posa tutto tranne la spada</span>). Gli errori di battitura di una lettera si correggono da soli, e il gioco lo segnala
+(<i>Ho letto «chiave»</i>); per le azioni che non si vogliono sbagliare, come attaccare o bere una pozione, si limita a chiedere <i>Intendevi «attacca»?</i></p>
 <p>Tutti i tiri di dado sono mostrati, con vantaggio, svantaggio e modificatori, come al tavolo.</p>
 
 <!-- ================================================================= -->
@@ -1288,7 +1293,7 @@ Se una proprietà fa comparire altri campi, va aggiunta all'elenco di <code>Valo
 (personaggio, dadi, tiri), <code>dnd_char.h</code> (creazione), <code>dnd_combat.h</code> (mostri, iniziativa, danni), <code>dnd_actions.h</code>
 (azioni del giocatore), <code>dnd_spells.h</code>, <code>dnd_sottoclassi.h</code> (livelli 2-6), <code>dnd_mondo.h</code> (stanze, porte, trappole),
 <code>dnd_avanzati.h</code> (meccanismi, sigilli, prove), <code>dnd_dialoghi.h</code> (conversazioni a scelta multipla),
-<code>dnd_scena.h</code> (risposte per le parole citate nelle descrizioni), <code>dnd_info.h</code> (comando INFO), <code>dnd_grammar.h</code> e <code>dnd_main.h</code>.
+<code>dnd_parser.h</code> (filtro italiano dei comandi), <code>dnd_scena.h</code> (risposte per le parole citate nelle descrizioni), <code>dnd_info.h</code> (comando INFO), <code>dnd_grammar.h</code> e <code>dnd_main.h</code>.
 In Inform 6 non ci sono classi nel senso di C#: le <i>Class</i> sono modelli di oggetti con proprietà e routine; il resto sono routine e variabili globali.</p>
 <figure><img src="img/diag_04_motore.svg" alt="Classi del motore Inform" style="width:100%"><figcaption>Classi Inform del motore e relazioni principali</figcaption></figure>
 <p>Esempio di funzionamento: come il parser sceglie tra più mostri con lo stesso nome (vedi <a href="#mostri">capitolo 8</a>).</p>
@@ -1299,8 +1304,13 @@ ad <code>AvviaDialogo</code>, che legge i numeri con <code>ReadNumber</code> fin
 <figure><img src="img/diag_07_dialogo.svg" alt="Sequenza di una conversazione" style="width:88%"><figcaption>Sequenza: PARLA CON TOBIA</figcaption></figure>
 <p>I dettagli della scena: <code>dnd_scena.h</code> definisce <code>ParserError</code>. Quando il parser non trova l'oggetto
 (<code>CANTSEE_PE</code>), copia in un buffer la descrizione della stanza e quelle degli oggetti presenti e cerca le parole del comando
-(prefisso comune di almeno 4 lettere, per assorbire plurali e troncamenti di INFIT); se ne trova una risponde con un messaggio adatto
+(prefisso comune di almeno 4 lettere, per assorbire i plurali); se ne trova una risponde con un messaggio adatto
 all'azione, senza ripetere la parola. I <code>DettaglioScena</code> dell'editor diventano invece oggetti <code>scenery</code> veri.</p>
+<p>I comandi in italiano: <code>dnd_parser.h</code> definisce <code>BeforeParsing</code>, che riscrive la frase prima del parser di Inform e
+sostituisce <code>LanguageToInformese</code> di INFIT (il gioco la esclude con <code>Replace LanguageToInformese;</code>, i file di INFIT non si toccano):
+pulizia di apostrofi e accenti, forme verbali e pronomi, parole superflue, azioni concatenate, errori di battitura. I refusi nei nomi si
+confrontano solo con le cose in vista, così il gioco non rivela nulla. <b>Attenzione:</b> il codice Inform aggiuntivo di un'avventura non può
+ridichiarare con <code>Verb</code> un verbo che il motore ha già (per esempio <i>osserva</i>): si usa <code>Extend</code>.</p>
 <h3>Oggetti distruttibili</h3>
 <p><code>RompiOggetto</code> (<code>dnd_mondo.h</code>) è chiamata da <code>GamePreRoutine</code> per <code>##Attack</code> e <code>##BreakObj</code> su un oggetto
 che ha <code>cd_rompere</code> &gt; 0, e dalla serratura del <code>Forziere</code> con il piede di porco. Usa le proprietà individuali dichiarate in
@@ -1349,7 +1359,8 @@ Dettagli e diagrammi in <code>ARCHITETTURA.md</code>.</p>
 <h3>Verifiche</h3>
 <p><code>tests/Forgia.Verifiche</code> genera e compila le avventure di prova (esempi, catalogo completo, varianti) e controlla il codice prodotto;
 in CI l'editor Windows esegue anche il <b>collaudo dell'interfaccia</b> (<code>Forgia.exe --autotest</code>: esempi, selezioni,
-ridimensionamenti) e produce schermate, come <code>tests/Forgia.Mac.Anteprima</code> per il Mac.</p>
+ridimensionamenti) e produce schermate, come <code>tests/Forgia.Mac.Anteprima</code> per il Mac. Le verifiche <b>giocano</b> anche l'esempio,
+con un piccolo interprete Glulx (<code>InterpreteGlulx.cs</code>): decine di frasi da giocatore, ciascuna con la risposta attesa.</p>
 
 <!-- ================================================================= -->
 <!--/SVILUPPATORI-->

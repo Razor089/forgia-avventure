@@ -226,6 +226,8 @@ Class Mostro
 [ ChooseObjects obj code;
     if (code < 2) rfalse;
     if (action_to_be == ##Take or ##Remove) { if (obj in player) return 1; return 3; }
+    ! "posa tutto": nessuna preferenza, altrimenti conterebbero solo i mostri presenti
+    if (indef_mode && indef_wanted == 100) return 0;
     if (obj ofclass Mostro && obj.mhp > 0) {
         if (obj == ultimo_bersaglio) return 4;
         if (obj.mdist <= 5) return 3;

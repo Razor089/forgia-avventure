@@ -7,17 +7,18 @@ Extend 'attacca' replace
     * noun                              -> Fight
     * noun 'con'/'col' held             -> Fight;
 
-Extend 'lancia' first
+Extend only 'lancia' first
     * scope=SpellScope                  -> Cast
     * scope=SpellScope 'contro'/'su'/'sul'/'sulla'/'sullo'/'a'/'al'/'allo'/'alla'/'verso' noun -> Cast
     * held 'contro'/'su'/'sul'/'sulla'/'sullo'/'sull^'/'addosso'/'verso'/'a'/'ad'/'al'/'allo'/'alla'/'all^'/'ai'/'agli' creature -> ThrowAt;
 
 Extend only 'versa' first
+    * noun                              -> Empty
     * held 'contro'/'su'/'sul'/'sulla'/'sullo'/'sull^'/'addosso'/'a'/'al'/'allo'/'alla'/'all^' creature -> ThrowAt;
 
 Verb 'scaglia' 'getta' 'spruzza'
-    * held 'contro'/'su'/'sul'/'sulla'/'sullo'/'sull^'/'addosso'/'verso'/'a'/'ad'/'al'/'allo'/'alla'/'all^'/'ai'/'agli' creature -> ThrowAt
-    * held                              -> Drop;
+    * held                              -> Drop
+    * held 'contro'/'su'/'sul'/'sulla'/'sullo'/'sull^'/'addosso'/'verso'/'a'/'ad'/'al'/'allo'/'alla'/'all^'/'ai'/'agli' creature -> ThrowAt;
 
 Verb 'incanta' 'evoca'
     * scope=SpellScope                  -> Cast
@@ -109,6 +110,7 @@ Extend only 'paga' first
 Extend only 'scassina' first
     * noun                              -> PickLock;
 Extend 'cerca' first
+    *                                   -> SearchTraps
     * 'trappole'/'trappola'             -> SearchTraps
     * 'le' 'trappole'                   -> SearchTraps;
 Extend 'esamina' first
@@ -162,3 +164,51 @@ Verb 'campo'                            * -> Campo * 'difensivo' -> Campo;
 Extend 'prega' first                    * -> Prega;
 Verb 'rinfodera' 'disarmati'           * -> Sheathe * held -> Sheathe;
 Verb 'info' 'spiega' 'spiegami'           * -> InfoList * 'su'/'sul'/'sulla'/'sullo'/'sui'/'sugli'/'sulle' topic -> Info * topic -> Info;
+
+! --- Sinonimi e modi di dire ---------------------------------------------
+Extend 'cerca' * noun                   -> Search;
+Extend 'guarda' first * 'intorno'/'attorno'   -> Look * 'in' 'giro' -> Look;
+Verb 'guardati'                         * 'intorno'/'attorno' -> Look * 'in' 'giro' -> Look;
+Verb 'osserva' 'ispeziona' 'scruta' 'ammira' = 'guarda';
+Verb 'perlustra' 'esplora' 'rovista'
+    *                                   -> SearchTraps
+    * noun                              -> Search;
+Verb 'piglia' 'acchiappa' = 'prendi';
+Verb 'deponi' 'appoggia' 'molla' = 'posa';
+Verb 'spalanca' = 'apri';
+Verb 'sfila' 'leva' 'togliti' 'sfilati' = 'togli';
+Verb 'mettiti' 'infilati'
+    * held                              -> Wear
+    * 'al' 'riparo'                     -> Hide;
+Verb 'riponi'
+    * held                              -> Sheathe
+    * multiexcept 'dentro'/'in'/'nel'/'nello'/'nell^'/'nella'/'negli'/'nelle'/'nei' noun -> Insert
+    * multiexcept 'su'/'sul'/'sullo'/'sull^'/'sulla'/'sui'/'sugli'/'sulle'/'sopra' noun -> PutOn;
+Verb 'equipaggia' 'sfodera' 'sguaina' 'estrai'
+    * held                              -> Wield;
+Verb 'ferisci' 'aggredisci' 'assali' 'trafiggi' 'pugnala' 'affronta' = 'attacca';
+Verb 'interroga'                        * creature -> TalkTo;
+Verb 'prosegui' 'procedi' 'raggiungi' 'dirigiti' 'incamminati' 'spostati' = 'vai';
+Verb 'torna' 'ritorna'
+    *                                   -> VagueGo
+    * 'indietro'                        -> VagueGo
+    * noun=ADirection                   -> Go
+    * 'a'/'ad'/'verso' noun=ADirection  -> Go;
+Verb 'scappa' 'fuggi'
+    *                                   -> Fuggi
+    * 'via'                             -> Fuggi
+    * noun=ADirection                   -> Go
+    * 'a'/'ad'/'verso' noun=ADirection  -> Go;
+Verb 'dove'                             * topic -> Look;
+Verb 'cosa' 'che'
+    * 'vedo'                            -> Look
+    * 'ho'/'porto'                      -> Inv
+    * 'posso' 'fare'                    -> Help
+    * 'cosa' 'vedo'                     -> Look;
+Verb meta 'chi'                         * 'sono' -> Sheet;
+
+[ FuggiSub;
+    print "Da che parte? ";
+    if (in_combat) print "Scrivi una direzione per uscire dalla stanza, oppure ARRETRA per allontanarti dai nemici.^";
+    else print "Scrivi una direzione.^";
+];

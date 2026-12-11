@@ -508,6 +508,7 @@ classDiagram
 | `dnd_avanzati.h` | `Meccanismo`, `Fulcro`, prove sugli oggetti, abilità speciali dei mostri |
 | `dnd_dialoghi.h` | conversazioni a scelta multipla: `NodoDialogo`, `Battuta`, `AvviaDialogo`, `EffettoNodo` |
 | `dnd_scena.h` | `ParserError`: risposta adatta quando il giocatore nomina una cosa citata solo nelle descrizioni |
+| `dnd_parser.h` | `BeforeParsing`: filtro italiano dei comandi (forme verbali, pronomi, azioni concatenate, refusi) |
 | `dnd_info.h` | comando INFO (`VoceInfo`) |
 | `dnd_grammar.h`, `dnd_main.h` | verbi, AIUTO, ciclo dei turni |
 
@@ -579,8 +580,27 @@ La proprietà `dialogo` del mostro punta al primo nodo. Gli effetti che danno un
 
 `dnd_scena.h` ridefinisce `ParserError`: con `CANTSEE_PE` copia in `scena_testo` la descrizione della stanza e quelle (stringhe)
 degli oggetti presenti, poi cerca le parole del comando (dalla seconda; almeno 4 lettere; prefisso comune ≥ 4 e ≥ lunghezza − 1,
-per i plurali e i troncamenti di INFIT, che taglia «tavoli» in «tavo»). Se ne trova una stampa un messaggio adatto all'azione
+per i plurali). Se ne trova una stampa un messaggio adatto all'azione
 (`action_to_be`) senza ripetere la parola. I `DettaglioScena` dell'editor diventano invece oggetti `scenery` con `name` e `description`.
+
+### Filtro italiano dei comandi (`dnd_parser.h`)
+
+Il parser vero è quello della libreria Inform (`parserm.h`); INFIT ne è solo lo strato italiano e la sua licenza non permette di
+modificarlo. Il gioco dichiara `Replace LanguageToInformese;` prima di `Include "Parser"` (lo scrivono `GeneratoreInform` e `rocca.inf`),
+così la riscrittura dei comandi di INFIT sparisce; al suo posto `dnd_parser.h` definisce il punto d'ingresso `BeforeParsing`
+(non un'altra `LanguageToInformese`: `parserm.h` la cerca con `#Ifdef` prima che il motore sia letto). Passaggi:
+
+1. `PulisciCaratteri`: apostrofi (quello tipografico arriva come `?`), punteggiatura; `ProvaAccenti` per le parole ignote.
+2. `FormeDellaLibreria`: le forme che grammatica e libreria si aspettano (`tutte` → `tutto`, `tranne` → `eccetto`, `no` → `nov`…).
+3. `SistemaVerbo`: solo sulla prima parola del comando. Toglie «voglio», «prova a»…; `FormaVerbo` riporta infiniti, prima persona e
+   pronomi attaccati o anteposti all'imperativo, accettando il risultato solo se è un verbo del dizionario.
+4. `TogliSuperflue` («per favore», «bene»), 5. `Concatena` («e», «poi», virgola + verbo → `.`).
+6. `CorreggiRefusi`: distanza di una lettera. I nomi si cercano solo tra le cose in vista, visibili e non segrete; con i verbi di
+   `VerboRischioso` non si corregge, si suggerisce (`refuso_parola`, stampato da `ParserError`).
+
+Il parser può rileggere la stessa frase più volte (domande «Cosa intendi…», comandi concatenati): il filtro dev'essere **idempotente**.
+`SistemaPronomi` rimette a posto i pronomi che la libreria fa puntare alle direzioni. Con `Constant PARSER_TEST;` il gioco stampa
+ogni frase riscritta.
 
 ### Oggetti distruttibili
 
@@ -752,6 +772,9 @@ alle release. Con il terzo argomento `completo` include anche il capitolo per gl
 della build (`manuale-completo`, 90 giorni). Per aggiungere altro materiale tecnico al manuale basta racchiuderlo tra gli stessi marcatori.
 
 ## 5. Verifiche e CI
+
+Le verifiche giocano l'esempio con `InterpreteGlulx.cs`, un interprete Glulx minimo e deterministico. Si può usare anche a mano:
+`dotnet run --project tests/Forgia.Verifiche -c Release -- gioca <file.ulx> <seme>` (comandi da tastiera, uno per riga).
 
 ```
 python3 scripts/descrizioni.py                          # tooltip dal modello
