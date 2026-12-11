@@ -39,7 +39,7 @@ Per lavorare sui due repo nella stessa sessione: aprire Claude Code in `Forgia` 
 
 ## Build e CI
 - Forgia.Core e le verifiche compilano ovunque; WPF solo su Windows, Avalonia su macOS/Windows.
-- CI: `.github/workflows/build.yml` (push su main, release, workflow_dispatch). Job `modello-windows`/`modello-mac` (Lectrote, in cache),
+- CI: `.github/workflows/build.yml` (pull request, release, workflow_dispatch; push su main solo se cambia Lectrote o `build.yml`). Job `modello-windows`/`modello-mac` (Lectrote, in cache),
   `windows` (verifiche, prove di avvio delle app esportate, autotest e schermate WPF sul ramo `anteprime-win`), `mac` (pacchetti arm64/x64).
 - Versione: `<Version>` in `src/Forgia.App/Forgia.App.csproj` e `src/Forgia.Mac/Forgia.Mac.csproj` (tenerle uguali).
 - **Release**: nuova release GitHub con tag `vX.Y.Z` (pre-release finché è 0.x); la CI allega installer e zip Windows, zip Mac arm64/x64,

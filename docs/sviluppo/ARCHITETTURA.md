@@ -802,7 +802,8 @@ scripts/diagrammi.sh [chrome]                           # SVG dei diagrammi per 
 scripts/manuale.sh Manuale.pdf <chrome>                 # manuale PDF
 ```
 
-La CI (`.github/workflows/build.yml`) su Windows compila Inform 6.44, esegue le verifiche, pubblica l'editor ed
+La CI (`.github/workflows/build.yml`) parte sulle pull request, sulle release e a mano (*Run workflow*, che aggiorna anche i rami con
+le schermate); su `main` parte da sola solo se cambiano Lectrote o `build.yml`, per rifare la cache dei modelli. Su Windows compila Inform 6.44, esegue le verifiche, pubblica l'editor ed
 esegue il **collaudo dell'interfaccia** (`Forgia.exe --autotest registro.txt`: carica gli esempi, seleziona ogni elemento,
 ridimensiona la finestra da 900 a 3840 px) con schermate nel ramo `anteprime-win`; su macOS compila l'app Avalonia e salva
 schermate senza schermo (`tests/Forgia.Mac.Anteprima`) nel ramo `anteprime-ci`. Le release si pubblicano creando un tag
