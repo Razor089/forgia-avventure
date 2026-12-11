@@ -60,6 +60,10 @@ Global inizio_partita = 1;
 ];
 
 [ GamePreRoutine  o t;
+    ! ESCI DALLA CELLA: "cella" è la porta, e uscire da una porta vuol dire attraversarla
+    ! (anche ENTRA NELLA PORTA, ATTRAVERSA LA PORTA: si va nella sua direzione, con i messaggi del motore)
+    if ((action == ##Exit or ##Enter || (action == ##Go && noun notin Compass)) && noun && noun has door)
+        objectloop (o in Compass) if (location provides (o.door_dir) && location.(o.door_dir) == noun) <<Go o>>;
     if (in_combat) {
         switch (action) {
           ##Wait, ##Sleep: PassSub(); rtrue;
@@ -151,6 +155,8 @@ Global inizio_partita = 1;
         "Qui non c'è niente da aprire.";
     }
     if (noun provides usa) return noun.usa();
+    ! USA L'OCCHIO davanti a Dodici: la battuta del dialogo che lo richiede
+    objectloop (o ofclass Mostro) if (o in location && DialogoConOggetto(o, noun)) rtrue;
     "Non sai bene come usare ", (the) noun, ".";
 ];
 
@@ -191,7 +197,9 @@ Global inizio_partita = 1;
     print_ret (The) noun, " non ha niente da dirti.";
 ];
 
-[ BribeSub; if (BribeWary()) rtrue; "Nessuno qui accetta il tuo denaro."; ];
+[ BribeSub; if ((noun == 0 || noun has guardingo) && BribeWary()) rtrue;
+    if (noun && noun ~= player && noun has animate) print_ret (The) noun, " non vuole il tuo denaro.";
+    "Nessuno qui accetta il tuo denaro."; ];
 
 [ PickLockSub;
     if (strumenti_scasso notin player) "Ti servono degli strumenti da scasso.";

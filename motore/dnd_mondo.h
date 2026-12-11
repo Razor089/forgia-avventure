@@ -170,7 +170,7 @@ Class Stanza
     m = WaryHere();
     if (m == 0) rfalse;
     RevealToWary();
-    if (m.soc_prezzo == 0) "Non sembrano interessati al denaro.";
+    if (m.soc_prezzo == 0) print_ret (The) m, " non sembra interessat", (genderandnumber) m, " al denaro.";
     if (p_gold < m.soc_prezzo) "~Tutto qui? Non basta!~ (Servono almeno ", m.soc_prezzo, " monete d'oro.)";
     p_gold = p_gold - m.soc_prezzo;
     print "Fai tintinnare ", m.soc_prezzo, " monete d'oro. Gli occhi si illuminano.^";

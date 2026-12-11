@@ -95,12 +95,71 @@ Array battute_vis --> 21;
     rfalse;
 ];
 
-[ AvviaDialogo m  primo corrente dadire b n scelta esito;
+! Una risposta del dialogo: il numero della battuta, oppure -1 se il giocatore
+! ha scritto un comando (es. ESAMINA TAM): il dialogo si chiude e il comando
+! torna al parser, che lo esegue al turno successivo (held_back_mode).
+[ LeggiScelta hi  len i c n got;
+    for (::) {
+        print "^> ";
+        len = ReadLine();
+        i = 0;
+        while (i < len && buffer2->(WORDSIZE + i) == ' ') i++;
+        if (i == len) { print "Scrivi un numero da 0 a ", hi, ", oppure un comando per congedarti."; continue; }
+        c = buffer2->(WORDSIZE + i);
+        if (c < '0' || c > '9') {
+            for (i = 0 : i < len : i++) buffer->(WORDSIZE + i) = buffer2->(WORDSIZE + i);
+            buffer-->0 = len;
+            held_back_mode = 1;
+            return -1;
+        }
+        n = 0; got = 0;
+        for (: i < len : i++) {
+            c = buffer2->(WORDSIZE + i);
+            if (c >= '0' && c <= '9') { n = n * 10 + (c - '0'); got = 1; }
+            else break;
+        }
+        if (got && n <= hi) return n;
+        print "Scrivi un numero da 0 a ", hi, ".";
+    }
+];
+
+! La battuta del dialogo di m che richiede l'oggetto o (visita i nodi raggiungibili)
+Array dlg_visti --> 41;
+Global dlg_n;
+[ DlgAggiungi v  i;
+    if (v == 0 || dlg_n >= 40) return;
+    for (i = 1 : i <= dlg_n : i++) if (dlg_visti-->i == v) return;
+    dlg_n++; dlg_visti-->dlg_n = v;
+];
+[ CercaBattuta m o  i nodo b;
+    dlg_n = 0; DlgAggiungi(m.dialogo);
+    for (i = 1 : i <= dlg_n : i++) {
+        nodo = dlg_visti-->i;
+        objectloop (b in nodo)
+            if (b ofclass Battuta) {
+                if (b.richiede == o && BattutaDisponibile(b)) return b;
+                DlgAggiungi(b.verso); DlgAggiungi(b.verso_ko);
+            }
+    }
+    rfalse;
+];
+[ DialogoConOggetto m o  b;
+    if (o == 0 || HaDialogo(m) == 0) rfalse;
+    if (in_combat && m has ostile) rfalse;
+    b = CercaBattuta(m, o);
+    if (b == 0) rfalse;
+    print "("; PrintOrRun(b, testo, 1); print ")^";
+    AvviaDialogo(m, b);
+    rtrue;
+];
+
+[ AvviaDialogo m primab  primo corrente dadire b n scelta esito;
     primo = m.dialogo;
     if (primo == 0) rfalse;
     if (in_combat && m has ostile) "Non è il momento delle parole!";
     if (m has guardingo) RevealToWary();
     corrente = primo; dadire = primo;
+    if (primab) { b = primab; jump DaBattuta; }
     for (::) {
         if (dadire) {
             new_line;
@@ -131,9 +190,11 @@ Array battute_vis --> 21;
                 }
         }
         print "^  0. Congedati^";
-        scelta = ReadNumber(0, n);
+        scelta = LeggiScelta(n);
+        if (scelta < 0) { print "(Ti congedi da ", (the) m, ".)^"; rtrue; }
         if (scelta == 0) { print "^Ti congedi da ", (the) m, ".^"; rtrue; }
         b = battute_vis-->scelta;
+      .DaBattuta;
         dadire = 0;
         if (b.costo) {
             if (p_gold < b.costo) {

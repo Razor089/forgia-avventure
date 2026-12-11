@@ -79,7 +79,7 @@ public static partial class Esempi
         cisterna.EnigmaErrore = "Le ruote girano all'indietro da sole con uno stridio e tutto torna com'era.";
         cisterna.EnigmaDopo = "La saracinesca è sollevata.";
         Dettaglio(cisterna, "mosaico, draghi, drago", "Siberys, il drago lassù, il cui corpo spezzato è l'anello dorato del cielo. Eberron, il drago quaggiù, che avvolse il mondo con le sue spire. Khyber, il drago di sotto, imprigionato nel buio. Ogni bambino conosce la storia: prima c'era chi splende, poi chi sostiene, infine chi divora.");
-        Dettaglio(cisterna, "acqua, canale, saracinesca", "Oltre la saracinesca senti il brusio di un mercato. La libertà odora di cavolo bollito.");
+        Dettaglio(cisterna, "saracinesca, acqua, canale", "Oltre la saracinesca senti il brusio di un mercato. La libertà odora di cavolo bollito.");
 
         // --- Atto II: Dura Inferiore ---
         var mercato = Stanza(a, "Mercato dei Topi", 900, 700,
@@ -603,11 +603,11 @@ public static partial class Esempi
         Risposta(zm1, "Dove lo trovo, un nucleo?", zm2); Risposta(zm1, "Devo andare a Volta del Cielo.", zm4, unaVolta: true); Risposta(zm1, "Questo può andare?", zm3, richiede: nucleo, unaVolta: true);
         stazione.Contenuto.Add(zim);
 
-        Meccanismo(giardino, "maschera d'argento", "maschera kessa", Genere.Femminile, "La maschera: il simbolo di Kessa. Se la guardi di lato, sembra il tuo viso.", 1, "La maschera si illumina di una luce grigia.");
-        Meccanismo(giardino, "stella d'argento", "stella ilyana", Genere.Femminile, "La stella: il simbolo di Ilyana. È l'unica con un diamante vero.", 2, "La stella brilla di luce bianca.");
-        Meccanismo(giardino, "martello d'argento", "martello bastione", Genere.Maschile, "Il martello: il simbolo di Bastione. Il più semplice di tutti.", 3, "Il martello si accende di luce azzurra.");
-        Meccanismo(giardino, "zanna d'argento", "zanna varg", Genere.Femminile, "La zanna: il simbolo di Varg.", 4, "La zanna si tinge di rosso.");
-        Meccanismo(giardino, "fiamma d'argento", "fiamma osric", Genere.Femminile, "La fiamma: il simbolo di Osric. Qualcuno ha provato a grattarla via.", 5, "La fiamma arde, argentea, senza calore.");
+        Meccanismo(giardino, "maschera d'argento", "maschera kessa simbolo simboli", Genere.Femminile, "La maschera: il simbolo di Kessa. Se la guardi di lato, sembra il tuo viso.", 1, "La maschera si illumina di una luce grigia.");
+        Meccanismo(giardino, "stella d'argento", "stella ilyana simbolo simboli", Genere.Femminile, "La stella: il simbolo di Ilyana. È l'unica con un diamante vero.", 2, "La stella brilla di luce bianca.");
+        Meccanismo(giardino, "martello d'argento", "martello bastione simbolo simboli", Genere.Maschile, "Il martello: il simbolo di Bastione. Il più semplice di tutti.", 3, "Il martello si accende di luce azzurra.");
+        Meccanismo(giardino, "zanna d'argento", "zanna varg simbolo simboli", Genere.Femminile, "La zanna: il simbolo di Varg.", 4, "La zanna si tinge di rosso.");
+        Meccanismo(giardino, "fiamma d'argento", "fiamma osric simbolo simboli", Genere.Femminile, "La fiamma: il simbolo di Osric. Qualcuno ha provato a grattarla via.", 5, "La fiamma arde, argentea, senza calore.");
 
         var ilyana = Boss("mage", "Lady Ilyana", "Bellissima, immobile, vestita come il giorno in cui vi conosceste. Attorno alle sue dita l'aria crepita.", "ilyana lady soren maga nobile donna",
             "«Prima che tu mi uccida» dice Ilyana «sappi che il tuo posto a tavola è sempre rimasto apparecchiato.» Le candele si fanno azzurre.");

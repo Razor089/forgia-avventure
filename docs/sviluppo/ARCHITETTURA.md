@@ -508,7 +508,7 @@ classDiagram
 | `dnd_sottoclassi.h` | livelli 2-6, sottoclassi, avanzamento |
 | `dnd_mondo.h` | `Stanza`, `Porta`, `Trappola`, forzieri e consumabili |
 | `dnd_avanzati.h` | `Meccanismo`, `Fulcro`, prove sugli oggetti, abilità speciali dei mostri |
-| `dnd_dialoghi.h` | conversazioni a scelta multipla: `NodoDialogo`, `Battuta`, `AvviaDialogo`, `EffettoNodo` |
+| `dnd_dialoghi.h` | conversazioni a scelta multipla: `NodoDialogo`, `Battuta`, `AvviaDialogo`, `EffettoNodo`; `LeggiScelta` (un comando al posto del numero chiude la conversazione e torna al parser con `held_back_mode`); `DialogoConOggetto` (DAI/MOSTRA/USA un oggetto = la battuta che lo richiede) |
 | `dnd_scena.h` | `ParserError`: risposta adatta quando il giocatore nomina una cosa citata solo nelle descrizioni |
 | `dnd_parser.h` | `BeforeParsing`: filtro italiano dei comandi (forme verbali, pronomi, azioni concatenate, refusi) |
 | `dnd_info.h` | comando INFO (`VoceInfo`) |
@@ -583,7 +583,7 @@ La proprietà `dialogo` del mostro punta al primo nodo. Gli effetti che danno un
 `dnd_scena.h` ridefinisce `ParserError`: con `CANTSEE_PE` copia in `scena_testo` la descrizione della stanza e quelle (stringhe)
 degli oggetti presenti, poi cerca le parole del comando (dalla seconda; almeno 4 lettere; prefisso comune ≥ 4 e ≥ lunghezza − 1,
 per i plurali). Se ne trova una stampa un messaggio adatto all'azione
-(`action_to_be`) senza ripetere la parola. I `DettaglioScena` dell'editor diventano invece oggetti `scenery` con `name` e `description`.
+(`action_to_be`) senza ripetere la parola. I `DettaglioScena` dell'editor diventano invece oggetti `scenery` con `name` e `description`; genere e numero (`female`, `pluralname`) li ricava `GeneratoreInform.GenereDettaglio` dall'articolo scritto dall'autore o dalla desinenza della prima parola, con le eccezioni comuni.
 
 ### Forgia Lingua (`motore/forgialingua`)
 

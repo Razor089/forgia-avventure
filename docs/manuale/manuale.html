@@ -398,7 +398,9 @@ e premi tre volte <b>✚ Aggiungi un dettaglio</b>:</p>
   <tr><td>fiume, acqua, riva</td><td>L'acqua corre veloce e fredda. Sulla riva fangosa ci sono impronte di stivali... e di un grosso lupo.</td></tr>
   <tr><td>steccato</td><td>Le assi sono state abbattute a calci, non da molto: il legno spezzato è ancora chiaro.</td></tr>
 </table>
-<p>Nelle <i>parole</i> metti tutti i modi in cui il giocatore potrebbe chiamare la cosa, separati da virgole. Nota come i dettagli diano
+<p>Nelle <i>parole</i> metti tutti i modi in cui il giocatore potrebbe chiamare la cosa, separati da virgole. La prima parola è il nome
+che il gioco usa nelle risposte (<i>«La ruota è qualcosa che non si può aprire»</i>): genere e numero si ricavano dalla parola, e se non è
+evidente puoi scrivere l'articolo davanti alla prima (<i>«le sagome, sagoma»</i>, <i>«la trave»</i>). Nota come i dettagli diano
 <b>indizi</b> (la ruota fermata apposta, le impronte del lupo): il giocatore curioso viene premiato.</p>
 <p><b>Un borsellino.</b> Nella casella degli strumenti, gruppo <b>Oggetti</b>, trascina <b>Monete d'oro</b> sopra la stanza. Selezionalo (nell'albero a sinistra
 o sulla mappa) e scrivi: <i>Nome</i> «borsellino», genere maschile, <i>Monete d'oro</i> 7. Ci servirà per pagare la vedetta.</p>
@@ -912,6 +914,10 @@ Il boscaiolo alza lo sguardo: "Sei venuto per la cripta? Io ci sono scampato per
   3. Lascia che ti medichi la ferita. [Medicina]
   4. Devo andare.
   0. Congedati</pre>
+<p>Se invece di un numero il giocatore scrive un comando (<span class="cmd">esamina Tobia</span>, <span class="cmd">nord</span>), la conversazione
+si chiude e il comando viene eseguito. Le risposte che <b>richiedono un oggetto</b> si scelgono anche con le azioni naturali:
+<span class="cmd">dai l'occhio a Dodici</span>, <span class="cmd">mostra il gettone a Skarn</span> o <span class="cmd">usa l'occhio</span> davanti al
+personaggio equivalgono alla risposta che richiede quell'oggetto.</p>
 <p>Un mostro <b>ostile</b> o <b>dormiente</b> non si ferma a parlare: la conversazione serve per personaggi pacifici o guardinghi
 (il Controllo lo segnala). I mostri senza conversazione continuano a usare le <i>reazioni semplici</i> (saluto, informazioni, ira) del
 comportamento guardingo. Il Controllo trova anche risposte che portano a battute inesistenti, battute irraggiungibili, oggetti da dare che
@@ -986,7 +992,7 @@ qualsiasi può diventare distruttibile: selezionalo e, nella sezione <b>Distruzi
 <h3>Enigma dei meccanismi</h3>
 <p>Aggiungi alla stanza due o più <b>Meccanismi ⚙</b> (gruppo <i>Oggetti</i>): statue, leve, pulsanti. In ciascuno scrivi l'<b>Ordine</b> (1, 2, 3...)
 e, se vuoi, cosa succede quando lo si attiva al momento giusto. Il giocatore li attiva con <span class="cmd">premi</span>, <span class="cmd">spingi</span>,
-<span class="cmd">tira</span>, <span class="cmd">gira</span>, <span class="cmd">tocca</span>, <span class="cmd">accendi</span> o <span class="cmd">usa</span>: un errore riporta tutto all'inizio.</p>
+<span class="cmd">tira</span>, <span class="cmd">gira</span>, <span class="cmd">tocca</span>, <span class="cmd">accendi</span>, <span class="cmd">aziona</span> o <span class="cmd">usa</span>: un errore riporta tutto all'inizio.</p>
 <p>Nella stanza, sezione <b>Enigma dei meccanismi</b>, scegli l'<b>Uscita che si apre</b> (finché l'enigma non è risolto quell'uscita non compare
 nell'elenco e chi ci prova legge il testo «Se si prova a passare prima») e scrivi i testi della soluzione e dell'errore. La soluzione vale un traguardo.
 Lascia un indizio da qualche parte: un'iscrizione, un PNG che parla, un diario.</p>
@@ -1228,8 +1234,10 @@ background e abilità. Poi si scrivono comandi in italiano; <span class="cmd">ai
       Più nemici con lo stesso nome sono numerati: <span class="cmd">attacca scheletro 2</span>, <span class="cmd">attacca il secondo scheletro</span>;
       <span class="cmd">attacca</span> da solo continua sull'ultimo nemico colpito.</td></tr>
   <tr><td>Parlare</td><td><span class="cmd">parla con Tobia</span>, <span class="cmd">saluta</span>, <span class="cmd">conversa con Tobia</span>: nelle conversazioni si sceglie la risposta con il suo numero,
-      <b>0</b> per congedarsi; le risposte con [Persuasione] o simili richiedono una prova, quelle con [5 mo] costano monete.
-      Con i guardinghi: <span class="cmd">intimidisci</span>, <span class="cmd">persuadi</span>, <span class="cmd">inganna</span>, <span class="cmd">paga</span></td></tr>
+      <b>0</b> (o un altro comando qualsiasi) per congedarsi; le risposte con [Persuasione] o simili richiedono una prova, quelle con [5 mo] costano monete.
+      Un oggetto si può anche consegnare o mostrare: <span class="cmd">dai l'anello a Nona</span>, <span class="cmd">mostra il gettone</span>.
+      Con i guardinghi: <span class="cmd">intimidisci</span>, <span class="cmd">persuadi</span>, <span class="cmd">inganna</span>, <span class="cmd">paga</span>
+      (anche <span class="cmd">dai delle monete a Skarn</span>)</td></tr>
   <tr><td>Furtività e trappole</td><td><span class="cmd">nasconditi</span>, <span class="cmd">cerca trappole</span>, <span class="cmd">disinnesca trappola</span>,
       <span class="cmd">scassina porta</span>, <span class="cmd">sfonda porta</span></td></tr>
   <tr><td>Rompere</td><td><span class="cmd">rompi armadio</span>, <span class="cmd">forza forziere</span>, <span class="cmd">sfascia cassa</span>,

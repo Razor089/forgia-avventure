@@ -107,6 +107,14 @@ Extend only 'paga' first
     *                                   -> Bribe
     * creature                          -> Bribe
     * 'il'/'i' creature                 -> Bribe;
+! (niente righe con più di tre parole fisse di seguito: mandano in loop il parser)
+! DAI UNA MONETA A ZUGGA, DAI 5 MONETE A SKARN, OFFRI DEL DENARO ALL'ORCO
+Extend 'dai' first
+    * 'moneta'/'monete'/'oro'/'soldi'/'denaro'/'mo'/'soldo' 'a//'/'ad'/'al'/'allo'/'all^'/'alla'/'ai'/'agli'/'alle' creature -> Bribe
+    * 'una'/'delle'/'dei'/'le'/'l^'/'il'/'qualche'/'del'/'un'/'mie' 'moneta'/'monete'/'oro'/'soldi'/'denaro'/'mo'/'soldo' 'a//'/'ad'/'al'/'allo'/'all^'/'alla'/'ai'/'agli'/'alle' creature -> Bribe
+    * number 'moneta'/'monete'/'oro'/'soldi'/'denaro'/'mo'/'soldo' 'a//'/'ad'/'al'/'allo'/'all^'/'alla'/'ai'/'agli'/'alle' creature -> Bribe
+    * 'moneta'/'monete'/'oro'/'soldi'/'denaro'/'mo'/'soldo' -> Bribe
+    * 'una'/'delle'/'dei'/'le'/'l^'/'il'/'qualche'/'del'/'un'/'mie' 'moneta'/'monete'/'oro'/'soldi'/'denaro'/'mo'/'soldo' -> Bribe;
 Extend only 'scassina' first
     * noun                              -> PickLock;
 Extend 'cerca' first
@@ -142,7 +150,10 @@ Verb 'salgo' 'salire'
     * 'scale'/'scala'/'gradini'/'scalinata' -> StairsUp
     * 'le'/'la'/'i'/'per' 'scale'/'scala'/'gradini'/'scalinata' -> StairsUp;
 Verb 'perquisisci' 'saccheggia' 'depreda' 'spoglia' * noun -> Search;
+! USA IL MANTICE: le cose fisse non si prendono prima di usarle
+[ ENonPortabile; return noun has static or scenery or animate || noun ofclass Meccanismo; ];
 Verb 'usa' 'applica' 'adopera'
+    * noun=ENonPortabile                -> Use
     * held                              -> Use
     * held 'su'/'sul'/'sulla'/'sullo'/'sull^'/'con'/'col'/'per'/'contro'/'nella'/'nel'/'nello'/'nell^'/'in' noun -> UseOn;
 Verb 'spezza' 'distruggi' 'frantuma' 'forza' 'scardina' 'sfascia'
