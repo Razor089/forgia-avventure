@@ -31,9 +31,11 @@
 
 ! Movimento verso un bersaglio per attaccarlo in mischia
 [ MoveToTarget tgt  need o;
+    if (tgt.mcond & MC_LEVITATO) { print (The) tgt, " è sospes", (genderandnumber) tgt, " a mezz'aria: non puoi raggiunger", (itorthem) tgt, " in mischia.^"; rfalse; }
+    if (p_cond & PC_LEVITA) { print "Fluttui a mezz'aria: da qui puoi colpire solo a distanza.^"; rfalse; }
     if (tgt.mdist <= 5) rtrue;
     need = tgt.mdist - 5;
-    if (t_move > 0 && (p_cond & PC_DISIMPEGNO) == 0) {
+    if (t_move > 0 && (p_cond & (PC_DISIMPEGNO | PC_INVISIBILE)) == 0) {
         objectloop (o ofclass Mostro)
             if (o ~= tgt && o in location && o has ostile && o.mhp > 0 && o.mdist <= 5 && (~~MonsterDisabled(o)) && o ~= scosso) {
                 print "^> ", (The) o, " ti colpisce mentre ti allontani (attacco di opportunità): ";
@@ -49,13 +51,13 @@
             print "Corri verso ", (the) tgt, " ma non riesci a raggiunger", (itorthem) tgt,
                   ": ora è a ", tgt.mdist / 5 * 3 / 2, " metri e hai esaurito il movimento.
                   Puoi SCATTARE (usa l'azione) per arrivarci, attaccare a distanza, o PASSARE.^";
-            t_move = 0;
+            t_move = 0; t_mosso = 1;
             rfalse;
         }
         print (The) tgt, " è troppo lontan", (genderandnumber) tgt, " e hai esaurito il movimento. Puoi SCATTARE, attaccare a distanza o PASSARE.^";
         rfalse;
     }
-    t_move = t_move - need;
+    t_move = t_move - need; t_mosso = 1;
     tgt.mdist = 5;
     print "Ti lanci contro ", (the) tgt, ". ";
     rtrue;
@@ -108,7 +110,7 @@
     if (~~EnsureCombat()) rtrue;
     if (tgt notin location || tgt.mhp <= 0) { AfterCombatCommand(); rtrue; }
     if (~~UseAction()) rtrue;
-    if (w provides lancio_speciale) w.lancio_speciale(tgt);
+    if (w provides lancio_speciale) { FineSantuario(); w.lancio_speciale(tgt); FineInvisibilita(); }
     else PlayerWeaponAttack(tgt, w, 1);
     AfterCombatCommand();
     rtrue;
@@ -119,11 +121,13 @@
     if (w && (w.wprops & WP_DISTANZA)) melee = 0;
     if (thrown) melee = 0;
     if (w == 0 && Infiltrato()) melee = 0;
+    FineSantuario();
     ab = WeaponAbility(w);
     mod = AbilMod(ab);
     hit = mod;
     if (IsProficientWeapon(w)) hit = hit + ProfBonus();
     if (w && w has infusa) hit++;
+    if (w == 0 && Artigli()) hit++;
     if (melee == 0 && p_style == ST_TIRO && w && (w.wprops & WP_DISTANZA)) hit = hit + 2;
     if (p_cond & PC_ARMASACRA) { b = AbilMod(CAR); if (b < 1) b = 1; hit = hit + b; }
     if (p_cond & PC_IRA) { rage_ext = 1; }
@@ -142,7 +146,8 @@
     if (tgt.mcond & (MC_PRIVOSENSI | MC_PARALIZZATO)) adv++;
     if (tgt.vex_t) { adv++; tgt.vex_t = 0; }
     if (tgt.trac_t) { adv++; tgt.trac_t = 0; }
-    if (tgt.mcond & MC_ACCECATO) adv++;
+    if (tgt.mcond & (MC_ACCECATO | MC_LUMIN | MC_TRATTENUTO)) adv++;
+    if (p_cond & PC_INVISIBILE) { adv++; FineInvisibilita(); }
     adv = adv + AdvSottoclasse(tgt);
     if (p_cond & PC_PRONO) adv--;
     if (p_cond & PC_AVVELENATO) adv--;
@@ -366,6 +371,7 @@
     if (~~CanAct()) rtrue;
     if (p_class == CL_LADRO && p_level >= 2 && t_bonus) { t_bonus = 0; print "(Azione scaltra) "; }
     else if (AquilaInIra() && t_bonus) { t_bonus = 0; print "(Spirito dell'aquila) "; }
+    else if (conc_spell == sp_ritirata && t_bonus) { t_bonus = 0; print "(Ritirata rapida) "; }
     else if (p_species == SP_ORCO && adren_left > 0 && t_bonus) { t_bonus = 0; adren_left--; p_temphp = ProfBonus();
         print "(Impeto di adrenalina: ottieni ", ProfBonus(), " PF temporanei) "; }
     else if (~~UseAction()) rtrue;
@@ -373,7 +379,7 @@
     print "Scatti: il tuo movimento disponibile aumenta di 9 metri.";
     o = FirstHostile();
     if (o && o.mdist > 5 && AnyEngagedActive() == 0) {
-        if (o.mdist - 5 <= t_move) { t_move = t_move - (o.mdist - 5); o.mdist = 5; print " Raggiungi ", (the) o, ": ora siete in mischia."; }
+        if (o.mdist - 5 <= t_move) { t_move = t_move - (o.mdist - 5); o.mdist = 5; t_mosso = 1; print " Raggiungi ", (the) o, ": ora siete in mischia."; }
         else { o.mdist = o.mdist - t_move; t_move = 0; print " Ti avvicini ", (arta) o, " (ora a ", o.mdist / 5 * 3 / 2, " metri)."; }
     }
     new_line;

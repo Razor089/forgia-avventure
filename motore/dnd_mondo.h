@@ -28,7 +28,7 @@ Class Stanza
 [ ArrivalStealth  o best tot adv n;
     objectloop (o ofclass Mostro) if (Watchful(o)) { n++; if (o.mpp > best) best = o.mpp; }
     if (n == 0) return;
-    if (sneaking == 0) {
+    if (sneaking == 0 && (p_cond & PC_INVISIBILE) == 0) {
         objectloop (o ofclass Mostro) if (Watchful(o)) give o ~ignaro;
         return;
     }
@@ -266,14 +266,15 @@ Class Trappola
 ! Ritorna true se il PG può proseguire
 [ PassTrap t  n;
     if (t.trovata) {
+        if (conc_spell == sp_ragno) { t.risolta = 1; print "Cammini lungo la parete e ti lasci la trappola alle spalle.^"; AddTriumph(); rtrue; }
         print "Scavalchi con cautela il meccanismo. ";
-        if (SkillCheck(SK_ACROBAZIA, 10, 0)) { t.risolta = 1; AddTriumph(); rtrue; }
+        if (SkillCheck(SK_ACROBAZIA, 10, salto_on)) { t.risolta = 1; AddTriumph(); rtrue; }
         print "Perdi l'equilibrio! ";
     }
     print (string) t.testo_scatto; new_line;
     t.risolta = 1;
     if (PlayerSave(t.ts_car, t.cd_ts, 0, 0)) print "Ti scansi appena in tempo.^";
-    else {
+    else if (CadutaMorbida(t) == 0) {
         n = TiraMostra(t.dmg_n, t.dmg_d, 0);
         PlayerTakeDamage(n, t.dmg_t); new_line;
         if (deadflag) rtrue;

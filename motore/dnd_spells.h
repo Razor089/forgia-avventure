@@ -6,13 +6,18 @@ Attribute conosciuto;
 
 Constant TM_AZIONE = 0; Constant TM_BONUS = 1; Constant TM_REAZIONE = 2; Constant TM_SPECIALE = 3;
 Constant TG_NESSUNO = 0; Constant TG_NEMICO = 1;
+Constant TG_OPZ = 2;    ! su di te, oppure CONTRO un nemico
 
 Global feat_spell = 0;   ! incantesimo gratuito del talento Iniziato alla magia
 
 Object Grimorio "grimorio";
 
 Class Incantesimo
-  with sp_lvl 0, sp_time TM_AZIONE, sp_target TG_NESSUNO, sp_conc 0, sp_contatto 0,
+  with sp_lvl 0, sp_time TM_AZIONE, sp_target TG_NESSUNO, sp_conc 0, sp_contatto 0,    ! contatto: 1 a contatto, 2 attacco con l'arma impugnata
+       sp_gittata 0,    ! in piedi (5 = 1,5 metri); 0 = nessun limite
+       sp_rituale 0,    ! fuori dal combattimento non consuma slot
+       sp_area 0,       ! la concentrazione non finisce se muore il primo bersaglio
+       prima 0,         ! controllo prima di spendere slot e azione: false = non si lancia
        sp_desc "",
        cast 0,
        description [; print (name) self, ": "; print (string) self.sp_desc; new_line; rtrue; ],
@@ -54,6 +59,7 @@ Class Incantesimo
     if (p_cond & PC_IRA) "Non puoi lanciare incantesimi mentre sei in ira.";
     if (~~CanAct()) rtrue;
     if (sp.sp_time == TM_REAZIONE) {
+        if (sp == sp_caduta) "Si lancia come reazione: quando cadi in una fossa o in una botola, il gioco ti chiederà se usarlo.";
         if (sp == sp_assorbi) "Si lancia come reazione: quando subisci danni da acido, freddo, fuoco, fulmine o tuono, il gioco ti chiederà se usarlo.";
         "Si lancia come reazione: quando un attacco sta per colpirti, il gioco ti chiederà se usarlo.";
     }
@@ -63,6 +69,7 @@ Class Incantesimo
     if (sp.sp_lvl > 0) {
         if (sp == feat_spell && feat_free_spell) free = 1;
         else if (BenedizioneGuerra(sp)) free = 2;
+        else if (sp.sp_rituale && in_combat == 0) free = 3;
         else {
             if (upcast_next >= sp.sp_lvl && slot_cur-->upcast_next > 0) lvl = upcast_next;
             else {
@@ -71,7 +78,8 @@ Class Incantesimo
             if (lvl == 0) "Non hai slot incantesimo di livello sufficiente. (Riposa per recuperarli.)";
         }
     }
-    if (sp.sp_target == TG_NEMICO) {
+    if (sp.sp_target == TG_OPZ && ~~(tgt ofclass Mostro)) tgt = 0;
+    if (sp.sp_target == TG_NEMICO || (sp.sp_target == TG_OPZ && tgt)) {
         if (tgt == 0 || tgt == player) tgt = FirstHostile();
         if (tgt == 0) "Non c'è nessun bersaglio valido.";
         if (~~(tgt ofclass Mostro)) "Non è un bersaglio valido per questo incantesimo.";
@@ -79,23 +87,35 @@ Class Incantesimo
         if (~~Provoke(tgt)) "Non hai motivo di farlo.";
         if (~~EnsureCombat()) rtrue;
         if (tgt notin location || tgt.mhp <= 0) { AfterCombatCommand(); rtrue; }
+        if (sp.sp_gittata && tgt.mdist > sp.sp_gittata)
+            print_ret (The) tgt, " è troppo lontan", (genderandnumber) tgt, ": ", (name) sp, " arriva a ", (Metri) sp.sp_gittata, " metri.";
     }
+    if (sp.prima) { if (~~sp.prima(tgt)) rtrue; }
     ! incantesimi a contatto: prima si raggiunge il bersaglio (senza spendere l'azione se non ci si arriva)
-    if (sp.sp_contatto && in_combat && tgt) { if (~~MoveToTarget(tgt)) rtrue; }
+    if (sp.sp_contatto && in_combat && tgt) {
+        if (t_action == 0) { if (~~UseAction()) rtrue; }
+        l = 0; if (sp.sp_contatto == 1) l = OmuncoloIncanala(tgt);
+        if (l == 0) { if (~~MoveToTarget(tgt)) rtrue; }
+    }
     if (in_combat) {
         if (sp.sp_time == TM_BONUS) { if (~~UseBonusAction()) rtrue; }
         else { if (~~UseAction()) rtrue; }
     }
     if (free == 2) { cd_left--; lvl = sp.sp_lvl; print "(Benedizione del dio della guerra) "; }
+    else if (free == 3) { lvl = sp.sp_lvl; print "(Rituale: non consuma slot) "; }
     else if (free) { feat_free_spell = 0; lvl = sp.sp_lvl; print "(Lancio gratuito del talento) "; }
     else if (lvl) SpendSlot(lvl);
     upcast_next = 0;
-    if (sp.sp_conc && free ~= 2) StartConcentration(sp, tgt);
+    if (sp.sp_conc && free ~= 2) {
+        if (sp.sp_area) StartConcentration(sp, 0); else StartConcentration(sp, tgt);
+    }
+    if (tgt ofclass Mostro) FineSantuario();
     print "Lanci ", (name) sp;
     if (lvl > sp.sp_lvl && sp.sp_lvl > 0) print " al ", lvl, "° livello";
     print ". ";
     PreparaBonusIncantesimo(sp);
     sp.cast(tgt, lvl);
+    if (sp ~= sp_invisibile) FineInvisibilita();
     DopoIncantesimoSub(sp, lvl);
     AfterCombatCommand();
 ];
@@ -114,7 +134,8 @@ Class Incantesimo
     if (p_cond & PC_NASCOSTO) { adv++; p_cond = p_cond & (~PC_NASCOSTO); }
     if (tgt has ignaro) adv++;
     if (tgt.trac_t) { adv++; tgt.trac_t = 0; }
-    if (tgt.mcond & (MC_PRIVOSENSI | MC_PARALIZZATO | MC_ACCECATO)) adv++;
+    if (tgt.mcond & (MC_PRIVOSENSI | MC_PARALIZZATO | MC_ACCECATO | MC_LUMIN | MC_TRATTENUTO)) adv++;
+    if (p_cond & PC_INVISIBILE) adv++;
     ! a terra: vantaggio entro 1,5 metri, svantaggio da più lontano
     if (tgt.mcond & MC_PRONO) { if (tgt.mdist <= 5) adv++; else adv--; }
     if (ranged && AnyEngagedActive()) adv--;
@@ -522,8 +543,8 @@ Incantesimo sp_frantumare "Frantumare" Grimorio
                }
        ];
 
-Incantesimo sp_freccia "Freccia acida" Grimorio
-  with name 'freccia' 'acida',
+Incantesimo sp_freccia "Freccia acida di Melf" Grimorio
+  with name 'freccia' 'acida' 'melf',
        sp_lvl 2, sp_target TG_NEMICO,
        sp_desc "2° livello, azione. Attacco con incantesimo a distanza: 4d4 danni da acido subito e altri 2d4 alla fine del prossimo turno del bersaglio. Se manca, l'acido lo schizza comunque per metà dei danni iniziali. +1d4 a entrambi per livello di slot superiore.",
        cast [ tgt lvl  k n;
@@ -546,7 +567,7 @@ Incantesimo sp_freccia "Freccia acida" Grimorio
 
 Incantesimo sp_sfera "Sfera infuocata" Grimorio
   with name 'sfera' 'infuocata',
-       sp_lvl 2, sp_target TG_NEMICO, sp_conc 1,
+       sp_lvl 2, sp_target TG_NEMICO, sp_conc 1, sp_area 1,
        sp_desc "2° livello, azione, concentrazione. Evochi una sfera di fiamme del diametro di 1,5 metri che investe un nemico: TS su Destrezza, 2d6 danni da fuoco (metà se riuscito; +1d6 per livello di slot superiore). Nei turni seguenti la scagli di nuovo con l'azione bonus (SFERA); se a fine turno non hai usato l'azione bonus, investe da sola il nemico più vicino.",
        cast [ tgt lvl;
            sfera_on = lvl;

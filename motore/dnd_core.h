@@ -77,19 +77,31 @@ Constant PC_NASCOSTO = 64;    Constant PC_DISIMPEGNO = 128; Constant PC_SCUDO = 
 Constant PC_SCUDOFEDE = 512;  Constant PC_BENEDETTO = 1024; Constant PC_ARMAGICA = 2048;
 Constant PC_FAVORE = 4096;    Constant PC_PROTMALE = 8192; Constant PC_ARMASACRA = 16384;
 Constant PC_MIRA = 32768;     Constant PC_STABILE = 65536; Constant PC_PARALIZZATO = 131072;
-Constant PC_SFOCATO = 262144;
+Constant PC_SFOCATO = 262144; Constant PC_INVISIBILE = 524288; Constant PC_INGRANDITO = 1048576;
+Constant PC_LEVITA = 2097152;    Constant PC_SANTUARIO = 4194304;
 ! Unto: round in cui finisce (0 = nessuno) e distanza del centro dell'area; immagini illusorie di Immagine speculare
 Global unto_fine = 0; Global unto_centro = 0; Global immagini = 0;
 ! Artefice (Calderone di Tasha): modello dell'armatura dell'Armaiolo, infusioni attive e cariche, effetti in corso
 Constant IN_ARMA = 1;      Constant IN_DIFESA = 2;   Constant IN_FOCUS = 4;   Constant IN_MENTE = 8;
 Constant IN_RIPETUTO = 16; Constant IN_RITORNO = 32; Constant IN_RESIST = 64; Constant IN_REPULS = 128;
 Constant IN_SPLEND = 256;  Constant IN_ANELLO = 512;
+Constant IN_FORZA = 1024;  Constant IN_SENTIERO = 2048; Constant IN_OMUNCOLO = 4096; Constant IN_REPLICA = 8192;
 Global arm_modello = 1; Global cambio_modello = 0; Global infusioni = 0; Global infondi_ok = 0;
 Global inf_arma = 0; Global inf_dist = 0; Global inf_lancio = 0; Global inf_splend = 0; Global inf_resist = 0;
 Global car_mente = 0; Global car_repuls = 0; Global car_splend = 0; Global anello_usato = 0; Global trucchetti_art = 0;
-Global t_fulmine = 0; Global scosso = 0; Global cieco_m = 0; Global cieco_t = 0;
+Global t_fulmine = 0; Global scosso = 0;
 Global assorbi_t = 0; Global assorbi_n = 0; Global assorbi_res = 0; Global marchio_n = 0; Global sfera_on = 0;
 Global acida_m = 0; Global acida_n = 0; Global infermo_m = 0; Global infermo_t = 0;
+! Incantesimi e oggetti di dnd_artefice.h
+Global falo_m = 0; Global falo_d = 0; Global roboante_m = 0; Global lama_tipo = 0; Global pietre = 0;
+Global luci_danz = 0; Global scuro_on = 0; Global fiamma_perm = 0; Global camuffato = 0; Global passo_on = 0; Global salto_on = 0;
+Global potenz_ab = 0;    ! caratteristica potenziata + 1
+Global alterato = 0;     ! Alterare se stesso: 1 aspetto, 2 artigli, 3 acquatico
+Global veleno_prot = 0; Global corda_in = 0; Global snare_in = 0; Global snare_m = 0; Global caustica_n = 0; Global metallo_n = 0;
+Global metallo_ora = 0;  ! già scaldato in questo turno
+Global ripeti_tiro = 0;  ! 1 mentre si ritira un dado: i bonus già spesi (Guida, Resistenza, forza magica) restano
+Global extra_tiro = 0; Global forza_tiro = 0;
+Global car_forza = 0; Global om_reazione = 0; Global t_mosso = 0;
 
 ! --- Personaggio ----------------------------------------------------------
 Array pc_name -> 32;           ! nome del PG (byte 0 = lunghezza)
@@ -379,12 +391,17 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
     if (s == SK_ATLETICA && p_class == CL_PALADINO && p_level >= 3 && p_sub == 2) adv++;
     if (s == SK_FURTIVITA && p_class == CL_CHIERICO && p_level >= 3 && p_sub == 3) adv++;
     if (s == SK_FURTIVITA && Infiltrato()) adv++;    ! Campo di attenuazione
+    adv = adv + VantaggioProva(s);
+    b = b + BonusOggetti(s);
+    if (sk_abil-->s == FOR) b = b + BonusForzaMagica();
     if (adv > 1) adv = 1; if (adv < -1) adv = -1;
     print "[Prova di ", (PrintSkillName) s, ": ";
     r = D20PlayerAdv(adv);
     tot = r + b;
     print " ", (PrintSigned) b;
-    if (guida_bonus) { guida_bonus = random(4); print " +", guida_bonus, " (Guida)"; tot = tot + guida_bonus; guida_bonus = 0; }
+    if (ripeti_tiro == 0) extra_tiro = 0;
+    if (guida_bonus) { extra_tiro = random(4); guida_bonus = 0; }
+    if (extra_tiro) { print " +", extra_tiro, " (Guida)"; tot = tot + extra_tiro; }
     print " = ", tot, "]";
     return tot;
 ];
@@ -394,7 +411,7 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
     if (tot >= dc) { print " Successo!^"; rtrue; }
     print " Fallimento.";
     if (lore) { new_line; rfalse; }
-    if (OfferReroll()) { new_line; tot = CheckRoll(s, adv); if (tot >= dc) { print " Successo!^"; rtrue; } print " Fallimento."; }
+    if (OfferReroll()) { new_line; ripeti_tiro = 1; tot = CheckRoll(s, adv); ripeti_tiro = 0; if (tot >= dc) { print " Successo!^"; rtrue; } print " Fallimento."; }
     if (p_class == CL_GUERRIERO && p_level >= 2 && sw_left > 0) {
         print "^[Mente tattica: spendere un uso di Recuperare energie per aggiungere 1d10? (sì/no)] ";
         if (YesOrNo()) {
@@ -415,12 +432,18 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
     if (a == DES && p_class == CL_BARBARO && p_level >= 2 && (p_cond & PC_PRIVOSENSI) == 0) adv++;
     if (a == DES && (p_cond & PC_SCHIVATA)) adv++;
     if (kind == DT_VELENO && p_species == SP_NANO) adv++;
+    if (kind == DT_VELENO && veleno_prot) adv++;
+    if (a == FOR && (p_cond & PC_INGRANDITO)) adv++;
+    if (a == FOR) b = b + BonusForzaMagica();
     if (adv > 1) adv = 1; if (adv < -1) adv = -1;
     print "[Tiro salvezza su ", (PrintAbilName) a, ": ";
     r = D20PlayerAdv(adv);
     tot = r + b;
     print " ", (PrintSigned) b;
     if (p_cond & PC_BENEDETTO) { r = random(4); print " +", r, " (Benedizione)"; tot = tot + r; }
+    if (ripeti_tiro == 0) extra_tiro = 0;
+    if (conc_spell == sp_resistenza) { extra_tiro = random(4); EndConcentration(1); }
+    if (extra_tiro) { print " +", extra_tiro, " (Resistenza)"; tot = tot + extra_tiro; }
     print " = ", tot, "]";
     return tot;
 ];
@@ -434,8 +457,8 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
     print " contro CD ", dc;
     if (tot >= dc) { print ": riuscito!^"; rtrue; }
     print ": fallito.";
-    if (OfferReroll()) { new_line; tot = SaveRoll(a, adv, kind); print " contro CD ", dc; if (tot >= dc) { print ": riuscito!^"; rtrue; } print ": fallito."; }
-    if (RitentaTiroSalvezza()) { new_line; tot = SaveRoll(a, adv, kind) + 2; print " +2 = ", tot, " contro CD ", dc; if (tot >= dc) { print ": riuscito!^"; rtrue; } print ": fallito."; }
+    if (OfferReroll()) { new_line; ripeti_tiro = 1; tot = SaveRoll(a, adv, kind); ripeti_tiro = 0; print " contro CD ", dc; if (tot >= dc) { print ": riuscito!^"; rtrue; } print ": fallito."; }
+    if (RitentaTiroSalvezza()) { new_line; ripeti_tiro = 1; tot = SaveRoll(a, adv, kind) + 2; ripeti_tiro = 0; print " +2 = ", tot, " contro CD ", dc; if (tot >= dc) { print ": riuscito!^"; rtrue; } print ": fallito."; }
     new_line; rfalse;
 ];
 

@@ -5,7 +5,8 @@
 Constant MC_PRONO = 1;        Constant MC_AVVELENATO = 2; Constant MC_INCAPACITATO = 4;
 Constant MC_PRIVOSENSI = 8;   Constant MC_PARALIZZATO = 16; Constant MC_SCACCIATO = 32;
 Constant MC_PROSC = 64;       Constant MC_RALLENTATO = 128; Constant MC_INFIAMMATO = 256;
-Constant MC_ACCECATO = 512;
+Constant MC_ACCECATO = 512; Constant MC_LUMIN = 1024;     Constant MC_ACIDO = 2048;
+Constant MC_TRATTENUTO = 4096; Constant MC_LEVITATO = 8192; Constant MC_SPAVENTATO = 16384; Constant MC_RIDOTTO = 32768;
 
 Constant B_TAGL = 2; Constant B_PERF = 4; Constant B_CONT = 8; Constant B_FUOCO = 16;
 Constant B_FREDDO = 32; Constant B_RAD = 64; Constant B_NECRO = 128; Constant B_FORZA = 256;
@@ -81,7 +82,7 @@ Class Mostro
        r_name 0, r_bonus 0, r_n 1, r_d 6, r_dmg 0, r_type DT_PERFORANTE,
        mcond 0, vex_t 0, trac_t 0, hold_dc 0, sleep_dc 0, minit 0,
        mturn 0, mdeath 0, mfortitude 0, mused 0, mresti 0,
-       mfuga_agile 0, mmorale 0, mnum 0,
+       mfuga_agile 0, mmorale 0, mnum 0, mcieco 0,
        short_name [;
            if (self.mnum == 0) rfalse;
            print (object) self, " (", self.mnum, ")";
@@ -188,6 +189,13 @@ Class Mostro
     if (m.mcond & MC_PROSC) print ", indebolit", (genderandnumber) m, " (Prosciugamento)";
     if (m.mcond & MC_RALLENTATO) print ", rallentat", (genderandnumber) m;
     if (m.mcond & MC_INFIAMMATO) print ", in fiamme";
+    if (m.mcond & MC_ACCECATO) print ", accecat", (genderandnumber) m;
+    if (m.mcond & MC_LUMIN) print ", avvolt", (genderandnumber) m, " di luce";
+    if (m.mcond & MC_ACIDO) print ", copert", (genderandnumber) m, " d'acido";
+    if (m.mcond & MC_TRATTENUTO) print ", trattenut", (genderandnumber) m;
+    if (m.mcond & MC_LEVITATO) print ", a mezz'aria";
+    if (m.mcond & MC_SPAVENTATO) print ", spaventat", (genderandnumber) m;
+    if (m.mcond & MC_RIDOTTO) print ", rimpicciolit", (genderandnumber) m;
     if (m.vex_t) print ", vessat", (genderandnumber) m;
     if (m.trac_t) print ", segnat", (genderandnumber) m, " dalla luce";
 ];
@@ -308,6 +316,8 @@ Class Mostro
         rfalse;
     }
     if (a == DES && (m.mcond & MC_RALLENTATO)) adv--;
+    if (a == DES && (m.mcond & MC_TRATTENUTO)) adv--;
+    if (a == FOR && (m.mcond & MC_RIDOTTO)) adv--;
     b = m.&msaves-->a;
     r = D20Mon(adv);
     print "[TS ", (PrintAbilShort) a, " ", (del) m, ": d20 (", r, ") ", (PrintSigned) b, " = ", r + b, " contro CD ", dc, ": ";
@@ -321,6 +331,7 @@ Class Mostro
     if (p_species == SP_NANO && t == DT_VELENO) rtrue;
     if (ResisteSottoclasse(t)) rtrue;
     if ((infusioni & IN_RESIST) && t == inf_resist) rtrue;    ! Armatura resistente
+    if (veleno_prot && t == DT_VELENO) rtrue;    ! Protezione dai veleni
     if (p_species == SP_DRAGONIDE && t == p_dragon) rtrue;
     rfalse;
 ];
@@ -365,7 +376,7 @@ Class Mostro
     if (conc_spell) {
         over = n / 2; if (over < 10) over = 10;
         print "^Devi mantenere la concentrazione su ", (name) conc_spell, ": ";
-        if (~~PlayerSave(COS, over, 0, 0)) { if (~~MenteAcuta()) EndConcentration(0); }
+        if (~~PlayerSave(COS, over, 0, 0)) { if (conc_spell) { if (~~MenteAcuta()) EndConcentration(0); } }
     }
 ];
 
@@ -418,7 +429,7 @@ Class Mostro
     conc_spell = sp; conc_target = tgt;
 ];
 
-[ EndConcentration quiet  o;
+[ EndConcentration quiet  o s;
     if (conc_spell == 0) return;
     if (~~quiet) print "^Perdi la concentrazione su ", (name) conc_spell, ". ";
     switch (conc_spell) {
@@ -432,7 +443,8 @@ Class Mostro
       sp_sonno:       objectloop (o ofclass Mostro) o.mcond = o.mcond & (~MC_PRIVOSENSI) & (~MC_INCAPACITATO);
       sp_blocca:      if (conc_target ofclass Mostro) conc_target.mcond = conc_target.mcond & (~MC_PARALIZZATO);
     }
-    conc_spell = 0; conc_target = 0;
+    s = conc_spell; conc_spell = 0; conc_target = 0;
+    FineConcArtefice(s);
 ];
 
 ! --- Iniziativa e turni ------------------------------------------------
@@ -538,6 +550,8 @@ Class Mostro
 [ StartPlayerTurn  o;
     t_action = 1; t_bonus = 1; t_reaction = 1; t_move = 30;
     if (Infiltrato()) t_move = 35;    ! Passi potenziati
+    if (passo_on) t_move = t_move + 10;    ! Passo veloce
+    t_mosso = 0; roboante_m = 0;
     t_attacked = 0; t_sneak = 0; t_savage = 0; t_cleave = 0; t_frenzy = 0; t_cannon = 0;
     t_fulmine = 0; scosso = 0; assorbi_res = 0;
     p_cond = p_cond & (~PC_SCHIVATA) & (~PC_IRRUENTO) & (~PC_DISIMPEGNO) & (~PC_SCUDO) & (~PC_MIRA);
@@ -675,6 +689,7 @@ Class Mostro
 ];
 
 [ HasBonusOption  o;
+    if (roboante_m && roboante_m.mhp > 0 && t_move >= 15 && AnyEngagedActive()) rtrue;    ! può ancora arretrare
     if (t_bonus == 0) rfalse;
     if (p_class == CL_BARBARO && (p_cond & PC_IRA) == 0 && rage_left > 0) rtrue;
     if (p_class == CL_GUERRIERO && sw_left > 0 && p_hp < p_maxhp) rtrue;
@@ -755,6 +770,7 @@ Class Mostro
 ! --- Turno dei mostri --------------------------------------------------
 [ MonsterTurn m  r;
     print "^> ", (The) m, ": ";
+    if (InizioTurnoMostroArtefice(m)) return;
     if (m.mcond & MC_INFIAMMATO) {
         print "brucia! ";
         DamageMonster(m, random(4), DT_FUOCO, 0);
@@ -799,6 +815,7 @@ Class Mostro
         if (m.mspeed < 30 && m.mdist > 5) { print "si rialza, ma è troppo lontan", (genderandnumber) m, " per raggiungerti.^"; return; }
         print "si rialza, ";
     }
+    if (LottaRagnatela(m)) return;
     if (m.mturn) { r = m.mturn(); if (r) return; }
     DefaultMonsterAI(m);
 ];
@@ -806,11 +823,13 @@ Class Mostro
 [ MonsterSpeed m  s;
     s = m.mspeed;
     if (m.mcond & MC_RALLENTATO) s = s - 10;
+    if (m.mcond & (MC_TRATTENUTO | MC_LEVITATO)) s = 0;
     return s;
 ];
 
 [ Approach m;
     if (m.mdist <= 5) rtrue;
+    if (MovimentoImpedito(m)) rfalse;
     if (MonsterSpeed(m) + 5 >= m.mdist) {
         m.mdist = 5;
         print "si avvicina e ti affronta, poi ";
@@ -835,7 +854,7 @@ Class Mostro
         give m ~ostile; remove m;
         return;
     }
-    if (m.mfuga_agile && m.mdist <= 5 && m.mhp * 2 < m.mmaxhp && m.r_bonus) {
+    if (m.mfuga_agile && m.mdist <= 5 && m.mhp * 2 < m.mmaxhp && m.r_bonus && MonsterSpeed(m) > 0) {
         print "salta indietro con un balzo (Fuga agile: si disimpegna come azione bonus), poi ";
         m.mdist = 30;
         MonsterRanged(m);
@@ -862,6 +881,7 @@ Class Mostro
 
 ! Attacco di un mostro contro il PG
 [ MonsterAttack m aname bonus n d db t ranged  adv r tot ac crit dmg k j;
+    if (AttaccoImpedito(m, ranged)) return;
     if (ranged == 0 && m.mdist > 5) m.mdist = 5;
     adv = 0;
     if (p_cond & PC_SCHIVATA) adv--;
@@ -872,6 +892,8 @@ Class Mostro
     if (m.mcond & (MC_AVVELENATO | MC_PRONO)) adv--;
     if (m.mcond & MC_PROSC) { adv--; m.mcond = m.mcond & (~MC_PROSC); }
     if (m.mcond & MC_ACCECATO) adv--;
+    if (m.mcond & (MC_TRATTENUTO | MC_SPAVENTATO)) adv--;
+    if (p_cond & PC_INVISIBILE) adv--;
     if ((p_cond & PC_PROTMALE) && m has nonmorto) adv--;
     if (BaglioreProtettivo(m)) adv--;
     if (adv > 1) adv = 1; if (adv < -1) adv = -1;
@@ -908,6 +930,7 @@ Class Mostro
     if (crit) print ": COLPO CRITICO! "; else print ": colpito! ";
     if (crit) n = n * 2;
     print "Danni: "; dmg = TiraMostra(n, d, db);
+    if (m.mcond & MC_RIDOTTO) { k = random(4); dmg = dmg - k; if (dmg < 1) dmg = 1; print "(-", k, ": è rimpicciolit", (genderandnumber) m, ") "; }
     dmg_attack = 1;
     PlayerTakeDamage(dmg, t);
     dmg_attack = 0;
@@ -917,7 +940,7 @@ Class Mostro
 
 ! Attacco di opportunità dei mostri in mischia quando ti allontani
 [ OpportunityAttacks  o;
-    if (p_cond & PC_DISIMPEGNO) rfalse;
+    if (p_cond & (PC_DISIMPEGNO | PC_INVISIBILE)) rfalse;
     objectloop (o ofclass Mostro)
         if (o in location && o has ostile && o.mdist <= 5 && (~~MonsterDisabled(o)) && o.mhp > 0 && o ~= scosso) {
             print "^> ", (The) o, " ti colpisce mentre ti allontani (attacco di opportunità): ";

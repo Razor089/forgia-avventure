@@ -270,10 +270,10 @@ Default AVANZAMENTO 0;
       CL_CHIERICO: print "Ottieni Distruggere non morti (Scacciare non morti infligge anche danni radianti) e incantesimi di 3° livello: Spiriti guardiani.^";
       CL_MAGO: print "Impari incantesimi di 3° livello: Palla di fuoco e Fulmine.^";
       CL_ARTEFICE:
-        print "Ottieni slot di 2° livello e impari Aiuto, Ristorare inferiore e Arma magica.^";
+        print "Ottieni slot di 2° livello e impari gli incantesimi di 2° livello della tua lista: Ragnatela, Invisibilità, Riscaldare il metallo, Levitazione e molti altri (INCANTESIMI).^";
         switch (p_sub) {
           1: print "Arma da fuoco arcana: i tuoi incantesimi infliggono 1d8 danni extra a un bersaglio. Impari Frantumare e Raggio rovente.^";
-          2: print "Sapiente alchimista: aggiungi l'Intelligenza ai danni da fuoco, acido e veleno e alle cure dei tuoi incantesimi. Ora prepari due elisir. Impari Freccia acida e Sfera infuocata.^";
+          2: print "Sapiente alchimista: aggiungi l'Intelligenza ai danni da fuoco, acido e veleno e alle cure dei tuoi incantesimi. Ora prepari due elisir. Impari Freccia acida di Melf e Sfera infuocata.^";
           3: print "Ottieni Attacco extra. Impari Frantumare e Immagine speculare.^";
           4: print "Ottieni Attacco extra. Impari Punizione marchiante.^";
         }
@@ -344,6 +344,8 @@ Default AVANZAMENTO 0;
     if (infusioni & IN_MENTE) { car_mente = car_mente + random(4); if (car_mente > 4) car_mente = 4; }
     if (infusioni & IN_REPULS) { car_repuls = car_repuls + random(4); if (car_repuls > 4) car_repuls = 4; }
     if (infusioni & IN_SPLEND) { car_splend = car_splend + random(4); if (car_splend > 4) car_splend = 4; }
+    if (infusioni & IN_FORZA) { car_forza = car_forza + random(6); if (car_forza > 6) car_forza = 6; }
+    RicaricaReplicati();
     anello_usato = 0;
     if (p_level >= 2) infondi_ok = 1;
     if (p_sub == 3) cambio_modello = 1;
@@ -438,6 +440,7 @@ Default AVANZAMENTO 0;
         TrucchettiArtefice();
         give sp_curaferite conosciuto; give sp_falsavita conosciuto; give sp_unto conosciuto;
         give sp_assorbi conosciuto; give sp_catapulta conosciuto;
+        IncantesimiArtefice();
         if (p_level >= 3) switch (p_sub) {
             1: give sp_scudo conosciuto; give sp_ondaton conosciuto;
             2: give sp_parola conosciuto; give sp_infermita conosciuto;
@@ -501,18 +504,21 @@ Default AVANZAMENTO 0;
     if (p_class == CL_LADRO && p_sub == 4 && p_level >= 3) return 6;
     if (Infiltrato()) return 6;
     if (p_class == CL_ARTEFICE && p_sub == 3 && p_level >= 3) return 8;
+    if (Artigli()) return 6;
     return 0;
 ];
 [ TipoArmaNaturale;
     if (p_class == CL_LADRO && p_sub == 4 && p_level >= 3) return DT_PSICHICO;
     if (Infiltrato()) return DT_FULMINE;
     if (p_class == CL_ARTEFICE && p_sub == 3 && p_level >= 3) return DT_TUONO;
+    if (Artigli()) return DT_TAGLIENTE;
     return DT_CONTUNDENTE;
 ];
 [ NomeArmaNaturale;
     if (p_class == CL_LADRO && p_sub == 4 && p_level >= 3) { print " con una lama psichica"; rtrue; }
     if (Infiltrato()) { print " con il lanciatore di fulmini"; rtrue; }
     if (p_class == CL_ARTEFICE && p_sub == 3 && p_level >= 3) { print " con i guanti tonanti"; rtrue; }
+    if (Artigli()) { print " con gli artigli"; rtrue; }
     print " a mani nude";
 ];
 
@@ -553,6 +559,8 @@ Global t_manovra = 0; Global v_manovra = 0; Global v_psi = 0;
         t_fulmine = 1; b = TiraDadi(1 + crit, 6, 0, 62); print " + "; MostraDadi(1 + crit, 6, 62); print " fulmine"; n = n + b;
     }
     melee = melee;
+    if (w == 0 && Artigli()) { n++; print " +1 (artigli)"; }
+    if (p_cond & PC_INGRANDITO) { b = TiraDadi(1 + crit, 4, 0, 56); print " + "; MostraDadi(1 + crit, 4, 56); print " Ingrandire"; n = n + b; }
     ! Zelota: Furia divina
     if (p_class == CL_BARBARO && p_sub == 4 && (p_cond & PC_IRA) && t_fury == 0) {
         t_fury = 1; b = TiraDadi(1 + crit, 6, 0, 24); print " + "; MostraDadi(1 + crit, 6, 24);
@@ -716,7 +724,7 @@ Global t_manovra = 0; Global v_manovra = 0; Global v_psi = 0;
         bonus_inc = AbilMod(INT);
     if (p_class == CL_ARTEFICE && p_sub == 1 && p_level >= 5) { bonus_inc = random(8); bonus_inc_once = 1; }
     if (p_class == CL_ARTEFICE && p_sub == 2 && p_level >= 5 &&
-        (sp == sp_dardofuoco or sp_manibruc or sp_raggiorov or sp_spruzzo or sp_infermita or sp_freccia or sp_sfera)) bonus_inc = AbilMod(INT);
+        (sp == sp_dardofuoco or sp_manibruc or sp_raggiorov or sp_spruzzo or sp_infermita or sp_freccia or sp_sfera or sp_falo or sp_fiotto or sp_metallo)) bonus_inc = AbilMod(INT);
     if (bonus_inc < 0) bonus_inc = 0;
 ];
 
@@ -938,10 +946,16 @@ Object elisir_sperimentale "elisir sperimentale"
     if (p_class == CL_LADRO && p_sub == 4 && t_attacked && arma_impugnata == 0) rtrue;
     if (AquilaInIra()) rtrue;
     if (elisir_sperimentale in player) rtrue;
+    if ((infusioni & IN_SENTIERO) && t_mosso && AnyEngagedActive()) rtrue;
     rfalse;
 ];
 
 [ OpzioniBonusSub now n;
+    if (now && roboante_m && t_move >= 15 && AnyEngagedActive()) n = BonusItem("ARRETRA (chi ti insegue fa esplodere Lama roboante)", now, 1, n);
+    if (infusioni & IN_OMUNCOLO) n = BonusItem("OMUNCOLO <nemico>", now, 1, n);
+    if (infusioni & IN_SENTIERO) n = BonusItem("SENTIERO (torna indietro di 4,5 metri)", now, t_mosso, n);
+    if (conc_spell == sp_ritirata) n = BonusItem("SCATTA (Ritirata rapida)", now, 1, n);
+    if (conc_spell == sp_metallo) n = BonusItem("RISCALDA (il metallo)", now, metallo_ora == 0, n);
     if (p_level < 3) return n;
     switch (p_class) {
       CL_CHIERICO:
@@ -1133,6 +1147,7 @@ Incantesimo sp_spiriti "Spiriti guardiani" Grimorio
 [ ModelloISub; CambiaModello(2); ];
 
 ! --- Infusioni -------------------------------------------------------------
+Constant NUM_INFUSIONI = 14;
 [ InfusioniMax; if (p_level >= 6) return 3; if (p_level >= 2) return 2; return 0; ];
 [ BitInfusione i; return PowerOfTwo(i - 1); ];
 
@@ -1165,14 +1180,17 @@ Incantesimo sp_spiriti "Spiriti guardiani" Grimorio
 ];
 
 [ InfusioneDisponibile i;
-    if (i < 1 || i > 10) rfalse;
+    if (i < 1 || i > NUM_INFUSIONI) rfalse;
+    if (i == 14) return CiSonoReplicabili();    ! si può scegliere più volte, ogni volta un oggetto diverso
     if (infusioni & BitInfusione(i)) rfalse;
-    if (i >= 7 && p_level < 6) rfalse;
+    if (i >= 7 && i <= 10 && p_level < 6) rfalse;
+    if (i == 12 && p_level < 6) rfalse;
     switch (i) {
       1, 9: if (OggettoInfusione(1) == 0) rfalse;
       5: if (OggettoInfusione(2) == 0) rfalse;
       6: if (OggettoInfusione(3) == 0) rfalse;
       8: if (OggettoInfusione(4) == 0) rfalse;
+      11: if (HaArmatura() == 0) rfalse;
     }
     rtrue;
 ];
@@ -1189,6 +1207,10 @@ Incantesimo sp_spiriti "Spiriti guardiani" Grimorio
       8: print "Scudo della repulsione: +1 alla CA con ", (the) OggettoInfusione(4), "; 4 cariche per respingere chi ti colpisce in mischia";
       9: print "Arma splendente: +1 con un'arma; 4 cariche per accecare chi ti colpisce";
       10: print "Anello ricarica incantesimi: una volta al giorno, con un'azione, recuperi uno slot speso (RICARICA)";
+      11: print "Armatura della forza magica: 6 cariche; aggiungi l'Intelligenza a una prova o a un TS su Forza";
+      12: print "Stivali del sentiero tortuoso: con l'azione bonus ti teletrasporti 4,5 metri indietro, dov'eri in questo turno (SENTIERO)";
+      13: print "Servo omuncolo: con l'azione bonus attacca a distanza (1d4 + competenza danni da forza) e porta i tuoi incantesimi a contatto (OMUNCOLO)";
+      14: print "Replicare un oggetto magico: crei un oggetto a scelta da un elenco (si può prendere più volte)";
     }
 ];
 
@@ -1196,12 +1218,13 @@ Incantesimo sp_spiriti "Spiriti guardiani" Grimorio
     switch (i) {
       1: print "Arma migliorata"; 2: print "Difesa migliorata"; 3: print "Focus arcano migliorato"; 4: print "Mente acuta";
       5: print "Colpo ripetuto"; 6: print "Ritorno dell'arma"; 7: print "Armatura resistente"; 8: print "Scudo della repulsione";
-      9: print "Arma splendente"; 10: print "Anello ricarica incantesimi";
+      9: print "Arma splendente"; 10: print "Anello ricarica incantesimi"; 11: print "Armatura della forza magica";
+      12: print "Stivali del sentiero tortuoso"; 13: print "Servo omuncolo"; 14: print "Replicare un oggetto magico";
     }
 ];
 
 [ StampaInfusioni  i n;
-    for (i = 1 : i <= 10 : i++)
+    for (i = 1 : i <= NUM_INFUSIONI : i++)
         if (infusioni & BitInfusione(i)) {
             if (n) print ", "; n++;
             NomeInfusione(i);
@@ -1214,6 +1237,8 @@ Incantesimo sp_spiriti "Spiriti guardiani" Grimorio
               7: print " (", (PrintDmgType) inf_resist, ")";
               8: print " (cariche ", car_repuls, ")";
               10: if (anello_usato) print " (usato)";
+              11: print " (cariche ", car_forza, ")";
+              14: StampaReplicati();
             }
         }
     if (n == 0) print "nessuna";
@@ -1231,7 +1256,9 @@ Incantesimo sp_spiriti "Spiriti guardiani" Grimorio
       1: inf_arma = o; give o infusa; print " (", (name) o, ")";
       5: inf_dist = o; give o infusa; print " (", (name) o, ")";
       6: inf_lancio = o; give o infusa; print " (", (name) o, ")";
-      9: inf_splend = o; give o infusa; car_splend = 4; print " (", (name) o, ")";
+      9: inf_splend = o; give o infusa light; car_splend = 4; print " (", (name) o, ")";
+      11: car_forza = 6;
+      14: ReplicaOggetto();
       4: car_mente = 4;
       8: car_repuls = 4; print " (", (name) OggettoInfusione(4), ")";
       7:
@@ -1250,16 +1277,17 @@ Incantesimo sp_spiriti "Spiriti guardiani" Grimorio
     if (inf_arma) give inf_arma ~infusa;
     if (inf_dist) give inf_dist ~infusa;
     if (inf_lancio) give inf_lancio ~infusa;
-    if (inf_splend) give inf_splend ~infusa;
+    if (inf_splend) give inf_splend ~infusa ~light;
+    RimuoviReplicati();
     infusioni = 0; inf_arma = 0; inf_dist = 0; inf_lancio = 0; inf_splend = 0; inf_resist = 0;
 ];
 
 ! Le voci disponibili sono numerate di seguito, senza buchi
 [ ScegliUnaInfusione  i n c;
     print "^";
-    for (i = 1 : i <= 10 : i++) if (InfusioneDisponibile(i)) { n++; print n, ") "; DescrInfusione(i); print "^"; }
+    for (i = 1 : i <= NUM_INFUSIONI : i++) if (InfusioneDisponibile(i)) { n++; print n, ") "; DescrInfusione(i); print "^"; }
     c = ReadNumber(1, n); n = 0;
-    for (i = 1 : i <= 10 : i++) if (InfusioneDisponibile(i)) { n++; if (n == c) break; }
+    for (i = 1 : i <= NUM_INFUSIONI : i++) if (InfusioneDisponibile(i)) { n++; if (n == c) break; }
     ApplicaInfusione(i);
 ];
 
@@ -1360,8 +1388,7 @@ Incantesimo sp_spiriti "Spiriti guardiani" Grimorio
             car_splend--; t_reaction = 0;
             print (The) inf_splend, " esplode in un lampo di luce. ";
             if (MonsterSave(m, COS, SpellDC(), 0)) { print (The) m, " si copre gli occhi in tempo.^"; return; }
-            if (cieco_m && cieco_m ~= m) cieco_m.mcond = cieco_m.mcond & (~MC_ACCECATO);
-            m.mcond = m.mcond | MC_ACCECATO; cieco_m = m; cieco_t = 2;
+            Acceca(m, 2);
             print (The) m, " è accecat", (genderandnumber) m, ": svantaggio ai suoi attacchi, vantaggio ai tuoi. (Cariche rimaste: ", car_splend, ")^";
         }
     }
@@ -1377,10 +1404,11 @@ Incantesimo sp_spiriti "Spiriti guardiani" Grimorio
         DamageMonster(o, n, DT_ACIDO, 0);
         new_line;
     }
-    if (o == cieco_m && cieco_t) {
-        cieco_t--;
-        if (cieco_t == 0) { o.mcond = o.mcond & (~MC_ACCECATO); cieco_m = 0; print "^(", (The) o, " torna a vederci.)^"; }
+    if ((o.mcond & MC_ACCECATO) && o.mhp > 0) {
+        o.mcieco--;
+        if (o.mcieco <= 0) { o.mcond = o.mcond & (~MC_ACCECATO); print "^(", (The) o, " torna a vederci.)^"; }
     }
+    FineTurnoIncantesimi(o);
 ];
 
 ! Fine del tuo turno: la Sfera infuocata agisce da sola, Assorbire elementi e Raggio di infermità scadono
@@ -1389,6 +1417,7 @@ Incantesimo sp_spiriti "Spiriti guardiani" Grimorio
         o = FirstHostile();
         if (o) { t_bonus = 0; print "^La sfera infuocata rotola da sola contro ", (the) o, ". "; SferaColpisce(o); }
     }
+    FineTurnoServitori();
     assorbi_n = 0;
     if (infermo_t) {
         infermo_t--;
@@ -1397,7 +1426,9 @@ Incantesimo sp_spiriti "Spiriti guardiani" Grimorio
 ];
 
 [ AzzeraArtefice;
-    scosso = 0; cieco_m = 0; cieco_t = 0; assorbi_n = 0; assorbi_res = 0; marchio_n = 0; sfera_on = 0;
+    falo_m = 0; roboante_m = 0; pietre = 0; snare_m = 0; snare_in = 0; om_reazione = 0; t_mosso = 0;
+    p_cond = p_cond & (~PC_SANTUARIO);
+    scosso = 0; assorbi_n = 0; assorbi_res = 0; marchio_n = 0; sfera_on = 0;
     acida_m = 0; acida_n = 0; infermo_m = 0; infermo_t = 0;
 ];
 
@@ -1419,30 +1450,5 @@ Incantesimo sp_spiriti "Spiriti guardiani" Grimorio
         marchio_n = 0;
         DamageMonster(tgt, b, DT_RADIANTE, crit);
     }
-];
-
-! Trucchetti dell'artefice: quelli scelti nella creazione completa (bit), altrimenti Dardo di fuoco e Mano magica
-[ TrucchettiArtefice  b;
-    b = trucchetti_art;
-    if (b == 0) b = 1 | 64;
-    if (b & 1) give sp_dardofuoco conosciuto;
-    if (b & 2) give sp_raggiogelo conosciuto;
-    if (b & 4) give sp_spruzzo conosciuto;
-    if (b & 8) give sp_stretta conosciuto;
-    if (b & 16) give sp_guida conosciuto;
-    if (b & 32) give sp_luce conosciuto;
-    if (b & 64) give sp_manomagica conosciuto;
-];
-
-[ ScegliTrucchettiArtefice  n c;
-    print "^TRUCCHETTI DELL'ARTEFICE - scegline due:^1) Dardo di fuoco (1d10 fuoco a distanza)^2) Raggio di gelo (1d8 freddo, rallenta)^3) Spruzzo velenoso (1d12 veleno)^4) Stretta folgorante (1d8 fulmine a contatto, niente attacchi di opportunità)^5) Guida (+1d4 a una prova)^6) Luce^7) Mano magica^";
-    trucchetti_art = 0;
-    for (n = 0 : n < 2 : n++) {
-        for (::) {
-            c = ReadNumber(1, 7);
-            if ((trucchetti_art & PowerOfTwo(c - 1)) == 0) break;
-            print "L'hai già scelto.";
-        }
-        trucchetti_art = trucchetti_art | PowerOfTwo(c - 1);
-    }
+    if (lama_tipo) EffettoLama(tgt, crit);
 ];

@@ -243,7 +243,7 @@ Global inizio_partita = 1;
     CREA CANNONE, SPARA [CONTRO <nemico>] (artefice); SOFFIA [CONTRO <nemico>] (dragonide);
     Sottoclassi (dal 3° livello): PREGA (zelota); SPLENDORE, DUPLICITÀ, ASSALTO (chierico della Luce, dell'Inganno,
     della Guerra); ASSALTO, RINFODERA (lama dell'anima); PRESAGIO [1/2] (divinatore); ILLUSIONE <nemico> (illusionista);
-    COLLERA, VOTO <nemico> (paladino degli Antichi, di Vendetta); CAMPO, MODELLO, RINFODERA (artefice armaiolo);^    INFUSIONI, INFONDI, RICARICA (artefice); SFERA (Sfera infuocata).
+    COLLERA, VOTO <nemico> (paladino degli Antichi, di Vendetta); CAMPO, MODELLO, RINFODERA (artefice armaiolo);^    INFUSIONI, INFONDI, RICARICA, OMUNCOLO <nemico>, SENTIERO (artefice); SFERA, RISCALDA, PIETRA CONTRO <nemico> (incantesimi dell'artefice già attivi).
     Manovre, Colpo psionico, Colpo guidato e simili ti vengono proposti durante l'attacco.^
     PADRONEGGIA <arma> (dopo un riposo lungo). Scudo è una reazione: ti viene proposto quando vieni colpito.^
     SLOT <n> fa usare al prossimo incantesimo uno slot di livello n (fino al 3°).^^
