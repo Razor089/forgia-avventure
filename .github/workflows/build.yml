@@ -158,11 +158,11 @@ jobs:
       - name: Pubblica Forgia per Windows
         run: dotnet publish src/Forgia.App/Forgia.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o pub/Forgia
 
-      - name: Collaudo dell'interfaccia (esempi, selezioni, ridimensionamenti) con i tre temi
+      - name: Collaudo dell'interfaccia (esempi, selezioni, ridimensionamenti) con i quattro temi
         shell: pwsh
         run: |
           $fallito = $false
-          foreach ($tema in @('classico','studio','neumorfico')) {
+          foreach ($tema in @('classico','standard','studio','neumorfico')) {
             Write-Host "=== Tema $tema ==="
             $reg = "autotest-$tema.txt"
             $p = Start-Process pub/Forgia/Forgia.exe -ArgumentList '--autotest',$reg,'--tema',$tema -PassThru -RedirectStandardError "err-$tema.txt" -RedirectStandardOutput "out-$tema.txt"
@@ -348,6 +348,7 @@ jobs:
       - name: Schermate dell'editor (Avalonia senza schermo)
         run: |
           dotnet run --project tests/Forgia.Mac.Anteprima -c Release -- schermate
+          dotnet run --project tests/Forgia.Mac.Anteprima -c Release --no-build -- schermate --tema standard
           dotnet run --project tests/Forgia.Mac.Anteprima -c Release --no-build -- schermate --tema studio
           dotnet run --project tests/Forgia.Mac.Anteprima -c Release --no-build -- schermate --tema neumorfico
 

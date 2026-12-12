@@ -5,8 +5,10 @@ namespace Forgia.App;
 /// <summary>I temi dell'editor: stessi nomi di risorsa, aspetto diverso.</summary>
 public enum TemaInterfaccia
 {
-    /// <summary>Tomo del Master: cuoio, ottone, pergamena e oro (tema di serie).</summary>
+    /// <summary>Come la copertina del manuale: cuoio scuro, cornici e targhe di bronzo antico, medaglioni (tema di serie).</summary>
     Classico,
+    /// <summary>Tomo del Master: cuoio rosso, ottone lucido, pergamena e oro (il Classico fino alla 0.21).</summary>
+    Standard,
     /// <summary>Studio: plancia scura da strumento musicale, manopole e display luminosi.</summary>
     Studio,
     /// <summary>Neumorfico: superfici chiare e morbide, rilievi e incavi d'ombra.</summary>
@@ -21,14 +23,16 @@ public static class Temi
     {
         TemaInterfaccia.Studio => "Studio (scuro, skeumorfico)",
         TemaInterfaccia.Neumorfico => "Neumorfico (chiaro, morbido)",
-        _ => "Classico (tomo del Master)",
+        TemaInterfaccia.Standard => "Standard (tomo del Master)",
+        _ => "Classico (cuoio e bronzo antico)",
     };
 
     public static string Descrizione(TemaInterfaccia t) => t switch
     {
         TemaInterfaccia.Studio => "Plancia scura come uno strumento da studio: moduli in rilievo, display luminosi, accenti viola e arancio",
         TemaInterfaccia.Neumorfico => "Superfici chiare e morbide: i pannelli emergono dallo sfondo con ombre leggere, i campi sono incavati",
-        _ => "Cuoio, ottone, pergamena e oro: il tema di serie di Forgia",
+        TemaInterfaccia.Standard => "Cuoio rosso, ottone lucido, pergamena e oro: il tema storico di Forgia, più leggero e compatto",
+        _ => "Cuoio scuro, cornici e targhe di bronzo antico, medaglioni in rilievo: il tema di serie di Forgia",
     };
 
     public static TemaInterfaccia Leggi(string? testo) =>

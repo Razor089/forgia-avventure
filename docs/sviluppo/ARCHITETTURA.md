@@ -932,18 +932,25 @@ schermate senza schermo (`tests/Forgia.Mac.Anteprima`) nel ramo `anteprime-ci`. 
 
 ## Temi dell'interfaccia
 
-Tre temi, scelti in **Visualizza → Tema** e salvati nelle impostazioni (`Tema`); si applicano all'avvio (le risorse sono statiche).
-Il collaudo può forzarli con `--tema classico|studio|neumorfico`.
+Quattro temi, scelti in **Visualizza → Tema** e salvati nelle impostazioni (`Tema`); si applicano all'avvio (le risorse sono statiche).
+Il collaudo può forzarli con `--tema classico|standard|studio|neumorfico` (con `--solo-schermate` l'autotest WPF salta i ridimensionamenti).
 
-- **WPF** (`src/Forgia.App/Temi/`): `Classico.xaml`, `Studio.xaml`, `Neumorfico.xaml` definiscono **le stesse chiavi**:
+- **WPF** (`src/Forgia.App/Temi/`): `Classico.xaml`, `Standard.xaml`, `Studio.xaml`, `Neumorfico.xaml` definiscono **le stesse chiavi**:
   i pennelli storici (`TexCuoio` = sfondo della finestra, `TexPergamena` = piano dei pannelli, `Inchiostro`, `Rosso`, `Oro`…),
   gli stili (`CornicePannello`, `IntestazionePannello`, `PulsanteBarra`, `PulsanteRosso`, `BarraStrumenti`, `BarraStato`…) e le
   risorse semantiche usate dal codice (`MappaSfondo`, `StanzaFondo`, `StanzaOmbra`, `UscitaLinea`, `EtichettaPortaFondo`, `TitoloSezione`, `NotaTesto`…).
   `Temi.Applica` carica il dizionario in `App.OnStartup`. Ombre e bagliori sono disegnati a strati, senza effetti shader.
   Attenzione: niente `<StaticResource x:Key=… ResourceKey=…/>` come alias nei dizionari: un bug di WPF fa sparire la chiave precedente.
+- **Classico** (dalla 0.22; il vecchio Classico d'ottone è `Standard`): le immagini stanno in `src/Forgia.App/Risorse/classico` (2 pixel per unità)
+  e le genera `scripts/tema-classico` (C#, solo Windows: `dotnet run --project scripts/tema-classico -c Release -- src/Forgia.App/Risorse/classico`):
+  forme vettoriali → distanza dal bordo → rilievo → illuminazione da metallo; cuoio e pergamena sono rumore periodico. Le monta
+  `CorniceImmagine` (una classe per editor, stessa logica): nove parti, angoli fissi, lati ripetuti, `Allunga` per le targhe che si stirano in verticale.
+  Chi cambia una misura nel generatore deve aggiornare `Fetta` nei due temi (cornice e angoli 50, stanza 32, targhe 18×11).
+  I medaglioni dei gruppi sono risorse facoltative: `Medaglione<titolo>` in WPF, `medaglione_<titolo>.png` in Avalonia; senza, resta il solo testo.
+  Sulla mappa la cornice di bronzo di una stanza è disegnata **dietro** il blocco (`StanzaOmbra` in WPF, `DisegnaBlocco` in Avalonia) e sporge di 8 unità.
 - **Avalonia** (`src/Forgia.Mac/Temi/*.axaml` + `Tema.cs`): gli axaml ridefiniscono i pennelli del tema Fluent e i pulsanti;
   `Tema.Applica` imposta colori e font usati dal codice; `Tema.Cornice/Intestazione/Barra` costruiscono le cornici per ogni tema
-  (con `BoxShadow` per Studio e Neumorfico). La mappa disegna sfondo e blocchi secondo `Tema.Attuale`.
+  (con `BoxShadow` per Studio e Neumorfico). `Tema.Pergamena` vale per Classico e Standard, che condividono proporzioni e caratteri. La mappa disegna sfondo e blocchi secondo `Tema.Attuale`.
 
 Icona: `grafica/icona.svg` (grande) e `icona_piccola.svg` (16–32 px) → `Risorse/forgia.ico`, `forgia.png`, `grafica/forgia.icns`.
 Schermata d'avvio: `grafica/splash.html` → `Risorse/splash.png` (WPF: `SplashScreen`; Mac: `SchermataAvvio`).

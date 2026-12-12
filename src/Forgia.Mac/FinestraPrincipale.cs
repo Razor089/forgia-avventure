@@ -70,6 +70,11 @@ public sealed class FinestraPrincipale : Window
         _doc.ContenutoCambiato += () => { _mappa.Aggiorna(); Pianifica(); };
         _doc.SelezioneCambiata += () => { SelezionaNellAlbero(_doc.Selezione); _mappa.MostraSelezione(); };
         _doc.StatoCambiato += AggiornaTitolo;
+        // la voce scelta sta su un nastro scuro: il testo deve schiarirsi
+        _albero.Styles.Add(new Avalonia.Styling.Style(x => Avalonia.Styling.Selectors.Class(Avalonia.Styling.Selectors.OfType<TreeViewItem>(x), ":selected"))
+        {
+            Setters = { new Avalonia.Styling.Setter(ForegroundProperty, Tema.Risorsa("TreeViewItemForegroundSelected")) },
+        });
         _albero.SelectionChanged += (_, _) =>
         {
             if (_sincronizza) return;
@@ -132,6 +137,7 @@ public sealed class FinestraPrincipale : Window
             ("Comprimi tutte le stanze", "", () => { foreach (var s in _doc.Avventura.Stanze) s.Espansa = false; _mappa.Aggiorna(); }),
             ("-", "", null),
             ("Tema: " + Tema.Nome(TemaInterfaccia.Classico), "", () => _ = CambiaTema(TemaInterfaccia.Classico)),
+            ("Tema: " + Tema.Nome(TemaInterfaccia.Standard), "", () => _ = CambiaTema(TemaInterfaccia.Standard)),
             ("Tema: " + Tema.Nome(TemaInterfaccia.Studio), "", () => _ = CambiaTema(TemaInterfaccia.Studio)),
             ("Tema: " + Tema.Nome(TemaInterfaccia.Neumorfico), "", () => _ = CambiaTema(TemaInterfaccia.Neumorfico))));
         menu.Items.Add(MenuVoci("_Avventura",
@@ -262,7 +268,8 @@ public sealed class FinestraPrincipale : Window
         ["Mostra il codice Inform"] = "Mostra il codice Inform 6 generato dall'avventura",
         ["Nuova avventura"] = "Crea un'avventura vuota con una sola stanza",
         ["Nuova dall'esempio (La Cripta del Bosco)"] = "Apre una copia della breve avventura d'esempio, da studiare o modificare",
-        ["Tema: Classico (tomo del Master)"] = "Cuoio, ottone, pergamena e oro: il tema di serie (si applica riavviando Forgia)",
+        ["Tema: Classico (cuoio e bronzo antico)"] = "Cuoio scuro, cornici e targhe di bronzo antico, medaglioni: il tema di serie (si applica riavviando Forgia)",
+        ["Tema: Standard (tomo del Master)"] = "Cuoio rosso, ottone lucido, pergamena e oro, più leggero e compatto (si applica riavviando Forgia)",
         ["Tema: Studio (scuro, skeumorfico)"] = "Plancia scura come uno strumento da studio, display luminosi, accenti viola e arancio (si applica riavviando Forgia)",
         ["Tema: Neumorfico (chiaro, morbido)"] = "Superfici chiare e morbide con rilievi d'ombra, accento azzurro (si applica riavviando Forgia)",
         ["Nuova dall'esempio (Il Mulino dei Lupi, il tutorial)"] = "Apre l'avventura costruita passo per passo nel tutorial del manuale (capitolo 5)",
@@ -281,7 +288,7 @@ public sealed class FinestraPrincipale : Window
 
     private static MenuItem MenuVoci(string titolo, params (string Testo, string Tasto, Action? Azione)[] voci)
     {
-        var mi = new MenuItem { Header = titolo };
+        var mi = new MenuItem { Header = titolo, Foreground = Tema.TestoMenu };
         if (SuggerimentiMenu.TryGetValue(titolo.Replace("_", ""), out var tipMenu)) ToolTip.SetTip(mi, tipMenu);
         foreach (var (testo, tasto, azione) in voci)
         {
@@ -316,14 +323,14 @@ public sealed class FinestraPrincipale : Window
         var sp = new StackPanel();
         _cercaMostri.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) AggiornaRisultatiMostri(); };
         sp.Children.Add(_cercaMostri);
-        var nuovo = new Button { Content = "✚  Crea un mostro personalizzato…", HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(4, 2) };
+        var nuovo = new Button { Content = "✚  Crea un mostro…", HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(4, 2) };
         nuovo.Click += (_, _) => _ = ApriBestiario(true);
         sp.Children.Add(nuovo);
         sp.Children.Add(_risultatiMostri);
         AggiornaRisultatiMostri();
         return new Expander
         {
-            Header = new TextBlock { Text = "Mostri", FontFamily = Tema.Titoli, FontWeight = FontWeight.Bold, Foreground = Tema.TitoloSezione },
+            Header = Tema.TestataGruppo("Mostri"),
             IsExpanded = true, Content = sp, Margin = new Thickness(4, 4, 4, 0), HorizontalAlignment = HorizontalAlignment.Stretch,
         };
     }
@@ -377,7 +384,7 @@ public sealed class FinestraPrincipale : Window
             }
             sp.Children.Add(new Expander
             {
-                Header = new TextBlock { Text = gruppo, FontFamily = Tema.Titoli, FontWeight = FontWeight.Bold, Foreground = Tema.TitoloSezione },
+                Header = Tema.TestataGruppo(gruppo),
                 IsExpanded = aperto, Content = interno, Margin = new Thickness(4, 4, 4, 0), HorizontalAlignment = HorizontalAlignment.Stretch,
             });
             if (gruppo == "Personaggi") sp.Children.Add(SezioneMostri());

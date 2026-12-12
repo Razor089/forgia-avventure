@@ -61,7 +61,8 @@ public partial class MainWindow
             catch (Exception ex) { errori++; Log("  ERRORE: " + ex); }
         }
 
-        // Con un tema diverso dal classico (--tema) il collaudo è più breve: poche larghezze e le schermate col prefisso del tema
+        // Con un tema diverso dal Classico (--tema) il collaudo è più breve: poche larghezze e le schermate col prefisso del tema.
+        // Con --solo-schermate si saltano le selezioni e i ridimensionamenti
         bool rapido = Temi.Attuale != TemaInterfaccia.Classico;
         string prefisso = rapido ? Temi.Attuale.ToString().ToLowerInvariant() + "-" : "";
         Log($"tema: {Temi.Attuale}");
@@ -72,7 +73,7 @@ public partial class MainWindow
         };
         try
         {
-            foreach (var (nome, crea) in avventure)
+            foreach (var (nome, crea) in Environment.GetCommandLineArgs().Contains("--solo-schermate") ? Array.Empty<(string, Func<Avventura>)>() : avventure)
             {
                 await Passo($"carica {nome}", () => { _doc.Carica(crea(), null); _mappa.Centra(); });
                 var a = _doc.Avventura;
@@ -106,6 +107,7 @@ public partial class MainWindow
             var radice = (FrameworkElement)Content;
             Content = null;
             var ospite = new System.Windows.Controls.Border { Child = radice, Background = (System.Windows.Media.Brush)FindResource("TexCuoio") };
+            System.Windows.Documents.TextElement.SetFontFamily(ospite, FontFamily);
             ospite.Measure(new Size(1424, 850));
             ospite.Arrange(new Rect(0, 0, 1424, 850));
             ospite.UpdateLayout();
@@ -121,7 +123,9 @@ public partial class MainWindow
             Content = radice;
             _doc.Carica(Esempi.RoccaCorvina(), null);
             await Attendi(); _mappa.Centra(); await Attendi();
+            Width = 1044; Height = 788; await Attendi(); _mappa.Centra(); await Attendi();
             Fotografa(Path.Combine(cartella, prefisso + "1-avventura.png"));
+            Width = 1600; Height = 1000;
             _doc.Selezione = _doc.Avventura.Stanze.First(s => s.Contenuto.Count > 2);
             await Attendi();
             Fotografa(Path.Combine(cartella, prefisso + "2-stanza.png"));
@@ -174,6 +178,7 @@ public partial class MainWindow
             if (!rapido)
             {
                 // Schermate del tutorial del manuale: Il Mulino dei Lupi
+                Width = 1044; Height = 788; // 1028×749: la misura delle figure del manuale
                 _doc.Carica(Esempi.MulinoDeiLupi(), null);
                 await Attendi(); _mappa.Centra(); await Attendi();
                 var m = _doc.Avventura;

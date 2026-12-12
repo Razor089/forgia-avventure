@@ -5,7 +5,7 @@ using Avalonia.Media;
 namespace Forgia.Mac;
 
 /// <summary>I temi dell'editor (gli stessi dell'editor Windows).</summary>
-public enum TemaInterfaccia { Classico, Studio, Neumorfico }
+public enum TemaInterfaccia { Classico, Standard, Studio, Neumorfico }
 
 /// <summary>
 /// Colori, font e "mattoncini" grafici del tema scelto. I pennelli del tema Fluent e i pulsanti
@@ -14,7 +14,10 @@ public enum TemaInterfaccia { Classico, Studio, Neumorfico }
 public static class Tema
 {
     public static TemaInterfaccia Attuale { get; private set; } = TemaInterfaccia.Classico;
+    /// <summary>Cuoio e bronzo antico, con le immagini di Risorse/classico.</summary>
     public static bool Classico => Attuale == TemaInterfaccia.Classico;
+    /// <summary>I due temi «di pergamena» (Classico e Standard), che condividono impaginazione e proporzioni.</summary>
+    public static bool Pergamena => Attuale is TemaInterfaccia.Classico or TemaInterfaccia.Standard;
     public static bool Studio => Attuale == TemaInterfaccia.Studio;
     public static bool Neumorfico => Attuale == TemaInterfaccia.Neumorfico;
 
@@ -25,14 +28,16 @@ public static class Tema
     {
         TemaInterfaccia.Studio => "Studio (scuro, skeumorfico)",
         TemaInterfaccia.Neumorfico => "Neumorfico (chiaro, morbido)",
-        _ => "Classico (tomo del Master)",
+        TemaInterfaccia.Standard => "Standard (tomo del Master)",
+        _ => "Classico (cuoio e bronzo antico)",
     };
 
     public static string Descrizione(TemaInterfaccia t) => t switch
     {
         TemaInterfaccia.Studio => "Plancia scura come uno strumento da studio: moduli in rilievo, display luminosi, accenti viola e arancio",
         TemaInterfaccia.Neumorfico => "Superfici chiare e morbide: i pannelli emergono dallo sfondo con ombre leggere, i campi sono incavati",
-        _ => "Cuoio, ottone, pergamena e oro: il tema di serie di Forgia",
+        TemaInterfaccia.Standard => "Cuoio rosso, ottone lucido, pergamena e oro: il tema storico di Forgia, più leggero e compatto",
+        _ => "Cuoio scuro, cornici e targhe di bronzo antico, medaglioni in rilievo: il tema di serie di Forgia",
     };
 
     private static IBrush S(uint argb) => new SolidColorBrush(Color.FromUInt32(argb));
@@ -124,6 +129,13 @@ public static class Tema
         Attuale = tema;
         switch (tema)
         {
+            case TemaInterfaccia.Classico:
+                Oro = S(0xFFC0925A); Rosso = S(0xFF7E2A14); TitoloSezione = S(0xFF7E2A14); TitoloProprieta = S(0xFF7E2A14); Selezione = S(0xFF7E2A14);
+                FregioFilo = Color.FromUInt32(0xFF94693A); FregioBordo = S(0xFF3E2610); Conteggi = S(0xFFF0D29A); Divisore = S(0x00000000);
+                StanzaSimboli = S(0xFFC0925A); StanzaBordoSelezione = S(0xFFE8741E); UscitaLinea = S(0xFFC0925A); UscitaSelezione = S(0xFFE8741E);
+                EtichettaPorta = S(0xFF7E2A14); EtichettaBordo = S(0xFFC0925A); StanzaRaggio = 0;
+                Riquadro = Verticale((0xFFF6EEDA, 0), (0xFFE4D2AC, 1)); RiquadroBordo = S(0xFF94693A); TestoSuFondo = S(0xFFF0D29A);
+                break;
             case TemaInterfaccia.Studio:
                 Titoli = new FontFamily("avares://Forgia/Risorse#Sora, Helvetica Neue, sans-serif");
                 Testo = new FontFamily("avares://Forgia/Risorse#Inter, Helvetica Neue, sans-serif");
@@ -187,6 +199,20 @@ public static class Tema
                 BoxShadow = BoxShadows.Parse("8 8 18 0 #8CA3B1C6, -8 -8 18 0 #FFFFFFFF"), Child = contenuto,
             };
         }
+        if (Classico)
+        {
+            contenuto.Margin = new Thickness(15);
+            return new Panel
+            {
+                Children =
+                {
+                    new Border { Margin = new Thickness(14), Background = TexPergamena },
+                    new CorniceImmagine { Nome = "cornice", Fetta = new Thickness(50) },
+                    contenuto,
+                    new CorniceImmagine { Nome = "angoli", Fetta = new Thickness(50) },
+                },
+            };
+        }
         var pannello = new Panel();
         pannello.Children.Add(contenuto);
         pannello.Children.Add(new Border { Height = 6, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top, Background = OmbraInterna, IsHitTestVisible = false });
@@ -206,7 +232,7 @@ public static class Tema
         titolo.FontFamily = Titoli; titolo.FontWeight = FontWeight.Bold;
         titolo.TextTrimming = TextTrimming.CharacterEllipsis;
         titolo.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
-        if (!Classico)
+        if (!Pergamena)
         {
             // titolo maiuscolo, spia (Studio) o pomello scavato (Neumorfico) a destra
             titolo.FontSize = Studio ? 13 : 12.5;
@@ -233,16 +259,41 @@ public static class Tema
             pannello.Children.Add(new Border { Height = 1, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom, Background = S(0x12FFFFFF), Margin = new Thickness(2, 0) });
             return pannello;
         }
-        titolo.FontSize = 13.5;
-        titolo.Foreground = Verticale((0xFFFFF1B8, 0), (0xFFE6C063, 0.5), (0xFFB98A2E, 1));
+        titolo.FontSize = Classico ? 13 : 13.5;
+        titolo.Foreground = Classico ? Risorsa("TestoOro") : Verticale((0xFFFFF1B8, 0), (0xFFE6C063, 0.5), (0xFFB98A2E, 1));
         var ombra = new TextBlock
         {
-            FontFamily = Titoli, FontWeight = FontWeight.Bold, FontSize = 13.5, Foreground = S(0xC0000000),
+            FontFamily = Titoli, FontWeight = FontWeight.Bold, FontSize = titolo.FontSize, Foreground = S(0xC0000000),
             Margin = new Thickness(1, 1.5, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis,
         };
         ombra.Bind(TextBlock.TextProperty, titolo.GetObservable(TextBlock.TextProperty));
-        var testi = new Panel { Margin = new Thickness(10, 5, 10, 6) };
+        var testi = new Panel { Margin = Classico ? new Thickness(19, 6, 19, 7) : new Thickness(10, 5, 10, 6) };
         testi.Children.Add(ombra); testi.Children.Add(titolo);
+        if (Classico)
+        {
+            // fascia di cuoio, targa di bronzo a cavallo della cornice, tralci che si vedono nei pannelli larghi
+            Image Tralcio(string nome, bool sinistra) => new()
+            {
+                Source = CorniceImmagine.Immagine(nome), Width = 84, Height = 28, IsHitTestVisible = false, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top,
+                HorizontalAlignment = sinistra ? Avalonia.Layout.HorizontalAlignment.Left : Avalonia.Layout.HorizontalAlignment.Right,
+                Margin = sinistra ? new Thickness(20, -2, -100, 0) : new Thickness(-100, -2, 20, 0),
+            };
+            testi.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center;
+            return new Panel
+            {
+                Children =
+                {
+                    new Border { Background = TexCuoio }, new Border { Background = OmbraInterna },
+                    Tralcio("filigrana_sx", true), Tralcio("filigrana_dx", false),
+                    new Border { Height = 2, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom, Background = SmussoOro },
+                    new Panel
+                    {
+                        HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center, Margin = new Thickness(3, -7, 3, 3), MinWidth = 150,
+                        Children = { new CorniceImmagine { Nome = "targa", Fetta = new Thickness(18, 11), Allunga = true }, testi },
+                    },
+                },
+            };
+        }
         var p = new Panel();
         p.Children.Add(new Border { Background = TexCuoioRosso, BorderBrush = S(0xFF2A0606), BorderThickness = new Thickness(0, 0, 0, 1) });
         p.Children.Add(new Border { Background = Verticale((0x40FFFFFF, 0), (0x10FFFFFF, 0.48), (0x00000000, 0.52), (0x50000000, 1)) });
@@ -252,7 +303,7 @@ public static class Tema
         return p;
     }
 
-    /// <summary>Cucitura tratteggiata (tema classico).</summary>
+    /// <summary>Cucitura tratteggiata (tema Standard).</summary>
     public static Control Impuntura(Thickness margine, uint colore) => new Avalonia.Controls.Shapes.Rectangle
     {
         Margin = margine, Stroke = S(colore), StrokeThickness = 1,
@@ -279,6 +330,17 @@ public static class Tema
             if (filoSopra) p.Children.Add(new Border { Height = 2, Margin = new Thickness(12, 0), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top, BorderBrush = S(0xFFCFD7E2), BorderThickness = new Thickness(0, 1, 0, 0), Background = S(0xFFFFFFFF) });
             contenuto.Margin = filoSopra ? new Thickness(16, 7, 18, 7) : new Thickness(12, 8, 12, 6);
         }
+        else if (Classico)
+        {
+            p.Children.Add(new Border { Background = TexCuoio });
+            p.Children.Add(new Border { Height = 10, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top, Background = Risorsa("ProfiloSopra") });
+            if (!filoSopra)
+            {
+                p.Children.Add(new Border { Height = 10, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom, Background = Risorsa("ProfiloSotto") });
+                contenuto.SetValue(Avalonia.Controls.Documents.TextElement.FontFamilyProperty, Titoli); // pulsanti in Cinzel
+            }
+            contenuto.Margin = filoSopra ? new Thickness(14, 12, 14, 6) : new Thickness(8, 12);
+        }
         else
         {
             p.Children.Add(new Border { Background = texture });
@@ -290,16 +352,29 @@ public static class Tema
         return p;
     }
 
-    /// <summary>Spia accanto al messaggio della barra di stato (non nel tema classico).</summary>
-    public static Control? SpiaStato() => Classico ? null : new Border
+    /// <summary>Spia accanto al messaggio della barra di stato (non nei temi di pergamena).</summary>
+    public static Control? SpiaStato() => Pergamena ? null : new Border
     {
         Width = 8, Height = 8, CornerRadius = new CornerRadius(4), Margin = new Thickness(0, 0, 9, 0), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
         Background = Studio ? S(0xFF35E07E) : Risorsa("Accento"),
         BoxShadow = Studio ? BoxShadows.Parse("0 0 6 1 #9035E07E") : BoxShadows.Parse("1 1 2 0 #A3B1C6, -1 -1 2 0 #FFFFFF"),
     };
 
+    /// <summary>Titolo di un gruppo della casella degli strumenti, con il medaglione nel tema Classico.</summary>
+    public static Control TestataGruppo(string titolo)
+    {
+        var testo = new TextBlock { Text = titolo, FontFamily = Titoli, FontWeight = FontWeight.Bold, Foreground = TitoloSezione, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+        var nome = "medaglione_" + titolo.ToLowerInvariant();
+        if (!Classico || !Avalonia.Platform.AssetLoader.Exists(new Uri($"avares://Forgia/Risorse/classico/{nome}.png"))) return testo;
+        return new StackPanel
+        {
+            Orientation = Avalonia.Layout.Orientation.Horizontal,
+            Children = { new Image { Source = CorniceImmagine.Immagine(nome), Width = 40, Height = 40, Margin = new Thickness(-5, -5, 8, -6) }, testo },
+        };
+    }
+
     /// <summary>Menu principale.</summary>
-    public static IBrush SfondoMenu => Studio ? S(0xFF1B1D23) : Neumorfico ? Risorsa("Base") : TexOttone;
-    public static IBrush TestoMenu => Studio ? S(0xFFB9BECB) : Neumorfico ? S(0xFF56627A) : Inchiostro;
-    public static IBrush BordoMenu => Studio ? S(0xFF0F1014) : Neumorfico ? Brushes.Transparent : S(0xFF5C3E0E);
+    public static IBrush SfondoMenu => Studio ? S(0xFF1B1D23) : Neumorfico ? Risorsa("Base") : Classico ? TexCuoio : TexOttone;
+    public static IBrush TestoMenu => Studio ? S(0xFFB9BECB) : Neumorfico ? S(0xFF56627A) : Classico ? S(0xFFF0D29A) : Inchiostro;
+    public static IBrush BordoMenu => Studio ? S(0xFF0F1014) : Neumorfico ? Brushes.Transparent : Classico ? Brushes.Transparent : S(0xFF5C3E0E);
 }

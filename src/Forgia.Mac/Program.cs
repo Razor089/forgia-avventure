@@ -35,7 +35,7 @@ public sealed class App : Application
     public override void Initialize()
     {
         Styles.Add(new FluentTheme());
-        // Tema scelto (Classico, Studio o Neumorfico): pennelli del tema Fluent ridefiniti e pulsanti propri.
+        // Tema scelto (Classico, Standard, Studio o Neumorfico): pennelli del tema Fluent ridefiniti e pulsanti propri.
         // Si può forzare con --tema <nome> (lo usa il collaudo per fotografare tutti i temi).
         var tema = Tema.Leggi(Impostazioni.Carica().Tema);
         var args = Environment.GetCommandLineArgs();

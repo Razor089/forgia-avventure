@@ -198,7 +198,7 @@ public sealed class FinestraDialogo : Window
         var cornice = new Border
         {
             Background = Tema.Riquadro, BorderBrush = Tema.RiquadroBordo,
-            BorderThickness = new Thickness(1, 1, 1, 2), CornerRadius = new CornerRadius(Tema.Classico ? 4 : 10), Padding = new Thickness(10, 6, 10, 8), Margin = new Thickness(0, 6, 0, 2), Child = box,
+            BorderThickness = new Thickness(1, 1, 1, 2), CornerRadius = new CornerRadius(Tema.Pergamena ? 4 : 10), Padding = new Thickness(10, 6, 10, 8), Margin = new Thickness(0, 6, 0, 2), Child = box,
         };
         var testa = new DockPanel();
         var elimina = Bottone("✖", "Elimina questa risposta", () => { _doc.Modifica(() => n.Risposte.Remove(r)); MostraBattuta(); });

@@ -7,7 +7,7 @@ using Forgia.Core.Modello;
 using Forgia.Mac;
 
 var uscita = args.Length > 0 ? args[0] : "schermate";
-// --tema studio|neumorfico: schermate principali con il prefisso del tema (il tema lo legge App.Initialize)
+// --tema standard|studio|neumorfico: schermate principali con il prefisso del tema (il tema lo legge App.Initialize)
 int it = Array.IndexOf(args, "--tema");
 string prefisso = it >= 0 && it + 1 < args.Length && !args[it + 1].Equals("classico", StringComparison.OrdinalIgnoreCase) ? args[it + 1].ToLowerInvariant() + "-" : "";
 Directory.CreateDirectory(uscita);
