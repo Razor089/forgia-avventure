@@ -363,6 +363,7 @@ public sealed class GeneratoreInform
                 break;
             case TipoOggetto.Chiave: classe = "Chiave"; break;
             case TipoOggetto.PiedeDiPorco: classe = "PiedeDiPorco"; break;
+            case TipoOggetto.Scudo: classe = "Scudo"; break;
             case TipoOggetto.Monete: classe = "Monete"; parti.Add($"valore {o.Valore}"); break;
             case TipoOggetto.AcquaSanta: classe = "AcquaSanta"; break;
             case TipoOggetto.FuocoAlchimista: classe = "FuocoAlchimista"; break;
@@ -538,6 +539,7 @@ public sealed class GeneratoreInform
         });
         if (m.NonMorto) attr.Add("nonmorto");
         if (m.Umanoide) attr.Add("umanoide");
+        if (m.Inorganico) attr.Add("inorganico");
         Scrivi("Mostro", m, genitore, p, attr);
     }
 

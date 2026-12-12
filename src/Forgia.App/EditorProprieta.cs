@@ -424,6 +424,9 @@ public sealed class EditorProprieta : ScrollViewer
             case TipoOggetto.Chiave:
                 Nota("Per usarla, sceglila come chiave di una porta o di un forziere.");
                 break;
+            case TipoOggetto.Scudo:
+                Nota("+2 alla CA quando il giocatore lo imbraccia (IMBRACCIA LO SCUDO). Maghi e ladri non hanno competenza negli scudi.");
+                break;
             case TipoOggetto.PiedeDiPorco:
                 Nota("Dà vantaggio alle prove di Forza dove si può fare leva: forzare un forziere o un mobile distruttibile, sfondare una porta.");
                 break;
@@ -568,6 +571,7 @@ public sealed class EditorProprieta : ScrollViewer
         var t = new WrapPanel();
         t.Children.Add(Casella("Non morto", m, nameof(m.NonMorto), new Thickness(0, 3, 12, 0)));
         t.Children.Add(Casella("Umanoide", m, nameof(m.Umanoide), new Thickness(0, 3, 12, 0)));
+        t.Children.Add(Casella("Inorganico", m, nameof(m.Inorganico), new Thickness(0, 3, 12, 0)));
         t.Children.Add(Casella("Fuga agile", m, nameof(m.FugaAgile), new Thickness(0, 3, 12, 0)));
         t.Children.Add(Casella("Fugge se resta solo", m, nameof(m.Morale), new Thickness(0, 3, 12, 0)));
         t.Children.Add(Casella("Tempra non morta", m, nameof(m.TempraNonMorta), new Thickness(0, 3, 12, 0)));

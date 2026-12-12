@@ -106,7 +106,7 @@ Global inizio_partita = 1;
     in_combat = 0;
     p_cond = p_cond & (~PC_SCHIVATA) & (~PC_IRRUENTO) & (~PC_DISIMPEGNO) & (~PC_SCUDO) & (~PC_MIRA) & (~PC_NASCOSTO) & (~PC_IRA);
     if (conc_spell) EndConcentration(1);
-    spirit_weapon = 0; cannon_hp = 0;
+    spirit_weapon = 0; cannon_hp = 0; unto_fine = 0; immagini = 0;
     objectloop (o ofclass Mostro) { o.mdist = 30; o.mcond = 0; o.vex_t = 0; o.trac_t = 0; }
     last_room = 0;
 ];

@@ -17,7 +17,7 @@
 [ UsingTwoHands w;
     if (w == 0) rfalse;
     if (w.wprops & WP_DUEMANI) rtrue;
-    if ((w.wprops & WP_VERSATILE) && (~~(scudo_obj in player && scudo_obj has worn))) rtrue;
+    if ((w.wprops & WP_VERSATILE) && ScudoImbracciato() == 0) rtrue;
     rfalse;
 ];
 
@@ -135,7 +135,7 @@
     if (p_cond & PC_MIRA) { adv++; p_cond = p_cond & (~PC_MIRA); }
     if ((p_cond & PC_IRRUENTO) && melee && ab == FOR) adv++;
     if (tgt has ignaro) adv++;
-    if (tgt.mcond & MC_PRONO) { if (melee) adv++; else adv--; }
+    if (tgt.mcond & MC_PRONO) { if (tgt.mdist <= 5) adv++; else adv--; }
     if (tgt.mcond & (MC_PRIVOSENSI | MC_PARALIZZATO)) adv++;
     if (tgt.vex_t) { adv++; tgt.vex_t = 0; }
     if (tgt.trac_t) { adv++; tgt.trac_t = 0; }
@@ -441,7 +441,7 @@
 [ WieldSub;
     if (~~(noun ofclass Arma)) "Non è un'arma.";
     if (noun notin player) "Prima devi prenderl", (itorthem) noun, ".";
-    if ((noun.wprops & WP_DUEMANI) && scudo_obj in player && scudo_obj has worn)
+    if ((noun.wprops & WP_DUEMANI) && ScudoImbracciato())
         "Ti servono entrambe le mani: togli prima lo scudo.";
     arma_impugnata = noun;
     "Impugni ", (the) noun, ".";

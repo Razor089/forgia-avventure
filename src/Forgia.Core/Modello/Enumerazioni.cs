@@ -30,7 +30,9 @@ public enum TipoOggetto
     /// <summary>Sigillo, idolo, cristallo: si spezza colpendolo o con una prova; indebolisce un mostro legato.</summary>
     Fulcro,
     /// <summary>Piede di porco: vantaggio alle prove di Forza dove si può fare leva (PHB 2024).</summary>
-    PiedeDiPorco
+    PiedeDiPorco,
+    /// <summary>Scudo: +2 alla CA quando è imbracciato.</summary>
+    Scudo
 }
 
 /// <summary>Abilità nell'ordine delle costanti SK_* del motore.</summary>

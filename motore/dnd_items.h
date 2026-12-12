@@ -85,13 +85,17 @@ Class Armatura
            if (self has worn) print ". La indossi";
            ".";
        ],
-       before [ o;
+       before [ o pesante;
          Wear: if (in_combat) "Non puoi indossare un'armatura nel mezzo di un combattimento!";
                objectloop (o ofclass Armatura)
                    if (o ~= self && o in player && o has worn)
                        "Hai già addosso ", (the) o, ": prima devi toglierl", (genderandnumber) o, ".";
-               if (self.ca_tipo == 3 && p_class ~= CL_GUERRIERO or CL_PALADINO && p_order ~= 1)
-                   "Non hai competenza nelle armature pesanti.";
+               if (self.ca_tipo == 3) {
+                   pesante = 0;
+                   if (p_class == CL_GUERRIERO or CL_PALADINO || p_order == 1) pesante = 1;
+                   if (p_class == CL_ARTEFICE && p_sub == 3 && p_level >= 3) pesante = 1;   ! Corazzato
+                   if (pesante == 0) "Non hai competenza nelle armature pesanti.";
+               }
                if (self.ca_tipo >= 2 && p_class == CL_MAGO or CL_LADRO)
                    "Non hai competenza in questo tipo di armatura.";
                if (p_class == CL_MAGO && self.ca_tipo >= 1)
@@ -100,19 +104,29 @@ Class Armatura
   has  clothing;
 
 ! --- Oggetti ricorrenti ---------------------------------------------------
-Object scudo_obj "scudo"
-  with name 'scudo',
-       description [; print "Uno scudo di legno rinforzato con il ferro: +2 alla CA";
+! Scudo: +2 alla CA quando è imbracciato (uno solo alla volta)
+Class Scudo
+  with description [; print "Uno scudo di legno rinforzato con il ferro: +2 alla CA";
            if (self has worn) print ". Lo imbracci";
            "."; ],
-       before [;
+       before [ o;
          Wield: <<Wear self>>;   ! IMBRACCIA LO SCUDO
          Wear: if (in_combat) "Non c'è tempo per imbracciare lo scudo adesso.";
                if (p_class == CL_MAGO or CL_LADRO) "Non hai competenza negli scudi.";
+               o = ScudoImbracciato();
+               if (o && o ~= self) "Imbracci già ", (the) o, ".";
                if (arma_impugnata && arma_impugnata.wprops & WP_DUEMANI)
                    "Stai impugnando un'arma a due mani.";
        ],
   has  clothing;
+
+[ ScudoImbracciato  o;
+    objectloop (o in player) if (o ofclass Scudo && o has worn) return o;
+    return 0;
+];
+
+Scudo scudo_obj "scudo"
+  with name 'scudo';
 
 Class Pozione
   with heal_n 2, heal_d 4, heal_b 2,

@@ -337,6 +337,7 @@ public sealed class PannelloProprieta : ScrollViewer
             case TipoOggetto.AcquaSanta: Nota("Si lancia contro un non morto: 2d8 danni radianti se fallisce un TS su Destrezza."); break;
             case TipoOggetto.FuocoAlchimista: Nota("Si lancia contro un nemico: 1d4 danni da fuoco e continua a bruciare."); break;
             case TipoOggetto.Chiave: Nota("Per usarla, sceglila come chiave di una porta o di un forziere."); break;
+            case TipoOggetto.Scudo: Nota("+2 alla CA quando il giocatore lo imbraccia (IMBRACCIA LO SCUDO). Maghi e ladri non hanno competenza negli scudi."); break;
             case TipoOggetto.PiedeDiPorco: Nota("Dà vantaggio alle prove di Forza dove si può fare leva: forzare un forziere o un mobile distruttibile, sfondare una porta."); break;
         }
         FineSezioni();
@@ -464,6 +465,7 @@ public sealed class PannelloProprieta : ScrollViewer
         Sezione("Tratti");
         Spunta("Non morto", m, nameof(m.NonMorto));
         Spunta("Umanoide", m, nameof(m.Umanoide));
+        Spunta("Inorganico", m, nameof(m.Inorganico));
         Spunta("Fuga agile", m, nameof(m.FugaAgile));
         Spunta("Fugge se resta solo", m, nameof(m.Morale));
         Spunta("Tempra non morta", m, nameof(m.TempraNonMorta));

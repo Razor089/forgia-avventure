@@ -423,8 +423,9 @@ Default AVANZAMENTO 0;
             4: give sp_scudo conosciuto;
         }
         if (p_level >= 5) {
-            give sp_aiuto conosciuto; give sp_ristorare conosciuto; give sp_armamagica conosciuto;
+            give sp_aiuto conosciuto; give sp_ristorare conosciuto; give sp_armamagica conosciuto; give sp_sfocatura conosciuto;
             if (p_sub == 1) give sp_raggiorov conosciuto;
+            if (p_sub == 3) { give sp_immagini conosciuto; give sp_frantumare conosciuto; }
         }
       CL_GUERRIERO:
         if (p_sub == 3) {
