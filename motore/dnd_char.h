@@ -286,6 +286,7 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
             p_order = ReadNumber(1, 2);
         }
     }
+    if (p_class == CL_ARTEFICE && quick == 0) ScegliTrucchettiArtefice();
     if (p_class == CL_LADRO) {
         ! Maestria: Furtività e Rapidità di mano (o le prime due competenze)
         if (skprof-->SK_FURTIVITA) skprof-->SK_FURTIVITA = 2;
@@ -432,7 +433,7 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
                   if (p_level >= 2) { print " Punizione gratuita: "; if (smite_free) print "sì."; else print "usata."; }
                   if (p_level >= 3) print " Incanalare divinità: ", cd_left, " usi (SENSO DIVINO e il privilegio del giuramento).";
       CL_ARTEFICE: print "  Strumenti da inventore.";
-                  if (infuse_choice == 1) print " Infusione: Arma potenziata."; if (infuse_choice == 2) print " Infusione: Difesa potenziata.";
+                  if (p_level >= 2) { print " Infusioni: "; StampaInfusioni(); print " (INFUSIONI)."; }
     }
     PrivilegiSottoclasse();
     print "^  (Scrivi INFO seguito dal nome per sapere cosa fa un privilegio, un incantesimo o una regola.)";
@@ -450,28 +451,48 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
     PrintPlayerConds();
 ];
 
+[ VoceCond ok txt n;
+    if (ok == 0) return n;
+    if (n) print ", "; else print "Condizioni ed effetti: ";
+    print (string) txt;
+    return n + 1;
+];
+! Elenca condizioni ed effetti attivi e restituisce quanti sono
 [ PrintPlayerConds  n;
-    if (p_cond == 0 && sneaking == 0) return;
-    print "Condizioni ed effetti: ";
-    if (p_cond & PC_PRONO) { print "prono "; n++; }
-    if (p_cond & PC_AVVELENATO) { print "avvelenato "; n++; }
-    if (p_cond & PC_PRIVOSENSI) { print "privo di sensi "; n++; }
-    if (p_cond & PC_IRA) { print "in ira "; n++; }
-    if (p_cond & PC_BENEDETTO) { print "benedetto "; n++; }
-    if (p_cond & PC_SCUDOFEDE) { print "scudo della fede "; n++; }
-    if (p_cond & PC_ARMAGICA) { print "armatura magica "; n++; }
-    if (p_cond & PC_PROTMALE) { print "protezione dal male "; n++; }
-    if (p_cond & PC_ARMASACRA) { print "arma sacra "; n++; }
-    if (p_cond & PC_FAVORE) { print "favore divino "; n++; }
-    if (sneaking) { print "furtivo "; n++; }
-    new_line;
+    n = VoceCond(p_cond & PC_PRONO, "prono", n);
+    n = VoceCond(p_cond & PC_AVVELENATO, "avvelenato", n);
+    n = VoceCond(p_cond & PC_PRIVOSENSI, "privo di sensi", n);
+    n = VoceCond(p_cond & PC_IRA, "in ira", n);
+    n = VoceCond(p_cond & PC_BENEDETTO, "benedetto", n);
+    n = VoceCond(p_cond & PC_SCUDOFEDE, "scudo della fede", n);
+    n = VoceCond(p_cond & PC_ARMAGICA, "armatura magica", n);
+    n = VoceCond(p_cond & PC_PROTMALE, "protezione dal male", n);
+    n = VoceCond(p_cond & PC_ARMASACRA, "arma sacra", n);
+    n = VoceCond(p_cond & PC_FAVORE, "favore divino", n);
+    n = VoceCond(p_cond & PC_SFOCATO, "sfocato", n);
+    n = VoceCond(p_cond & PC_INVISIBILE, "invisibile", n);
+    n = VoceCond(p_cond & PC_INGRANDITO, "ingrandito", n);
+    n = VoceCond(p_cond & PC_LEVITA, "a mezz'aria", n);
+    n = VoceCond(p_cond & PC_SANTUARIO, "santuario", n);
+    n = VoceCond(sneaking, "furtivo", n);
+    n = VoceCond(camuffato, "camuffato", n);
+    n = VoceCond(alterato, "aspetto alterato", n);
+    n = VoceCond(passo_on, "passo veloce", n);
+    n = VoceCond(salto_on, "salti triplicati", n);
+    n = VoceCond(scuro_on, "scurovisione", n);
+    n = VoceCond(veleno_prot, "protezione dai veleni", n);
+    n = VoceCond(pietre, "sassolini incantati", n);
+    if (conc_spell) { n = VoceCond(1, "concentrazione su ", n); print (name) conc_spell; }
+    if (n) print ".^";
+    return n;
 ];
 
-[ ConditionsSub; PrintPlayerConds(); if (p_cond == 0 && sneaking == 0) "Nessuna condizione particolare."; ];
+[ ConditionsSub; if (PrintPlayerConds() == 0) "Nessuna condizione particolare."; ];
 
 ! --- Riposi --------------------------------------------------------
 [ ShortRestSub  n r tot l;
-    if (in_combat || HostilesHere()) "Non puoi riposare con dei nemici attorno!";
+    if (in_combat) "Non puoi riposare con dei nemici attorno!";
+    if (HostilesHere() && corda_in ~= location) "Non puoi riposare con dei nemici attorno!";
     if (short_rests == 0) "Hai già fatto due riposi brevi: ti serve un riposo lungo (in un luogo sicuro).";
     short_rests--;
     print "Ti siedi con la schiena al muro e riposi per un'ora (riposo breve).^";
@@ -499,7 +520,7 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
     }
     if (p_cond & PC_AVVELENATO) { p_cond = p_cond & (~PC_AVVELENATO); print "Il veleno ha fatto il suo corso: non sei più avvelenato. "; }
     print "^Slot incantesimo: "; PrintSlots(); new_line;
-    if (light_spell) { light_spell = 0; if (~~(p_species == SP_ELFO or SP_NANO or SP_DRAGONIDE or SP_ORCO)) give player ~light; }
+    FineEffettiOra();
 ];
 
 [ LongRestSub;
@@ -510,6 +531,7 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
     if (aid_bonus) { p_maxhp = p_maxhp - aid_bonus; aid_bonus = 0; }
     p_cond = 0;
     if (conc_spell) EndConcentration(1);
+    scuro_on = 0; FineEffettiOra();
     FullRestore();
     print "Ti accampi alla meglio e dormi per otto ore (riposo lungo). Recuperi tutti i punti ferita, i
            Dadi vita, gli slot incantesimo e gli usi dei privilegi.^", (PrintHP) 0, ".";

@@ -106,7 +106,7 @@ Global inizio_partita = 1;
     in_combat = 0;
     p_cond = p_cond & (~PC_SCHIVATA) & (~PC_IRRUENTO) & (~PC_DISIMPEGNO) & (~PC_SCUDO) & (~PC_MIRA) & (~PC_NASCOSTO) & (~PC_IRA);
     if (conc_spell) EndConcentration(1);
-    spirit_weapon = 0; cannon_hp = 0; unto_fine = 0; immagini = 0;
+    spirit_weapon = 0; cannon_hp = 0; unto_fine = 0; immagini = 0; AzzeraArtefice();
     objectloop (o ofclass Mostro) { o.mdist = 30; o.mcond = 0; o.vex_t = 0; o.trac_t = 0; }
     last_room = 0;
 ];
@@ -243,7 +243,7 @@ Global inizio_partita = 1;
     CREA CANNONE, SPARA [CONTRO <nemico>] (artefice); SOFFIA [CONTRO <nemico>] (dragonide);
     Sottoclassi (dal 3° livello): PREGA (zelota); SPLENDORE, DUPLICITÀ, ASSALTO (chierico della Luce, dell'Inganno,
     della Guerra); ASSALTO, RINFODERA (lama dell'anima); PRESAGIO [1/2] (divinatore); ILLUSIONE <nemico> (illusionista);
-    COLLERA, VOTO <nemico> (paladino degli Antichi, di Vendetta); CAMPO, RINFODERA (artefice corazzato).
+    COLLERA, VOTO <nemico> (paladino degli Antichi, di Vendetta); CAMPO, MODELLO, RINFODERA (artefice armaiolo);^    INFUSIONI, INFONDI, RICARICA, OMUNCOLO <nemico>, SENTIERO (artefice); SFERA, RISCALDA, PIETRA CONTRO <nemico> (incantesimi dell'artefice già attivi).
     Manovre, Colpo psionico, Colpo guidato e simili ti vengono proposti durante l'attacco.^
     PADRONEGGIA <arma> (dopo un riposo lungo). Scudo è una reazione: ti viene proposto quando vieni colpito.^
     SLOT <n> fa usare al prossimo incantesimo uno slot di livello n (fino al 3°).^^

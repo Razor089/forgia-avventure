@@ -8,7 +8,8 @@
         if (p_class == CL_LADRO && p_sub == 4 && p_level >= 3 && AbilMod(DES) > AbilMod(FOR)) return DES;
         return FOR;
     }
-    if (p_class == CL_ARTEFICE && p_sub == 4 && p_level >= 3 && AbilMod(INT) > AbilMod(FOR) && AbilMod(INT) > AbilMod(DES)) return INT;
+    ! Fabbro da battaglia: l'Intelligenza con le armi magiche (infuse o incantate)
+    if (p_class == CL_ARTEFICE && p_sub == 4 && p_level >= 3 && w has infusa && AbilMod(INT) > AbilMod(FOR) && AbilMod(INT) > AbilMod(DES)) return INT;
     if (w.wprops & WP_DISTANZA) return DES;
     if ((w.wprops & WP_ACCURATA) && AbilMod(DES) > AbilMod(FOR)) return DES;
     return FOR;
@@ -30,11 +31,13 @@
 
 ! Movimento verso un bersaglio per attaccarlo in mischia
 [ MoveToTarget tgt  need o;
+    if (tgt.mcond & MC_LEVITATO) { print (The) tgt, " è sospes", (genderandnumber) tgt, " a mezz'aria: non puoi raggiunger", (itorthem) tgt, " in mischia.^"; rfalse; }
+    if (p_cond & PC_LEVITA) { print "Fluttui a mezz'aria: da qui puoi colpire solo a distanza.^"; rfalse; }
     if (tgt.mdist <= 5) rtrue;
     need = tgt.mdist - 5;
-    if (t_move > 0 && (p_cond & PC_DISIMPEGNO) == 0) {
+    if (t_move > 0 && (p_cond & (PC_DISIMPEGNO | PC_INVISIBILE)) == 0) {
         objectloop (o ofclass Mostro)
-            if (o ~= tgt && o in location && o has ostile && o.mhp > 0 && o.mdist <= 5 && (~~MonsterDisabled(o))) {
+            if (o ~= tgt && o in location && o has ostile && o.mhp > 0 && o.mdist <= 5 && (~~MonsterDisabled(o)) && o ~= scosso) {
                 print "^> ", (The) o, " ti colpisce mentre ti allontani (attacco di opportunità): ";
                 MonsterMelee(o);
                 if (deadflag || p_hp == 0) rfalse;
@@ -48,13 +51,13 @@
             print "Corri verso ", (the) tgt, " ma non riesci a raggiunger", (itorthem) tgt,
                   ": ora è a ", tgt.mdist / 5 * 3 / 2, " metri e hai esaurito il movimento.
                   Puoi SCATTARE (usa l'azione) per arrivarci, attaccare a distanza, o PASSARE.^";
-            t_move = 0;
+            t_move = 0; t_mosso = 1;
             rfalse;
         }
         print (The) tgt, " è troppo lontan", (genderandnumber) tgt, " e hai esaurito il movimento. Puoi SCATTARE, attaccare a distanza o PASSARE.^";
         rfalse;
     }
-    t_move = t_move - need;
+    t_move = t_move - need; t_mosso = 1;
     tgt.mdist = 5;
     print "Ti lanci contro ", (the) tgt, ". ";
     rtrue;
@@ -83,6 +86,7 @@
     if (t_action == 0) { if (~~UseAction()) rtrue; }
     ranged = 0;
     if (w && (w.wprops & WP_DISTANZA)) ranged = 1;
+    if (w == 0 && Infiltrato()) ranged = 1;    ! Lanciatore di fulmini
     if (~~ranged) { if (~~MoveToTarget(tgt)) rtrue; }
     t_action--;
     PlayerWeaponAttack(tgt, w, 0);
@@ -106,7 +110,7 @@
     if (~~EnsureCombat()) rtrue;
     if (tgt notin location || tgt.mhp <= 0) { AfterCombatCommand(); rtrue; }
     if (~~UseAction()) rtrue;
-    if (w provides lancio_speciale) w.lancio_speciale(tgt);
+    if (w provides lancio_speciale) { FineSantuario(); w.lancio_speciale(tgt); FineInvisibilita(); }
     else PlayerWeaponAttack(tgt, w, 1);
     AfterCombatCommand();
     rtrue;
@@ -116,16 +120,19 @@
     melee = 1;
     if (w && (w.wprops & WP_DISTANZA)) melee = 0;
     if (thrown) melee = 0;
+    if (w == 0 && Infiltrato()) melee = 0;
+    FineSantuario();
     ab = WeaponAbility(w);
     mod = AbilMod(ab);
     hit = mod;
     if (IsProficientWeapon(w)) hit = hit + ProfBonus();
     if (w && w has infusa) hit++;
+    if (w == 0 && Artigli()) hit++;
     if (melee == 0 && p_style == ST_TIRO && w && (w.wprops & WP_DISTANZA)) hit = hit + 2;
     if (p_cond & PC_ARMASACRA) { b = AbilMod(CAR); if (b < 1) b = 1; hit = hit + b; }
     if (p_cond & PC_IRA) { rage_ext = 1; }
     t_attacked = 1;
-    if (thrown && w provides quanti) {
+    if (thrown && w provides quanti && w ~= inf_lancio) {    ! Ritorno dell'arma: torna in mano
         w.quanti--;
         if (w.quanti <= 0) { move w to location; if (arma_impugnata == w) arma_impugnata = 0; }
     }
@@ -139,6 +146,8 @@
     if (tgt.mcond & (MC_PRIVOSENSI | MC_PARALIZZATO)) adv++;
     if (tgt.vex_t) { adv++; tgt.vex_t = 0; }
     if (tgt.trac_t) { adv++; tgt.trac_t = 0; }
+    if (tgt.mcond & (MC_ACCECATO | MC_LUMIN | MC_TRATTENUTO)) adv++;
+    if (p_cond & PC_INVISIBILE) { adv++; FineInvisibilita(); }
     adv = adv + AdvSottoclasse(tgt);
     if (p_cond & PC_PRONO) adv--;
     if (p_cond & PC_AVVELENATO) adv--;
@@ -247,7 +256,7 @@
     if ((p_cond & PC_IRA) && ab == FOR) print " +2 (ira)";
     if (sn) { print " + "; MostraDadi(sn, 6, 8); print " Attacco furtivo"; }
     if (fr) { print " + "; MostraDadi(fr, 6, 16); print " Frenesia"; }
-    dmg = dmg + DanniExtraSub(tgt, crit);
+    dmg = dmg + DanniExtraSub(tgt, crit, w, melee);
     if (dmg < 1) { dmg = 1; print " (minimo 1)"; }
     if (w) t = w.dmg_t; else t = TipoArmaNaturale();
     print " = ", dmg, " ", (PrintDmgType) t, ".^";
@@ -267,6 +276,7 @@
         new_line; print "Favore divino: "; b = TiraDadi(1 + crit, 4, 0, 8); MostraDadi(1 + crit, 4, 8);
         print " = ", b, " radianti. "; DamageMonster(tgt, b, DT_RADIANTE, crit);
     }
+    DanniSeparatiSub(tgt, crit, melee);
     if (tgt.mhp > 0) new_line;
     ! --- padronanza
     if (HasMasteryOn(w) && tgt.mhp > 0) {
@@ -361,6 +371,7 @@
     if (~~CanAct()) rtrue;
     if (p_class == CL_LADRO && p_level >= 2 && t_bonus) { t_bonus = 0; print "(Azione scaltra) "; }
     else if (AquilaInIra() && t_bonus) { t_bonus = 0; print "(Spirito dell'aquila) "; }
+    else if (conc_spell == sp_ritirata && t_bonus) { t_bonus = 0; print "(Ritirata rapida) "; }
     else if (p_species == SP_ORCO && adren_left > 0 && t_bonus) { t_bonus = 0; adren_left--; p_temphp = ProfBonus();
         print "(Impeto di adrenalina: ottieni ", ProfBonus(), " PF temporanei) "; }
     else if (~~UseAction()) rtrue;
@@ -368,7 +379,7 @@
     print "Scatti: il tuo movimento disponibile aumenta di 9 metri.";
     o = FirstHostile();
     if (o && o.mdist > 5 && AnyEngagedActive() == 0) {
-        if (o.mdist - 5 <= t_move) { t_move = t_move - (o.mdist - 5); o.mdist = 5; print " Raggiungi ", (the) o, ": ora siete in mischia."; }
+        if (o.mdist - 5 <= t_move) { t_move = t_move - (o.mdist - 5); o.mdist = 5; t_mosso = 1; print " Raggiungi ", (the) o, ": ora siete in mischia."; }
         else { o.mdist = o.mdist - t_move; t_move = 0; print " Ti avvicini ", (arta) o, " (ora a ", o.mdist / 5 * 3 / 2, " metri)."; }
     }
     new_line;

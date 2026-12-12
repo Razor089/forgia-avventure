@@ -506,6 +506,7 @@ classDiagram
 | `dnd_actions.h` | azioni del giocatore (attacco, schivata, disimpegno…) |
 | `dnd_spells.h` | incantesimi |
 | `dnd_sottoclassi.h` | livelli 2-6, sottoclassi, avanzamento |
+| `dnd_artefice.h` | artefice: resto della lista degli incantesimi, Servo omuncolo, stivali, oggetti replicati (`OggettoReplicato`) |
 | `dnd_mondo.h` | `Stanza`, `Porta`, `Trappola`, forzieri e consumabili |
 | `dnd_avanzati.h` | `Meccanismo`, `Fulcro`, prove sugli oggetti, abilità speciali dei mostri |
 | `dnd_dialoghi.h` | conversazioni a scelta multipla: `NodoDialogo`, `Battuta`, `AvviaDialogo`, `EffettoNodo`; `LeggiScelta` (un comando al posto del numero chiude la conversazione e torna al parser con `held_back_mode`); `DialogoConOggetto` (DAI/MOSTRA/USA un oggetto = la battuta che lo richiede) |
@@ -758,6 +759,57 @@ eseguibile, rifà la firma e avvia l'app per 20 secondi.
 - **Sfocatura** (`PC_SFOCATO`, concentrazione) e **Immagine speculare** (`immagini`, da 3 a 0) agiscono in `MonsterAttack`;
   **Frantumare** dà svantaggio al TS ai mostri con l'attributo `inorganico` (proprietà `Mostro.Inorganico` dell'editor, automatica per i costrutti del bestiario).
 - **Scudo**: classe `Scudo` del motore (l'oggetto di serie `scudo_obj` e quelli dell'editor, `TipoOggetto.Scudo`); `ScudoImbracciato()` restituisce quello indossato.
+
+### Artefice (Calderone di Tasha)
+L'artefice è l'unica parte del motore fuori dall'SRD: segue le meccaniche e i nomi del *Calderone omnicomprensivo di Tasha* con testi nostri
+(decisione dell'autore del 12/12/2026: l'avventura è gratuita). Sottoclassi e infusioni sono in fondo a `dnd_sottoclassi.h`, il resto degli
+incantesimi e gli oggetti in `dnd_artefice.h`, le variabili in `dnd_core.h`.
+- **Armaiolo** (`p_sub == 3`): `arm_modello` 1 Guardiano / 2 Infiltrato, scelto in `ScegliSottoclasse` e cambiato con MODELLO
+  (`CambiaModello`, permesso da `cambio_modello` dopo un riposo). `Infiltrato()` rende a distanza l'arma naturale (`ArmaNaturaleD` 1d6
+  fulmine, `FightSub`/`PlayerWeaponAttack`), aggiunge 1d6 una volta per turno (`t_fulmine` in `DanniExtraSub`), 5 piedi di movimento
+  (`StartPlayerTurn`) e il vantaggio alla Furtività (`CheckRoll`).
+- **Infusioni**: bit `IN_*` in `infusioni`, al massimo `InfusioniMax()` (2, 3 dal 6°). `ScegliInfusioni` (2° livello e INFONDI dopo un
+  riposo lungo, flag `infondi_ok`) e `NuovaInfusione` (6°); le armi infuse ricevono l'attributo `infusa` e sono ricordate in
+  `inf_arma`/`inf_dist`/`inf_lancio`/`inf_splend`. Le infusioni sono `NUM_INFUSIONI` (14), numerate nel menu senza buchi. Effetti: `PlayerAC` (Difesa, Repulsione), `SpellAttackBonus` (Focus), `PlayerResists`
+  (Armatura resistente), `PlayerWeaponAttack` (Ritorno dell'arma), `RicaricaSub` (anello). Le cariche tornano in `RiposoLungoArtefice`.
+- **Replicare un oggetto magico** (`IN_REPLICA`): oggetti di classe `OggettoReplicato` (`repl_lv` livello minimo, `repl_desc`, `cariche`/`cariche_max`,
+  `usa`), fuori dal mondo finché `ReplicaOggetto` non li dà al giocatore; `RimuoviReplicati` li toglie quando cambiano le infusioni e
+  `RicaricaReplicati` li ricarica. I bonus passivi passano da `VantaggioProva` e `BonusOggetti` (chiamate da `CheckRoll`), la luce da `AggiornaLuce`.
+- **Servo omuncolo** (`IN_OMUNCOLO`): `OmuncoloSub` con l'azione bonus, `FineTurnoServitori` da solo se è rimasta; `OmuncoloIncanala` evita il
+  movimento negli incantesimi con `sp_contatto 1`. Non è un bersaglio dei mostri. **Stivali** (`SentieroSub`): serve `t_mosso`.
+- **Armatura della forza magica**: `BonusForzaMagica`, in `CheckRoll` e `SaveRoll`. Con `ripeti_tiro` (Ispirazione e simili) i bonus già spesi restano.
+- **Reazioni**: `AssorbireElementi` (da `PlayerTakeDamage`), `MenteAcuta` (TS di concentrazione fallito), `ReazioniInfusioni`
+  (da `MonsterAttack` dopo un colpo: scudo della repulsione, arma splendente con `MC_ACCECATO`).
+- **Effetti nel tempo**: `FineTurnoArtefice` (dopo il turno di ogni mostro: acido della Freccia acida, fine della cecità),
+  `FineTurnoPGArtefice` (dopo il turno del PG: la Sfera infuocata agisce da sola, scadono Assorbire elementi e Raggio di infermità),
+  `DanniSeparatiSub` (danni con un tipo proprio dopo un colpo: Assorbire elementi, Punizione marchiante), `AzzeraArtefice` a fine scontro.
+- **Trucchetti**: `trucchetti_art` (bit, nell'ordine di `lista_trucchetti`) scelti in `ScegliTrucchettiArtefice` nella creazione completa;
+  `TrucchettiArtefice` li insegna. Le due lame (`sp_contatto 2`) fanno un attacco con l'arma: `lama_tipo` attiva `EffettoLama` da `DanniSeparatiSub`.
+- **Proprietà degli incantesimi** usate da `CastSub`: `sp_gittata`, `sp_rituale` (niente slot fuori dal combattimento), `sp_area` (la concentrazione
+  non è legata a un bersaglio), `TG_OPZ` (su di sé o contro un nemico), `prima` (può rifiutare il lancio senza spendere nulla).
+- **Agganci degli incantesimi nel combattimento**: `InizioTurnoMostroArtefice` (acido), `LottaRagnatela`, `MovimentoImpedito` (da `Approach`:
+  trattenuto, levitato, spaventato, Lama roboante, trabocchetto), `AttaccoImpedito` (da `MonsterAttack`: Santuario, Levitazione),
+  `FineTurnoIncantesimi` (falò, trabocchetto, paura), `FineConcArtefice` (da `EndConcentration`: toglie condizioni ed effetti).
+  Condizioni nuove: `MC_LUMIN`, `MC_ACIDO`, `MC_TRATTENUTO`, `MC_LEVITATO`, `MC_SPAVENTATO`, `MC_RIDOTTO`; la cecità ha un contatore per mostro (`mcieco`).
+- **Effetti fino al riposo**: `FineEffettiOra` (da `ShortRestSub` e `LongRestSub`). Fuori dal combattimento: `CadutaMorbida` e Movimenti del ragno in `PassTrap`.
+  Gli incantesimi a contatto (`sp_contatto`, Stretta folgorante) fanno raggiungere il bersaglio in `CastSub` prima di spendere l'azione;
+  `scosso` toglie l'attacco di opportunità a chi è stato colpito.
+
+```mermaid
+sequenceDiagram
+    participant M as MonsterAttack
+    participant D as PlayerTakeDamage
+    participant A as AssorbireElementi
+    participant R as ReazioniInfusioni
+    participant P as PlayerWeaponAttack
+    M->>D: danni (tipo t)
+    D->>A: t è acido, freddo, fuoco, fulmine o tuono?
+    A-->>D: sì/no del giocatore: resistenza, assorbi_t e assorbi_n
+    D-->>M: PF aggiornati (Mente acuta se cade la concentrazione)
+    M->>R: colpito: scudo della repulsione o arma splendente?
+    Note over P: turno successivo del PG
+    P->>P: DanniSeparatiSub: +Nd6 di tipo assorbi_t al primo colpo in mischia
+```
 
 ### Bestiario SRD
 `src/Forgia.Core/Catalogo/bestiario_srd.json` si rigenera con `python3 scripts/bestiario_srd.py <cartella>`, dove la cartella contiene

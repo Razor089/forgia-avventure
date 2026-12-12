@@ -33,7 +33,9 @@ Per lavorare sui due repo nella stessa sessione: aprire Claude Code in `Forgia` 
 
 ## Regole di lavoro
 - **Aggiornare sempre il manuale** (anche la parte per sviluppatori, con diagrammi di classi e UML) e `ARCHITETTURA.md` a ogni funzione nuova.
-- **Solo contenuti dell'SRD 5.2.1 (CC-BY 4.0)**; ciò che è fuori dall'SRD è reinterpretazione originale. Non usare "Dungeons & Dragons"
+- **Solo contenuti dell'SRD 5.2.1 (CC-BY 4.0)**; ciò che è fuori dall'SRD è reinterpretazione originale. Eccezione decisa dall'autore
+  il 12/12/2026: l'artefice segue le meccaniche del Calderone di Tasha, con testi nostri; i nomi degli incantesimi possono essere quelli
+  originali, anche con nomi propri (es. «Miscela caustica di Tasha»), perché l'avventura resta gratuita. Non usare "Dungeons & Dragons"
   come marchio ("compatibile con la quinta edizione"). Restare fedeli alle regole 2024.
 - Le stringhe dell'interfaccia e i testi di gioco sono in italiano.
 - Inform 6: evitare condizioni come `a && ~~(b && c) && d` (in `RompiOggetto` davano risultati errati): usare variabili intermedie.
