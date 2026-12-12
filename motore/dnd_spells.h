@@ -12,7 +12,7 @@ Global feat_spell = 0;   ! incantesimo gratuito del talento Iniziato alla magia
 Object Grimorio "grimorio";
 
 Class Incantesimo
-  with sp_lvl 0, sp_time TM_AZIONE, sp_target TG_NESSUNO, sp_conc 0,
+  with sp_lvl 0, sp_time TM_AZIONE, sp_target TG_NESSUNO, sp_conc 0, sp_contatto 0,
        sp_desc "",
        cast 0,
        description [; print (name) self, ": "; print (string) self.sp_desc; new_line; rtrue; ],
@@ -53,8 +53,10 @@ Class Incantesimo
     if (~~(sp ofclass Incantesimo)) "Non è un incantesimo che conosci.";
     if (p_cond & PC_IRA) "Non puoi lanciare incantesimi mentre sei in ira.";
     if (~~CanAct()) rtrue;
-    if (sp.sp_time == TM_REAZIONE)
+    if (sp.sp_time == TM_REAZIONE) {
+        if (sp == sp_assorbi) "Si lancia come reazione: quando subisci danni da acido, freddo, fuoco, fulmine o tuono, il gioco ti chiederà se usarlo.";
         "Si lancia come reazione: quando un attacco sta per colpirti, il gioco ti chiederà se usarlo.";
+    }
     if (sp.sp_time == TM_SPECIALE)
         "Si usa dopo aver colpito con un'arma da mischia: il gioco ti chiederà se usarla.";
     lvl = 0;
@@ -78,6 +80,8 @@ Class Incantesimo
         if (~~EnsureCombat()) rtrue;
         if (tgt notin location || tgt.mhp <= 0) { AfterCombatCommand(); rtrue; }
     }
+    ! incantesimi a contatto: prima si raggiunge il bersaglio (senza spendere l'azione se non ci si arriva)
+    if (sp.sp_contatto && in_combat && tgt) { if (~~MoveToTarget(tgt)) rtrue; }
     if (in_combat) {
         if (sp.sp_time == TM_BONUS) { if (~~UseBonusAction()) rtrue; }
         else { if (~~UseAction()) rtrue; }
@@ -110,7 +114,7 @@ Class Incantesimo
     if (p_cond & PC_NASCOSTO) { adv++; p_cond = p_cond & (~PC_NASCOSTO); }
     if (tgt has ignaro) adv++;
     if (tgt.trac_t) { adv++; tgt.trac_t = 0; }
-    if (tgt.mcond & (MC_PRIVOSENSI | MC_PARALIZZATO)) adv++;
+    if (tgt.mcond & (MC_PRIVOSENSI | MC_PARALIZZATO | MC_ACCECATO)) adv++;
     ! a terra: vantaggio entro 1,5 metri, svantaggio da più lontano
     if (tgt.mcond & MC_PRONO) { if (tgt.mdist <= 5) adv++; else adv--; }
     if (ranged && AnyEngagedActive()) adv--;
@@ -189,6 +193,18 @@ Incantesimo sp_spruzzo "Spruzzo velenoso" Grimorio
        cast [ tgt;
            print "Una nube di gas tossico investe ", (the) tgt, ":";
            SpellAttack(tgt, CantripDice(), 12, DT_VELENO, 1);
+       ];
+
+Incantesimo sp_stretta "Stretta folgorante" Grimorio
+  with name 'stretta' 'folgorante',
+       sp_target TG_NEMICO, sp_contatto 1,
+       sp_desc "trucchetto, azione, a contatto. Attacco con incantesimo in mischia: 1d8 danni da fulmine, e fino al suo prossimo turno il bersaglio non può farti attacchi di opportunità (puoi allontanarti senza pericolo).",
+       cast [ tgt;
+           print "Scintille azzurre ti corrono tra le dita mentre afferri ", (the) tgt, ":";
+           if (SpellAttack(tgt, CantripDice(), 8, DT_FULMINE, 0) && tgt.mhp > 0) {
+               scosso = tgt;
+               print "(", (The) tgt, " è intorpidit", (genderandnumber) tgt, ": se ti allontani non potrà colpirti.)^";
+           }
        ];
 
 Incantesimo sp_fiammasacra "Fiamma sacra" Grimorio
@@ -408,6 +424,51 @@ Incantesimo sp_falsavita "Falsa vita" Grimorio
            "Un'energia necromantica ti riempie di falsa vitalità: ", p_temphp, " PF temporanei.";
        ];
 
+Incantesimo sp_assorbi "Assorbire elementi" Grimorio
+  with name 'assorbire' 'assorbi' 'elementi',
+       sp_lvl 1, sp_time TM_REAZIONE,
+       sp_desc "1° livello, reazione quando subisci danni da acido, freddo, fuoco, fulmine o tuono. Catturi parte dell'energia: hai resistenza a quel tipo di danni (già contro il colpo che ti ha fatto scattare) e il tuo primo colpo in mischia entro la fine del tuo prossimo turno infligge 1d6 danni extra dello stesso tipo (+1d6 per livello di slot superiore).",
+       cast [; rtrue; ];
+
+Incantesimo sp_catapulta "Catapulta" Grimorio
+  with name 'catapulta',
+       sp_lvl 1, sp_target TG_NEMICO,
+       sp_desc "1° livello, azione. Scagli con la magia un sasso o un rottame contro un nemico: TS su Destrezza o 3d8 danni contundenti (+1d8 per livello di slot superiore); se lo supera, lo schiva del tutto.",
+       cast [ tgt lvl  n;
+           t_attacked = 1; give tgt ~ignaro;
+           print "Un pezzo di ferraglia si stacca dal pavimento e schizza contro ", (the) tgt, ". ";
+           if (MonsterSave(tgt, DES, SpellDC(), 0)) { print (The) tgt, " lo schiva.^"; return; }
+           n = TiraMostra(2 + lvl, 8, bonus_inc);
+           DamageMonster(tgt, n, DT_CONTUNDENTE, 0);
+           new_line;
+       ];
+
+Incantesimo sp_infermita "Raggio di infermità" Grimorio
+  with name 'raggio' 'di' 'infermita' 'infermità',
+       sp_lvl 1, sp_target TG_NEMICO,
+       sp_desc "1° livello, azione. Attacco con incantesimo a distanza: 2d8 danni da veleno (+1d8 per livello di slot superiore). Se colpisce, il bersaglio effettua un TS su Costituzione o resta avvelenato (svantaggio ai suoi attacchi) fino alla fine del tuo prossimo turno.",
+       cast [ tgt lvl;
+           print "Un raggio verdastro e nauseante raggiunge ", (the) tgt, ":";
+           if (SpellAttack(tgt, 1 + lvl, 8, DT_VELENO, 1) && tgt.mhp > 0 && tgt hasnt morto) {
+               if (tgt.mimm & PowerOfTwo(DT_VELENO)) return;
+               if (~~MonsterSave(tgt, COS, SpellDC(), 0)) {
+                   if (infermo_m && infermo_m ~= tgt) infermo_m.mcond = infermo_m.mcond & (~MC_AVVELENATO);
+                   tgt.mcond = tgt.mcond | MC_AVVELENATO; infermo_m = tgt; infermo_t = 2;
+                   print (The) tgt, " barcolla, nausead", (genderandnumber) tgt, ": è avvelenat", (genderandnumber) tgt, ".^";
+               }
+           }
+       ];
+
+Incantesimo sp_eroismo "Eroismo" Grimorio
+  with name 'eroismo',
+       sp_lvl 1, sp_conc 1,
+       sp_desc "1° livello, azione, concentrazione. Un coraggio ostinato ti riempie: non puoi essere spaventato e all'inizio di ogni tuo turno ottieni punti ferita temporanei pari al modificatore della tua caratteristica da incantatore.",
+       cast [  n;
+           n = AbilMod(SpellAbility()); if (n < 1) n = 1;
+           if (n > p_temphp) p_temphp = n;
+           "Il cuore ti batte forte e la paura svanisce: ", p_temphp, " PF temporanei, e ne ottieni di nuovi all'inizio di ogni tuo turno.";
+       ];
+
 Incantesimo sp_protmale "Protezione dal bene e dal male" Grimorio
   with name 'protezione' 'dal' 'bene' 'male',
        sp_lvl 1, sp_conc 1,
@@ -459,6 +520,57 @@ Incantesimo sp_frantumare "Frantumare" Grimorio
                        new_line;
                    }
                }
+       ];
+
+Incantesimo sp_freccia "Freccia acida" Grimorio
+  with name 'freccia' 'acida',
+       sp_lvl 2, sp_target TG_NEMICO,
+       sp_desc "2° livello, azione. Attacco con incantesimo a distanza: 4d4 danni da acido subito e altri 2d4 alla fine del prossimo turno del bersaglio. Se manca, l'acido lo schizza comunque per metà dei danni iniziali. +1d4 a entrambi per livello di slot superiore.",
+       cast [ tgt lvl  k n;
+           k = lvl - 2;
+           print "Una freccia verde e sfrigolante parte verso ", (the) tgt, ":";
+           if (SpellAttack(tgt, 4 + k, 4, DT_ACIDO, 1)) {
+               if (tgt.mhp > 0 && tgt hasnt morto) {
+                   acida_m = tgt; acida_n = 2 + k;
+                   print "(L'acido continua a corrodere: altri danni alla fine del suo prossimo turno.)^";
+               }
+               return;
+           }
+           if (tgt.mhp <= 0) return;
+           print "Gli schizzi d'acido raggiungono comunque ", (the) tgt, ": ";
+           n = TiraMostra(4 + k, 4, bonus_inc) / 2;
+           print "(metà) ";
+           DamageMonster(tgt, n, DT_ACIDO, 0);
+           new_line;
+       ];
+
+Incantesimo sp_sfera "Sfera infuocata" Grimorio
+  with name 'sfera' 'infuocata',
+       sp_lvl 2, sp_target TG_NEMICO, sp_conc 1,
+       sp_desc "2° livello, azione, concentrazione. Evochi una sfera di fiamme del diametro di 1,5 metri che investe un nemico: TS su Destrezza, 2d6 danni da fuoco (metà se riuscito; +1d6 per livello di slot superiore). Nei turni seguenti la scagli di nuovo con l'azione bonus (SFERA); se a fine turno non hai usato l'azione bonus, investe da sola il nemico più vicino.",
+       cast [ tgt lvl;
+           sfera_on = lvl;
+           print "Una palla di fuoco crepitante prende forma e rotola contro ", (the) tgt, ". ";
+           SferaColpisce(tgt);
+       ];
+
+[ SferaColpisce tgt  n b;
+    t_attacked = 1; give tgt ~ignaro;
+    if (p_class == CL_ARTEFICE && p_sub == 2 && p_level >= 5) b = AbilMod(INT);    ! Sapiente alchimista
+    if (b < 0) b = 0;
+    n = TiraMostra(sfera_on, 6, b);
+    if (MonsterSave(tgt, DES, SpellDC(), 0)) n = n / 2;
+    DamageMonster(tgt, n, DT_FUOCO, 0);
+    new_line;
+];
+
+Incantesimo sp_marchiante "Punizione marchiante" Grimorio
+  with name 'punizione' 'marchiante',
+       sp_lvl 2, sp_time TM_BONUS, sp_conc 1,
+       sp_desc "2° livello, azione bonus, concentrazione. Il tuo prossimo colpo con un'arma (anche i guanti tonanti o il lanciatore di fulmini) infligge 2d6 danni radianti extra (+1d6 per livello di slot superiore) e lascia sul bersaglio un marchio di luce.",
+       cast [ tgt lvl;
+           tgt = 0; marchio_n = lvl;
+           "La tua arma si accende di una luce bianca, pronta a marchiare il prossimo nemico che colpirai.";
        ];
 
 Incantesimo sp_armaspirit "Arma spirituale" Grimorio

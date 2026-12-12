@@ -80,6 +80,16 @@ Constant PC_MIRA = 32768;     Constant PC_STABILE = 65536; Constant PC_PARALIZZA
 Constant PC_SFOCATO = 262144;
 ! Unto: round in cui finisce (0 = nessuno) e distanza del centro dell'area; immagini illusorie di Immagine speculare
 Global unto_fine = 0; Global unto_centro = 0; Global immagini = 0;
+! Artefice (Calderone di Tasha): modello dell'armatura dell'Armaiolo, infusioni attive e cariche, effetti in corso
+Constant IN_ARMA = 1;      Constant IN_DIFESA = 2;   Constant IN_FOCUS = 4;   Constant IN_MENTE = 8;
+Constant IN_RIPETUTO = 16; Constant IN_RITORNO = 32; Constant IN_RESIST = 64; Constant IN_REPULS = 128;
+Constant IN_SPLEND = 256;  Constant IN_ANELLO = 512;
+Global arm_modello = 1; Global cambio_modello = 0; Global infusioni = 0; Global infondi_ok = 0;
+Global inf_arma = 0; Global inf_dist = 0; Global inf_lancio = 0; Global inf_splend = 0; Global inf_resist = 0;
+Global car_mente = 0; Global car_repuls = 0; Global car_splend = 0; Global anello_usato = 0; Global trucchetti_art = 0;
+Global t_fulmine = 0; Global scosso = 0; Global cieco_m = 0; Global cieco_t = 0;
+Global assorbi_t = 0; Global assorbi_n = 0; Global assorbi_res = 0; Global marchio_n = 0; Global sfera_on = 0;
+Global acida_m = 0; Global acida_n = 0; Global infermo_m = 0; Global infermo_t = 0;
 
 ! --- Personaggio ----------------------------------------------------------
 Array pc_name -> 32;           ! nome del PG (byte 0 = lunghezza)
@@ -106,7 +116,7 @@ Global cd_left = 0;      Global loh_pool = 0;     Global smite_free = 0;
 Global arcrec_used = 0;  Global breath_left = 0;  Global adren_left = 0;
 Global relentless_used = 0; Global feat_free_spell = 0; Global cannon_free = 0;
 Global short_rests = 0;  Global long_rest_done = 0; Global guida_bonus = 0;
-Global aid_bonus = 0;    Global infuse_choice = 0; Global cannon_type = 0;
+Global aid_bonus = 0;    Global cannon_type = 0;
 Global cannon_hp = 0;    Global light_spell = 0; Global sneaking = 0;
 Global ds_succ = 0;      Global ds_fail = 0;      Global conc_spell = 0;
 Global favore_dmg = 0;
@@ -339,7 +349,11 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
 ];
 
 [ SpellDC; return 8 + ProfBonus() + AbilMod(SpellAbility()); ];
-[ SpellAttackBonus; return ProfBonus() + AbilMod(SpellAbility()); ];
+[ SpellAttackBonus  b;
+    b = ProfBonus() + AbilMod(SpellAbility());
+    if (infusioni & IN_FOCUS) b++;    ! Focus arcano migliorato
+    return b;
+];
 
 [ IsCaster;
     if (p_class == CL_CHIERICO or CL_MAGO or CL_PALADINO or CL_ARTEFICE) rtrue;
@@ -364,6 +378,7 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
     if (s == SK_ATLETICA && p_class == CL_GUERRIERO && p_level >= 3 && p_sub == 1) adv++;
     if (s == SK_ATLETICA && p_class == CL_PALADINO && p_level >= 3 && p_sub == 2) adv++;
     if (s == SK_FURTIVITA && p_class == CL_CHIERICO && p_level >= 3 && p_sub == 3) adv++;
+    if (s == SK_FURTIVITA && Infiltrato()) adv++;    ! Campo di attenuazione
     if (adv > 1) adv = 1; if (adv < -1) adv = -1;
     print "[Prova di ", (PrintSkillName) s, ": ";
     r = D20PlayerAdv(adv);
@@ -435,18 +450,23 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
         if (arm.ca_dexmax > 0 && dx > arm.ca_dexmax) dx = arm.ca_dexmax;
         ac = ac + dx;
         if (p_style == ST_DIFESA) ac++;
-        if (infuse_choice == 2) ac++;
     } else {
         ac = 10 + dx;
-        ! armatura arcana del Corazzato indossata senza un'armatura vera: come una corazza (14 + Des max 2)
-        if (p_class == CL_ARTEFICE && p_sub == 3 && p_level >= 3) { if (dx > 2) ac = 16; else ac = 14 + dx; }
+        ! armatura arcana dell'Armaiolo senza un'armatura vera sotto: come una corazza (14 + Des max 2)
+        if (p_class == CL_ARTEFICE && p_sub == 3 && p_level >= 3) {
+            if (dx > 2) ac = 16; else ac = 14 + dx;
+        }
         if (p_class == CL_BARBARO) ac = 10 + dx + AbilMod(COS);
         if ((p_cond & PC_ARMAGICA) && 13 + dx > ac) ac = 13 + dx;
     }
     if (ScudoImbracciato()) {
         ac = ac + 2;
-        if (infuse_choice == 2 && arm == 0) ac++;
+        if (infusioni & IN_REPULS) ac++;    ! Scudo della repulsione
     }
+    ! Difesa migliorata: un'armatura (anche quella arcana dell'Armaiolo) o uno scudo infuso
+    o = arm; if (ScudoImbracciato()) o = 1;
+    if (p_class == CL_ARTEFICE && p_sub == 3 && p_level >= 3) o = 1;
+    if ((infusioni & IN_DIFESA) && o) ac++;
     if (p_cond & PC_SCUDO) ac = ac + 5;
     if (elisir_ca) ac++;
     if (p_cond & PC_SCUDOFEDE) ac = ac + 2;

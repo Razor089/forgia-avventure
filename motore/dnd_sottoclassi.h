@@ -22,7 +22,7 @@
       CL_MAGO: switch (s) { 1: print "Evocatore"; 2: print "Abiuratore"; 3: print "Divinatore"; 4: print "Illusionista"; }
       CL_PALADINO: switch (s) { 1: print "Giuramento di Devozione"; 2: print "Giuramento di Gloria";
                                 3: print "Giuramento degli Antichi"; 4: print "Giuramento di Vendetta"; }
-      CL_ARTEFICE: switch (s) { 1: print "Artigliere"; 2: print "Alchimista"; 3: print "Corazzato"; 4: print "Fabbro da battaglia"; }
+      CL_ARTEFICE: switch (s) { 1: print "Artigliere"; 2: print "Alchimista"; 3: print "Armaiolo"; 4: print "Fabbro da battaglia"; }
     }
 ];
 
@@ -68,9 +68,9 @@
       }
       CL_ARTEFICE: switch (s) {
         1: print "Cannone occulto (CREA CANNONE, SPARA). Incantesimi: Scudo, Onda tonante.";
-        2: print "Elisir sperimentale dopo ogni riposo lungo. Incantesimi: Parola guaritrice.";
-        3: print "Armatura arcana con guanti tonanti (1d8 tuono con l'Intelligenza, senza armi in mano: RINFODERA) e CAMPO difensivo.";
-        4: print "Pronto alla battaglia (Intelligenza per le armi) e il Difensore d'acciaio che combatte con te.";
+        2: print "Elisir sperimentale dopo ogni riposo lungo. Incantesimi: Parola guaritrice, Raggio di infermità.";
+        3: print "Armatura arcana anche pesante, a modello Guardiano (guanti tonanti e CAMPO difensivo) o Infiltrato (lanciatore di fulmini). Incantesimi: Dardo incantato, Onda tonante.";
+        4: print "Pronto alla battaglia (armi da guerra; Intelligenza con le armi magiche) e il Difensore d'acciaio. Incantesimi: Eroismo, Scudo.";
       }
     }
 ];
@@ -88,6 +88,13 @@
         print "Scegli la forma del Cannone occulto:^1) Lanciafiamme (2d8 fuoco ai nemici vicini)^2) Balista di forza (attacco 2d8 forza)^3) Protettore (PF temporanei)^";
         cannon_type = ReadNumber(1, 3); cannon_free = 1;
         print "Usa CREA CANNONE (azione) e poi SPARA (azione bonus).^";
+    }
+    if (p_class == CL_ARTEFICE && p_sub == 3) {
+        print "Ottieni competenza nelle armature pesanti e negli strumenti da fabbro. Scegli il modello dell'armatura arcana (potrai cambiarlo dopo un riposo con MODELLO):^1) Guardiano - guanti tonanti (1d8 tuono in mischia) e CAMPO difensivo (PF temporanei)^2) Infiltrato - lanciatore di fulmini (1d6 fulmine a distanza, +1d6 una volta per turno), +1,5 metri di velocità, vantaggio alla Furtività^";
+        arm_modello = ReadNumber(1, 2);
+        print "Senza armi in mano (RINFODERA) combatti con ";
+        if (arm_modello == 2) print "il lanciatore di fulmini"; else print "i guanti tonanti";
+        print ", usando l'Intelligenza.^";
     }
     RisorseSottoclasse();
 ];
@@ -203,10 +210,8 @@ Default AVANZAMENTO 0;
         print "Ottieni Punizione del paladino (una Punizione divina gratuita per riposo lungo) e uno stile di combattimento:^1) Difesa (+1 CA)^2) Duellare (+2 danni con arma a una mano)^3) Combattere con Armi Grandi^";
         switch (ReadNumber(1, 3)) { 1: p_style = ST_DIFESA; 2: p_style = ST_DUELLARE; 3: p_style = ST_ARMIGRANDI; }
       CL_ARTEFICE:
-        print "Ottieni Infondere negli oggetti. Scegli un'infusione:^1) Arma potenziata (+1 a colpire e ai danni con ",
-              (the) arma_impugnata, ")^2) Difesa potenziata (+1 alla CA)^";
-        infuse_choice = ReadNumber(1, 2);
-        if (infuse_choice == 1 && arma_impugnata) give arma_impugnata infusa;
+        print "Ottieni Infondere negli oggetti: rendi magici due oggetti con le tue infusioni. Potrai cambiarle alla fine di ogni riposo lungo (INFONDI).^";
+        ScegliInfusioni();
     }
 ];
 
@@ -267,9 +272,10 @@ Default AVANZAMENTO 0;
       CL_ARTEFICE:
         print "Ottieni slot di 2° livello e impari Aiuto, Ristorare inferiore e Arma magica.^";
         switch (p_sub) {
-          1: print "Arma da fuoco arcana: i tuoi incantesimi infliggono 1d8 danni extra a un bersaglio.^";
-          2: print "Sapiente alchimista: aggiungi l'Intelligenza ai danni da fuoco, acido e veleno e alle cure dei tuoi incantesimi. Ora prepari due elisir.^";
-          3, 4: print "Ottieni Attacco extra.^";
+          1: print "Arma da fuoco arcana: i tuoi incantesimi infliggono 1d8 danni extra a un bersaglio. Impari Frantumare e Raggio rovente.^";
+          2: print "Sapiente alchimista: aggiungi l'Intelligenza ai danni da fuoco, acido e veleno e alle cure dei tuoi incantesimi. Ora prepari due elisir. Impari Freccia acida e Sfera infuocata.^";
+          3: print "Ottieni Attacco extra. Impari Frantumare e Immagine speculare.^";
+          4: print "Ottieni Attacco extra. Impari Punizione marchiante.^";
         }
     }
     if (p_class == CL_MAGO or CL_CHIERICO or CL_ARTEFICE) print "I tuoi trucchetti ora tirano due dadi di danno.^";
@@ -307,7 +313,9 @@ Default AVANZAMENTO 0;
           4: print "Creature fantasmatiche: ILLUSIONE infligge anche 1d8 + Intelligenza danni psichici.^";
         }
       CL_PALADINO: print "Ottieni Aura di protezione: aggiungi il tuo modificatore di Carisma a tutti i tiri salvezza.^";
-      CL_ARTEFICE: print "Ottieni Maestria negli strumenti (solo descrittivo).^";
+      CL_ARTEFICE:
+        print "Ottieni Maestria negli strumenti (solo descrittivo) e puoi infondere un terzo oggetto: scegli la nuova infusione.^";
+        NuovaInfusione();
     }
 ];
 
@@ -330,7 +338,19 @@ Default AVANZAMENTO 0;
     }
 ];
 
+! Artefice: cariche delle infusioni (1d4 all'alba, fino a 4), anello e permesso di cambiare infusioni e modello
+[ RiposoLungoArtefice;
+    if (p_class ~= CL_ARTEFICE) return;
+    if (infusioni & IN_MENTE) { car_mente = car_mente + random(4); if (car_mente > 4) car_mente = 4; }
+    if (infusioni & IN_REPULS) { car_repuls = car_repuls + random(4); if (car_repuls > 4) car_repuls = 4; }
+    if (infusioni & IN_SPLEND) { car_splend = car_splend + random(4); if (car_splend > 4) car_splend = 4; }
+    anello_usato = 0;
+    if (p_level >= 2) infondi_ok = 1;
+    if (p_sub == 3) cambio_modello = 1;
+];
+
 [ RecuperoBreveSottoclasse;
+    if (p_class == CL_ARTEFICE && p_sub == 3) cambio_modello = 1;
     if (p_class == CL_GUERRIERO && p_sub == 2 && sub_dice < 4) { sub_dice = 4; print "Recuperi i dadi di superiorità. "; }
     if (p_class == CL_GUERRIERO && p_sub == 4 && sub_dice < 4) { sub_dice++; print "Recuperi un dado psionico. "; }
     if (p_class == CL_CHIERICO && p_sub == 4) sub_uses = WisMod1();
@@ -355,6 +375,7 @@ Default AVANZAMENTO 0;
     if (p_species == SP_UMANO) p_inspiration = 1;
     p_cond = p_cond & (~PC_AVVELENATO);
     if (p_level >= 3) RisorseSottoclasse();
+    RiposoLungoArtefice();
 ];
 
 ! --------------------------------------------------------------------------
@@ -414,18 +435,23 @@ Default AVANZAMENTO 0;
             if (p_sub == 3 or 4) give sp_passo conosciuto;
         }
       CL_ARTEFICE:
-        give sp_dardofuoco conosciuto; give sp_manomagica conosciuto;
+        TrucchettiArtefice();
         give sp_curaferite conosciuto; give sp_falsavita conosciuto; give sp_unto conosciuto;
+        give sp_assorbi conosciuto; give sp_catapulta conosciuto;
         if (p_level >= 3) switch (p_sub) {
             1: give sp_scudo conosciuto; give sp_ondaton conosciuto;
-            2: give sp_parola conosciuto;
+            2: give sp_parola conosciuto; give sp_infermita conosciuto;
             3: give sp_dardoinc conosciuto; give sp_ondaton conosciuto;
-            4: give sp_scudo conosciuto;
+            4: give sp_scudo conosciuto; give sp_eroismo conosciuto;
         }
         if (p_level >= 5) {
             give sp_aiuto conosciuto; give sp_ristorare conosciuto; give sp_armamagica conosciuto; give sp_sfocatura conosciuto;
-            if (p_sub == 1) give sp_raggiorov conosciuto;
-            if (p_sub == 3) { give sp_immagini conosciuto; give sp_frantumare conosciuto; }
+            switch (p_sub) {
+              1: give sp_raggiorov conosciuto; give sp_frantumare conosciuto;
+              2: give sp_freccia conosciuto; give sp_sfera conosciuto;
+              3: give sp_immagini conosciuto; give sp_frantumare conosciuto;
+              4: give sp_marchiante conosciuto;
+            }
         }
       CL_GUERRIERO:
         if (p_sub == 3) {
@@ -473,16 +499,19 @@ Default AVANZAMENTO 0;
 ! Arma naturale (nessuna arma impugnata): lame psichiche, guanti tonanti
 [ ArmaNaturaleD;
     if (p_class == CL_LADRO && p_sub == 4 && p_level >= 3) return 6;
+    if (Infiltrato()) return 6;
     if (p_class == CL_ARTEFICE && p_sub == 3 && p_level >= 3) return 8;
     return 0;
 ];
 [ TipoArmaNaturale;
     if (p_class == CL_LADRO && p_sub == 4 && p_level >= 3) return DT_PSICHICO;
+    if (Infiltrato()) return DT_FULMINE;
     if (p_class == CL_ARTEFICE && p_sub == 3 && p_level >= 3) return DT_TUONO;
     return DT_CONTUNDENTE;
 ];
 [ NomeArmaNaturale;
     if (p_class == CL_LADRO && p_sub == 4 && p_level >= 3) { print " con una lama psichica"; rtrue; }
+    if (Infiltrato()) { print " con il lanciatore di fulmini"; rtrue; }
     if (p_class == CL_ARTEFICE && p_sub == 3 && p_level >= 3) { print " con i guanti tonanti"; rtrue; }
     print " a mani nude";
 ];
@@ -518,7 +547,12 @@ Global t_manovra = 0; Global v_manovra = 0; Global v_psi = 0;
 ];
 
 ! Danni extra della sottoclasse: li stampa come parte del calcolo e restituisce il totale
-[ DanniExtraSub tgt crit  n b;
+[ DanniExtraSub tgt crit w melee  n b;
+    ! Armaiolo Infiltrato: il lanciatore di fulmini infligge 1d6 in più una volta per turno
+    if (w == 0 && Infiltrato() && t_fulmine == 0) {
+        t_fulmine = 1; b = TiraDadi(1 + crit, 6, 0, 62); print " + "; MostraDadi(1 + crit, 6, 62); print " fulmine"; n = n + b;
+    }
+    melee = melee;
     ! Zelota: Furia divina
     if (p_class == CL_BARBARO && p_sub == 4 && (p_cond & PC_IRA) && t_fury == 0) {
         t_fury = 1; b = TiraDadi(1 + crit, 6, 0, 24); print " + "; MostraDadi(1 + crit, 6, 24);
@@ -616,6 +650,12 @@ Global t_manovra = 0; Global v_manovra = 0; Global v_psi = 0;
 ! Inizio del turno del PG
 [ InizioTurnoSub  o best n;
     t_fury = 0; t_psi = 0; t_assassin = 0;
+    ! Eroismo
+    if (conc_spell == sp_eroismo) {
+        n = AbilMod(SpellAbility()); if (n < 1) n = 1;
+        if (n > p_temphp) { p_temphp = n; print "^Eroismo: ", n, " PF temporanei."; }
+        n = 0;
+    }
     if (duplicity_t) { duplicity_t--; if (duplicity_t == 0) print "^L'illusione di DUPLICITÀ svanisce."; }
     ! Spiriti guardiani
     if (conc_spell == sp_spiriti) {
@@ -675,7 +715,8 @@ Global t_manovra = 0; Global v_manovra = 0; Global v_psi = 0;
         (sp == sp_dardofuoco or sp_raggiogelo or sp_dardoinc or sp_manibruc or sp_ondaton or sp_raggiorov or sp_palla or sp_fulmine))
         bonus_inc = AbilMod(INT);
     if (p_class == CL_ARTEFICE && p_sub == 1 && p_level >= 5) { bonus_inc = random(8); bonus_inc_once = 1; }
-    if (p_class == CL_ARTEFICE && p_sub == 2 && p_level >= 5 && (sp == sp_dardofuoco or sp_manibruc or sp_raggiorov)) bonus_inc = AbilMod(INT);
+    if (p_class == CL_ARTEFICE && p_sub == 2 && p_level >= 5 &&
+        (sp == sp_dardofuoco or sp_manibruc or sp_raggiorov or sp_spruzzo or sp_infermita or sp_freccia or sp_sfera)) bonus_inc = AbilMod(INT);
     if (bonus_inc < 0) bonus_inc = 0;
 ];
 
@@ -827,7 +868,8 @@ Global t_manovra = 0; Global v_manovra = 0; Global v_psi = 0;
 ];
 
 [ CampoSub  n;
-    if (p_class ~= CL_ARTEFICE || p_sub ~= 3 || p_level < 3) "Solo un artefice corazzato ha un campo difensivo.";
+    if (p_class ~= CL_ARTEFICE || p_sub ~= 3 || p_level < 3) "Solo un artefice armaiolo ha un campo difensivo.";
+    if (arm_modello ~= 1) "Il campo difensivo è dell'armatura a modello Guardiano; la tua è a modello Infiltrato (MODELLO GUARDIANO dopo un riposo).";
     if (sub_uses == 0) "Hai esaurito gli usi del campo difensivo.";
     if (~~UseBonusAction()) rtrue;
     sub_uses--; n = p_level;
@@ -891,7 +933,7 @@ Object elisir_sperimentale "elisir sperimentale"
     if (p_class == CL_CHIERICO && p_sub == 3 && cd_left > 0 && duplicity_t == 0) rtrue;
     if (p_class == CL_PALADINO && p_sub == 4 && cd_left > 0 && vow_tgt == 0) rtrue;
     if (p_class == CL_MAGO && p_sub == 4 && sub_uses > 0) rtrue;
-    if (p_class == CL_ARTEFICE && p_sub == 3 && sub_uses > 0) rtrue;
+    if (p_class == CL_ARTEFICE && p_sub == 3 && arm_modello == 1 && sub_uses > 0) rtrue;
     if (p_class == CL_BARBARO && p_sub == 4 && sub_dice > 0 && p_hp < p_maxhp) rtrue;
     if (p_class == CL_LADRO && p_sub == 4 && t_attacked && arma_impugnata == 0) rtrue;
     if (AquilaInIra()) rtrue;
@@ -907,7 +949,8 @@ Object elisir_sperimentale "elisir sperimentale"
         if (p_sub == 3) n = BonusItem("DUPLICITÀ", now, cd_left > 0 && duplicity_t == 0, n);
       CL_PALADINO: if (p_sub == 4) n = BonusItem("VOTO <nemico>", now, cd_left > 0, n);
       CL_MAGO: if (p_sub == 4) n = BonusItem("ILLUSIONE <nemico>", now, sub_uses > 0, n);
-      CL_ARTEFICE: if (p_sub == 3) n = BonusItem("CAMPO (difensivo)", now, sub_uses > 0, n);
+      CL_ARTEFICE: if (p_sub == 3 && arm_modello == 1) n = BonusItem("CAMPO (difensivo)", now, sub_uses > 0, n);
+                   if (conc_spell == sp_sfera) n = BonusItem("SFERA (infuocata)", now, 1, n);
       CL_BARBARO:
         if (p_sub == 4) n = BonusItem("PREGA (guarigione)", now, sub_dice > 0 && p_hp < p_maxhp, n);
         if (p_sub == 2 && wild_aspect == 2) {
@@ -965,7 +1008,9 @@ Object elisir_sperimentale "elisir sperimentale"
            print "): "; if (cannon_hp) print "attivo."; else if (cannon_free) print "creazione gratuita disponibile."; else print "richiede uno slot.";
            if (p_level >= 5) print " Arma da fuoco arcana.";
         2: print "Elisir sperimentali: "; if (elisir_sperimentale in player) print elisir_rimasti; else print "0"; print "."; if (p_level >= 5) print " Sapiente alchimista.";
-        3: print "Guanti tonanti (1d8 tuono, senza armi: RINFODERA). Campo difensivo: ", sub_uses, " usi (CAMPO).";
+        3: if (arm_modello == 2) print "Armatura arcana a modello Infiltrato: lanciatore di fulmini (1d6 fulmine a distanza, +1d6 una volta per turno; senza armi: RINFODERA), +1,5 metri di velocità, vantaggio alla Furtività.";
+           else print "Armatura arcana a modello Guardiano: guanti tonanti (1d8 tuono, senza armi: RINFODERA). Campo difensivo: ", sub_uses, " usi (CAMPO).";
+           print " Cambi modello dopo un riposo (MODELLO).";
         4: print "Pronto alla battaglia. Il Difensore d'acciaio attacca alla fine di ogni tuo turno.";
       }
     }
@@ -1059,5 +1104,345 @@ Incantesimo sp_spiriti "Spiriti guardiani" Grimorio
          ", 5° dopo ", TRAG_L5, ", 6° dopo ", TRAG_L6, ".";
       1: print "in questa avventura sali di livello nei momenti chiave della storia.";
       2: print "in questa avventura l'eroe resta al suo livello.";
+    }
+];
+
+! ==========================================================================
+!  Artefice (Calderone di Tasha): modelli dell'Armaiolo, infusioni, reazioni
+! ==========================================================================
+[ Infiltrato; if (p_class == CL_ARTEFICE && p_sub == 3 && p_level >= 3 && arm_modello == 2) rtrue; rfalse; ];
+
+[ NomeModello; if (arm_modello == 2) print "Infiltrato"; else print "Guardiano"; ];
+
+[ CambiaModello k;
+    if (p_class ~= CL_ARTEFICE || p_sub ~= 3 || p_level < 3) "Solo un artefice armaiolo può cambiare il modello dell'armatura arcana.";
+    if (k == 0) {
+        print "La tua armatura arcana è a modello "; NomeModello();
+        ". Scrivi MODELLO GUARDIANO o MODELLO INFILTRATO per cambiarlo (dopo un riposo breve o lungo).";
+    }
+    if (arm_modello == k) { print "La tua armatura è già a modello "; NomeModello(); "."; }
+    if (in_combat) "Non puoi rimodellare l'armatura durante un combattimento.";
+    if (cambio_modello == 0) "Puoi rimodellare l'armatura solo dopo un riposo breve o lungo, con calma e con gli strumenti da fabbro.";
+    arm_modello = k; cambio_modello = 0;
+    print "Lavori l'armatura con gli strumenti da fabbro: ora è a modello "; NomeModello(); print ". ";
+    if (k == 2) "Una gemma sul pugno sprigiona fulmini a distanza, i passi si fanno leggeri e silenziosi.";
+    "I guanti tornano a vibrare di tuono e l'armatura può generare il campo difensivo.";
+];
+[ ModelloSub; CambiaModello(0); ];
+[ ModelloGSub; CambiaModello(1); ];
+[ ModelloISub; CambiaModello(2); ];
+
+! --- Infusioni -------------------------------------------------------------
+[ InfusioniMax; if (p_level >= 6) return 3; if (p_level >= 2) return 2; return 0; ];
+[ BitInfusione i; return PowerOfTwo(i - 1); ];
+
+! L'oggetto adatto a un'infusione (0 se non ne porti): k 1 arma qualsiasi, 2 arma a distanza con munizioni, 3 arma da lancio, 4 scudo
+[ OggettoInfusione k  o;
+    o = arma_impugnata;
+    if (o && o in player && OggettoAdatto(o, k)) return o;
+    objectloop (o in player) if (OggettoAdatto(o, k)) return o;
+    return 0;
+];
+[ OggettoAdatto o k;
+    if (o == inf_arma or inf_dist or inf_lancio or inf_splend) rfalse;
+    if (k == 4) return (o ofclass Scudo);
+    if (~~(o ofclass Arma)) rfalse;
+    if (k == 2) { if ((o.wprops & WP_DISTANZA) && (o.wprops & WP_LANCIO) == 0) rtrue; rfalse; }
+    if (k == 3) { if (o.wprops & WP_LANCIO) rtrue; rfalse; }
+    rtrue;
+];
+
+! Se più oggetti sono adatti all'infusione, il giocatore sceglie quale infondere
+[ SceltaOggetto k  o n c;
+    objectloop (o in player) if (OggettoAdatto(o, k)) n++;
+    if (n <= 1) return OggettoInfusione(k);
+    print "^Su quale oggetto?^";
+    n = 0;
+    objectloop (o in player) if (OggettoAdatto(o, k)) { n++; print n, ") ", (name) o; if (o == arma_impugnata) print " (impugnata)"; print "^"; }
+    c = ReadNumber(1, n); n = 0;
+    objectloop (o in player) if (OggettoAdatto(o, k)) { n++; if (n == c) return o; }
+    return OggettoInfusione(k);
+];
+
+[ InfusioneDisponibile i;
+    if (i < 1 || i > 10) rfalse;
+    if (infusioni & BitInfusione(i)) rfalse;
+    if (i >= 7 && p_level < 6) rfalse;
+    switch (i) {
+      1, 9: if (OggettoInfusione(1) == 0) rfalse;
+      5: if (OggettoInfusione(2) == 0) rfalse;
+      6: if (OggettoInfusione(3) == 0) rfalse;
+      8: if (OggettoInfusione(4) == 0) rfalse;
+    }
+    rtrue;
+];
+
+[ DescrInfusione i;
+    switch (i) {
+      1: print "Arma migliorata: +1 a colpire e ai danni con un'arma (", (name) OggettoInfusione(1), " o un'altra)";
+      2: print "Difesa migliorata: +1 alla CA (sull'armatura, anche quella arcana, o sullo scudo)";
+      3: print "Focus arcano migliorato: +1 ai tiri per colpire con gli incantesimi";
+      4: print "Mente acuta: 4 cariche; con la reazione superi un tiro salvezza di concentrazione fallito";
+      5: print "Colpo ripetuto: +1 a colpire e ai danni con ", (the) OggettoInfusione(2), ", che crea da sé i suoi proiettili";
+      6: print "Ritorno dell'arma: +1 con ", (the) OggettoInfusione(3), ", che dopo il lancio ti torna in mano";
+      7: print "Armatura resistente: resistenza a un tipo di danno a tua scelta";
+      8: print "Scudo della repulsione: +1 alla CA con ", (the) OggettoInfusione(4), "; 4 cariche per respingere chi ti colpisce in mischia";
+      9: print "Arma splendente: +1 con un'arma; 4 cariche per accecare chi ti colpisce";
+      10: print "Anello ricarica incantesimi: una volta al giorno, con un'azione, recuperi uno slot speso (RICARICA)";
+    }
+];
+
+[ NomeInfusione i;
+    switch (i) {
+      1: print "Arma migliorata"; 2: print "Difesa migliorata"; 3: print "Focus arcano migliorato"; 4: print "Mente acuta";
+      5: print "Colpo ripetuto"; 6: print "Ritorno dell'arma"; 7: print "Armatura resistente"; 8: print "Scudo della repulsione";
+      9: print "Arma splendente"; 10: print "Anello ricarica incantesimi";
+    }
+];
+
+[ StampaInfusioni  i n;
+    for (i = 1 : i <= 10 : i++)
+        if (infusioni & BitInfusione(i)) {
+            if (n) print ", "; n++;
+            NomeInfusione(i);
+            switch (i) {
+              1: if (inf_arma) print " (", (name) inf_arma, ")";
+              5: if (inf_dist) print " (", (name) inf_dist, ")";
+              6: if (inf_lancio) print " (", (name) inf_lancio, ")";
+              9: if (inf_splend) print " (", (name) inf_splend, ", cariche ", car_splend, ")";
+              4: print " (cariche ", car_mente, ")";
+              7: print " (", (PrintDmgType) inf_resist, ")";
+              8: print " (cariche ", car_repuls, ")";
+              10: if (anello_usato) print " (usato)";
+            }
+        }
+    if (n == 0) print "nessuna";
+];
+
+[ ApplicaInfusione i  o;
+    switch (i) {
+      1, 9: o = SceltaOggetto(1);
+      5: o = SceltaOggetto(2);
+      6: o = SceltaOggetto(3);
+    }
+    infusioni = infusioni | BitInfusione(i);
+    print "Infondi: "; NomeInfusione(i);
+    switch (i) {
+      1: inf_arma = o; give o infusa; print " (", (name) o, ")";
+      5: inf_dist = o; give o infusa; print " (", (name) o, ")";
+      6: inf_lancio = o; give o infusa; print " (", (name) o, ")";
+      9: inf_splend = o; give o infusa; car_splend = 4; print " (", (name) o, ")";
+      4: car_mente = 4;
+      8: car_repuls = 4; print " (", (name) OggettoInfusione(4), ")";
+      7:
+        print ".^Contro quale tipo di danno?^1) Acido  2) Freddo  3) Fuoco  4) Forza  5) Fulmine^6) Necrotico  7) Veleno  8) Psichico  9) Radioso  10) Tuono^";
+        switch (ReadNumber(1, 10)) {
+          1: inf_resist = DT_ACIDO; 2: inf_resist = DT_FREDDO; 3: inf_resist = DT_FUOCO; 4: inf_resist = DT_FORZA;
+          5: inf_resist = DT_FULMINE; 6: inf_resist = DT_NECROTICO; 7: inf_resist = DT_VELENO; 8: inf_resist = DT_PSICHICO;
+          9: inf_resist = DT_RADIANTE; 10: inf_resist = DT_TUONO;
+        }
+        print "La tua armatura ti protegge dai danni ", (PrintDmgType) inf_resist;
+    }
+    print ".^";
+];
+
+[ RimuoviInfusioni;
+    if (inf_arma) give inf_arma ~infusa;
+    if (inf_dist) give inf_dist ~infusa;
+    if (inf_lancio) give inf_lancio ~infusa;
+    if (inf_splend) give inf_splend ~infusa;
+    infusioni = 0; inf_arma = 0; inf_dist = 0; inf_lancio = 0; inf_splend = 0; inf_resist = 0;
+];
+
+! Le voci disponibili sono numerate di seguito, senza buchi
+[ ScegliUnaInfusione  i n c;
+    print "^";
+    for (i = 1 : i <= 10 : i++) if (InfusioneDisponibile(i)) { n++; print n, ") "; DescrInfusione(i); print "^"; }
+    c = ReadNumber(1, n); n = 0;
+    for (i = 1 : i <= 10 : i++) if (InfusioneDisponibile(i)) { n++; if (n == c) break; }
+    ApplicaInfusione(i);
+];
+
+[ ScegliInfusioni  n k;
+    RimuoviInfusioni();
+    k = InfusioniMax();
+    print "^INFUSIONI - scegline ", k, ":";
+    for (n = 0 : n < k : n++) ScegliUnaInfusione();
+];
+
+[ NuovaInfusione;
+    if (InfusioniMax() == 0) return;
+    ScegliUnaInfusione();
+];
+
+[ InfondiSub;
+    if (p_class ~= CL_ARTEFICE || p_level < 2) "Solo un artefice dal 2° livello sa infondere gli oggetti.";
+    if (in_combat) "Non durante un combattimento.";
+    if (infondi_ok == 0) { print "Puoi cambiare le infusioni solo alla fine di un riposo lungo. Ora hai: "; StampaInfusioni(); "."; }
+    infondi_ok = 0;
+    ScegliInfusioni();
+];
+
+[ InfusioniSub;
+    if (p_class ~= CL_ARTEFICE || p_level < 2) "Non hai infusioni.";
+    print "Infusioni attive (", InfusioniMax(), " al massimo): "; StampaInfusioni(); print ".";
+    if (infondi_ok && in_combat == 0) print " Dopo il riposo lungo puoi cambiarle con INFONDI.";
+    new_line;
+];
+
+! Anello ricarica incantesimi: recupera lo slot speso di livello più alto (fino al 3°)
+[ RicaricaSub  l;
+    if ((infusioni & IN_ANELLO) == 0) "Non hai un anello ricarica incantesimi.";
+    if (anello_usato) "L'anello è spento: tornerà utilizzabile dopo un riposo lungo.";
+    for (l = 3 : l >= 1 : l--) if (slot_cur-->l < slot_max-->l) break;
+    if (l == 0) "Non hai slot incantesimo spesi da recuperare.";
+    if (in_combat) { if (~~UseAction()) rtrue; }
+    anello_usato = 1; slot_cur-->l = slot_cur-->l + 1;
+    print "Giri l'anello sul dito: un filo di energia ti restituisce uno slot di ", l, "° livello.^";
+    AfterCombatCommand();
+];
+
+! Sfera infuocata: azione bonus per scagliarla di nuovo
+[ SferaSub  tgt;
+    if (conc_spell ~= sp_sfera || sfera_on == 0) "Non hai nessuna sfera infuocata da guidare.";
+    tgt = noun;
+    if (tgt == 0 || (~~(tgt ofclass Mostro)) || tgt.mhp <= 0 || tgt notin location) tgt = FirstHostile();
+    if (tgt == 0) "Non c'è nessun nemico da investire.";
+    if (~~UseBonusAction()) rtrue;
+    print "Spingi la sfera infuocata contro ", (the) tgt, ". ";
+    SferaColpisce(tgt);
+    AfterCombatCommand();
+];
+
+! --- Reazioni --------------------------------------------------------------
+! Assorbire elementi: chiamata quando il PG sta per subire danni; true se li dimezza
+[ AssorbireElementi t  l;
+    if (t ~= DT_ACIDO or DT_FREDDO or DT_FUOCO or DT_FULMINE or DT_TUONO) rfalse;
+    if (assorbi_res == t) rtrue;
+    if (sp_assorbi hasnt conosciuto || p_hp == 0) rfalse;
+    if (in_combat && t_reaction == 0) rfalse;
+    if (~~SlotAvailable(1)) rfalse;
+    print "^[Usi la reazione per lanciare Assorbire elementi (resistenza ai danni ", (PrintDmgType) t,
+          " e +1d6 al tuo prossimo colpo in mischia)? (sì/no)] ";
+    if (~~YesOrNo()) rfalse;
+    l = LowestSlot(); SpendSlot(l); t_reaction = 0;
+    ! fuori dal combattimento resta solo la resistenza a questi danni
+    if (in_combat) { assorbi_t = t; assorbi_n = l; assorbi_res = t; }
+    print "Catturi parte dell'energia con i tuoi strumenti. ";
+    rtrue;
+];
+
+! Mente acuta: true se la concentrazione è salva
+[ MenteAcuta;
+    if ((infusioni & IN_MENTE) == 0 || car_mente == 0) rfalse;
+    if (in_combat && t_reaction == 0) rfalse;
+    print "[Usi la reazione e una carica di Mente acuta per restare concentrato? (sì/no)] ";
+    if (~~YesOrNo()) rfalse;
+    car_mente--; t_reaction = 0;
+    print "Una scossa ti schiarisce la mente: resti concentrato. (Cariche rimaste: ", car_mente, ")^";
+    rtrue;
+];
+
+! Dopo che un attacco ti ha colpito: Scudo della repulsione, Arma splendente
+[ ReazioniInfusioni m ranged;
+    if (deadflag || p_hp == 0 || m.mhp <= 0 || m notin location || t_reaction == 0) return;
+    if (ranged == 0 && (infusioni & IN_REPULS) && car_repuls > 0 && ScudoImbracciato() && m.mdist <= 5) {
+        print "[Usi la reazione e una carica dello scudo della repulsione per respingere ", (the) m, " di 4,5 metri? (sì/no)] ";
+        if (YesOrNo()) {
+            car_repuls--; t_reaction = 0; m.mdist = 20;
+            print "Lo scudo sprigiona un'onda di forza: ", (the) m, " viene scagliat", (genderandnumber) m, " lontano! (Cariche rimaste: ", car_repuls, ")^";
+            return;
+        }
+    }
+    if ((infusioni & IN_SPLEND) && car_splend > 0 && inf_splend && inf_splend == arma_impugnata && inf_splend in player) {
+        print "[Usi la reazione e una carica dell'arma splendente per accecare ", (the) m, "? (sì/no)] ";
+        if (YesOrNo()) {
+            car_splend--; t_reaction = 0;
+            print (The) inf_splend, " esplode in un lampo di luce. ";
+            if (MonsterSave(m, COS, SpellDC(), 0)) { print (The) m, " si copre gli occhi in tempo.^"; return; }
+            if (cieco_m && cieco_m ~= m) cieco_m.mcond = cieco_m.mcond & (~MC_ACCECATO);
+            m.mcond = m.mcond | MC_ACCECATO; cieco_m = m; cieco_t = 2;
+            print (The) m, " è accecat", (genderandnumber) m, ": svantaggio ai suoi attacchi, vantaggio ai tuoi. (Cariche rimaste: ", car_splend, ")^";
+        }
+    }
+];
+
+! --- Effetti a fine turno --------------------------------------------------
+! Fine del turno di un mostro: acido residuo della Freccia acida, cecità dell'Arma splendente
+[ FineTurnoArtefice o  n;
+    if (o == acida_m && acida_n && o.mhp > 0) {
+        print "^L'acido continua a corrodere ", (the) o, ": ";
+        n = TiraMostra(acida_n, 4, 0);
+        acida_m = 0; acida_n = 0;
+        DamageMonster(o, n, DT_ACIDO, 0);
+        new_line;
+    }
+    if (o == cieco_m && cieco_t) {
+        cieco_t--;
+        if (cieco_t == 0) { o.mcond = o.mcond & (~MC_ACCECATO); cieco_m = 0; print "^(", (The) o, " torna a vederci.)^"; }
+    }
+];
+
+! Fine del tuo turno: la Sfera infuocata agisce da sola, Assorbire elementi e Raggio di infermità scadono
+[ FineTurnoPGArtefice  o;
+    if (sfera_on && t_bonus && conc_spell == sp_sfera) {
+        o = FirstHostile();
+        if (o) { t_bonus = 0; print "^La sfera infuocata rotola da sola contro ", (the) o, ". "; SferaColpisce(o); }
+    }
+    assorbi_n = 0;
+    if (infermo_t) {
+        infermo_t--;
+        if (infermo_t == 0 && infermo_m) { infermo_m.mcond = infermo_m.mcond & (~MC_AVVELENATO); infermo_m = 0; }
+    }
+];
+
+[ AzzeraArtefice;
+    scosso = 0; cieco_m = 0; cieco_t = 0; assorbi_n = 0; assorbi_res = 0; marchio_n = 0; sfera_on = 0;
+    acida_m = 0; acida_n = 0; infermo_m = 0; infermo_t = 0;
+];
+
+! Danni con un tipo proprio dopo un colpo con un'arma: Assorbire elementi (solo in mischia), Punizione marchiante
+[ DanniSeparatiSub tgt crit melee  b k;
+    if (assorbi_n && melee && tgt.mhp > 0) {
+        k = assorbi_n * (1 + crit); assorbi_n = 0;
+        new_line; print "Assorbire elementi: l'energia catturata esplode nel colpo! ";
+        b = TiraDadi(k, 6, 0, 56); MostraDadi(k, 6, 56);
+        print " = ", b, " ", (PrintDmgType) assorbi_t, ". ";
+        DamageMonster(tgt, b, assorbi_t, crit);
+    }
+    if (marchio_n && tgt.mhp > 0) {
+        k = marchio_n * (1 + crit);
+        new_line; print "Punizione marchiante: un marchio di luce si imprime ", (arta) tgt, "! ";
+        b = TiraDadi(k, 6, 0, 56); MostraDadi(k, 6, 56);
+        print " = ", b, " radianti. ";
+        if (conc_spell == sp_marchiante) EndConcentration(1);
+        marchio_n = 0;
+        DamageMonster(tgt, b, DT_RADIANTE, crit);
+    }
+];
+
+! Trucchetti dell'artefice: quelli scelti nella creazione completa (bit), altrimenti Dardo di fuoco e Mano magica
+[ TrucchettiArtefice  b;
+    b = trucchetti_art;
+    if (b == 0) b = 1 | 64;
+    if (b & 1) give sp_dardofuoco conosciuto;
+    if (b & 2) give sp_raggiogelo conosciuto;
+    if (b & 4) give sp_spruzzo conosciuto;
+    if (b & 8) give sp_stretta conosciuto;
+    if (b & 16) give sp_guida conosciuto;
+    if (b & 32) give sp_luce conosciuto;
+    if (b & 64) give sp_manomagica conosciuto;
+];
+
+[ ScegliTrucchettiArtefice  n c;
+    print "^TRUCCHETTI DELL'ARTEFICE - scegline due:^1) Dardo di fuoco (1d10 fuoco a distanza)^2) Raggio di gelo (1d8 freddo, rallenta)^3) Spruzzo velenoso (1d12 veleno)^4) Stretta folgorante (1d8 fulmine a contatto, niente attacchi di opportunità)^5) Guida (+1d4 a una prova)^6) Luce^7) Mano magica^";
+    trucchetti_art = 0;
+    for (n = 0 : n < 2 : n++) {
+        for (::) {
+            c = ReadNumber(1, 7);
+            if ((trucchetti_art & PowerOfTwo(c - 1)) == 0) break;
+            print "L'hai già scelto.";
+        }
+        trucchetti_art = trucchetti_art | PowerOfTwo(c - 1);
     }
 ];

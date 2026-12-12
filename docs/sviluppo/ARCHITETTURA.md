@@ -759,6 +759,42 @@ eseguibile, rifà la firma e avvia l'app per 20 secondi.
   **Frantumare** dà svantaggio al TS ai mostri con l'attributo `inorganico` (proprietà `Mostro.Inorganico` dell'editor, automatica per i costrutti del bestiario).
 - **Scudo**: classe `Scudo` del motore (l'oggetto di serie `scudo_obj` e quelli dell'editor, `TipoOggetto.Scudo`); `ScudoImbracciato()` restituisce quello indossato.
 
+### Artefice (Calderone di Tasha)
+L'artefice è l'unica parte del motore fuori dall'SRD: segue le meccaniche del *Calderone omnicomprensivo di Tasha* con testi nostri
+(niente nomi propri negli incantesimi). Tutto il codice proprio è in fondo a `dnd_sottoclassi.h`, le variabili in `dnd_core.h`.
+- **Armaiolo** (`p_sub == 3`): `arm_modello` 1 Guardiano / 2 Infiltrato, scelto in `ScegliSottoclasse` e cambiato con MODELLO
+  (`CambiaModello`, permesso da `cambio_modello` dopo un riposo). `Infiltrato()` rende a distanza l'arma naturale (`ArmaNaturaleD` 1d6
+  fulmine, `FightSub`/`PlayerWeaponAttack`), aggiunge 1d6 una volta per turno (`t_fulmine` in `DanniExtraSub`), 5 piedi di movimento
+  (`StartPlayerTurn`) e il vantaggio alla Furtività (`CheckRoll`).
+- **Infusioni**: bit `IN_*` in `infusioni`, al massimo `InfusioniMax()` (2, 3 dal 6°). `ScegliInfusioni` (2° livello e INFONDI dopo un
+  riposo lungo, flag `infondi_ok`) e `NuovaInfusione` (6°); le armi infuse ricevono l'attributo `infusa` e sono ricordate in
+  `inf_arma`/`inf_dist`/`inf_lancio`/`inf_splend`. Effetti: `PlayerAC` (Difesa, Repulsione), `SpellAttackBonus` (Focus), `PlayerResists`
+  (Armatura resistente), `PlayerWeaponAttack` (Ritorno dell'arma), `RicaricaSub` (anello). Le cariche tornano in `RiposoLungoArtefice`.
+- **Reazioni**: `AssorbireElementi` (da `PlayerTakeDamage`), `MenteAcuta` (TS di concentrazione fallito), `ReazioniInfusioni`
+  (da `MonsterAttack` dopo un colpo: scudo della repulsione, arma splendente con `MC_ACCECATO`).
+- **Effetti nel tempo**: `FineTurnoArtefice` (dopo il turno di ogni mostro: acido della Freccia acida, fine della cecità),
+  `FineTurnoPGArtefice` (dopo il turno del PG: la Sfera infuocata agisce da sola, scadono Assorbire elementi e Raggio di infermità),
+  `DanniSeparatiSub` (danni con un tipo proprio dopo un colpo: Assorbire elementi, Punizione marchiante), `AzzeraArtefice` a fine scontro.
+- **Trucchetti**: `trucchetti_art` (bit) scelti in `ScegliTrucchettiArtefice` nella creazione completa; `TrucchettiArtefice` li insegna.
+  Gli incantesimi a contatto (`sp_contatto`, Stretta folgorante) fanno raggiungere il bersaglio in `CastSub` prima di spendere l'azione;
+  `scosso` toglie l'attacco di opportunità a chi è stato colpito.
+
+```mermaid
+sequenceDiagram
+    participant M as MonsterAttack
+    participant D as PlayerTakeDamage
+    participant A as AssorbireElementi
+    participant R as ReazioniInfusioni
+    participant P as PlayerWeaponAttack
+    M->>D: danni (tipo t)
+    D->>A: t è acido, freddo, fuoco, fulmine o tuono?
+    A-->>D: sì/no del giocatore: resistenza, assorbi_t e assorbi_n
+    D-->>M: PF aggiornati (Mente acuta se cade la concentrazione)
+    M->>R: colpito: scudo della repulsione o arma splendente?
+    Note over P: turno successivo del PG
+    P->>P: DanniSeparatiSub: +Nd6 di tipo assorbi_t al primo colpo in mischia
+```
+
 ### Bestiario SRD
 `src/Forgia.Core/Catalogo/bestiario_srd.json` si rigenera con `python3 scripts/bestiario_srd.py <cartella>`, dove la cartella contiene
 `Creature.json`, `CreatureAction.json`, `CreatureActionAttack.json` e `CreatureTrait.json` di Open5e

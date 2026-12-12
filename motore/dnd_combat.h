@@ -5,6 +5,7 @@
 Constant MC_PRONO = 1;        Constant MC_AVVELENATO = 2; Constant MC_INCAPACITATO = 4;
 Constant MC_PRIVOSENSI = 8;   Constant MC_PARALIZZATO = 16; Constant MC_SCACCIATO = 32;
 Constant MC_PROSC = 64;       Constant MC_RALLENTATO = 128; Constant MC_INFIAMMATO = 256;
+Constant MC_ACCECATO = 512;
 
 Constant B_TAGL = 2; Constant B_PERF = 4; Constant B_CONT = 8; Constant B_FUOCO = 16;
 Constant B_FREDDO = 32; Constant B_RAD = 64; Constant B_NECRO = 128; Constant B_FORZA = 256;
@@ -319,6 +320,7 @@ Class Mostro
     if ((p_cond & PC_IRA) && (t == DT_TAGLIENTE or DT_PERFORANTE or DT_CONTUNDENTE)) rtrue;
     if (p_species == SP_NANO && t == DT_VELENO) rtrue;
     if (ResisteSottoclasse(t)) rtrue;
+    if ((infusioni & IN_RESIST) && t == inf_resist) rtrue;    ! Armatura resistente
     if (p_species == SP_DRAGONIDE && t == p_dragon) rtrue;
     rfalse;
 ];
@@ -326,6 +328,7 @@ Class Mostro
 [ PlayerTakeDamage n t  over;
     if (n <= 0) return;
     if (PlayerResists(t)) { n = n / 2; print "(resisti) "; }
+    else if (AssorbireElementi(t)) { n = n / 2; print "(resisti) "; }
     if (p_hp == 0) {
         print "Subisci danni mentre sei a terra: un fallimento nei tiri contro la morte! ";
         ds_fail++; CheckDeathSaves(); return;
@@ -362,7 +365,7 @@ Class Mostro
     if (conc_spell) {
         over = n / 2; if (over < 10) over = 10;
         print "^Devi mantenere la concentrazione su ", (name) conc_spell, ": ";
-        if (~~PlayerSave(COS, over, 0, 0)) EndConcentration(0);
+        if (~~PlayerSave(COS, over, 0, 0)) { if (~~MenteAcuta()) EndConcentration(0); }
     }
 ];
 
@@ -424,6 +427,8 @@ Class Mostro
       sp_sfocatura:   p_cond = p_cond & (~PC_SFOCATO);
       sp_protmale:    p_cond = p_cond & (~PC_PROTMALE);
       sp_armaspirit:  spirit_weapon = 0;
+      sp_sfera:       sfera_on = 0;
+      sp_marchiante:  marchio_n = 0;
       sp_sonno:       objectloop (o ofclass Mostro) o.mcond = o.mcond & (~MC_PRIVOSENSI) & (~MC_INCAPACITATO);
       sp_blocca:      if (conc_target ofclass Mostro) conc_target.mcond = conc_target.mcond & (~MC_PARALIZZATO);
     }
@@ -440,6 +445,7 @@ Class Mostro
 [ StartCombat  o i j t adv r;
     if (in_combat) return;
     in_combat = 1; combat_round = 1; init_count = 0;
+    infondi_ok = 0; cambio_modello = 0;
     print "^=== COMBATTIMENTO! Tiro per l'iniziativa ===^";
     adv = 0;
     if (VantaggioIniziativa()) adv = 1;    ! Atleta notevole, Assassino
@@ -485,7 +491,7 @@ Class Mostro
     if (p_cond & PC_IRA) { p_cond = p_cond & (~PC_IRA); print "La tua ira si placa.^"; }
     if (conc_spell) { print "Lasci svanire ", (name) conc_spell, ".^"; EndConcentration(1); }
     p_cond = p_cond & (~PC_FAVORE) & (~PC_ARMASACRA);
-    spirit_weapon = 0; cannon_hp = 0; vow_tgt = 0; duplicity_t = 0; unto_fine = 0; immagini = 0;
+    spirit_weapon = 0; cannon_hp = 0; vow_tgt = 0; duplicity_t = 0; unto_fine = 0; immagini = 0; AzzeraArtefice();
     if (p_cond & PC_PRONO) p_cond = p_cond & (~PC_PRONO);
     objectloop (o ofclass Mostro) { o.mcond = 0; o.vex_t = 0; o.trac_t = 0; }
     objectloop (o ofclass Arma)
@@ -524,14 +530,16 @@ Class Mostro
             if (StartPlayerTurn()) return;
             continue;
         }
-        if (o ofclass Mostro && o in location && o.mhp > 0 && o has ostile) { MonsterTurn(o); FineTurnoUnto(o); }
+        if (o ofclass Mostro && o in location && o.mhp > 0 && o has ostile) { MonsterTurn(o); FineTurnoUnto(o); FineTurnoArtefice(o); }
     }
 ];
 
 ! Ritorna true se il giocatore deve agire (attende input)
 [ StartPlayerTurn  o;
     t_action = 1; t_bonus = 1; t_reaction = 1; t_move = 30;
+    if (Infiltrato()) t_move = 35;    ! Passi potenziati
     t_attacked = 0; t_sneak = 0; t_savage = 0; t_cleave = 0; t_frenzy = 0; t_cannon = 0;
+    t_fulmine = 0; scosso = 0; assorbi_res = 0;
     p_cond = p_cond & (~PC_SCHIVATA) & (~PC_IRRUENTO) & (~PC_DISIMPEGNO) & (~PC_SCUDO) & (~PC_MIRA);
     objectloop (o ofclass Mostro) {
         o.mcond = o.mcond & (~MC_PROSC) & (~MC_RALLENTATO);
@@ -604,6 +612,7 @@ Class Mostro
         o = FirstHostile();
         if (o) { t_bonus = 0; SpiritWeaponAttack(o); }
     }
+    FineTurnoPGArtefice();
     FineTurnoSub();
     ! Ira: termina se non è stata prolungata
     if (p_cond & PC_IRA) {
@@ -862,6 +871,7 @@ Class Mostro
     if (p_cond & PC_NASCOSTO) { adv--; p_cond = p_cond & (~PC_NASCOSTO); print "(ti individua) "; }
     if (m.mcond & (MC_AVVELENATO | MC_PRONO)) adv--;
     if (m.mcond & MC_PROSC) { adv--; m.mcond = m.mcond & (~MC_PROSC); }
+    if (m.mcond & MC_ACCECATO) adv--;
     if ((p_cond & PC_PROTMALE) && m has nonmorto) adv--;
     if (BaglioreProtettivo(m)) adv--;
     if (adv > 1) adv = 1; if (adv < -1) adv = -1;
@@ -902,13 +912,14 @@ Class Mostro
     PlayerTakeDamage(dmg, t);
     dmg_attack = 0;
     new_line;
+    ReazioniInfusioni(m, ranged);
 ];
 
 ! Attacco di opportunità dei mostri in mischia quando ti allontani
 [ OpportunityAttacks  o;
     if (p_cond & PC_DISIMPEGNO) rfalse;
     objectloop (o ofclass Mostro)
-        if (o in location && o has ostile && o.mdist <= 5 && (~~MonsterDisabled(o)) && o.mhp > 0) {
+        if (o in location && o has ostile && o.mdist <= 5 && (~~MonsterDisabled(o)) && o.mhp > 0 && o ~= scosso) {
             print "^> ", (The) o, " ti colpisce mentre ti allontani (attacco di opportunità): ";
             MonsterMelee(o);
             if (deadflag || p_hp == 0) rtrue;

@@ -8,7 +8,8 @@
         if (p_class == CL_LADRO && p_sub == 4 && p_level >= 3 && AbilMod(DES) > AbilMod(FOR)) return DES;
         return FOR;
     }
-    if (p_class == CL_ARTEFICE && p_sub == 4 && p_level >= 3 && AbilMod(INT) > AbilMod(FOR) && AbilMod(INT) > AbilMod(DES)) return INT;
+    ! Fabbro da battaglia: l'Intelligenza con le armi magiche (infuse o incantate)
+    if (p_class == CL_ARTEFICE && p_sub == 4 && p_level >= 3 && w has infusa && AbilMod(INT) > AbilMod(FOR) && AbilMod(INT) > AbilMod(DES)) return INT;
     if (w.wprops & WP_DISTANZA) return DES;
     if ((w.wprops & WP_ACCURATA) && AbilMod(DES) > AbilMod(FOR)) return DES;
     return FOR;
@@ -34,7 +35,7 @@
     need = tgt.mdist - 5;
     if (t_move > 0 && (p_cond & PC_DISIMPEGNO) == 0) {
         objectloop (o ofclass Mostro)
-            if (o ~= tgt && o in location && o has ostile && o.mhp > 0 && o.mdist <= 5 && (~~MonsterDisabled(o))) {
+            if (o ~= tgt && o in location && o has ostile && o.mhp > 0 && o.mdist <= 5 && (~~MonsterDisabled(o)) && o ~= scosso) {
                 print "^> ", (The) o, " ti colpisce mentre ti allontani (attacco di opportunità): ";
                 MonsterMelee(o);
                 if (deadflag || p_hp == 0) rfalse;
@@ -83,6 +84,7 @@
     if (t_action == 0) { if (~~UseAction()) rtrue; }
     ranged = 0;
     if (w && (w.wprops & WP_DISTANZA)) ranged = 1;
+    if (w == 0 && Infiltrato()) ranged = 1;    ! Lanciatore di fulmini
     if (~~ranged) { if (~~MoveToTarget(tgt)) rtrue; }
     t_action--;
     PlayerWeaponAttack(tgt, w, 0);
@@ -116,6 +118,7 @@
     melee = 1;
     if (w && (w.wprops & WP_DISTANZA)) melee = 0;
     if (thrown) melee = 0;
+    if (w == 0 && Infiltrato()) melee = 0;
     ab = WeaponAbility(w);
     mod = AbilMod(ab);
     hit = mod;
@@ -125,7 +128,7 @@
     if (p_cond & PC_ARMASACRA) { b = AbilMod(CAR); if (b < 1) b = 1; hit = hit + b; }
     if (p_cond & PC_IRA) { rage_ext = 1; }
     t_attacked = 1;
-    if (thrown && w provides quanti) {
+    if (thrown && w provides quanti && w ~= inf_lancio) {    ! Ritorno dell'arma: torna in mano
         w.quanti--;
         if (w.quanti <= 0) { move w to location; if (arma_impugnata == w) arma_impugnata = 0; }
     }
@@ -139,6 +142,7 @@
     if (tgt.mcond & (MC_PRIVOSENSI | MC_PARALIZZATO)) adv++;
     if (tgt.vex_t) { adv++; tgt.vex_t = 0; }
     if (tgt.trac_t) { adv++; tgt.trac_t = 0; }
+    if (tgt.mcond & MC_ACCECATO) adv++;
     adv = adv + AdvSottoclasse(tgt);
     if (p_cond & PC_PRONO) adv--;
     if (p_cond & PC_AVVELENATO) adv--;
@@ -247,7 +251,7 @@
     if ((p_cond & PC_IRA) && ab == FOR) print " +2 (ira)";
     if (sn) { print " + "; MostraDadi(sn, 6, 8); print " Attacco furtivo"; }
     if (fr) { print " + "; MostraDadi(fr, 6, 16); print " Frenesia"; }
-    dmg = dmg + DanniExtraSub(tgt, crit);
+    dmg = dmg + DanniExtraSub(tgt, crit, w, melee);
     if (dmg < 1) { dmg = 1; print " (minimo 1)"; }
     if (w) t = w.dmg_t; else t = TipoArmaNaturale();
     print " = ", dmg, " ", (PrintDmgType) t, ".^";
@@ -267,6 +271,7 @@
         new_line; print "Favore divino: "; b = TiraDadi(1 + crit, 4, 0, 8); MostraDadi(1 + crit, 4, 8);
         print " = ", b, " radianti. "; DamageMonster(tgt, b, DT_RADIANTE, crit);
     }
+    DanniSeparatiSub(tgt, crit, melee);
     if (tgt.mhp > 0) new_line;
     ! --- padronanza
     if (HasMasteryOn(w) && tgt.mhp > 0) {

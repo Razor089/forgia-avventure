@@ -8,7 +8,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Forgia.App</RootNamespace>
     <AssemblyName>Forgia</AssemblyName>
-    <Version>0.20.0</Version>
+    <Version>0.21.0</Version>
     <Product>Forgia - Editor di avventure D&amp;D</Product>
     <LangVersion>latest</LangVersion>
     <StartupObject>Forgia.App.Avvio</StartupObject>

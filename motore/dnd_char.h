@@ -286,6 +286,7 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
             p_order = ReadNumber(1, 2);
         }
     }
+    if (p_class == CL_ARTEFICE && quick == 0) ScegliTrucchettiArtefice();
     if (p_class == CL_LADRO) {
         ! Maestria: Furtività e Rapidità di mano (o le prime due competenze)
         if (skprof-->SK_FURTIVITA) skprof-->SK_FURTIVITA = 2;
@@ -432,7 +433,7 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
                   if (p_level >= 2) { print " Punizione gratuita: "; if (smite_free) print "sì."; else print "usata."; }
                   if (p_level >= 3) print " Incanalare divinità: ", cd_left, " usi (SENSO DIVINO e il privilegio del giuramento).";
       CL_ARTEFICE: print "  Strumenti da inventore.";
-                  if (infuse_choice == 1) print " Infusione: Arma potenziata."; if (infuse_choice == 2) print " Infusione: Difesa potenziata.";
+                  if (p_level >= 2) { print " Infusioni: "; StampaInfusioni(); print " (INFUSIONI)."; }
     }
     PrivilegiSottoclasse();
     print "^  (Scrivi INFO seguito dal nome per sapere cosa fa un privilegio, un incantesimo o una regola.)";

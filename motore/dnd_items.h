@@ -69,6 +69,7 @@ Class Arma
       CL_LADRO: if ((w.wprops & WP_GUERRA) == 0) rtrue;
                 if (w.wprops & (WP_ACCURATA | WP_LEGGERA)) rtrue; rfalse;
       CL_CHIERICO: if (p_order == 1) rtrue;
+      CL_ARTEFICE: if (p_sub == 4 && p_level >= 3) rtrue;    ! Fabbro da battaglia: armi da guerra
     }
     if ((w.wprops & WP_GUERRA) == 0) rtrue;
     rfalse;
@@ -93,7 +94,7 @@ Class Armatura
                if (self.ca_tipo == 3) {
                    pesante = 0;
                    if (p_class == CL_GUERRIERO or CL_PALADINO || p_order == 1) pesante = 1;
-                   if (p_class == CL_ARTEFICE && p_sub == 3 && p_level >= 3) pesante = 1;   ! Corazzato
+                   if (p_class == CL_ARTEFICE && p_sub == 3 && p_level >= 3) pesante = 1;   ! Armaiolo
                    if (pesante == 0) "Non hai competenza nelle armature pesanti.";
                }
                if (self.ca_tipo >= 2 && p_class == CL_MAGO or CL_LADRO)
