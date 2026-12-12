@@ -39,7 +39,7 @@ public static class Bestiario
             m.BonusDanniDistanza = r.Danni; m.TipoDannoDistanza = Danno(r.Tipo);
         }
         m.Resistenze = v.Resistenze; m.Vulnerabilita = v.Vulnerabilita; m.Immunita = v.Immunita;
-        m.NonMorto = v.NonMorto; m.Umanoide = v.Umanoide; m.FugaAgile = v.FugaAgile; m.TempraNonMorta = v.Tempra;
+        m.NonMorto = v.NonMorto; m.Umanoide = v.Umanoide; m.Inorganico = v.Tipo == "costrutto"; m.FugaAgile = v.FugaAgile; m.TempraNonMorta = v.Tempra;
         if (v.NonMorto) m.Resti = "è ridotto a un mucchio di resti immobili";
     }
 

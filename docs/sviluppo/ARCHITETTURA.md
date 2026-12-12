@@ -750,6 +750,15 @@ La CI verifica l'esportazione con modelli finti (`Forgia.Verifiche`: nomi, conte
 veri: esporta il Mulino dei Lupi per i due sistemi, avvia l'app Windows sul runner Windows e, sul runner macOS, controlla link ed
 eseguibile, rifà la firma e avvia l'app per 20 secondi.
 
+### Condizioni e aree persistenti
+- **Unto** (`sp_unto`): oltre al TS iniziale salva `unto_fine` (round in cui finisce) e `unto_centro` (distanza del centro dell'area);
+  `FineTurnoUnto`, chiamata da `RunUntilPlayer` dopo ogni `MonsterTurn`, rifà il TS su Destrezza a chi finisce il turno entro 1,5 metri dal centro.
+- **A terra** (`MC_PRONO`): vantaggio agli attacchi del giocatore se il bersaglio è entro 1,5 metri (`mdist <= 5`), svantaggio oltre;
+  lo stesso per i mostri contro il giocatore a terra.
+- **Sfocatura** (`PC_SFOCATO`, concentrazione) e **Immagine speculare** (`immagini`, da 3 a 0) agiscono in `MonsterAttack`;
+  **Frantumare** dà svantaggio al TS ai mostri con l'attributo `inorganico` (proprietà `Mostro.Inorganico` dell'editor, automatica per i costrutti del bestiario).
+- **Scudo**: classe `Scudo` del motore (l'oggetto di serie `scudo_obj` e quelli dell'editor, `TipoOggetto.Scudo`); `ScudoImbracciato()` restituisce quello indossato.
+
 ### Bestiario SRD
 `src/Forgia.Core/Catalogo/bestiario_srd.json` si rigenera con `python3 scripts/bestiario_srd.py <cartella>`, dove la cartella contiene
 `Creature.json`, `CreatureAction.json`, `CreatureActionAttack.json` e `CreatureTrait.json` di Open5e

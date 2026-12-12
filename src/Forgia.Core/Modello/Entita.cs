@@ -157,7 +157,7 @@ public sealed class Oggetto : Entita
     {
         TipoOggetto.Generico => "Oggetto", TipoOggetto.Scenario => "Elemento di scena",
         TipoOggetto.AcquaSanta => "Acqua santa", TipoOggetto.FuocoAlchimista => "Fuoco dell'alchimista",
-        TipoOggetto.Meccanismo => "Meccanismo", TipoOggetto.Fulcro => "Fulcro magico", TipoOggetto.PiedeDiPorco => "Piede di porco",
+        TipoOggetto.Meccanismo => "Meccanismo", TipoOggetto.Fulcro => "Fulcro magico", TipoOggetto.PiedeDiPorco => "Piede di porco", TipoOggetto.Scudo => "Scudo",
         _ => Tipo.ToString()
     };
 }
@@ -174,7 +174,7 @@ public class Mostro : Entita
     private string _nomeAttaccoDistanza = "";
     private int _bonusDistanza, _danniDistanzaN = 1, _danniDistanzaD = 6, _bonusDanniDistanza;
     private TipoDanno _tipoDannoDistanza = TipoDanno.Perforante;
-    private bool _nonMorto, _umanoide, _fugaAgile, _morale, _tempraNonMorta;
+    private bool _nonMorto, _umanoide, _fugaAgile, _morale, _tempraNonMorta, _inorganico;
     private int _resistenze, _vulnerabilita, _immunita;
     private string _testoMorte = "", _resti = "";
     private string _saluto = "", _ira = "", _informazioni = "", _fuga = "", _parla = "";
@@ -220,6 +220,8 @@ public class Mostro : Entita
 
     public bool NonMorto { get => _nonMorto; set => Set(ref _nonMorto, value); }
     public bool Umanoide { get => _umanoide; set => Set(ref _umanoide, value); }
+    /// <summary>Fatto di pietra, metallo o cristallo (costrutti): svantaggio al TS contro Frantumare.</summary>
+    public bool Inorganico { get => _inorganico; set => Set(ref _inorganico, value); }
     /// <summary>Fuga agile: si disimpegna con un'azione bonus (goblin).</summary>
     public bool FugaAgile { get => _fugaAgile; set => Set(ref _fugaAgile, value); }
     /// <summary>Fugge quando gli alleati cadono.</summary>

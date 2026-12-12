@@ -227,7 +227,7 @@ VoceInfo "Distanze" Enciclopedia with name 'distanza' 'distanze' 'movimento' 'mi
 !  Condizioni
 ! --------------------------------------------------------------------------
 VoceInfo "Prono" Enciclopedia with name 'prono' 'prona' 'terra', icat IC_COND,
-  testo "a terra. Chi è prono attacca con svantaggio; gli attacchi in mischia contro di lui hanno vantaggio, quelli a distanza svantaggio. Rialzarsi costa metà del movimento.";
+  testo "a terra. Chi è prono attacca con svantaggio; gli attacchi contro di lui hanno vantaggio se l'attaccante è entro 1,5 metri (anche un incantesimo a distanza), svantaggio da più lontano. Rialzarsi costa metà del movimento.";
 VoceInfo "Avvelenato" Enciclopedia with name 'avvelenato' 'avvelenata' 'veleno', icat IC_COND,
   testo "svantaggio ai tiri per colpire e alle prove. Passa col riposo o quando l'effetto finisce.";
 VoceInfo "Privo di sensi" Enciclopedia with name 'privo' 'sensi' 'svenuto', icat IC_COND,
@@ -432,6 +432,6 @@ VoceInfo "Artigliere" Enciclopedia with name 'artigliere' 'cannone' 'occulto', i
 VoceInfo "Alchimista" Enciclopedia with name 'alchimista' 'elisir', icat IC_SUB, icl CL_ARTEFICE, isub 2, ilv 3,
   testo "Elisir sperimentale: dopo ogni riposo lungo prepari un elisir (due dal 5°) con un effetto a caso: guarigione (2d4 + Intelligenza PF), resilienza (+1 CA) o audacia (Benedizione). BEVI ELISIR è un'azione bonus. Sapiente alchimista (5°): +Intelligenza ai danni da fuoco e alle cure dei tuoi incantesimi.";
 VoceInfo "Corazzato" Enciclopedia with name 'corazzato' 'guanti' 'tonanti' 'campo', icat IC_SUB, icl CL_ARTEFICE, isub 3, ilv 3,
-  testo "Armatura arcana con guanti tonanti: senza armi in mano (RINFODERA) colpisci con 1d8 danni da tuono usando l'Intelligenza. CAMPO difensivo (azione bonus): PF temporanei pari al livello, usi pari al bonus di competenza. Attacco extra al 5°.";
+  testo "Armatura arcana con guanti tonanti: senza armi in mano (RINFODERA) colpisci con 1d8 danni da tuono usando l'Intelligenza. CAMPO difensivo (azione bonus): PF temporanei pari al livello, usi pari al bonus di competenza. Competenza nelle armature pesanti. Al 5°: Attacco extra, Immagine speculare e Frantumare.";
 VoceInfo "Fabbro da battaglia" Enciclopedia with name 'fabbro' 'battaglia' 'difensore' 'acciaio', icat IC_SUB, icl CL_ARTEFICE, isub 4, ilv 3,
   testo "Pronto alla battaglia: puoi usare l'Intelligenza per attaccare con le armi. Difensore d'acciaio: alla fine di ogni tuo turno attacca un nemico (competenza + Intelligenza a colpire, 1d8 + competenza danni da forza). Attacco extra al 5°.";

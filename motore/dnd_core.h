@@ -77,6 +77,9 @@ Constant PC_NASCOSTO = 64;    Constant PC_DISIMPEGNO = 128; Constant PC_SCUDO = 
 Constant PC_SCUDOFEDE = 512;  Constant PC_BENEDETTO = 1024; Constant PC_ARMAGICA = 2048;
 Constant PC_FAVORE = 4096;    Constant PC_PROTMALE = 8192; Constant PC_ARMASACRA = 16384;
 Constant PC_MIRA = 32768;     Constant PC_STABILE = 65536; Constant PC_PARALIZZATO = 131072;
+Constant PC_SFOCATO = 262144;
+! Unto: round in cui finisce (0 = nessuno) e distanza del centro dell'area; immagini illusorie di Immagine speculare
+Global unto_fine = 0; Global unto_centro = 0; Global immagini = 0;
 
 ! --- Personaggio ----------------------------------------------------------
 Array pc_name -> 32;           ! nome del PG (byte 0 = lunghezza)
@@ -434,12 +437,13 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
         if (p_style == ST_DIFESA) ac++;
         if (infuse_choice == 2) ac++;
     } else {
-        if (p_class == CL_ARTEFICE && p_sub == 3 && p_level >= 3) ac = 14 + (dx > 2) * 2 + (dx <= 2) * dx;
         ac = 10 + dx;
+        ! armatura arcana del Corazzato indossata senza un'armatura vera: come una corazza (14 + Des max 2)
+        if (p_class == CL_ARTEFICE && p_sub == 3 && p_level >= 3) { if (dx > 2) ac = 16; else ac = 14 + dx; }
         if (p_class == CL_BARBARO) ac = 10 + dx + AbilMod(COS);
         if ((p_cond & PC_ARMAGICA) && 13 + dx > ac) ac = 13 + dx;
     }
-    if (scudo_obj in player && scudo_obj has worn) {
+    if (ScudoImbracciato()) {
         ac = ac + 2;
         if (infuse_choice == 2 && arm == 0) ac++;
     }

@@ -865,7 +865,7 @@ una copia completa delle statistiche, quindi si aprono anche su un computer che 
 <p>PF, CA, velocità e <b>distanza iniziale</b> (in piedi: 30 piedi = 9 metri), Percezione passiva (serve contro la furtività), iniziativa,
 grado sfida (da 2 in su il mostro è un capo), modificatori dei tiri salvezza. L'<b>attacco in mischia</b> ha nome (con l'articolo:
 «la scimitarra»), bonus, dadi, bonus ai danni, tipo di danno e numero di attacchi; l'<b>attacco a distanza</b> è facoltativo.</p>
-<p><b>Tratti</b>: non morto (sensibile all'acqua santa e a Scacciare non morti), umanoide, fuga agile, fugge se resta solo, tempra non morta.
+<p><b>Tratti</b>: non morto (sensibile all'acqua santa e a Scacciare non morti), umanoide, inorganico (pietra, metallo o cristallo: svantaggio al TS contro Frantumare; i costrutti del bestiario lo hanno già), fuga agile, fugge se resta solo, tempra non morta.
 Nella sezione a scomparsa si impostano resistenze, vulnerabilità e immunità ai tipi di danno.</p>
 <h3>Più mostri uguali nella stessa stanza</h3>
 <p>Se in una stanza metti più mostri con <b>lo stesso nome</b> (tre «scheletro arciere», due «goblin»…) Forgia li numera da sola,
@@ -942,6 +942,7 @@ si trovano perquisendo il corpo (<span class="cmd">perquisisci goblin</span>): m
   <tr><td>Acqua santa</td><td>Si lancia contro un non morto: 2d8 danni radianti se fallisce un tiro salvezza su Destrezza.</td></tr>
   <tr><td>Fuoco dell'alchimista</td><td>Si lancia contro un nemico: 1d4 danni da fuoco e continua a bruciare.</td></tr>
   <tr><td>Forziere</td><td>Contenitore, anche chiuso a chiave (chiave o scasso): con la chiave giusta in tasca, <span class="cmd">apri</span> lo apre da solo. <b>Tasto destro → Metti dentro</b> per riempirlo. Può essere distruttibile (vedi sotto).</td></tr>
+  <tr><td>Scudo</td><td>+2 alla CA quando il giocatore lo imbraccia (<span class="cmd">imbraccia lo scudo</span>). Uno solo alla volta; non con un'arma a due mani; maghi e ladri non hanno competenza.</td></tr>
   <tr><td>Piede di porco</td><td>Dà <b>vantaggio</b> alle prove di Forza dove si può fare leva: forzare un forziere o un mobile distruttibile, sfondare una porta (regola del Manuale del giocatore 2024).</td></tr>
 </table>
 <p>Per ogni oggetto: <b>nome senza articolo</b> («spada arrugginita»), <b>genere</b> e <b>plurale</b> (servono per frasi corrette come «la prendi» / «li prendi»),
@@ -1093,7 +1094,8 @@ la sala delle tombe 2: l'eroe affronta il ghoul al 3° livello.</p>
   <tr><td>3°</td><td>La <b>sottoclasse</b>, scelta fra quattro (vedi sotto). Slot di 2° livello per mago e chierico.</td></tr>
   <tr><td>4°</td><td>+2 alla caratteristica principale (il resto va alla Costituzione). Un uso in più di Recuperare energie per il guerriero.</td></tr>
   <tr><td>5°</td><td>Bonus di competenza +3. <b>Attacco extra</b> per barbaro, guerriero, paladino, artefice corazzato e fabbro da battaglia.
-      Incantesimi di 3° livello (Palla di fuoco, Fulmine, Spiriti guardiani) per mago e chierico, di 2° per paladino e artefice.
+      Incantesimi di 3° livello (Palla di fuoco, Fulmine, Spiriti guardiani) per mago e chierico, di 2° per paladino e artefice
+      (l'artefice impara Sfocatura, il corazzato anche Immagine speculare e Frantumare).
       Trucchetti con due dadi di danno, Attacco furtivo 3d6 e Schivata prodigiosa per il ladro.</td></tr>
   <tr><td>6°</td><td>Il secondo privilegio della sottoclasse. Quarta ira, terzo uso di Incanalare divinità, Aura di protezione del paladino,
       altre due Maestrie per il ladro, un secondo aumento di caratteristica per il guerriero.</td></tr>
@@ -1107,7 +1109,7 @@ la sala delle tombe 2: l'eroe affronta il ghoul al 3° livello.</p>
   <tr><td>Ladro</td><td>Furfante, Assassino (primo round devastante), Mistificatore arcano (incantesimi da mago), Lama dell'anima (lame psichiche, RINFODERA e ASSALTO)</td></tr>
   <tr><td>Mago</td><td>Evocatore (Trucchetto potente), Abiuratore (scudo arcano), Divinatore (PRESAGIO), Illusionista (ILLUSIONE)</td></tr>
   <tr><td>Paladino</td><td>Devozione (ARMA SACRA), Gloria (Punizione ispiratrice), Antichi (COLLERA della natura), Vendetta (VOTO di inimicizia)</td></tr>
-  <tr><td>Artefice</td><td>Artigliere (cannone occulto), Alchimista (elisir sperimentali), Corazzato (guanti tonanti, CAMPO), Fabbro da battaglia (Difensore d'acciaio)</td></tr>
+  <tr><td>Artefice</td><td>Artigliere (cannone occulto), Alchimista (elisir sperimentali), Corazzato (guanti tonanti, CAMPO, armature pesanti; al 5° Immagine speculare e Frantumare), Fabbro da battaglia (Difensore d'acciaio)</td></tr>
 </table>
 <p>I privilegi pensati per un gruppo sono adattati a un eroe solitario; la scheda (<span class="cmd">scheda</span>) mostra sempre quelli attivi.
 I privilegi a scelta (manovre, Colpo guidato, Schivata prodigiosa, Campo protettivo…) vengono proposti dal gioco al momento giusto con una domanda sì/no.</p>
@@ -1233,7 +1235,9 @@ background e abilità. Poi si scrivono comandi in italiano; <span class="cmd">ai
   <tr><td>Combattere</td><td><span class="cmd">attacca goblin</span>, <span class="cmd">lancia dardo di fuoco contro scheletro</span>, <span class="cmd">lancia acqua santa contro zombi</span>,
       <span class="cmd">schivati</span>, <span class="cmd">disimpegnati</span>, <span class="cmd">scatta</span>, <span class="cmd">arretra</span>, <span class="cmd">bevi pozione</span>, <span class="cmd">passa</span>.
       Più nemici con lo stesso nome sono numerati: <span class="cmd">attacca scheletro 2</span>, <span class="cmd">attacca il secondo scheletro</span>;
-      <span class="cmd">attacca</span> da solo continua sull'ultimo nemico colpito.</td></tr>
+      <span class="cmd">attacca</span> da solo continua sull'ultimo nemico colpito.
+      Un nemico <b>a terra</b> subisce attacchi con vantaggio da chi è entro 1,5 metri (anche con un incantesimo come Dardo di fuoco) e con
+      svantaggio da più lontano. L'area di <b>Unto</b> resta scivolosa per un minuto: lanciato su un nemico in mischia, lo fa ricadere a ogni suo turno.</td></tr>
   <tr><td>Parlare</td><td><span class="cmd">parla con Tobia</span>, <span class="cmd">saluta</span>, <span class="cmd">conversa con Tobia</span>: nelle conversazioni si sceglie la risposta con il suo numero,
       <b>0</b> (o un altro comando qualsiasi) per congedarsi; le risposte con [Persuasione] o simili richiedono una prova, quelle con [5 mo] costano monete.
       Un oggetto si può anche consegnare o mostrare: <span class="cmd">dai l'anello a Nona</span>, <span class="cmd">mostra il gettone</span>.

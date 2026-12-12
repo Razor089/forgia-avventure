@@ -111,7 +111,8 @@ Class Incantesimo
     if (tgt has ignaro) adv++;
     if (tgt.trac_t) { adv++; tgt.trac_t = 0; }
     if (tgt.mcond & (MC_PRIVOSENSI | MC_PARALIZZATO)) adv++;
-    if (tgt.mcond & MC_PRONO) { if (ranged) adv--; else adv++; }
+    ! a terra: vantaggio entro 1,5 metri, svantaggio da più lontano
+    if (tgt.mcond & MC_PRONO) { if (tgt.mdist <= 5) adv++; else adv--; }
     if (ranged && AnyEngagedActive()) adv--;
     if (p_cond & PC_PRONO) adv--;
     if (p_cond & PC_AVVELENATO) adv--;
@@ -312,7 +313,7 @@ Incantesimo sp_ondaton "Onda tonante" Grimorio
                    cnt++; give o ~ignaro;
                    n = TiraMostra(1 + lvl, 8, bonus_inc);
                    if (MonsterSave(o, COS, SpellDC(), 0)) n = n / 2;
-                   else { o.mdist = o.mdist + 10; print "Viene scagliato indietro! "; }
+                   else { o.mdist = o.mdist + 10; print (The) o, " viene scagliat", (genderandnumber) o, " indietro! "; }
                    DamageMonster(o, n, DT_TUONO, 0);
                    new_line;
                }
@@ -322,7 +323,7 @@ Incantesimo sp_ondaton "Onda tonante" Grimorio
 Incantesimo sp_unto "Unto" Grimorio
   with name 'unto',
        sp_lvl 1, sp_target TG_NEMICO,
-       sp_desc "1° livello, azione. Il pavimento attorno al bersaglio diventa scivoloso: TS su Destrezza o le creature cadono prone.",
+       sp_desc "1° livello, azione. Il pavimento attorno al bersaglio diventa scivoloso per un minuto: TS su Destrezza o le creature cadono prone, e chi finisce il turno nell'unto ripete il TS. Chi è a terra subisce attacchi con vantaggio da vicino (con svantaggio da lontano).",
        cast [ tgt  o d;
            print "Una pozza di grasso viscido si allarga sotto ", (the) tgt, "!^";
            t_attacked = 1;
@@ -335,6 +336,8 @@ Incantesimo sp_unto "Unto" Grimorio
                        else { o.mcond = o.mcond | MC_PRONO; print (The) o, " scivola e cade a terra!^"; }
                    }
                }
+           ! l'area resta scivolosa per un minuto (10 round)
+           unto_fine = combat_round + 10; unto_centro = tgt.mdist;
        ];
 
 Incantesimo sp_curaferite "Cura ferite" Grimorio
@@ -423,6 +426,39 @@ Incantesimo sp_raggiorov "Raggio rovente" Grimorio
                print "^Raggio ", i + 1, " contro ", (the) tgt, ":";
                SpellAttack(tgt, 2, 6, DT_FUOCO, 1);
            }
+       ];
+
+Incantesimo sp_sfocatura "Sfocatura" Grimorio
+  with name 'sfocatura',
+       sp_lvl 2, sp_conc 1,
+       sp_desc "2° livello, azione, concentrazione. Il tuo corpo diventa sfocato e ondeggiante: gli attacchi contro di te hanno svantaggio.",
+       cast [; p_cond = p_cond | PC_SFOCATO; "I tuoi contorni tremolano e si confondono con l'aria."; ];
+
+Incantesimo sp_immagini "Immagine speculare" Grimorio
+  with name 'immagine' 'immagini' 'speculare' 'speculari',
+       sp_lvl 2,
+       sp_desc "2° livello, azione. Tre duplicati illusori ti circondano per un minuto. Quando un attacco ti colpisce tiri un d6 per ogni duplicato: con 3 o più colpisce un duplicato, che svanisce.",
+       cast [; immagini = 3; "Tre copie illusorie di te stesso si staccano dal tuo corpo e si muovono come te."; ];
+
+Incantesimo sp_frantumare "Frantumare" Grimorio
+  with name 'frantumare' 'frantumazione',
+       sp_lvl 2, sp_target TG_NEMICO,
+       sp_desc "2° livello, azione. Un fragore assordante esplode attorno al bersaglio (raggio di 3 metri): TS su Costituzione, 3d8 danni da tuono (metà se riuscito). Chi è fatto di pietra, metallo o cristallo ha svantaggio al TS.",
+       cast [ tgt lvl  o d n k;
+           print "Un fragore lacerante esplode attorno ", (arta) tgt, "!^";
+           t_attacked = 1;
+           objectloop (o ofclass Mostro)
+               if (o in location && o has ostile && o.mhp > 0) {
+                   d = o.mdist - tgt.mdist; if (d < 0) d = -d;
+                   if (d <= 10) {
+                       give o ~ignaro;
+                       n = TiraMostra(1 + lvl, 8, bonus_inc);
+                       k = 0; if (o has inorganico) k = -1;
+                       if (MonsterSave(o, COS, SpellDC(), k)) n = n / 2;
+                       DamageMonster(o, n, DT_TUONO, 0);
+                       new_line;
+                   }
+               }
        ];
 
 Incantesimo sp_armaspirit "Arma spirituale" Grimorio

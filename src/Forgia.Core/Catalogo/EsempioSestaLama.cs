@@ -401,6 +401,7 @@ public static partial class Esempi
         var bCuoio = In(Catalogo.CreaArmatura("cuoio_borchiato"));
         var bCorazza = In(Catalogo.CreaArmatura("scaglie")); bCorazza.Nome = "corazza della Guardia"; bCorazza.Sinonimi = "corazza guardia armatura";
         var bStrisce = In(Catalogo.CreaArmatura("strisce"));
+        var bScudo = In(Catalogo.CreaOggetto(TipoOggetto.Scudo)); bScudo.Nome = "scudo di Karrnath"; bScudo.Sinonimi = "scudo karrnath"; bScudo.Descrizione = "Uno scudo di ferro nero con la testa di lupo di Karrnath: +2 alla CA quando lo imbracci.";
         var bLama = In(Magica("spada_lunga", "spada di Cyre", Genere.Femminile, "spada cyre lunga"));
         var bAscia = In(Magica("ascia_bipenne", "ascia di Droaam", Genere.Femminile, "ascia droaam bipenne"));
         var bArco = In(Magica("arco_corto", "arco di Valenar", Genere.Maschile, "arco valenar"));
@@ -422,6 +423,7 @@ public static partial class Esempi
         Risposta(n3, "L'armatura di cuoio borchiato (leggera, CA 12).", Vendi(bCuoio, "«Apparteneva a una spia. Non ne ho mai saputo il nome, ovviamente.»"), costo: 20, unaVolta: true);
         Risposta(n3, "La corazza della Guardia (media, CA 14).", Vendi(bCorazza, "«Gira al largo dalle pattuglie. Ne contano una in meno.»"), costo: 30, unaVolta: true);
         Risposta(n3, "L'armatura a strisce (pesante, CA 17).", Vendi(bStrisce, "«Ferro di Karrnath. Puzza un po' di zombi, ma passa.»"), costo: 55, unaVolta: true);
+        Risposta(n3, "Lo scudo di Karrnath (+2 CA).", Vendi(bScudo, "«Ammaccato dove serviva. Vuol dire che funziona.»"), costo: 10, unaVolta: true);
         Risposta(n3, "Vediamo altro.", n1);
         Risposta(n4, "La spada di Cyre (spada lunga +1).", Vendi(bLama, "«Viene dalla Landa Gemente. Di notte piange un poco.»"), costo: 45, unaVolta: true);
         Risposta(n4, "L'ascia di Droaam (ascia bipenne +1).", Vendi(bAscia, "«Ci serve in due a sollevarla. In tre, se uno sono io.»"), costo: 45, unaVolta: true);

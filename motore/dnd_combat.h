@@ -15,6 +15,7 @@ Attribute nonmorto;
 Attribute umanoide;
 Attribute ignaro;     ! non si è accorto del PG
 Attribute guardingo;  ! non ancora ostile: si può parlare
+Attribute inorganico; ! pietra, metallo, cristallo: svantaggio al TS contro Frantumare
 Attribute morto;      ! sconfitto: resta come cadavere perquisibile
 
 Array init_list --> 12;
@@ -420,6 +421,7 @@ Class Mostro
     switch (conc_spell) {
       sp_benedizione: p_cond = p_cond & (~PC_BENEDETTO);
       sp_scudofede:   p_cond = p_cond & (~PC_SCUDOFEDE);
+      sp_sfocatura:   p_cond = p_cond & (~PC_SFOCATO);
       sp_protmale:    p_cond = p_cond & (~PC_PROTMALE);
       sp_armaspirit:  spirit_weapon = 0;
       sp_sonno:       objectloop (o ofclass Mostro) o.mcond = o.mcond & (~MC_PRIVOSENSI) & (~MC_INCAPACITATO);
@@ -483,7 +485,7 @@ Class Mostro
     if (p_cond & PC_IRA) { p_cond = p_cond & (~PC_IRA); print "La tua ira si placa.^"; }
     if (conc_spell) { print "Lasci svanire ", (name) conc_spell, ".^"; EndConcentration(1); }
     p_cond = p_cond & (~PC_FAVORE) & (~PC_ARMASACRA);
-    spirit_weapon = 0; cannon_hp = 0; vow_tgt = 0; duplicity_t = 0;
+    spirit_weapon = 0; cannon_hp = 0; vow_tgt = 0; duplicity_t = 0; unto_fine = 0; immagini = 0;
     if (p_cond & PC_PRONO) p_cond = p_cond & (~PC_PRONO);
     objectloop (o ofclass Mostro) { o.mcond = 0; o.vex_t = 0; o.trac_t = 0; }
     objectloop (o ofclass Arma)
@@ -493,6 +495,19 @@ Class Mostro
             o.quanti = o.quanti_max;
         }
     if (location provides cleared) location.cleared();
+];
+
+! Unto: chi finisce il turno nell'area ripete il TS su Destrezza o cade prono
+[ FineTurnoUnto m  d;
+    if (unto_fine == 0 || combat_round > unto_fine) rfalse;
+    if (deadflag || m notin location || m.mhp <= 0) rfalse;
+    if (m.mcond & MC_PRONO) rfalse;
+    d = m.mdist - unto_centro; if (d < 0) d = -d;
+    if (d > 5) rfalse;
+    print "> ", (The) m, " è ancora sull'unto. ";
+    if (MonsterSave(m, DES, SpellDC(), 0)) "Resta in piedi.";
+    m.mcond = m.mcond | MC_PRONO;
+    print_ret (The) m, " scivola e cade a terra!";
 ];
 
 ! Esegue i turni dei mostri fino al turno del giocatore
@@ -509,7 +524,7 @@ Class Mostro
             if (StartPlayerTurn()) return;
             continue;
         }
-        if (o ofclass Mostro && o in location && o.mhp > 0 && o has ostile) MonsterTurn(o);
+        if (o ofclass Mostro && o in location && o.mhp > 0 && o has ostile) { MonsterTurn(o); FineTurnoUnto(o); }
     }
 ];
 
@@ -772,8 +787,8 @@ Class Mostro
     }
     if (m.mcond & MC_PRONO) {
         m.mcond = m.mcond & (~MC_PRONO);
-        print "si rialza. ";
-        if (m.mspeed < 30 && m.mdist > 5) { print "Non gli resta movimento per raggiungerti.^"; return; }
+        if (m.mspeed < 30 && m.mdist > 5) { print "si rialza, ma è troppo lontan", (genderandnumber) m, " per raggiungerti.^"; return; }
+        print "si rialza, ";
     }
     if (m.mturn) { r = m.mturn(); if (r) return; }
     DefaultMonsterAI(m);
@@ -837,12 +852,13 @@ Class Mostro
 ];
 
 ! Attacco di un mostro contro il PG
-[ MonsterAttack m aname bonus n d db t ranged  adv r tot ac crit dmg;
+[ MonsterAttack m aname bonus n d db t ranged  adv r tot ac crit dmg k j;
     if (ranged == 0 && m.mdist > 5) m.mdist = 5;
     adv = 0;
     if (p_cond & PC_SCHIVATA) adv--;
     if (p_cond & PC_IRRUENTO) adv++;
-    if (p_cond & PC_PRONO) { if (ranged) adv--; else adv++; }
+    if (p_cond & PC_PRONO) { if (m.mdist <= 5) adv++; else adv--; }
+    if (p_cond & PC_SFOCATO) adv--;
     if (p_cond & PC_NASCOSTO) { adv--; p_cond = p_cond & (~PC_NASCOSTO); print "(ti individua) "; }
     if (m.mcond & (MC_AVVELENATO | MC_PRONO)) adv--;
     if (m.mcond & MC_PROSC) { adv--; m.mcond = m.mcond & (~MC_PROSC); }
@@ -866,6 +882,17 @@ Class Mostro
             SpendSlot(1); t_reaction = 0; p_cond = p_cond | PC_SCUDO;
             print "Una barriera di forza scintillante devia il colpo! (CA ", PlayerAC(), ") Mancato!^";
             return;
+        }
+    }
+    ! Immagine speculare: per ogni immagine un d6, con 3 o più il colpo prende un'immagine
+    if (immagini > 0) {
+        for (k = 0 : k < immagini : k++) if (random(6) >= 3) j = 1;
+        if (j) {
+            immagini--;
+            print ": colpisce una delle tue immagini illusorie, che svanisce! ";
+            if (immagini == 1) "(Ne resta una.)";
+            if (immagini) "(Ne restano ", immagini, ".)";
+            "(Era l'ultima.)";
         }
     }
     if (crit) print ": COLPO CRITICO! "; else print ": colpito! ";

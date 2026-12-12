@@ -146,6 +146,8 @@ public static class Catalogo
             Descrizione = "Un cerchio di rune che pulsa di luce malsana. (Puoi ATTACCARLO, oppure SPEZZARLO con la forza o con la conoscenza arcana.)" },
         TipoOggetto.PiedeDiPorco => new() { Tipo = tipo, Nome = "piede di porco", Genere = Genere.Maschile, Sinonimi = "leva palanchino",
             Descrizione = "Una sbarra di ferro con un'estremità piatta e ricurva. Dove si può fare leva dà vantaggio alle prove di Forza." },
+        TipoOggetto.Scudo => new() { Tipo = tipo, Nome = "scudo", Genere = Genere.Maschile, Sinonimi = "scudo",
+            Descrizione = "Uno scudo di legno rinforzato con il ferro: +2 alla CA quando lo imbracci." },
         _ => new() { Tipo = tipo, Nome = "oggetto", Genere = Genere.Maschile, Descrizione = "" },
     };
 

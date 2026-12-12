@@ -89,6 +89,7 @@ var rattoSrd = Catalogo.CreaMostro("giant_rat");
 Verifica(rattoSrd.NomeAttacco == "un morso" && rattoSrd.BonusAttacco == 5 && rattoSrd.DanniD == 4 && rattoSrd.BonusDanni == 3, "bestiario: ratto gigante, morso +5 1d4+3");
 var ankheg = Catalogo.CreaMostro("ankheg");
 Verifica(ankheg.NomeAttacco == "un morso" && ankheg.DanniN == 2 && ankheg.DanniD == 6, "bestiario: ankheg, morso 2d6");
+Verifica(Catalogo.CreaMostro("animated_armor").Inorganico && !rattoSrd.Inorganico, "bestiario: i costrutti sono inorganici");
 
 Console.WriteLine("Generazione");
 var codice = GeneratoreInform.Genera(esempio);
@@ -417,6 +418,7 @@ if (args.Length >= 3)
     vRompi.Titolo = "Rompere";
     var radura = vRompi.Stanze.First(st => st.Id == vRompi.StanzaInizialeId);
     radura.Contenuto.Add(Catalogo.CreaOggetto(TipoOggetto.PiedeDiPorco));
+    radura.Contenuto.Add(Catalogo.CreaOggetto(TipoOggetto.Scudo));
     var cassa = Catalogo.CreaOggetto(TipoOggetto.Forziere);
     cassa.Nome = "cassa"; cassa.Genere = Genere.Femminile; cassa.Sinonimi = "cassa"; cassa.ChiusoAChiave = true;
     cassa.Distruttibile = true; cassa.CdRompere = 12; cassa.RompereFaRumore = false;
@@ -428,6 +430,7 @@ if (args.Length >= 3)
     radura.Contenuto.Add(cassa);
     var codRompi = GeneratoreInform.Genera(vRompi).Testo;
     Verifica(codRompi.Contains("PiedeDiPorco") && codRompi.Contains("cd_rompere 12, rompi_tentato 0, rompi_rumore 0"), "distruttibile e piede di porco nel codice");
+    Verifica(codRompi.Contains("Scudo en_") || System.Text.RegularExpressions.Regex.IsMatch(codRompi, @"^Scudo \w+", System.Text.RegularExpressions.RegexOptions.Multiline), "scudo dell'editor nel codice");
     Verifica(codRompi.Contains("frantumi 1") && codRompi.Contains("importante 1") && codRompi.Contains("frantumi 0") && codRompi.Contains("frantumi \"La fiala blu"), "fragili, importanti e frasi nel codice");
     var rRompi = await comp.CompilaAsync(vRompi, args[2]);
     Verifica(rRompi.Riuscita, "avventura con oggetti distruttibili compila");
