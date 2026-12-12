@@ -791,6 +791,40 @@ o, per un'avventura lunga e ricca di dialoghi, <b>La Sesta Lama</b>.</p>
       chiusi, quello appena aggiunto è aperto. Il dettaglio non si può prendere e non compare negli elenchi: arricchisce solo la scena.</li>
 </ul>
 <p>Il Controllo segnala i dettagli senza parole o senza descrizione.</p>
+<h3 id="dettaglio-o-elemento">Dettaglio della scena o elemento di scena?</h3>
+<p>Nel gioco sono la stessa cosa: si esaminano, non si possono prendere e non compaiono negli elenchi. Cambia quello che puoi farci nell'editor.
+Il <b>dettaglio</b> è una scorciatoia: due campi nel pannello della stanza e hai finito. L'<b>elemento di scena</b> è un oggetto vero e proprio
+(<a href="#oggetti">capitolo 9</a>) messo nella stanza, con tutte le sue opzioni.</p>
+<table>
+  <tr><th style="width:34%"></th><th>Dettaglio della scena</th><th>Elemento di scena</th></tr>
+  <tr><td>Dove si crea</td><td>Pannello della stanza, <b>Aggiungi un dettaglio</b></td><td><b>Tasto destro sulla stanza → Aggiungi → Elemento di scena</b></td></tr>
+  <tr><td>Cosa si imposta</td><td>Parole e descrizione</td><td>Nome, sinonimi, genere, descrizione</td></tr>
+  <tr><td>Genere e plurale</td><td>Ricavati dalla prima parola</td><td>Li scegli tu</td></tr>
+  <tr><td>Prova di abilità, con premio</td><td>No</td><td>Sì</td></tr>
+  <tr><td>Si può rompere (<span class="cmd">rompi</span>)</td><td>No</td><td>Sì</td></tr>
+  <tr><td>Ispirazione eroica, custode, codice Inform</td><td>No</td><td>Sì</td></tr>
+  <tr><td>Arredi automatici della mappa da tavolo</td><td>Non viene considerato</td><td>Il nome aiuta Forgia a disegnarlo</td></tr>
+</table>
+<p><b>La regola pratica:</b> se c'è solo qualcosa da <i>leggere</i>, usa un dettaglio; se deve <i>succedere</i> qualcosa, usa un elemento di scena;
+se la cosa non ha importanza, non fare nulla e ci pensa la risposta automatica.</p>
+<p><b>Un esempio.</b> La stanza «Biblioteca» ha questa descrizione: <i>«Scaffali alti fino al soffitto, carichi di polvere. Un affresco scrostato occupa
+la parete di fondo. Al centro c'è una scrivania ingombra di carte; in un angolo, un armadio di quercia chiuso da assi inchiodate.»</i></p>
+<table>
+  <tr><th style="width:16%">Cosa</th><th style="width:24%">Che cosa usare</th><th>Come si imposta e cosa ottiene il giocatore</th></tr>
+  <tr><td>La polvere</td><td>Niente</td><td>Non serve a nulla. <span class="cmd">esamina la polvere</span> risponde da solo: <i>«Guardi meglio, ma non noti niente di utile:
+      fa solo parte dell'ambiente.»</i></td></tr>
+  <tr><td>L'affresco</td><td>Dettaglio della scena</td><td>Parole: <i>affresco, dipinto, santo</i>. Descrizione: <i>«Un santo senza volto indica il pavimento.»</i>
+      È un indizio da leggere, nient'altro.</td></tr>
+  <tr><td>La scrivania</td><td>Elemento di scena con una prova</td><td>Sezione <b>Prova di abilità</b>: quando <i>lo raccoglie o lo fruga</i>, abilità Indagare, CD 12; con
+      <b>Metti dentro il premio</b> aggiungi una chiave e la scegli come <b>Premio</b>. Con <span class="cmd">cerca nella scrivania</span> il gioco tira la prova e, se riesce, consegna la chiave.</td></tr>
+  <tr><td>L'armadio</td><td>Elemento di scena distruttibile</td><td>Sezione <b>Distruzione</b>: spunta <i>Si può distruggere con la forza</i>, CD 15, e scrivi il testo per quando va in pezzi.
+      Con <span class="cmd">rompi l'armadio</span> il giocatore tenta una prova di Forza (Atletica), una volta sola.</td></tr>
+</table>
+<p>Altri casi: il panorama dalla torre, un'iscrizione o le ragnatele sono dettagli; un altare che dà l'Ispirazione eroica o un libro da decifrare con Arcano
+sono elementi di scena. Una cosa che si può prendere non è né l'uno né l'altro: è un <b>oggetto</b>. Una leva che fa parte di un enigma è un <b>meccanismo</b>.</p>
+<div class="nota"><b>Uno solo dei due.</b> Non creare un dettaglio e un elemento di scena per la stessa cosa nella stessa stanza: per il gioco sarebbero due
+oggetti distinti con lo stesso nome, ne sceglierebbe uno senza avvisare e il testo dell'altro potrebbe non comparire mai. Se un dettaglio deve diventare qualcosa di più, crea l'elemento di scena
+e cancella il dettaglio.</div>
 <p>Con il tasto destro si può anche impostare la <b>stanza iniziale</b> (★), espandere o comprimere il blocco ed eliminare la stanza
 (le sue uscite vengono eliminate con lei).</p>
 
@@ -933,7 +967,8 @@ si trovano perquisendo il corpo (<span class="cmd">perquisisci goblin</span>): m
 <table>
   <tr><th style="width:24%">Tipo</th><th>Uso nel gioco</th></tr>
   <tr><td>Oggetto</td><td>Qualsiasi cosa si possa prendere ed esaminare (una lettera, un idolo, la corona dell'obiettivo).</td></tr>
-  <tr><td>Elemento di scena</td><td>Fisso e non elencato: va citato nella descrizione della stanza. Si può esaminare (un altare, una statua, un affresco).</td></tr>
+  <tr><td>Elemento di scena</td><td>Fisso e non elencato: va citato nella descrizione della stanza. Si può esaminare (un altare, una statua, un affresco), può chiedere
+      una prova e si può rompere. Se basta una descrizione, è più rapido un <a href="#dettaglio-o-elemento">dettaglio della scena</a>.</td></tr>
   <tr><td>Arma</td><td>Dal catalogo (pugnale, spada lunga, ascia bipenne, arco lungo…). Il gioco ne descrive da solo danni, proprietà e padronanza.</td></tr>
   <tr><td>Armatura</td><td>Dal catalogo, da cuoio (CA 11) ad armatura completa (CA 18), con le regole di competenza.</td></tr>
   <tr><td>Pozione di guarigione</td><td>2d4+2 PF, o 4d4+4 se <i>superiore</i>. Berla è un'azione bonus.</td></tr>
