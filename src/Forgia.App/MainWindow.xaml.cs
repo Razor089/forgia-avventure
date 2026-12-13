@@ -242,10 +242,20 @@ public partial class MainWindow : Window
     private void AggiungiGruppo(string titolo, bool aperto, UIElement contenuto) =>
         PannelloStrumenti.Children.Add(new Expander
         {
-            Header = new TextBlock { Text = titolo, FontFamily = (FontFamily)FindResource("FontTitoli"), FontWeight = FontWeights.Bold, Foreground = (Brush)FindResource("TitoloSezione"),
-                                     ToolTip = $"{titolo}: clic per aprire o chiudere il gruppo" },
+            Header = TestataGruppo(titolo),
             IsExpanded = aperto, Content = contenuto, Margin = new Thickness(4, 4, 4, 0),
         });
+
+    /// <summary>Titolo di un gruppo, con il medaglione se il tema ne ha uno (Classico).</summary>
+    private FrameworkElement TestataGruppo(string titolo)
+    {
+        var testo = new TextBlock { Text = titolo, FontFamily = (FontFamily)FindResource("FontTitoli"), FontWeight = FontWeights.Bold, Foreground = (Brush)FindResource("TitoloSezione"), VerticalAlignment = VerticalAlignment.Center };
+        var riga = new StackPanel { Orientation = Orientation.Horizontal, ToolTip = $"{titolo}: clic per aprire o chiudere il gruppo" };
+        if (TryFindResource("Medaglione" + titolo) is ImageSource medaglione)
+            riga.Children.Add(new Image { Source = medaglione, Width = 40, Height = 40, Margin = new Thickness(-3, -5, 8, -6) });
+        riga.Children.Add(testo);
+        return riga;
+    }
 
     /// <summary>Voce della casella strumenti: si trascina sulla mappa o si clicca per aggiungerla alla stanza selezionata.</summary>
     private Border VoceStrumento(string icona, string nome, string codice, string? tooltip = null)
@@ -291,7 +301,7 @@ public partial class MainWindow : Window
         griglia.Children.Add(segnaposto);
         _cercaMostri.TextChanged += (_, _) => { segnaposto.Visibility = string.IsNullOrEmpty(_cercaMostri.Text) ? Visibility.Visible : Visibility.Collapsed; AggiornaRisultatiMostri(); };
         sp.Children.Add(griglia);
-        var nuovo = new Button { Content = "✚  Crea un mostro personalizzato…", Style = (Style)FindResource("PulsanteBarra"), HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(4, 0, 4, 2) };
+        var nuovo = new Button { Content = "✚  Crea un mostro…", ToolTip = "Apre il bestiario personale con un mostro nuovo", Style = (Style)FindResource("PulsanteBarra"), HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(4, 0, 4, 2) };
         nuovo.Click += (_, _) => ApriBestiario(nuovoMostro: true);
         sp.Children.Add(nuovo);
         _risultatiMostri = new StackPanel();

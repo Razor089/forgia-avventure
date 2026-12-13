@@ -8,7 +8,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Forgia.App</RootNamespace>
     <AssemblyName>Forgia</AssemblyName>
-    <Version>0.21.0</Version>
+    <Version>0.22.0</Version>
     <Product>Forgia - Editor di avventure D&amp;D</Product>
     <LangVersion>latest</LangVersion>
     <StartupObject>Forgia.App.Avvio</StartupObject>
@@ -27,10 +27,11 @@
     <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
 
-  <!-- Texture del tema classico (scripts/texture.py), icona, schermata d'avvio e font
+  <!-- Texture del tema Standard (scripts/texture.py), immagini del tema Classico (scripts/tema-classico), icona, schermata d'avvio e font
        Cinzel, Inter e Sora (SIL OFL, vedi Risorse/*-OFL.txt) -->
   <ItemGroup>
     <Resource Include="Risorse\*.png" Exclude="Risorse\splash.png" />
+    <Resource Include="Risorse\classico\*.*" />
     <Resource Include="Risorse\*.ttf" />
     <Resource Include="Risorse\forgia.ico" />
     <Resource Include="Risorse\splash.png" />

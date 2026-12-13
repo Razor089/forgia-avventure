@@ -13,7 +13,7 @@ public sealed class Impostazioni
 {
     public string? Interprete { get; set; }
     public string? UltimaCartella { get; set; }
-    /// <summary>Tema dell'interfaccia: Classico (di serie), Studio o Neumorfico.</summary>
+    /// <summary>Tema dell'interfaccia: Classico (di serie), Standard, Studio o Neumorfico.</summary>
     public string? Tema { get; set; }
     /// <summary>All'avvio cerca su GitHub una nuova versione di Forgia.</summary>
     public bool CercaAggiornamenti { get; set; } = true;

@@ -45,7 +45,7 @@
                 <MenuItem Header="_Espandi tutte le stanze" ToolTip="Mostra il contenuto di tutte le stanze sulla mappa" Click="EspandiTutte_Click" />
                 <MenuItem Header="_Comprimi tutte le stanze" ToolTip="Mostra solo il riepilogo dei contenuti delle stanze" Click="ComprimiTutte_Click" />
                 <Separator />
-                <MenuItem x:Name="MenuTemi" Header="_Tema" ToolTip="Cambia l'aspetto dell'editor: Classico, Studio o Neumorfico" />
+                <MenuItem x:Name="MenuTemi" Header="_Tema" ToolTip="Cambia l'aspetto dell'editor: Classico, Standard, Studio o Neumorfico" />
             </MenuItem>
             <MenuItem Header="_Avventura" ToolTip="Proprietà, controllo, compilazione e gioco">
                 <MenuItem Header="_Proprietà dell'avventura" ToolTip="Titolo, introduzione, livello iniziale, avanzamento e condizione di vittoria" Click="ProprietaAvventura_Click" />
@@ -78,7 +78,7 @@
 
         <!-- BARRA DEGLI STRUMENTI (aspetto nel tema: stile BarraStrumenti) -->
         <ContentControl DockPanel.Dock="Top" Style="{StaticResource BarraStrumenti}">
-            <DockPanel>
+            <DockPanel TextElement.FontFamily="{StaticResource FontBarra}">
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
                     <Button Style="{StaticResource PulsanteBarra}" Content="✔  Controlla" ToolTip="Cerca errori nell'avventura (F7)" Click="Controlla_Click" />
                     <Button Style="{StaticResource PulsanteBarra}" Content="⚒  Compila" ToolTip="Genera il codice Inform e compila il gioco (F6)" Click="Compila_Click" />

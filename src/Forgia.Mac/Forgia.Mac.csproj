@@ -8,7 +8,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Forgia.Mac</RootNamespace>
     <AssemblyName>Forgia</AssemblyName>
-    <Version>0.21.0</Version>
+    <Version>0.22.0</Version>
     <LangVersion>latest</LangVersion>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
@@ -23,6 +23,7 @@
   <!-- Temi: le stesse texture, icone e font (Cinzel, Inter e Sora, SIL OFL) dell'editor Windows -->
   <ItemGroup>
     <AvaloniaResource Include="..\Forgia.App\Risorse\*.png" Link="Risorse\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="..\Forgia.App\Risorse\classico\*.*" Link="Risorse\classico\%(Filename)%(Extension)" />
     <AvaloniaResource Include="..\Forgia.App\Risorse\*.ttf" Link="Risorse\%(Filename)%(Extension)" />
     <None Include="..\Forgia.App\Risorse\*-OFL.txt" Link="licenze\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\Forgia.Core\Esportazione\Parchment-LICENZE.txt" Link="licenze\Parchment-LICENZE.txt" CopyToOutputDirectory="PreserveNewest" />

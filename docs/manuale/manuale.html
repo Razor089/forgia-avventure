@@ -178,16 +178,16 @@ con la spiegazione completa (nei campi delle Proprietà anche l'etichetta intera
   <div class="schermata">
     <img src="img/interfaccia.png" alt="Finestra di Forgia">
     <span class="num" style="left:28%;top:1.9%">1</span>
-    <span class="num" style="left:19%;top:6.3%">2</span>
-    <span class="num" style="left:78.5%;top:6.3%">3</span>
-    <span class="num" style="left:15%;top:12%">4</span>
-    <span class="num" style="left:19.5%;top:55.8%">5</span>
-    <span class="num" style="left:36%;top:12%">6</span>
-    <span class="num" style="left:92%;top:12%">7</span>
+    <span class="num" style="left:18.8%;top:7.3%">2</span>
+    <span class="num" style="left:76.5%;top:7.3%">3</span>
+    <span class="num" style="left:16.2%;top:13.8%">4</span>
+    <span class="num" style="left:17%;top:56.2%">5</span>
+    <span class="num" style="left:36%;top:13.8%">6</span>
+    <span class="num" style="left:93.6%;top:13.8%">7</span>
     <span class="num" style="left:44%;top:76.8%">8</span>
     <span class="num" style="left:60%;top:98.5%">9</span>
   </div>
-  <figcaption>La finestra principale con l'esempio «La Cripta del Bosco» (tema «tomo del Master»)</figcaption>
+  <figcaption>La finestra principale con l'esempio «La Cripta del Bosco» (tema Classico)</figcaption>
 </figure>
 <table>
   <tr><th style="width:6%">#</th><th style="width:24%">Area</th><th>A cosa serve</th></tr>
@@ -203,17 +203,23 @@ con la spiegazione completa (nei campi delle Proprietà anche l'etichetta intera
   <tr><td>9</td><td>Barra di stato</td><td>Ultimo messaggio e conteggio di stanze, uscite, mostri, oggetti e trappole.</td></tr>
 </table>
 
-<h3>I tre temi dell'editor</h3>
+<h3>I quattro temi dell'editor</h3>
 <p>Dal menu <b>Visualizza → Tema</b> scegli l'aspetto di Forgia. Il tema si applica riavviando il programma: Forgia lo chiede e riapre da solo
 l'avventura (se ci sono modifiche non salvate, prima propone di salvarle). La scelta resta per le volte successive.</p>
 <table>
   <tr><th style="width:24%">Tema</th><th>Com'è</th></tr>
-  <tr><td><b>Classico</b> (di serie)</td><td>Il «tomo del Master»: cuoio, ottone lucido, pergamena e titoli incisi in oro, la mappa su un tavolo di legno.</td></tr>
+  <tr><td><b>Classico</b> (di serie)</td><td>Lo stile della copertina di questo manuale: cuoio scuro e consumato, cornici di bronzo antico con le piastre agli angoli,
+      targhe incise per titoli e pulsanti, medaglioni in rilievo nella casella degli strumenti, la brace accesa sotto <b>Gioca</b>.
+      Dove si legge e si scrive resta la pergamena chiara.</td></tr>
+  <tr><td><b>Standard</b></td><td>Il «tomo del Master»: cuoio rosso cucito, ottone lucido, pergamena e titoli in oro, la mappa su un tavolo di legno.
+      È il tema che fino alla versione 0.21 si chiamava Classico. Ha cornici più sottili: lascia un po' più di spazio sugli schermi piccoli.</td></tr>
   <tr><td><b>Studio</b></td><td>Skeumorfico scuro, come la plancia di uno strumento da studio di registrazione: moduli in rilievo, campi incassati,
       la mappa su un display con la griglia a punti, spie luminose, accenti viola per la selezione e arancio per le azioni.</td></tr>
   <tr><td><b>Neumorfico</b></td><td>Chiaro e morbido: pannelli e pulsanti emergono dallo sfondo con un'ombra in basso a destra e una luce in alto a sinistra,
       i campi sono scavati, un solo accento azzurro.</td></tr>
 </table>
+<p>Se avevi già scelto Classico prima della versione 0.22, adesso vedi il nuovo aspetto: per tornare a quello di prima scegli <b>Standard</b>.</p>
+<figure><img src="img/tema_standard.png" style="width:88%"><figcaption>Il tema Standard</figcaption></figure>
 <figure><img src="img/tema_studio.png" style="width:88%"><figcaption>Il tema Studio</figcaption></figure>
 <figure><img src="img/tema_neumorfico.png" style="width:88%"><figcaption>Il tema Neumorfico</figcaption></figure>
 <p>All'avvio compare per un attimo la schermata della forgia, con l'icona del programma: l'incudine e il d20 incandescente.</p>
@@ -873,7 +879,7 @@ Forgia prende l'attacco più forte di ciascun tipo e somma al bonus ai danni i d
 quanto l'originale. Capacità speciali, incantesimi, soffi e azioni leggendarie non sono riprodotti: per un mostro importante conviene
 rivedere le statistiche, o crearne una versione personalizzata.</p>
 <h3>Mostri personalizzati</h3>
-<p>Il pulsante <b>Crea un mostro personalizzato</b> nella sezione Mostri (o <b>Strumenti → Bestiario personale</b>) apre il tuo bestiario:</p>
+<p>Il pulsante <b>Crea un mostro…</b> nella sezione Mostri (o <b>Strumenti → Bestiario personale</b>) apre il tuo bestiario:</p>
 <ul>
   <li><b>Nuovo mostro vuoto</b> crea un mostro da zero; <b>Crea una copia da modificare</b> parte da un mostro del manuale (scegli quale dall'elenco, anche cercandolo).</li>
   <li>A destra si modificano nome, descrizione, comportamento, statistiche, attacchi, tratti e resistenze, come per i mostri sulla mappa.</li>
@@ -1587,7 +1593,7 @@ con un piccolo interprete Glulx (<code>InterpreteGlulx.cs</code>): decine di fra
   <li>Forgia e il motore D&amp;D: Nemo (Davide). Sorgenti: <a href="https://github.com/Razor089/forgia-avventure">github.com/Razor089/forgia-avventure</a>.</li>
   <li>Compilatore Inform 6 di Graham Nelson e David Kinder (Artistic License 2.0); Inform Library 6.12.8 di Graham Nelson, David Griffith e altri (Artistic License 2.0);
       Forgia Lingua © 2026 Cosimo Davide Viggiano (licenza MIT, testo in <code>motore/forgialingua/LICENZA.txt</code>).</li>
-  <li>Font dei titoli <i>Cinzel</i> di Natanael Gama (SIL Open Font License 1.1, testo in <code>licenze/Cinzel-OFL.txt</code>). Texture del tema generate proceduralmente da <code>scripts/texture.py</code>.</li>
+  <li>Font dei titoli <i>Cinzel</i> di Natanael Gama (SIL Open Font License 1.1, testo in <code>licenze/Cinzel-OFL.txt</code>). Texture del tema Standard generate da <code>scripts/texture.py</code>, immagini del tema Classico da <code>scripts/tema-classico</code>: sono tutte procedurali, senza materiale di terzi.</li>
   <li>I temi Studio e Neumorfico usano i font <i>Inter</i> (Rasmus Andersson e The Inter Project Authors) e <i>Sora</i> (Sora Project Authors), entrambi con licenza SIL Open Font License 1.1: testi in <code>licenze/Inter-OFL.txt</code> e <code>licenze/Sora-OFL.txt</code>. Icona, schermata d'avvio e copertina del manuale sono state disegnate per Forgia.</li>
   <li>Il gioco esportato in HTML incorpora <i>Parchment</i> di Dannii Willis con l'interprete Glulxe (Emglken) di Andrew Plotkin e Dannii Willis
       (licenza MIT), jQuery (MIT) e il font Iosevka (SIL OFL 1.1): testo in <code>licenze/Parchment-LICENZE.txt</code>.</li>

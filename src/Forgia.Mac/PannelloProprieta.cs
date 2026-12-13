@@ -592,7 +592,7 @@ public sealed class PannelloProprieta : ScrollViewer
         var chiave = (_doc.Selezione?.GetType().Name ?? nameof(Avventura)) + "/" + testo;
         FineSezioni();
         _dove.Children.Add(new Border { Child = Fregio(), Margin = new Thickness(0, 8, 0, 0) }); // separatore del tema
-        _dove = Gruppo(new TextBlock { Text = testo, FontFamily = Tema.Titoli, FontSize = Tema.Classico ? 13.5 : 12.5, FontWeight = FontWeight.Bold, Foreground = Tema.Classico ? Tema.Rosso : Tema.Studio ? Tema.Risorsa("Accento") : Tema.Oro, TextWrapping = TextWrapping.Wrap }, _sezioni.GetValueOrDefault(chiave, true), aperta => _sezioni[chiave] = aperta);
+        _dove = Gruppo(new TextBlock { Text = testo, FontFamily = Tema.Titoli, FontSize = Tema.Pergamena ? 13.5 : 12.5, FontWeight = FontWeight.Bold, Foreground = Tema.Pergamena ? Tema.Rosso : Tema.Studio ? Tema.Risorsa("Accento") : Tema.Oro, TextWrapping = TextWrapping.Wrap }, _sezioni.GetValueOrDefault(chiave, true), aperta => _sezioni[chiave] = aperta);
     }
 
     /// <summary>Sottosezione di un dettaglio della scena: il titolo segue le parole mentre si scrive.</summary>
@@ -628,7 +628,7 @@ public sealed class PannelloProprieta : ScrollViewer
         g.Children.Add(new Border { Height = 1, Background = filo, VerticalAlignment = VerticalAlignment.Center });
         g.Children.Add(new Avalonia.Controls.Shapes.Path
         {
-            Data = Geometry.Parse("M 0 4.5 L 4.5 0 L 9 4.5 L 4.5 9 Z"), Fill = Tema.Classico ? Tema.SmussoOro : Tema.Studio ? Tema.Risorsa("Spettro") : Tema.Risorsa("Accento"),
+            Data = Geometry.Parse("M 0 4.5 L 4.5 0 L 9 4.5 L 4.5 9 Z"), Fill = Tema.Pergamena ? Tema.SmussoOro : Tema.Studio ? Tema.Risorsa("Spettro") : Tema.Risorsa("Accento"),
             Stroke = Tema.FregioBordo, StrokeThickness = 0.8, HorizontalAlignment = HorizontalAlignment.Center,
         });
         return g;

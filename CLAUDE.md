@@ -17,7 +17,7 @@ Per lavorare sui due repo nella stessa sessione: aprire Claude Code in `Forgia` 
 ## Struttura
 - `src/Forgia.Core` — modello (`Modello/`), generatore Inform (`Generazione/GeneratoreInform.cs`), compilatore, validatore,
   catalogo (bestiario SRD, esempi in `Catalogo/Esempi.cs`), esportazione (`Esportazione/`: HTML Parchment, app Lectrote, interprete incluso).
-- `src/Forgia.App` — editor **WPF** per Windows (temi in `Temi/`: Classico, Studio, Neumorfico).
+- `src/Forgia.App` — editor **WPF** per Windows (temi in `Temi/`: Classico, Standard, Studio, Neumorfico; le immagini del Classico le genera `scripts/tema-classico`).
 - `src/Forgia.Mac` — editor **Avalonia** per macOS (stesse funzioni: ogni modifica all'interfaccia va fatta in **entrambi**).
 - `motore/forgialingua` — **Forgia Lingua**, libreria italiana nostra (MIT) per la libreria Inform 6.12.8 (`motore/inform612`);
   copia identica in `RoccaCorvina/lib/forgialingua`. Prove: `tests/lingua/prova_lingua.inf` (lo giocano le verifiche).
