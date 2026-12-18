@@ -10,7 +10,8 @@
         <!-- MENU -->
         <Menu DockPanel.Dock="Top" x:Name="MenuPrincipale" Padding="2">
             <MenuItem Header="_File" ToolTip="Nuove avventure, apertura, salvataggio ed esportazione">
-                <MenuItem Header="_Nuova avventura" ToolTip="Crea un'avventura vuota con una sola stanza" InputGestureText="Ctrl+N" Click="Nuovo_Click" />
+                <MenuItem Header="_Nuova avventura…" ToolTip="Sceglie che avventura creare: con le regole della quinta edizione o classica, oppure un esempio" InputGestureText="Ctrl+N" Click="Nuovo_Click" />
+                <MenuItem Header="Nuova dall'esempio (Il _Faro di Capo Nebbia, classica)" ToolTip="Apre una copia della breve avventura classica d'esempio: niente dadi né combattimenti, solo enigmi, personaggi e punteggio" Click="NuovoEsempioFaro_Click" />
                 <MenuItem Header="Nuova dall'_esempio (La Cripta del Bosco)" ToolTip="Apre una copia della breve avventura d'esempio, da studiare o modificare" Click="NuovoEsempio_Click" />
                 <MenuItem Header="Nuova dall'esempio (Il _Mulino dei Lupi, il tutorial)" ToolTip="Apre l'avventura costruita passo per passo nel tutorial del manuale (capitolo 5): utile per confrontarla con la tua" Click="NuovoEsempioMulino_Click" />
                 <MenuItem Header="Nuova dall'esempio (Le Segrete di _Rocca Corvina)" ToolTip="Apre una copia dell'avventura completa Rocca Corvina: enigma, Sigillo Nero, magie di Malvo" Click="NuovoEsempioRocca_Click" />
@@ -56,10 +57,10 @@
                 <MenuItem Header="_Gioca" ToolTip="Compila e apre il gioco nell'interprete" InputGestureText="F5" Click="Gioca_Click" />
                 <MenuItem Header="Mostra il codice _Inform" ToolTip="Mostra il codice Inform 6 generato dall'avventura" Click="MostraCodice_Click" />
                 <Separator />
-                <MenuItem Header="_Mappe da tavolo (PDF)…" ToolTip="Esporta in PDF le mappe delle stanze viste dall'alto" Click="MappeTavolo_Click" />
+                <MenuItem x:Name="VoceMappeTavolo" Header="_Mappe da tavolo (PDF)…" ToolTip="Esporta in PDF le mappe delle stanze viste dall'alto" Click="MappeTavolo_Click" />
             </MenuItem>
             <MenuItem Header="_Strumenti" ToolTip="Bestiario personale e interprete">
-                <MenuItem Header="_Bestiario personale (mostri personalizzati)…" ToolTip="Crea e modifica i tuoi mostri, disponibili in tutte le avventure" Click="Bestiario_Click" />
+                <MenuItem x:Name="VoceBestiario" Header="_Bestiario personale (mostri personalizzati)…" ToolTip="Crea e modifica i tuoi mostri, disponibili in tutte le avventure" Click="Bestiario_Click" />
                 <MenuItem x:Name="VoceSchedaVideo" Header="_Disegna con la scheda video (sperimentale)" IsCheckable="True" Click="SchedaVideo_Click"
                           ToolTip="Usa Direct3D per disegnare l'editor (dal prossimo avvio). Su alcuni sistemi fa chiudere Forgia quando si ridimensiona la finestra: lascialo spento se succede" />
                 <MenuItem Header="Usa l'interprete _incluso (Lectrote)" ToolTip="Gioca apre l'avventura con Lectrote, incluso in Forgia (è la scelta predefinita)" Click="InterpreteIncluso_Click" />
@@ -85,7 +86,7 @@
                     <Button x:Name="PulsanteGioca" Style="{StaticResource PulsanteRosso}" Content="▶  Gioca" ToolTip="Compila e apri il gioco nell'interprete (F5)" Click="Gioca_Click" Margin="6,0,2,0" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" ClipToBounds="True">
-                    <Button Style="{StaticResource PulsanteBarra}" Content="🗋  Nuova" ToolTip="Nuova avventura (Ctrl+N)" Click="Nuovo_Click" />
+                    <Button Style="{StaticResource PulsanteBarra}" Content="🗋  Nuova" ToolTip="Nuova avventura: quinta edizione, classica o un esempio (Ctrl+N)" Click="Nuovo_Click" />
                     <Button Style="{StaticResource PulsanteBarra}" Content="📂  Apri" ToolTip="Apri un'avventura (Ctrl+O)" Click="Apri_Click" />
                     <Button Style="{StaticResource PulsanteBarra}" Content="💾  Salva" ToolTip="Salva (Ctrl+S)" Click="Salva_Click" />
                     <Rectangle Style="{StaticResource SeparatoreBarra}" />
@@ -95,7 +96,7 @@
                     <Button Style="{StaticResource PulsanteBarra}" Content="▢  Nuova stanza" ToolTip="Aggiunge una stanza al centro della mappa" Click="NuovaStanza_Click" />
                     <Button Style="{StaticResource PulsanteBarra}" Content="⌖  Inquadra" ToolTip="Inquadra tutta la mappa (Ctrl+0)" Click="Inquadra_Click" />
                     <Rectangle Style="{StaticResource SeparatoreBarra}" />
-                    <Button Style="{StaticResource PulsanteBarra}" Content="🖨  Mappe da tavolo" ToolTip="Esporta in PDF le mappe delle stanze viste dall'alto, da stampare e usare al tavolo" Click="MappeTavolo_Click" />
+                    <Button x:Name="PulsanteMappeTavolo" Style="{StaticResource PulsanteBarra}" Content="🖨  Mappe da tavolo" ToolTip="Esporta in PDF le mappe delle stanze viste dall'alto, da stampare e usare al tavolo" Click="MappeTavolo_Click" />
                 </StackPanel>
             </DockPanel>
         </ContentControl>

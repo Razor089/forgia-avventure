@@ -73,4 +73,21 @@ b.Show();
 for (int i = 0; i < 5; i++) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); }
 b.CaptureRenderedFrame()?.Save(Path.Combine(uscita, prefisso + "08_bestiario.png"));
 Console.WriteLine("schermata 08_bestiario");
+// avventure classiche: la finestra Nuovo progetto e Il Faro di Capo Nebbia
+var np = new FinestraNuovoProgetto(new Impostazioni(), true);
+np.Show();
+for (int i = 0; i < 5; i++) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); }
+np.CaptureRenderedFrame()?.Save(Path.Combine(uscita, prefisso + "14_nuovo_progetto.png"));
+np.Close();
+var faro = Esempi.FaroDiCapoNebbia();
+w.Documento.Carica(faro, null);
+w.Mappa.Centra();
+w.Documento.Selezione = null;
+Scatta("15_faro");
+w.Documento.Selezione = faro.TutteLeEntita().OfType<Cosa>().First(c => c.Reazioni.Count == 3);
+Scatta("16_faro_reazioni");
+w.Documento.Selezione = faro.TutteLeEntita().OfType<Persona>().First();
+Scatta("17_faro_personaggio");
+w.Documento.Selezione = faro.Collegamenti.First(c => c.Bloccata);
+Scatta("18_faro_uscita");
 Console.WriteLine("ok");

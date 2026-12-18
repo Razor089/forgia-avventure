@@ -17,6 +17,8 @@ public sealed class Impostazioni
     public string? Tema { get; set; }
     /// <summary>All'avvio cerca su GitHub una nuova versione di Forgia.</summary>
     public bool CercaAggiornamenti { get; set; } = true;
+    /// <summary>All'avvio mostra la finestra «Nuovo progetto» per scegliere che avventura creare.</summary>
+    public bool MostraNuovoProgetto { get; set; } = true;
 
     public static string Cartella => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Forgia");
     private static string Percorso => Path.Combine(Cartella, "impostazioni.json");

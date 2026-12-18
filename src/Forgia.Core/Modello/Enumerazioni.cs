@@ -54,7 +54,14 @@ public static class AbilitaNomi
 /// <summary>Con quale azione il giocatore tenta la prova di abilità su un oggetto.</summary>
 public enum AzioneProva { Nessuna, Raccogliere, Calarsi, Esaminare }
 
-public enum TipoVittoria { PrendereOggetto, SconfiggereMostro, RaggiungereStanza }
+public enum TipoVittoria
+{
+    PrendereOggetto, SconfiggereMostro, RaggiungereStanza,
+    /// <summary>Avventure classiche: raggiungere il punteggio massimo.</summary>
+    PunteggioMassimo,
+    /// <summary>Avventure classiche: la vittoria la decide una reazione.</summary>
+    DaUnaReazione,
+}
 
 /// <summary>Come sale di livello l'eroe (costante AVANZAMENTO del motore).</summary>
 public enum Avanzamento { Traguardi, Tappe, Fisso }

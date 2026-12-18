@@ -18,6 +18,10 @@ public sealed class Avventura : Osservabile
     private int _trag2 = 2, _trag3 = 4, _trag4 = 7, _trag5 = 10, _trag6 = 13;
 
     public int VersioneFormato { get; set; } = 1;
+    private TipoAvventura _tipo;
+    /// <summary>Con le regole della quinta edizione (personaggio, combattimenti) o classica (punti ed enigmi).</summary>
+    public TipoAvventura Tipo { get => _tipo; set => Set(ref _tipo, value); }
+    [JsonIgnore] public bool Classica => Tipo == TipoAvventura.Classica;
     public string Titolo { get => _titolo; set => Set(ref _titolo, value); }
     public string Sottotitolo { get => _sottotitolo; set => Set(ref _sottotitolo, value); }
     public string Autore { get => _autore; set => Set(ref _autore, value); }
@@ -77,9 +81,14 @@ public sealed class Avventura : Osservabile
 
     public void RimuoviEntita(Entita e)
     {
-        if (Contenitore(e) is Stanza s) s.Contenuto.Remove(e);
-        else if (Contenitore(e) is Oggetto o) o.Contenuto.Remove((Oggetto)e);
-        else if (Contenitore(e) is Mostro m) m.Bottino.Remove((Oggetto)e);
+        switch (Contenitore(e))
+        {
+            case Stanza s: s.Contenuto.Remove(e); break;
+            case Oggetto o: o.Contenuto.Remove((Oggetto)e); break;
+            case Mostro m: m.Bottino.Remove((Oggetto)e); break;
+            case Cosa c: c.Contenuto.Remove((Cosa)e); break;
+            case Persona p: p.Contenuto.Remove((Cosa)e); break;
+        }
     }
 
     public void RimuoviStanza(Stanza s)
@@ -177,6 +186,13 @@ public sealed class Stanza : Osservabile
     /// <summary>Dettagli della scena con una descrizione propria. Le altre parole della descrizione
     /// ricevono comunque una risposta ("fa solo parte dell'ambiente") invece di "Non vedi niente del genere".</summary>
     public ObservableCollection<DettaglioScena> Dettagli { get; set; } = new();
+
+    // --- Avventure classiche ---
+    private int _punti;
+    /// <summary>Punti la prima volta che il giocatore ci entra (avventure classiche).</summary>
+    public int Punti { get => _punti; set => Set(ref _punti, Math.Clamp(value, 0, 1000)); }
+    /// <summary>Che cosa succede facendo qualcosa in questa stanza, senza oggetto (SALTA, PREGA, un comando nuovo).</summary>
+    public ObservableCollection<Reazione> Reazioni { get; set; } = new();
 }
 
 public sealed class Collegamento : Osservabile
@@ -192,6 +208,12 @@ public sealed class Collegamento : Osservabile
     public Direzione Direzione { get => _direzione; set => Set(ref _direzione, value); }
     public bool SoloAndata { get => _soloAndata; set => Set(ref _soloAndata, value); }
     public Porta? Porta { get => _porta; set => Set(ref _porta, value); }
+    private bool _bloccata;
+    private string _testoBloccata = "";
+    /// <summary>Avventure classiche: il passaggio è chiuso finché non lo apre una reazione (e non compare tra le uscite).</summary>
+    public bool Bloccata { get => _bloccata; set => Set(ref _bloccata, value); }
+    /// <summary>Cosa si legge provando a passare prima.</summary>
+    public string TestoBloccata { get => _testoBloccata; set => Set(ref _testoBloccata, value); }
 }
 
 public sealed class Porta : Osservabile
@@ -213,6 +235,9 @@ public sealed class Porta : Osservabile
     public int CdScasso { get => _cdScasso; set => Set(ref _cdScasso, value); }
     /// <summary>CD della prova di Atletica per sfondarla.</summary>
     public int CdSfondare { get => _cdSfondare; set => Set(ref _cdSfondare, value); }
+    private bool _aperta;
+    /// <summary>Avventure classiche: aperta all'inizio.</summary>
+    public bool Aperta { get => _aperta; set => Set(ref _aperta, value); }
 }
 
 public static class NuovoId
@@ -226,6 +251,8 @@ public static class NuovoId
 [JsonDerivedType(typeof(Mostro), "mostro")]
 [JsonDerivedType(typeof(Personaggio), "personaggio")]
 [JsonDerivedType(typeof(Trappola), "trappola")]
+[JsonDerivedType(typeof(Cosa), "cosa")]
+[JsonDerivedType(typeof(Persona), "persona")]
 public abstract class Entita : Osservabile
 {
     private string _nome = "";

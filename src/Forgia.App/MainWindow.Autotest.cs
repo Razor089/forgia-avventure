@@ -1,5 +1,7 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Forgia.Core.Catalogo;
 using Forgia.Core.Modello;
@@ -43,6 +45,18 @@ public partial class MainWindow
         enc.Save(f);
     }
 
+    /// <summary>Apre nel pannello le reazioni di una cosa, per la schermata del manuale.</summary>
+    private void _vociClassiche(Cosa c) { foreach (var r in c.Reazioni.Take(1)) _proprieta.ApriVoce(r); }
+
+    private static string Testi(DependencyObject d)
+    {
+        var sb = new System.Text.StringBuilder();
+        if (d is TextBlock tb) sb.Append(tb.Text);
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(d); i++) sb.Append(Testi(VisualTreeHelper.GetChild(d, i)));
+        if (d is Panel p && VisualTreeHelper.GetChildrenCount(d) == 0) foreach (UIElement c in p.Children) sb.Append(Testi(c));
+        return sb.ToString();
+    }
+
     public async void Autotest(string registro)
     {
         InAutotest = true;
@@ -70,6 +84,7 @@ public partial class MainWindow
         var avventure = new (string, Func<Avventura>)[]
         {
             ("vuota", Esempi.NuovaVuota), ("Cripta", Esempi.CriptaDelBosco), ("Rocca", Esempi.RoccaCorvina), ("Sesta Lama", Esempi.SestaLama),
+            ("Faro (classica)", Esempi.FaroDiCapoNebbia), ("classica vuota", Esempi.NuovaClassica),
         };
         try
         {
@@ -208,6 +223,31 @@ public partial class MainWindow
                 Controlla_Click(this, new RoutedEventArgs());
                 _doc.Selezione = null; await Attendi();
                 Fotografa(Path.Combine(cartella, "t9-errori.png"));
+
+                // Avventure classiche: la finestra Nuovo progetto e Il Faro di Capo Nebbia
+                var np = new FinestraNuovoProgetto(_impostazioni, true) { WindowStartupLocation = WindowStartupLocation.Manual, Left = 0, Top = 0 };
+                np.Show();
+                await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ContextIdle);
+                np.UpdateLayout();
+                FotografaFinestra(np, Path.Combine(cartella, "c1-nuovo-progetto.png"));
+                np.Close();
+                _doc.Carica(Esempi.FaroDiCapoNebbia(), null);
+                await Attendi(); _mappa.Centra(); await Attendi();
+                var f = _doc.Avventura;
+                if (!PannelloStrumenti.Children.OfType<Expander>().Any(x => x.Header is FrameworkElement fe && Testi(fe).Contains("Cose")))
+                { errori++; Log("ERRORE: la casella strumenti non è quella delle avventure classiche"); }
+                Controlla_Click(this, new RoutedEventArgs());
+                _doc.Selezione = null; await Attendi();
+                _proprieta.ScrollToTop(); await Attendi();
+                Fotografa(Path.Combine(cartella, "c2-faro.png"));
+                var lanterna = f.TutteLeEntita().OfType<Cosa>().First(c => c.Reazioni.Count == 3);
+                _vociClassiche(lanterna);
+                _doc.Selezione = lanterna; await Attendi();
+                Fotografa(Path.Combine(cartella, "c3-reazioni.png"));
+                _doc.Selezione = f.TutteLeEntita().OfType<Persona>().First(); await Attendi();
+                Fotografa(Path.Combine(cartella, "c4-personaggio.png"));
+                _doc.Selezione = f.Collegamenti.First(c => c.Bloccata); await Attendi();
+                Fotografa(Path.Combine(cartella, "c5-uscita-bloccata.png"));
             }
             Log("schermate salvate in " + cartella);
         }

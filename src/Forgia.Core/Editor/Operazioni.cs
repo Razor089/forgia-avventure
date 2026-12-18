@@ -87,6 +87,8 @@ public class Operazioni
                 // premio di una prova di abilità: resta nascosto finché il giocatore non riesce
                 case Oggetto p when e is Oggetto o && p.ProvaAzione != AzioneProva.Nessuna: p.Contenuto.Add(o); p.ProvaPremioId ??= o.Id; break;
                 case Mostro m when e is Oggetto o: m.Bottino.Add(o); break;
+                case Cosa c when e is Cosa x: c.Contenuto.Add(x); break;
+                case Persona p when e is Cosa x: p.Contenuto.Add(x); break;
             }
             if (e is Trappola t && contenitore is Stanza st)
             {
@@ -116,7 +118,17 @@ public class Operazioni
         if (contenitore == null) return;
         var json = System.Text.Json.JsonSerializer.Serialize<Entita>(e, OpzioniCopia);
         var copia = System.Text.Json.JsonSerializer.Deserialize<Entita>(json, OpzioniCopia)!;
-        foreach (var x in copia.ConDiscendenti()) x.Id = NuovoId.Genera("en");
+        foreach (var x in copia.ConDiscendenti())
+        {
+            x.Id = NuovoId.Genera("en");
+            // reazioni e argomenti copiati: nuovi identificatori, altrimenti condividerebbero lo stato «già successo»
+            if (x is Cosa c) foreach (var r in c.Reazioni) r.Id = NuovoId.Genera("re");
+            if (x is Persona p)
+            {
+                foreach (var r in p.Reazioni) r.Id = NuovoId.Genera("re");
+                foreach (var g in p.Argomenti) g.Id = NuovoId.Genera("ar");
+            }
+        }
         Aggiungi(contenitore, copia);
     }
 
@@ -150,6 +162,8 @@ public class Operazioni
             "armatura" => Catalogo.Catalogo.CreaArmatura(parti[1]),
             "trappola" => Catalogo.Catalogo.CreaTrappola(),
             "oggetto" => Catalogo.Catalogo.CreaOggetto(Enum.Parse<TipoOggetto>(parti[1])),
+            "cosa" => Catalogo.Catalogo.CreaCosa(Enum.Parse<TipoCosa>(parti[1])),
+            "persona" => Catalogo.Catalogo.CreaPersona(),
             _ => null
         };
     }
@@ -225,6 +239,18 @@ public class Operazioni
         ("Armature", false, Catalogo.Catalogo.Armature.Select(w => ("⛨", $"{Maiuscola(w.Nome)}  ·  CA {w.CaBase}", "armatura:" + w.Chiave)).ToArray()),
     };
 
+    /// <summary>Casella strumenti delle avventure classiche: stanze, cose già impostate e personaggi.</summary>
+    public static IReadOnlyList<(string Gruppo, bool Aperto, (string Icona, string Nome, string Codice)[] Voci)> CasellaStrumentiClassica() => new[]
+    {
+        ("Struttura", true, new[] { ("▢", "Stanza", "stanza") }),
+        ("Personaggi", true, new[] { ("☺", "Personaggio", "persona") }),
+        ("Cose", true, Enum.GetValues<TipoCosa>().Select(t => (Simboli.Simbolo(t), NomiCosa.Nome(t), "cosa:" + t)).ToArray()),
+    };
+
+    /// <summary>La casella strumenti adatta al tipo di avventura.</summary>
+    public static IReadOnlyList<(string Gruppo, bool Aperto, (string Icona, string Nome, string Codice)[] Voci)> CasellaStrumenti(Avventura a) =>
+        a.Classica ? CasellaStrumentiClassica() : CasellaStrumenti();
+
     /// <summary>Stanza che contiene (anche indirettamente) l'elemento selezionato.</summary>
     public Stanza? StanzaDi(object? sel) => sel switch
     {
@@ -266,7 +292,13 @@ public static class Simboli
 {
     public static string Simbolo(Entita e) => e switch
     {
-        Personaggio => "☺", Mostro => "☠", Trappola => "⚠", Oggetto o => Simbolo(o.Tipo), _ => "◆"
+        Personaggio => "☺", Mostro => "☠", Trappola => "⚠", Oggetto o => Simbolo(o.Tipo), Persona => "☺", Cosa c => Simbolo(c.Tipo), _ => "◆"
+    };
+
+    public static string Simbolo(TipoCosa t) => t switch
+    {
+        TipoCosa.Contenitore => "▣", TipoCosa.Ripiano => "▭", TipoCosa.Chiave => "⚷", TipoCosa.Luce => "☀", TipoCosa.Indumento => "♔",
+        TipoCosa.Cibo => "♣", TipoCosa.Bevanda => "⚱", TipoCosa.Scritto => "✉", TipoCosa.Mobile => "⌸", TipoCosa.Scenario => "⌂", _ => "◆"
     };
 
     public static string Simbolo(TipoOggetto t) => t switch
@@ -297,6 +329,9 @@ public static class Simboli
             _ => (0x8E, 0x1B, 0x1B)
         },
         Trappola => (0x6A, 0x2C, 0x70),
+        Persona => (0x1F, 0x5A, 0x6E),
+        Cosa { Tipo: TipoCosa.Chiave } => (0x8A, 0x6A, 0x12),
+        Cosa { Tipo: TipoCosa.Scenario or TipoCosa.Mobile } => (0x4A, 0x55, 0x62),
         Oggetto { Tipo: TipoOggetto.Arma or TipoOggetto.Armatura } => (0x4A, 0x55, 0x62),
         Oggetto { Tipo: TipoOggetto.Chiave or TipoOggetto.Monete } => (0x8A, 0x6A, 0x12),
         _ => (0x6B, 0x4A, 0x2B)

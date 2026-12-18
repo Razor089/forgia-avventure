@@ -1,0 +1,72 @@
+classDiagram
+    direction TB
+    class Avventura {
+        +TipoAvventura Tipo
+        +bool Classica
+    }
+    class Stanza {
+        +int Punti
+        +ObservableCollection~Reazione~ Reazioni
+    }
+    class Collegamento {
+        +bool Bloccata
+        +string TestoBloccata
+    }
+    class Cosa {
+        +TipoCosa Tipo
+        +bool Fissa, Scenario, Nascosta, Assente
+        +bool Contenitore, Ripiano, Apribile, ChiusaAChiave
+        +bool Luce, Accendibile, Indossabile, Commestibile, Bevibile
+        +int Punti
+        +ObservableCollection~Cosa~ Contenuto
+        +ObservableCollection~Reazione~ Reazioni
+    }
+    class Persona {
+        +string Saluto
+        +string RispostaGenerica
+        +ObservableCollection~Argomento~ Argomenti
+        +ObservableCollection~Cosa~ Contenuto
+        +ObservableCollection~Reazione~ Reazioni
+    }
+    class Argomento {
+        +string Parole
+        +string Risposta
+        +int Punti
+    }
+    class Reazione {
+        +AzioneReazione Azione
+        +string Verbo
+        +string ConId
+        +string RichiedeId, DopoId
+        +bool UnaVolta
+        +string Testo
+        +int Punti
+        +string FaApparireId, DaAlGiocatoreId, FaSparireId
+        +string ApreUscitaId, PortaInId
+        +FineReazione Fine
+    }
+    class GeneratoreClassico {
+        +Genera(Avventura)$ CodiceGenerato
+        +PunteggioMassimo(Avventura)$ int
+        +TutteLeReazioni(Avventura)$
+    }
+    class forgia_classica_h {
+        <<Inform 6>>
+        Class Luogo, Porta, Cosa, Persona
+        ReazPronta() / ReazFatta()
+        Appare() / Sparisce() / ApriUscita()
+        Vinci() / Muori()
+    }
+    Entita <|-- Cosa
+    Entita <|-- Persona
+    Avventura "1" *-- "*" Stanza
+    Avventura "1" *-- "*" Collegamento
+    Stanza "1" *-- "*" Cosa
+    Stanza "1" *-- "*" Persona
+    Cosa "1" *-- "*" Cosa : dentro o sopra
+    Persona "1" *-- "*" Argomento
+    Cosa "1" *-- "*" Reazione
+    Persona "1" *-- "*" Reazione
+    Stanza "1" *-- "*" Reazione
+    GeneratoreClassico ..> Avventura : legge
+    GeneratoreClassico ..> forgia_classica_h : include

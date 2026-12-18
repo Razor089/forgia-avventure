@@ -43,7 +43,7 @@ public partial class MainWindow : Window
         ContenitoreMappa.Content = _mappa;
         ContenitoreProprieta.Content = _proprieta;
 
-        _doc.StrutturaCambiata += () => { _mappa.Ricostruisci(); PianificaAggiornamento(); };
+        _doc.StrutturaCambiata += () => { _mappa.Ricostruisci(); PianificaAggiornamento(); AdattaAlTipo(); };
         _doc.ContenutoCambiato += () => { _mappa.PianificaRicostruzione(); PianificaAggiornamento(); };
         _doc.SelezioneCambiata += SelezioneCambiata;
         _doc.StatoCambiato += AggiornaTitolo;
@@ -57,6 +57,7 @@ public partial class MainWindow : Window
         // Apertura con doppio clic su un file .forgia
         var argomenti = Environment.GetCommandLineArgs();
         if (argomenti.Length > 1 && File.Exists(argomenti[1])) Loaded += (_, _) => ApriFile(argomenti[1]);
+        else if (_impostazioni.MostraNuovoProgetto && !argomenti.Contains("--autotest")) ContentRendered += (_, _) => NuovoProgetto(avvio: true);
         if (argomenti.Length > 2 && argomenti[1] == "--autotest") Loaded += (_, _) => Autotest(argomenti[2]);
 
         VoceAggiornamenti.IsChecked = _impostazioni.CercaAggiornamenti;
@@ -64,6 +65,7 @@ public partial class MainWindow : Window
 
         VoceSchedaVideo.IsChecked = _impostazioni.UsaSchedaVideo;
         CostruisciMenuTemi();
+        AdattaAlTipo();
         _proprieta.Mostra();
         AggiornaAlbero();
         AggiornaTitolo();
@@ -99,6 +101,10 @@ public partial class MainWindow : Window
     {
         var a = _doc.Avventura;
         var tutte = a.TutteLeEntita().ToList();
+        if (a.Classica)
+            StatoConteggi.Text = $"Stanze: {a.Stanze.Count}   Uscite: {a.Collegamenti.Count}   Cose: {tutte.OfType<Cosa>().Count()}   " +
+                                 $"Personaggi: {tutte.OfType<Persona>().Count()}   Punti: {Forgia.Core.Generazione.GeneratoreClassico.PunteggioMassimo(a)}";
+        else
         StatoConteggi.Text = $"Stanze: {a.Stanze.Count}   Uscite: {a.Collegamenti.Count}   Mostri: {tutte.OfType<Mostro>().Count()}   " +
                              $"Oggetti: {tutte.OfType<Oggetto>().Count()}   Trappole: {tutte.OfType<Trappola>().Count()}";
         AggiornaTitolo();
@@ -221,6 +227,12 @@ public partial class MainWindow : Window
 
     private void CostruisciStrumenti()
     {
+        PannelloStrumenti.Children.Clear();
+        if (_doc.Avventura.Classica)
+        {
+            foreach (var (g, aperto, voci) in Operazioni.CasellaStrumentiClassica()) Gruppo(g, aperto, voci);
+            return;
+        }
         Gruppo("Struttura", true, ("▢", "Stanza", "stanza"));
         Gruppo("Personaggi", false, Catalogo.ModelliPersonaggi.Select(m => ("☺", $"{Azioni.Maiuscola(m.Nome)}  ·  GS {m.GradoSfidaTesto}", "personaggio:" + m.Chiave)).ToArray());
         SezioneMostri();
@@ -251,7 +263,7 @@ public partial class MainWindow : Window
     {
         var testo = new TextBlock { Text = titolo, FontFamily = (FontFamily)FindResource("FontTitoli"), FontWeight = FontWeights.Bold, Foreground = (Brush)FindResource("TitoloSezione"), VerticalAlignment = VerticalAlignment.Center };
         var riga = new StackPanel { Orientation = Orientation.Horizontal, ToolTip = $"{titolo}: clic per aprire o chiudere il gruppo" };
-        if (TryFindResource("Medaglione" + titolo) is ImageSource medaglione)
+        if (TryFindResource("Medaglione" + (titolo == "Cose" ? "Oggetti" : titolo)) is ImageSource medaglione)
             riga.Children.Add(new Image { Source = medaglione, Width = 40, Height = 40, Margin = new Thickness(-3, -5, 8, -6) });
         riga.Children.Add(testo);
         return riga;
@@ -393,12 +405,40 @@ public partial class MainWindow : Window
         return true;
     }
 
-    private void Nuovo_Click(object sender, RoutedEventArgs e)
+    private void Nuovo_Click(object sender, RoutedEventArgs e) => NuovoProgetto(avvio: false);
+
+    /// <summary>La finestra «Nuovo progetto»: avventura con le regole della quinta edizione, classica, un esempio o un file.</summary>
+    private void NuovoProgetto(bool avvio)
+    {
+        if (!avvio && !ConfermaAbbandono()) return;
+        var w = new FinestraNuovoProgetto(_impostazioni, avvio) { Owner = this };
+        if (w.ShowDialog() != true) return;
+        if (w.ApriFile) { Apri(); return; }
+        if (w.Avventura == null) return;
+        _doc.Carica(w.Avventura, null);
+        _mappa.Centra();
+        Stato(w.Messaggio);
+    }
+
+    private void NuovoEsempioFaro_Click(object sender, RoutedEventArgs e)
     {
         if (!ConfermaAbbandono()) return;
-        _doc.Carica(Esempi.NuovaVuota(), null);
+        _doc.Carica(Esempi.FaroDiCapoNebbia(), null);
         _mappa.Centra();
-        Stato("Nuova avventura. Tasto destro sulla stanza per aggiungere stanze, mostri e oggetti.");
+        Stato("Caricato l'esempio classico «Il Faro di Capo Nebbia». Premi F5 per giocarlo.");
+    }
+
+    private bool? _classicaMostrata;
+
+    /// <summary>Casella strumenti e menu cambiano con il tipo di avventura (quinta edizione o classica).</summary>
+    private void AdattaAlTipo()
+    {
+        bool classica = _doc.Avventura.Classica;
+        if (_classicaMostrata == classica) return;
+        _classicaMostrata = classica;
+        CostruisciStrumenti();
+        var soloDnd = classica ? Visibility.Collapsed : Visibility.Visible;
+        VoceMappeTavolo.Visibility = PulsanteMappeTavolo.Visibility = VoceBestiario.Visibility = soloDnd;
     }
 
     private void NuovoEsempio_Click(object sender, RoutedEventArgs e)
@@ -436,6 +476,11 @@ public partial class MainWindow : Window
     private void Apri_Click(object sender, RoutedEventArgs e)
     {
         if (!ConfermaAbbandono()) return;
+        Apri();
+    }
+
+    private void Apri()
+    {
         var dlg = new OpenFileDialog
         {
             Filter = "Avventure di Forgia (*.forgia)|*.forgia|Tutti i file|*.*",

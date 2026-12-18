@@ -364,7 +364,7 @@ public static class Tema
     public static Control TestataGruppo(string titolo)
     {
         var testo = new TextBlock { Text = titolo, FontFamily = Titoli, FontWeight = FontWeight.Bold, Foreground = TitoloSezione, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
-        var nome = "medaglione_" + titolo.ToLowerInvariant();
+        var nome = "medaglione_" + (titolo == "Cose" ? "oggetti" : titolo.ToLowerInvariant());
         if (!Classico || !Avalonia.Platform.AssetLoader.Exists(new Uri($"avares://Forgia/Risorse/classico/{nome}.png"))) return testo;
         return new StackPanel
         {

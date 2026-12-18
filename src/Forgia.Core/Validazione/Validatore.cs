@@ -46,6 +46,7 @@ public static class Validatore
         }
 
         var soglie = a.SoglieTraguardi;
+        if (a.Classica) { } else
         if (a.Avanzamento == Avanzamento.Traguardi)
         {
             if (soglie[0] < 1 || soglie.Zip(soglie.Skip(1)).Any(x => x.Second <= x.First))
@@ -54,9 +55,9 @@ public static class Validatore
             if (disponibili < soglie[0] && !TappeDiLivello(a).Any())
                 Avv($"Nell'avventura ci sono al massimo {disponibili} traguardi: l'eroe non arriverà mai al 2° livello ({soglie[0]} traguardi).");
         }
-        if (a.Avanzamento == Avanzamento.Tappe && !TappeDiLivello(a).Any())
+        if (!a.Classica && a.Avanzamento == Avanzamento.Tappe && !TappeDiLivello(a).Any())
             Avv("L'avanzamento è «a tappe» ma nessuna stanza, mostro o oggetto fa salire di livello: l'eroe resterà al livello iniziale.");
-        if (a.Avanzamento == Avanzamento.Fisso && TappeDiLivello(a).Any())
+        if (!a.Classica && a.Avanzamento == Avanzamento.Fisso && TappeDiLivello(a).Any())
             Avv("Il livello è fisso: le tappe «sale di livello» impostate su stanze, mostri o oggetti non avranno effetto.");
 
         // Elementi avanzati
@@ -111,9 +112,11 @@ public static class Validatore
             if (c.Porta is { } porta)
             {
                 if (string.IsNullOrWhiteSpace(porta.Nome)) Err("Una porta non ha nome.", c.Id);
-                if (porta.ChiaveId != null && a.TrovaEntita(porta.ChiaveId) is not Oggetto { Tipo: TipoOggetto.Chiave })
+                if (porta.ChiaveId != null && (a.Classica ? a.TrovaEntita(porta.ChiaveId) is not Cosa : a.TrovaEntita(porta.ChiaveId) is not Oggetto { Tipo: TipoOggetto.Chiave }))
                     Err($"La chiave della porta «{porta.Nome}» non esiste più.", c.Id);
-                if (porta.ChiusaAChiave && porta.ChiaveId == null)
+                if (a.Classica && porta.ChiusaAChiave && porta.ChiaveId == null)
+                    Avv($"La porta «{porta.Nome}» è chiusa a chiave ma non ha una chiave: non si potrà mai aprire.", c.Id);
+                else if (porta.ChiusaAChiave && porta.ChiaveId == null)
                     Avv($"La porta «{porta.Nome}» è chiusa a chiave ma non ha una chiave: si potrà solo scassinare o sfondare.", c.Id);
             }
         }
@@ -139,7 +142,8 @@ public static class Validatore
 
         // Vittoria
         var v = a.Vittoria;
-        switch (v.Tipo)
+        if (a.Classica) Classica(a, Err, Avv);
+        else switch (v.Tipo)
         {
             case TipoVittoria.RaggiungereStanza:
                 if (a.TrovaStanza(v.BersaglioId) is not { } sv) Err("Scegli la stanza da raggiungere per vincere (Avventura → Vittoria).");
@@ -211,19 +215,109 @@ public static class Validatore
         {
             var visti = new HashSet<string> { inizio.Id };
             var coda = new Queue<Stanza>(new[] { inizio });
+            void Visita(string? id) { if (id != null && a.TrovaStanza(id) is { } st && visti.Add(id)) coda.Enqueue(st); }
+            // avventure classiche: una reazione può portare il giocatore in un'altra stanza (salire su un verme, cadere in un pozzo);
+            // quelle delle cose che si portano dietro possono avvenire ovunque
+            var reazioni = a.Classica ? Generazione.GeneratoreClassico.TutteLeReazioni(a).Where(x => x.R.PortaInId != null).ToList() : new();
+            foreach (var (_, r) in reazioni.Where(x => x.Proprietario is Cosa { Fissa: false, Scenario: false }))
+                Visita(r.PortaInId);
             while (coda.Count > 0)
             {
                 var s = coda.Dequeue();
                 foreach (var c in a.Collegamenti.Where(c => c.DaStanzaId == s.Id || (!c.SoloAndata && c.AStanzaId == s.Id)))
-                {
-                    var altro = Avventura.AltroCapo(c, s);
-                    if (visti.Add(altro) && a.TrovaStanza(altro) is { } st) coda.Enqueue(st);
-                }
+                    Visita(Avventura.AltroCapo(c, s));
+                var qui = s.Contenuto.SelectMany(e => e.ConDiscendenti()).Cast<object>().Append(s).ToHashSet();
+                foreach (var (_, r) in reazioni.Where(x => qui.Contains(x.Proprietario)))
+                    Visita(r.PortaInId);
             }
             foreach (var s in a.Stanze.Where(s => !visti.Contains(s.Id)))
                 Avv($"La stanza «{s.Nome}» non è raggiungibile da quella iniziale.", s.Id);
         }
         return p;
+    }
+
+    /// <summary>I controlli propri delle avventure classiche: cose, personaggi, reazioni e vittoria.</summary>
+    private static void Classica(Avventura a, Action<string, string?> Err, Action<string, string?> Avv)
+    {
+        foreach (var e in a.TutteLeEntita().Where(e => e is not (Cosa or Persona)))
+            Err($"«{e.Nome}» ({e.Categoria}) appartiene alle avventure con le regole della quinta edizione: in un'avventura classica usa le cose e i personaggi.", e.Id);
+
+        var cose = a.TutteLeEntita().OfType<Cosa>().ToList();
+        var reazioni = Generazione.GeneratoreClassico.TutteLeReazioni(a).ToList();
+        var idReazioni = reazioni.Select(x => x.R.Id).Concat(a.TutteLeEntita().OfType<Persona>().SelectMany(p => p.Argomenti).Select(x => x.Id)).ToHashSet();
+        string Nome(object o) => o switch { Stanza s => s.Nome, Entita e => e.Nome, _ => "?" };
+        string? IdDi(object o) => o switch { Stanza s => s.Id, Entita e => e.Id, _ => null };
+
+        foreach (var c in cose)
+        {
+            if (c.ChiaveId != null && a.TrovaEntita(c.ChiaveId) is not Cosa) Err($"La chiave di «{c.Nome}» non esiste più.", c.Id);
+            if (c.ChiusaAChiave && !c.Apribile) Err($"«{c.Nome}» è chiusa a chiave ma non si apre: spunta «Si apre e si chiude».", c.Id);
+            if (c.ChiusaAChiave && c.ChiaveId == null && !reazioni.Any(x => x.Proprietario == c))
+                Avv($"«{c.Nome}» è chiusa a chiave ma non ha una chiave: non si potrà mai aprire.", c.Id);
+            if (c.Contenuto.Count > 0 && !c.PuoContenere)
+                Err($"Dentro «{c.Nome}» ci sono delle cose, ma non è né un contenitore né un ripiano.", c.Id);
+            if (c.Assente && !reazioni.Any(x => x.R.FaApparireId == c.Id || x.R.DaAlGiocatoreId == c.Id))
+                Avv($"«{c.Nome}» all'inizio non è nel gioco e nessuna reazione la fa comparire.", c.Id);
+        }
+        foreach (var p in a.TutteLeEntita().OfType<Persona>())
+            foreach (var x in p.Argomenti)
+            {
+                if (Generazione.TestoInform.ParoleDizionario(x.Parole.Replace(',', ' ')).Count == 0) Avv($"Un argomento di «{p.Nome}» non ha parole: il giocatore non potrà chiederglielo.", p.Id);
+                else if (string.IsNullOrWhiteSpace(x.Risposta)) Avv($"L'argomento «{x.Parole}» di «{p.Nome}» non ha una risposta.", p.Id);
+            }
+        if (a.Stanze.Any(s => s.Buia) && !cose.Any(c => c.Luce))
+            Avv("Ci sono stanze buie ma nessuna fonte di luce: il giocatore non vedrà niente.", null);
+
+        foreach (var (prop, r) in reazioni)
+        {
+            var dove = $"«{Nome(prop)}» ({r.Azione.Nome()})";
+            var id = IdDi(prop);
+            if (r.Azione == AzioneReazione.Personalizzata)
+            {
+                var parole = Generazione.GeneratoreClassico.ParoleVerbo(r.Verbo);
+                if (parole.Count == 0) Err($"La reazione a un comando nuovo di «{Nome(prop)}» non ha le parole del comando.", id);
+                foreach (var w in parole.Where(VerbiLibreria.Parole.Contains))
+                    Err($"«{w}» è già un comando di Forgia: nella reazione di «{Nome(prop)}» scegli l'azione corrispondente invece di un comando nuovo.", id);
+            }
+            foreach (var (rif, cosa) in new[] { (r.ConId, "l'altra cosa"), (r.RichiedeId, "la cosa richiesta"), (r.FaApparireId, "la cosa che compare"),
+                                                (r.DaAlGiocatoreId, "la cosa data al giocatore"), (r.FaSparireId, "la cosa che sparisce") })
+                if (rif != null && a.TrovaEntita(rif) == null) Err($"Nella reazione {dove} {cosa} non esiste più.", id);
+            if (r.PortaInId != null && a.TrovaStanza(r.PortaInId) == null) Err($"Nella reazione {dove} la stanza di arrivo non esiste più.", id);
+            if (r.ApreUscitaId != null && a.Collegamenti.FirstOrDefault(c => c.Id == r.ApreUscitaId) is not { Bloccata: true })
+                Err($"Nella reazione {dove} l'uscita da aprire non esiste più o non è bloccata.", id);
+            if (r.DopoId != null && !idReazioni.Contains(r.DopoId)) Err($"Nella reazione {dove} la reazione che deve avvenire prima non esiste più.", id);
+            if (r.DopoId == r.Id) Err($"La reazione {dove} non può dipendere da se stessa.", id);
+            if (r.FaApparireId != null && a.TrovaEntita(r.FaApparireId) is Cosa { Assente: false } ca)
+                Avv($"Nella reazione {dove} «{ca.Nome}» è già nel gioco: verrà spostata accanto al giocatore. Se deve comparire, spunta «All'inizio non c'è».", id);
+            bool effetti = r.Punti > 0 || r.FaApparireId != null || r.DaAlGiocatoreId != null || r.FaSparireId != null || r.ApreUscitaId != null
+                           || r.PortaInId != null || r.Fine != FineReazione.Nessuna;
+            if (string.IsNullOrWhiteSpace(r.Testo) && !effetti) Avv($"La reazione {dove} non ha né un testo né un effetto.", id);
+        }
+        foreach (var c in a.Collegamenti.Where(c => c.Bloccata))
+            if (!reazioni.Any(x => x.R.ApreUscitaId == c.Id))
+                Avv($"L'uscita bloccata tra «{a.TrovaStanza(c.DaStanzaId)?.Nome}» e «{a.TrovaStanza(c.AStanzaId)?.Nome}» non la apre nessuna reazione.", c.Id);
+
+        var v = a.Vittoria;
+        switch (v.Tipo)
+        {
+            case TipoVittoria.RaggiungereStanza:
+                if (a.TrovaStanza(v.BersaglioId) is not { } sv) Err("Scegli la stanza da raggiungere per vincere (Avventura → Vittoria).", null);
+                else if (sv.Id == a.StanzaInizialeId) Err("La stanza della vittoria non può essere quella di partenza.", null);
+                break;
+            case TipoVittoria.PrendereOggetto:
+                if (a.TrovaEntita(v.BersaglioId) is not Cosa cv) Err("Scegli la cosa da prendere per vincere (Avventura → Vittoria).", null);
+                else if (cv.Fissa || cv.Scenario) Err($"«{cv.Nome}» non si può prendere: scegli un'altra cosa per la vittoria.", cv.Id);
+                break;
+            case TipoVittoria.PunteggioMassimo:
+                if (Generazione.GeneratoreClassico.PunteggioMassimo(a) == 0) Err("Si vince con il punteggio massimo, ma nessuna cosa, stanza o reazione dà punti.", null);
+                break;
+            case TipoVittoria.DaUnaReazione:
+                if (!reazioni.Any(x => x.R.Fine == FineReazione.Vittoria)) Err("La vittoria la decide una reazione, ma nessuna reazione fa vincere: il giocatore non potrà mai finire l'avventura.", null);
+                break;
+            default:
+                Err("In un'avventura classica si vince raggiungendo una stanza, prendendo una cosa, con il punteggio massimo o con una reazione.", null);
+                break;
+        }
     }
 
     private static string Breve(string t) => t.Length <= 40 ? t : t[..40] + "…";

@@ -18,7 +18,7 @@ flowchart LR
             direction TB
             Modello["Modello<br/>Avventura, Stanza, Entità…"]
             EdCore["Editor<br/>Documento, Operazioni"]
-            Gen["Generazione<br/>GeneratoreInform"]
+            Gen["Generazione<br/>GeneratoreInform, GeneratoreClassico"]
             Val["Validazione<br/>Validatore"]
             Comp["Compilazione<br/>CompilatoreInform"]
             Cat["Catalogo<br/>SRD 5.2.1, Esempi, Bestiario"]
@@ -818,6 +818,122 @@ sequenceDiagram
 testo («Melee Attack Roll: +5 … 10 (2d6 + 3) Slashing damage plus 3 (1d6) Acid damage»); i nomi italiani degli attacchi sono nel
 dizionario `ARMI`. Solo le creature senza attacchi nell'SRD (mosca gigante, ippocampo, fungo urlante) ricevono un colpo generico.
 
+## Avventure classiche
+
+Dalla 0.23 Forgia crea due tipi di progetto, scelti all'avvio nella finestra **Nuovo progetto** (`FinestraNuovoProgetto` in WPF e Avalonia;
+modelli ed esempi in `Core/Editor/NuovoProgetto.cs`; si spegne con `Impostazioni.MostraNuovoProgetto`):
+
+- **quinta edizione** (`TipoAvventura.Dnd`, il valore di serie, quindi i vecchi `.forgia` restano così): il motore `dnd_*.h`;
+- **classica** (`TipoAvventura.Classica`): avventura testuale tradizionale senza regole di gioco di ruolo.
+
+Il modello aggiunge `Cosa` (`$tipo` `cosa`: flag che diventano attributi Inform, contenuto, chiave, punti) e `Persona` (`persona`: saluto,
+risposta generica, `Argomento`), entrambi con una lista di `Reazione`; anche `Stanza` ha `Reazioni` e `Punti`, `Collegamento` ha `Bloccata`
+e `TestoBloccata`, `Porta` ha `Aperta`. `TipoVittoria` aggiunge `PunteggioMassimo` e `DaUnaReazione`. Tutto è in `Modello/Classico.cs`.
+
+`GeneratoreInform.Genera` passa le avventure classiche a `GeneratoreClassico`, che scrive il gioco con `motore/forgia_classica.h`
+(classi `Luogo`, `Porta`, `Cosa`, `Persona`; `Guadagna`, `Vinci`, `Muori`, `ReazPronta`/`ReazManca`/`ReazFatta`, `Appare`, `DaAlGiocatore`,
+`Sparisce`, `ApriUscita`, `PortaIn`) e `forgia_classicag.h` (AIUTO, BEVI DA). Del motore D&D riusa solo `dnd_parser.h` e `dnd_scena.h`; i due nomi
+D&D che citano (`Trappola.trovata`, `FightSub`) sono dichiarati vuoti in `forgia_classica.h`. **Questi file non sono condivisi con Rocca Corvina.**
+`Cosa`, `Persona` e `Porta` usano `ParseNoun` (copia di quella di `dnd_core.h`) per capire i nomi con preposizioni («corpo di Jafar»,
+«cassetta delle lettere»); `DaAlGiocatore` conta come una presa (punti della cosa ed eventuale vittoria). Il validatore considera
+raggiungibili anche le stanze in cui porta una reazione (`PortaIn`).
+
+Una reazione diventa un caso nel `before` del suo oggetto (nel `life` per Dare, Mostrare, Baciare, Svegliare e Attaccare sui personaggi):
+
+```inform
+Push:
+    if (ReazPronta(3, 1, co_lampada, 2)) {      ! numero, una volta, richiede, dopo la reazione 2
+        print "Testo^"; ReazFatta(3, 5);        ! segna «già successo» e dà 5 punti una volta sola
+        Appare(co_chiave); ApriUscita(1); Vinci(); rtrue;
+    }
+```
+
+`AzioniReazione.AzioneInform` dà l'azione: `MettereDentro`/`MettereSopra` sono l'azione finta `Receive` (con `receive_action`) sulla cosa che riceve,
+`LanciareContro` è `ThrownAt`, `Dare`/`Mostrare` sono `Give`/`Show` nel `life` del personaggio, un comando nuovo è un verbo `Fv_<parola>`
+(`Verb 'w1' 'w2' * noun -> Fv_w1 * -> Fv_w1`). Il numero di ogni reazione e di ogni argomento è l'indice dell'array `f_reaz` (lo stato «già successo»
+che serve a `DopoId`); le uscite bloccate leggono `f_uscita`. `PunteggioMassimo` somma i punti di stanze, cose, reazioni e argomenti (`MAX_SCORE`).
+
+Il `Validatore` ha un ramo `Classica`: elementi della quinta edizione in un'avventura classica, riferimenti delle reazioni, comandi nuovi che sono già verbi
+della libreria (`Validazione/VerbiLibreria.cs`, generato dalla grammatica: le verifiche controllano che sia aggiornato), uscite bloccate che nessuna reazione apre,
+cose assenti che nessuno fa comparire, vittoria irraggiungibile. Gli editor scelgono pannelli (`EditorProprieta.Classico.cs`, `PannelloProprieta.Classico.cs`),
+casella strumenti (`Operazioni.CasellaStrumentiClassica`, codici `cosa:Tipo` e `persona`) e menu `Aggiungi` dal tipo dell'avventura; gli elenchi comuni
+sono in `Core/Editor/ModuloClassico.cs`. L'esempio è `Esempi.FaroDiCapoNebbia()` (`Catalogo/EsempioFaro.cs`): le verifiche lo giocano fino alla vittoria con 56 punti su 56.
+
+```mermaid
+classDiagram
+    direction TB
+    class Avventura {
+        +TipoAvventura Tipo
+        +bool Classica
+    }
+    class Stanza {
+        +int Punti
+        +ObservableCollection~Reazione~ Reazioni
+    }
+    class Collegamento {
+        +bool Bloccata
+        +string TestoBloccata
+    }
+    class Cosa {
+        +TipoCosa Tipo
+        +bool Fissa, Scenario, Nascosta, Assente
+        +bool Contenitore, Ripiano, Apribile, ChiusaAChiave
+        +bool Luce, Accendibile, Indossabile, Commestibile, Bevibile
+        +int Punti
+        +ObservableCollection~Cosa~ Contenuto
+        +ObservableCollection~Reazione~ Reazioni
+    }
+    class Persona {
+        +string Saluto
+        +string RispostaGenerica
+        +ObservableCollection~Argomento~ Argomenti
+        +ObservableCollection~Cosa~ Contenuto
+        +ObservableCollection~Reazione~ Reazioni
+    }
+    class Argomento {
+        +string Parole
+        +string Risposta
+        +int Punti
+    }
+    class Reazione {
+        +AzioneReazione Azione
+        +string Verbo
+        +string ConId
+        +string RichiedeId, DopoId
+        +bool UnaVolta
+        +string Testo
+        +int Punti
+        +string FaApparireId, DaAlGiocatoreId, FaSparireId
+        +string ApreUscitaId, PortaInId
+        +FineReazione Fine
+    }
+    class GeneratoreClassico {
+        +Genera(Avventura)$ CodiceGenerato
+        +PunteggioMassimo(Avventura)$ int
+        +TutteLeReazioni(Avventura)$
+    }
+    class forgia_classica_h {
+        <<Inform 6>>
+        Class Luogo, Porta, Cosa, Persona
+        ReazPronta() / ReazFatta()
+        Appare() / Sparisce() / ApriUscita()
+        Vinci() / Muori()
+    }
+    Entita <|-- Cosa
+    Entita <|-- Persona
+    Avventura "1" *-- "*" Stanza
+    Avventura "1" *-- "*" Collegamento
+    Stanza "1" *-- "*" Cosa
+    Stanza "1" *-- "*" Persona
+    Cosa "1" *-- "*" Cosa : dentro o sopra
+    Persona "1" *-- "*" Argomento
+    Cosa "1" *-- "*" Reazione
+    Persona "1" *-- "*" Reazione
+    Stanza "1" *-- "*" Reazione
+    GeneratoreClassico ..> Avventura : legge
+    GeneratoreClassico ..> forgia_classica_h : include
+```
+
 ## Aggiornamenti
 
 Windows usa [Velopack](https://velopack.io) (`Avvio.cs`, `MainWindow.Aggiornamenti.cs`); il Mac, la cui app non è firmata, avvisa e apre
@@ -904,7 +1020,7 @@ comunque il gioco. `CompilatoreInform` li riconosce e li attribuisce al sorgente
 Nel motore, la sconfitta contro un mostro con `mcr` ≥ 2 stampa la sua `testo_sconfitta` (proprietà individuale di `dnd_core.h`), o una frase
 generica se manca; l'effetto `EFF_OSTILE` dei dialoghi rende ostile chi parla, e lo scontro comincia a fine turno.
 
-Le verifiche giocano l'esempio e il prologo della Sesta Lama con `InterpreteGlulx.cs`, un interprete Glulx minimo e deterministico. Si può usare anche a mano:
+Le verifiche giocano l'esempio, il prologo della Sesta Lama e tutto il Faro di Capo Nebbia (avventura classica) con `InterpreteGlulx.cs`, un interprete Glulx minimo e deterministico. Si può usare anche a mano:
 `dotnet run --project tests/Forgia.Verifiche -c Release -- gioca <file.ulx> <seme>` (comandi da tastiera, uno per riga).
 Le verifiche compilano e giocano anche `tests/lingua/prova_lingua.inf` (articoli, preposizioni, pronomi, numeri di Forgia Lingua):
 la compilazione non deve dare né errori né avvisi.

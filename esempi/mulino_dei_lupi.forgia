@@ -1,12 +1,13 @@
 {
   "VersioneFormato": 1,
+  "Tipo": "Dnd",
   "Titolo": "Il Mulino dei Lupi",
   "Sottotitolo": "Un'avventura per un eroe di 1° livello",
   "Autore": "Forgia",
   "Introduzione": "Da due giorni nessuno vede il vecchio Berto, il mugnaio di Roccabassa. Il mulino è chiuso, la ruota è ferma e di notte, dal fiume, si sentono ululati.\n\nIl borgomastro ti ha offerto venti monete d'oro per scoprire che fine ha fatto.",
   "TestoInizio": "Al tramonto imbocchi la strada sterrata che costeggia il fiume. In lontananza, la sagoma scura del mulino.",
   "Epilogo": "Berto si appoggia alla tua spalla e insieme tornate a Roccabassa. Quella sera, per la prima volta da giorni, il forno del villaggio è acceso e il pane è caldo. Il borgomastro conta le venti monete e aggiunge una pagnotta.",
-  "StanzaInizialeId": "st-290677df8a",
+  "StanzaInizialeId": "st-53e74c1af2",
   "MostraUscite": true,
   "CodiceAggiuntivo": "",
   "LivelloIniziale": 1,
@@ -18,11 +19,11 @@
   "Traguardi6": 13,
   "Vittoria": {
     "Tipo": "PrendereOggetto",
-    "BersaglioId": "en-b01a9bc144"
+    "BersaglioId": "en-1fdf03f81e"
   },
   "Stanze": [
     {
-      "Id": "st-290677df8a",
+      "Id": "st-53e74c1af2",
       "Nome": "Strada del mulino",
       "Descrizione": "La strada sterrata costeggia il fiume fino al vecchio mulino di Berto. La grande ruota di legno è ferma e dal comignolo non esce fumo. A nord, oltre uno steccato divelto, si apre l'aia.",
       "TestoPrimoIngresso": "Un ululato lungo e basso arriva dal mulino. Poi, di nuovo, silenzio.",
@@ -79,7 +80,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Monete",
-          "Id": "en-46a9b0afe6",
+          "Id": "en-6239a93836",
           "Nome": "borsellino",
           "Genere": "Maschile",
           "Plurale": false,
@@ -106,24 +107,26 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-b6602e8e34",
+          "Id": "dt-b9875f9979",
           "Parole": "ruota, pale",
           "Descrizione": "Qualcuno ha infilato un tronco tra le pale: la ruota è stata fermata apposta."
         },
         {
-          "Id": "dt-7cf808ccbb",
+          "Id": "dt-8772cd41b5",
           "Parole": "fiume, acqua, riva",
           "Descrizione": "L'acqua corre veloce e fredda. Sulla riva fangosa ci sono impronte di stivali... e di un grosso lupo."
         },
         {
-          "Id": "dt-ebe1478202",
+          "Id": "dt-71e81906a2",
           "Parole": "steccato",
           "Descrizione": "Le assi sono state abbattute a calci, non da molto: il legno spezzato è ancora chiaro."
         }
-      ]
+      ],
+      "Punti": 0,
+      "Reazioni": []
     },
     {
-      "Id": "st-1b5695d389",
+      "Id": "st-ce04532ccc",
       "Nome": "Aia",
       "Descrizione": "Un cortile di terra battuta coperto di farina sparsa e di penne di gallina. A nord si apre la porta della sala della macina; accanto al pozzo, una botola di legno scende in cantina. Sul tetto del pollaio c'è qualcuno.",
       "TestoPrimoIngresso": "",
@@ -165,6 +168,7 @@
           "TipoDannoDistanza": "Perforante",
           "NonMorto": false,
           "Umanoide": true,
+          "Inorganico": false,
           "FugaAgile": false,
           "Morale": false,
           "TempraNonMorta": false,
@@ -245,7 +249,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Monete",
-              "Id": "en-d68b372832",
+              "Id": "en-3787640877",
               "Nome": "borsellino",
               "Genere": "Femminile",
               "Plurale": false,
@@ -256,94 +260,94 @@
           ],
           "Dialogo": [
             {
-              "Id": "nd-667cbefd3f",
+              "Id": "nd-89237b2add",
               "Testo": "La ragazza sul pollaio tende l'arco: \"Alt! Il mulino è dei Corvi della Brughiera, adesso. Gira al largo, se ci tieni alla pelle.\"",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": [
                 {
-                  "Id": "rd-78697feecd",
+                  "Id": "rd-036f64d5d0",
                   "Testo": "Cerco Berto, il mugnaio. Dov'è?",
                   "Cd": 12,
-                  "SuccessoId": "nd-063fbb4b86",
+                  "SuccessoId": "nd-265663a654",
                   "Costo": 0,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-93a917b394",
+                  "Id": "rd-a7f9875c31",
                   "Testo": "Cinque monete d'oro per farmi passare. Che ne dici?",
                   "Cd": 12,
-                  "SuccessoId": "nd-490b4c59cd",
+                  "SuccessoId": "nd-079a39ac01",
                   "Costo": 5,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-2397783567",
+                  "Id": "rd-a0e6484e9f",
                   "Testo": "Abbassa l'arco, o te lo spezzo sulla testa.",
                   "Prova": "Intimidire",
                   "Cd": 13,
-                  "SuccessoId": "nd-9329463e74",
-                  "FallimentoId": "nd-0e2c342d77",
+                  "SuccessoId": "nd-7b5e6dc672",
+                  "FallimentoId": "nd-5b7717d139",
                   "Costo": 0,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-2a44015a10",
+                  "Id": "rd-c02ac489aa",
                   "Testo": "Mi manda il capitano. Non ti ha avvisata?",
                   "Prova": "Inganno",
                   "Cd": 14,
-                  "SuccessoId": "nd-490b4c59cd",
-                  "FallimentoId": "nd-0e2c342d77",
+                  "SuccessoId": "nd-079a39ac01",
+                  "FallimentoId": "nd-5b7717d139",
                   "Costo": 0,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-97fe83ce0e",
+                  "Id": "rd-210a79ce7d",
                   "Testo": "Me ne vado.",
                   "Cd": 12,
-                  "SuccessoId": "nd-d624a1c908",
+                  "SuccessoId": "nd-9ae6911627",
                   "Costo": 0,
                   "UnaVolta": false
                 }
               ]
             },
             {
-              "Id": "nd-063fbb4b86",
+              "Id": "nd-265663a654",
               "Testo": "\"Il vecchio? È in soffitta, incatenato. Il capitano dice che ci serve per far girare la macina.\" Ghita sputa per terra, ma non abbassa l'arco.",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-490b4c59cd",
+              "Id": "nd-079a39ac01",
               "Testo": "Ghita abbassa l'arco. \"Va bene... non ti ho visto. La chiave della soffitta il capitano l'ha nascosta in cantina, nel forziere: laggiù non scende nessuno, per via dei morti. E sulla scala della macina guarda dove metti i piedi.\"",
               "Effetto": "Pacifica",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-9329463e74",
+              "Id": "nd-7b5e6dc672",
               "Testo": "\"Va bene! Va bene! La chiave è in cantina, nel forziere!\" Ghita salta giù dal pollaio e corre verso il bosco senza voltarsi.",
               "Effetto": "Fugge",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-0e2c342d77",
+              "Id": "nd-5b7717d139",
               "Testo": "\"Credi che sia nata ieri?\" Ghita scocca la prima freccia.",
               "Effetto": "Attacca",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-d624a1c908",
+              "Id": "nd-9ae6911627",
               "Testo": "\"Saggia scelta. E non tornare.\"",
               "Effetto": "Fine",
               "Quantita": 0,
               "Risposte": []
             }
           ],
-          "Id": "en-23a7fb701a",
+          "Id": "en-991c380cb4",
           "Nome": "Ghita",
           "Genere": "Femminile",
           "Plurale": false,
@@ -370,19 +374,21 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-13b757ad4c",
+          "Id": "dt-b62213eddb",
           "Parole": "pozzo",
           "Descrizione": "Un pozzo di pietra con il secchio rovesciato. L'acqua, laggiù, brilla appena."
         },
         {
-          "Id": "dt-21033fd2ca",
+          "Id": "dt-680ab36209",
           "Parole": "pollaio, tetto, penne, galline",
           "Descrizione": "Il pollaio è vuoto. Le penne sparse raccontano dove sono finite le galline: nella pancia di un lupo."
         }
-      ]
+      ],
+      "Punti": 0,
+      "Reazioni": []
     },
     {
-      "Id": "st-85faec324c",
+      "Id": "st-8c5813fabd",
       "Nome": "Cantina",
       "Descrizione": "Una cantina bassa e umida che puzza di muffa e di carne andata a male. Sacchi di farina marciscono contro le pareti; in fondo, due figure stanno immobili nell'ombra, con la testa ciondolante.",
       "TestoPrimoIngresso": "Qualcosa scricchiola sotto i tuoi stivali: ossa di gallina.",
@@ -424,6 +430,7 @@
           "TipoDannoDistanza": "Perforante",
           "NonMorto": true,
           "Umanoide": false,
+          "Inorganico": false,
           "FugaAgile": false,
           "Morale": false,
           "TempraNonMorta": true,
@@ -459,7 +466,7 @@
           "Prezzo": 0,
           "Bottino": [],
           "Dialogo": [],
-          "Id": "en-5e458023a8",
+          "Id": "en-099448e398",
           "Nome": "zombi",
           "Genere": "Maschile",
           "Plurale": false,
@@ -499,6 +506,7 @@
           "TipoDannoDistanza": "Perforante",
           "NonMorto": true,
           "Umanoide": false,
+          "Inorganico": false,
           "FugaAgile": false,
           "Morale": false,
           "TempraNonMorta": true,
@@ -534,7 +542,7 @@
           "Prezzo": 0,
           "Bottino": [],
           "Dialogo": [],
-          "Id": "en-9e82417af5",
+          "Id": "en-ea8313538a",
           "Nome": "zombi",
           "Genere": "Maschile",
           "Plurale": false,
@@ -613,7 +621,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Chiave",
-              "Id": "en-34d201f656",
+              "Id": "en-98bb27495e",
               "Nome": "chiave della soffitta",
               "Genere": "Femminile",
               "Plurale": false,
@@ -667,7 +675,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Pozione",
-              "Id": "en-493360fcc0",
+              "Id": "en-6fb525ef8e",
               "Nome": "pozione di guarigione",
               "Genere": "Femminile",
               "Plurale": false,
@@ -698,7 +706,7 @@
           "TestoCustodito": "",
           "CodiceAggiuntivo": "",
           "Categoria": "Forziere",
-          "Id": "en-55730c05b6",
+          "Id": "en-87c225970b",
           "Nome": "forziere",
           "Genere": "Maschile",
           "Plurale": false,
@@ -725,14 +733,16 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-787ea7c6ff",
+          "Id": "dt-ef57239cf4",
           "Parole": "sacchi, farina, muffa",
           "Descrizione": "La farina è verde di muffa. Sotto un sacco spunta un mestolo di legno rosicchiato."
         }
-      ]
+      ],
+      "Punti": 0,
+      "Reazioni": []
     },
     {
-      "Id": "st-063394fa45",
+      "Id": "st-8d712a23d1",
       "Nome": "Sala della macina",
       "Descrizione": "Una sala alta e polverosa dominata dalla grande macina di pietra. Gli ingranaggi di legno sono fermi da giorni. Una scala ripida sale verso una botola nel soffitto; a sud torni all'aia.",
       "TestoPrimoIngresso": "",
@@ -774,6 +784,7 @@
           "TipoDannoDistanza": "Perforante",
           "NonMorto": false,
           "Umanoide": false,
+          "Inorganico": false,
           "FugaAgile": false,
           "Morale": false,
           "TempraNonMorta": false,
@@ -809,7 +820,7 @@
           "Prezzo": 0,
           "Bottino": [],
           "Dialogo": [],
-          "Id": "en-60627879c6",
+          "Id": "en-f33529d133",
           "Nome": "lupo",
           "Genere": "Maschile",
           "Plurale": false,
@@ -830,7 +841,7 @@
           "CdVeleno": 0,
           "TestoTrovata": "Un gradino della scala è stato segato quasi del tutto: basta appoggiarci il piede per farlo cedere.",
           "TestoScatto": "Il gradino si spezza con uno schiocco e precipiti sulla pietra della macina!",
-          "Id": "en-92793b7920",
+          "Id": "en-3b0ead1bc3",
           "Nome": "gradino segato",
           "Genere": "Maschile",
           "Plurale": false,
@@ -857,24 +868,26 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-6c3030bdd8",
+          "Id": "dt-2c5c29e89c",
           "Parole": "macina, pietra, macine",
           "Descrizione": "Due dischi di pietra grandi come carri. Tra le scanalature c'è ancora farina bianca... e un ciuffo di pelo grigio."
         },
         {
-          "Id": "dt-1e2d7da0bc",
+          "Id": "dt-f5ade09e66",
           "Parole": "ingranaggi, ingranaggio, ruote",
           "Descrizione": "Ruote dentate di quercia, lucide d'olio. Si muoverebbero, se la ruota esterna girasse."
         },
         {
-          "Id": "dt-8785be19ab",
+          "Id": "dt-6835fb7e20",
           "Parole": "scala, gradini",
           "Descrizione": "Una scala di legno stretta e ripida. Alcuni gradini sono più chiari degli altri, come se fossero stati segati."
         }
-      ]
+      ],
+      "Punti": 0,
+      "Reazioni": []
     },
     {
-      "Id": "st-2920409daa",
+      "Id": "st-ff5dd64934",
       "Nome": "Soffitta",
       "Descrizione": "Una soffitta stretta, piena di sacchi di grano accatastati. La luce entra a lame tra le assi del tetto. In un angolo, incatenato a una trave, c'è il vecchio Berto.",
       "TestoPrimoIngresso": "",
@@ -908,7 +921,7 @@
           "BonusDanni": 3,
           "TipoDanno": "Tagliente",
           "NumeroAttacchi": 1,
-          "NomeAttaccoDistanza": "un affondo",
+          "NomeAttaccoDistanza": "la pistola",
           "BonusDistanza": 5,
           "DanniDistanzaN": 1,
           "DanniDistanzaD": 10,
@@ -916,6 +929,7 @@
           "TipoDannoDistanza": "Perforante",
           "NonMorto": false,
           "Umanoide": true,
+          "Inorganico": false,
           "FugaAgile": false,
           "Morale": false,
           "TempraNonMorta": false,
@@ -996,7 +1010,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Chiave",
-              "Id": "en-a48f388f68",
+              "Id": "en-fc11c77935",
               "Nome": "chiave delle catene",
               "Genere": "Femminile",
               "Plurale": false,
@@ -1006,7 +1020,7 @@
             }
           ],
           "Dialogo": [],
-          "Id": "en-2766d27b59",
+          "Id": "en-3db11c8127",
           "Nome": "capitano dei banditi",
           "Genere": "Maschile",
           "Plurale": false,
@@ -1046,6 +1060,7 @@
           "TipoDannoDistanza": "Perforante",
           "NonMorto": false,
           "Umanoide": true,
+          "Inorganico": false,
           "FugaAgile": false,
           "Morale": false,
           "TempraNonMorta": false,
@@ -1126,7 +1141,7 @@
               "TestoCustodito": "",
               "CodiceAggiuntivo": "",
               "Categoria": "Oggetto",
-              "Id": "en-b01a9bc144",
+              "Id": "en-1fdf03f81e",
               "Nome": "anello di rame",
               "Genere": "Maschile",
               "Plurale": false,
@@ -1137,72 +1152,72 @@
           ],
           "Dialogo": [
             {
-              "Id": "nd-fcd38f2bb2",
+              "Id": "nd-f73776e959",
               "Testo": "Berto alza la testa e ti guarda con gli occhi lucidi: \"Grazie agli dèi! Tirami fuori di qui, ti prego.\"",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": [
                 {
-                  "Id": "rd-87d4a2d357",
+                  "Id": "rd-f5253594c2",
                   "Testo": "Chi sono quei banditi?",
                   "Cd": 12,
-                  "SuccessoId": "nd-7d7a5fd800",
+                  "SuccessoId": "nd-ab05a132ef",
                   "Costo": 0,
                   "UnaVolta": true
                 },
                 {
-                  "Id": "rd-f8f1ae6e8e",
+                  "Id": "rd-e49cd215af",
                   "Testo": "Apro il lucchetto con la chiave del capitano.",
                   "Cd": 12,
-                  "SuccessoId": "nd-1e3085283b",
-                  "RichiedeId": "en-a48f388f68",
+                  "SuccessoId": "nd-c5264f9b62",
+                  "RichiedeId": "en-fc11c77935",
                   "Costo": 0,
                   "UnaVolta": false
                 },
                 {
-                  "Id": "rd-64fe793764",
+                  "Id": "rd-6e798269c1",
                   "Testo": "Provo a strappare la catena dalla trave.",
                   "Prova": "Atletica",
                   "Cd": 18,
-                  "SuccessoId": "nd-12a2a331d9",
-                  "FallimentoId": "nd-fe1ff0551e",
+                  "SuccessoId": "nd-114ee2b3c0",
+                  "FallimentoId": "nd-dc407c7669",
                   "Costo": 0,
                   "UnaVolta": true
                 }
               ]
             },
             {
-              "Id": "nd-7d7a5fd800",
+              "Id": "nd-ab05a132ef",
               "Testo": "\"Si fanno chiamare Corvi della Brughiera. Volevano il mio grano per l'inverno, e il mulino come nascondiglio.\"",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-1e3085283b",
+              "Id": "nd-c5264f9b62",
               "Testo": "Il lucchetto scatta e la catena cade a terra. Berto si massaggia i polsi, poi si sfila un anello dal dito: \"Era di mia moglie, Lina. Tienilo tu: porta fortuna, e a me l'hai già portata.\"",
               "Effetto": "DaOggetto",
-              "OggettoId": "en-b01a9bc144",
+              "OggettoId": "en-1fdf03f81e",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-fe1ff0551e",
+              "Id": "nd-dc407c7669",
               "Testo": "Tiri con tutte le tue forze, ma la catena non cede. \"La chiave ce l'ha il capitano, appesa alla cintura!\"",
               "Effetto": "Nessuno",
               "Quantita": 0,
               "Risposte": []
             },
             {
-              "Id": "nd-12a2a331d9",
+              "Id": "nd-114ee2b3c0",
               "Testo": "Punti i piedi e tiri: con uno schianto l'anello di ferro si strappa dalla trave. Berto è libero. Si sfila un anello dal dito: \"Era di mia moglie, Lina. Tienilo tu: porta fortuna, e a me l'hai già portata.\"",
               "Effetto": "DaOggetto",
-              "OggettoId": "en-b01a9bc144",
+              "OggettoId": "en-1fdf03f81e",
               "Quantita": 0,
               "Risposte": []
             }
           ],
-          "Id": "en-9384013c8e",
+          "Id": "en-e3f8db2798",
           "Nome": "Berto",
           "Genere": "Maschile",
           "Plurale": false,
@@ -1229,65 +1244,77 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-a08c7fdaa7",
+          "Id": "dt-48ac896c91",
           "Parole": "sacchi, grano",
           "Descrizione": "Il grano di tutto l'inverno: i banditi volevano portarselo via."
         },
         {
-          "Id": "dt-6d73e11ef3",
+          "Id": "dt-b6ba2f3311",
           "Parole": "trave, catene, catena",
           "Descrizione": "Una catena robusta, chiusa da un lucchetto di ferro nuovo."
         }
-      ]
+      ],
+      "Punti": 0,
+      "Reazioni": []
     }
   ],
   "Collegamenti": [
     {
-      "Id": "co-1aabadc464",
-      "DaStanzaId": "st-290677df8a",
-      "AStanzaId": "st-1b5695d389",
+      "Id": "co-5330cc739d",
+      "DaStanzaId": "st-53e74c1af2",
+      "AStanzaId": "st-ce04532ccc",
       "Direzione": "Nord",
-      "SoloAndata": false
+      "SoloAndata": false,
+      "Bloccata": false,
+      "TestoBloccata": ""
     },
     {
-      "Id": "co-8a38de5542",
-      "DaStanzaId": "st-1b5695d389",
-      "AStanzaId": "st-85faec324c",
+      "Id": "co-6e439d1205",
+      "DaStanzaId": "st-ce04532ccc",
+      "AStanzaId": "st-8c5813fabd",
       "Direzione": "Giu",
       "SoloAndata": false,
       "Porta": {
-        "Id": "po-96ff741b69",
+        "Id": "po-7c25e7918c",
         "Nome": "botola",
         "Genere": "Femminile",
         "Descrizione": "Una botola di assi grezze, con un anello di ferro.",
         "ChiusaAChiave": false,
         "CdScasso": 15,
-        "CdSfondare": 17
-      }
+        "CdSfondare": 17,
+        "Aperta": false
+      },
+      "Bloccata": false,
+      "TestoBloccata": ""
     },
     {
-      "Id": "co-163fcca4ac",
-      "DaStanzaId": "st-1b5695d389",
-      "AStanzaId": "st-063394fa45",
+      "Id": "co-029e4c0201",
+      "DaStanzaId": "st-ce04532ccc",
+      "AStanzaId": "st-8d712a23d1",
       "Direzione": "Nord",
-      "SoloAndata": false
+      "SoloAndata": false,
+      "Bloccata": false,
+      "TestoBloccata": ""
     },
     {
-      "Id": "co-f4ff2bda32",
-      "DaStanzaId": "st-063394fa45",
-      "AStanzaId": "st-2920409daa",
+      "Id": "co-56d89bbe3f",
+      "DaStanzaId": "st-8d712a23d1",
+      "AStanzaId": "st-ff5dd64934",
       "Direzione": "Su",
       "SoloAndata": false,
       "Porta": {
-        "Id": "po-256c30fe65",
+        "Id": "po-2477cb612f",
         "Nome": "botola della soffitta",
         "Genere": "Femminile",
         "Descrizione": "Una botola rinforzata con strisce di ferro e un grosso lucchetto.",
         "ChiusaAChiave": true,
-        "ChiaveId": "en-34d201f656",
+        "ChiaveId": "en-98bb27495e",
         "CdScasso": 15,
-        "CdSfondare": 17
-      }
+        "CdSfondare": 17,
+        "Aperta": false
+      },
+      "Bloccata": false,
+      "TestoBloccata": ""
     }
   ]
 }

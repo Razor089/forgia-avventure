@@ -1390,8 +1390,8 @@ Constant LIBRARYV__TX   = " Libreria v";
             print " vuoi "; PrintCommand(); "?";
         50: print "Il punteggio è appena ";
             if (x1 > 0) print "salito"; else { x1 = -x1; print "sceso"; }
-            print " di ", (number) x1, " punt";
-            if (x1 > 1) print "i"; else print "o";
+            if (x1 == 1) print " di un punto";
+            else print " di ", (number) x1, " punti";
         51: "(È successo qualcosa di importante: gli altri comandi della riga sono stati annullati.)";
         52: "^Scrivi un numero da 1 a ", x1, ", 0 per rivedere l'elenco, oppure premi INVIO.";
         53: "^[Premi SPAZIO.]";

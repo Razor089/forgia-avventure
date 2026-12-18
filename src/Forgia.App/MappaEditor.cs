@@ -575,9 +575,13 @@ public sealed class MappaEditor : Grid
     public ContextMenu MenuEntita(Entita e)
     {
         var menu = new ContextMenu();
-        if (e is Mostro || e is Oggetto { Tipo: TipoOggetto.Forziere } || e is Oggetto { ProvaAzione: not AzioneProva.Nessuna })
+        if (e is Mostro || e is Oggetto { Tipo: TipoOggetto.Forziere } || e is Oggetto { ProvaAzione: not AzioneProva.Nessuna } || e is Persona || e is Cosa { PuoContenere: true })
         {
-            var dentro = Azioni.Voce(e is Mostro ? "✚  Dagli un oggetto (bottino)" : e is Oggetto { Tipo: TipoOggetto.Forziere } ? "✚  Metti dentro" : "✚  Metti dentro il premio della prova", null);
+            var dentro = Azioni.Voce(e switch
+            {
+                Mostro => "✚  Dagli un oggetto (bottino)", Persona => "✚  Dagli una cosa", Cosa { Ripiano: true } => "✚  Metti sopra",
+                Cosa or Oggetto { Tipo: TipoOggetto.Forziere } => "✚  Metti dentro", _ => "✚  Metti dentro il premio della prova"
+            }, null);
             foreach (var v in _azioni.VociAggiungi(e)) dentro.Items.Add(v);
             menu.Items.Add(dentro);
         }

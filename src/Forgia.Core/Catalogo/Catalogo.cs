@@ -151,6 +151,34 @@ public static class Catalogo
         _ => new() { Tipo = tipo, Nome = "oggetto", Genere = Genere.Maschile, Descrizione = "" },
     };
 
+    /// <summary>Una cosa delle avventure classiche, già impostata secondo il tipo.</summary>
+    public static Cosa CreaCosa(TipoCosa tipo)
+    {
+        var c = new Cosa { Tipo = tipo };
+        switch (tipo)
+        {
+            case TipoCosa.Oggetto: c.Nome = "sasso"; c.Descrizione = "Un sasso liscio e grigio."; break;
+            case TipoCosa.Contenitore: c.Nome = "scatola"; c.Genere = Genere.Femminile; c.Descrizione = "Una scatola di legno con il coperchio."; c.Contenitore = c.Apribile = true; break;
+            case TipoCosa.Ripiano: c.Nome = "tavolo"; c.Descrizione = "Un tavolo di legno massiccio."; c.Ripiano = c.Fissa = true; c.TestoFissa = "È troppo pesante da spostare."; break;
+            case TipoCosa.Chiave: c.Nome = "chiave"; c.Genere = Genere.Femminile; c.Descrizione = "Una piccola chiave di ferro."; break;
+            case TipoCosa.Luce: c.Nome = "lanterna"; c.Genere = Genere.Femminile; c.Descrizione = "Una lanterna a olio."; c.Luce = c.Accendibile = true; break;
+            case TipoCosa.Indumento: c.Nome = "mantello"; c.Descrizione = "Un mantello di lana pesante."; c.Indossabile = true; break;
+            case TipoCosa.Cibo: c.Nome = "mela"; c.Genere = Genere.Femminile; c.Descrizione = "Una mela rossa e lucida."; c.Commestibile = true; c.TestoMangia = "Croccante e dolce."; break;
+            case TipoCosa.Bevanda: c.Nome = "borraccia"; c.Genere = Genere.Femminile; c.Descrizione = "Una borraccia piena d'acqua fresca."; c.Bevibile = true; break;
+            case TipoCosa.Scritto: c.Nome = "biglietto"; c.Descrizione = "Un biglietto scritto a mano: \"Ci vediamo a mezzanotte.\""; break;
+            case TipoCosa.Mobile: c.Nome = "armadio"; c.Descrizione = "Un vecchio armadio a due ante."; c.Contenitore = c.Apribile = c.Fissa = c.Entrabile = true; c.TestoFissa = "È troppo pesante da spostare."; break;
+            case TipoCosa.Scenario: c.Nome = "affresco"; c.Descrizione = "Un affresco sbiadito copre la parete."; c.Scenario = true; c.TestoFissa = "Fa parte della parete."; break;
+        }
+        return c;
+    }
+
+    /// <summary>Un personaggio delle avventure classiche.</summary>
+    public static Persona CreaPersona() => new()
+    {
+        Nome = "viandante", Descrizione = "Un viandante con il cappello impolverato.",
+        Saluto = "\"Buongiorno a te.\"", RispostaGenerica = "\"Non saprei proprio.\"",
+    };
+
     public static Trappola CreaTrappola() => new()
     {
         Nome = "piastra a pressione", Genere = Genere.Femminile, Sinonimi = "trappola lastra meccanismo",
