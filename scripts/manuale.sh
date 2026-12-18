@@ -13,7 +13,7 @@ TMP=docs/manuale/_manuale.html
 sed -e "s/{{VERSIONE}}/$VERSIONE/g" -e "s:{{DATA}}:$DATA:g" docs/manuale/manuale.html > "$TMP"
 if [ "${3:-}" != "completo" ]; then
   # toglie il capitolo per gli sviluppatori e rinumera quello dei crediti
-  perl -0pi -e 's/<!--SVILUPPATORI-->.*?<!--\/SVILUPPATORI-->\n?//gs; s/(<h2 id="crediti">)19\./${1}18./' "$TMP"
+  perl -0pi -e 's/<!--SVILUPPATORI-->.*?<!--\/SVILUPPATORI-->\n?//gs; s/(<h2 id="crediti">)(\d+)\./$1.($2-1)."."/e' "$TMP"
   grep -q 'id="sviluppatori"' "$TMP" && { echo "capitolo per sviluppatori non tolto"; exit 1; }
 fi
 PROFILO="$(mktemp -d)"
