@@ -78,7 +78,58 @@ public class Operazioni
     /// <summary>Aggiunge un'entità a una stanza, a un forziere o all'equipaggiamento di un mostro.</summary>
     public void Aggiungi(object contenitore, Entita e)
     {
-        _doc.Modifica(() =>
+        _doc.Modifica(() => Inserisci(contenitore, e));
+        _doc.Selezione = e;
+    }
+
+    /// <summary>Sposta un elemento (con quello che contiene) in un'altra stanza.</summary>
+    public void Sposta(Entita e, Stanza verso)
+    {
+        if (ReferenceEquals(A.Contenitore(e), verso)) return;
+        _doc.Modifica(() => { A.RimuoviEntita(e); Inserisci(verso, e); });
+        _doc.Selezione = e;
+    }
+
+    /// <summary>Le direzioni ancora libere per un'uscita da <paramref name="da"/> a <paramref name="verso"/>: la suggerita per prima.</summary>
+    public IReadOnlyList<Direzione> DirezioniPerCollegare(Stanza da, Stanza verso)
+    {
+        var usate = A.UsciteDi(da).Select(c => Avventura.DirezioneDa(c, da))
+            .Concat(A.UsciteDi(verso).Select(c => Avventura.DirezioneDa(c, verso).Opposta())).ToHashSet();
+        var suggerita = DirezioneLibera(da, verso);
+        return DirezioniUtil.Tutte.Where(d => !usate.Contains(d) && d != suggerita).Prepend(suggerita).ToList();
+    }
+
+    /// <summary>Già collegate (in un verso o nell'altro)?</summary>
+    public bool Collegate(Stanza a, Stanza b) =>
+        A.Collegamenti.Any(c => (c.DaStanzaId == a.Id && c.AStanzaId == b.Id) || (c.DaStanzaId == b.Id && c.AStanzaId == a.Id));
+
+    /// <summary>
+    /// Copia dell'avventura che comincia nella stanza indicata, per provarla da lì con GIOCA: l'originale non cambia.
+    /// L'eroe parte con l'equipaggiamento di serie: quello che si raccoglie prima della stanza non lo ha.
+    /// </summary>
+    public static Avventura CopiaDaStanza(Avventura a, Stanza s)
+    {
+        var copia = Salvataggio.FileAvventura.Deserializza(Salvataggio.FileAvventura.Serializza(a));
+        copia.StanzaInizialeId = s.Id;
+        return copia;
+    }
+
+    /// <summary>Il testo cercato compare nel nome, nei sinonimi o nel tipo? (minuscole, senza accenti)</summary>
+    public static bool Corrisponde(string testo, string cercato)
+    {
+        if (string.IsNullOrWhiteSpace(cercato)) return true;
+        var t = SenzaAccenti(testo);
+        return SenzaAccenti(cercato).Split(' ', StringSplitOptions.RemoveEmptyEntries).All(t.Contains);
+    }
+
+    private static string SenzaAccenti(string s)
+    {
+        var d = s.ToLowerInvariant().Normalize(System.Text.NormalizationForm.FormD);
+        return new string(d.Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark).ToArray());
+    }
+
+    private void Inserisci(object contenitore, Entita e)
+    {
         {
             switch (contenitore)
             {
@@ -95,8 +146,7 @@ public class Operazioni
                 var uscita = A.UsciteDi(st).Select(c => Avventura.DirezioneDa(c, st)).Cast<Direzione?>().FirstOrDefault();
                 if (uscita != null) t.Direzione = uscita.Value;
             }
-        });
-        _doc.Selezione = e;
+        }
     }
 
     public void Elimina(object? sel)

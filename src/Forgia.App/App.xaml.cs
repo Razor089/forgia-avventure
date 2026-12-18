@@ -45,22 +45,20 @@ public partial class App : Application
         base.OnStartup(e);
     }
 
-    private static System.Windows.Input.MouseWheelEventArgs? _ultimaRotella;
-
     /// <summary>
     /// WPF scorre di tre righe per ogni evento della rotella, qualunque sia l'ampiezza: le rotelle veloci
-    /// (e i touchpad) che mandano più scatti in un solo evento scorrevano pochissimo. Qui si aggiungono gli
-    /// scatti mancanti, solo sul primo pannello scorrevole che riceve l'evento.
+    /// (e i touchpad) che mandano più scatti in un solo evento scorrevano pochissimo. Questo gestore di classe
+    /// viene chiamato prima di quello di WPF: scorre lui, uno scatto ogni 120 di ampiezza, e segna l'evento gestito.
     /// </summary>
     private static void RotellaProporzionale(object sender, System.Windows.Input.MouseWheelEventArgs e)
     {
-        if (ReferenceEquals(e, _ultimaRotella) || sender is not System.Windows.Controls.ScrollViewer sv) return;
-        _ultimaRotella = e;
-        if (!e.Handled) return;   // non l'ha gestito un pannello scorrevole: niente da aggiungere
-        int scatti = Math.Abs(e.Delta) / System.Windows.Input.Mouse.MouseWheelDeltaForOneLine;
-        int righe = Math.Min(scatti - 1, 50) * Math.Max(1, SystemParameters.WheelScrollLines);
+        if (e.Handled || sender is not System.Windows.Controls.ScrollViewer sv) return;
+        int scatti = Math.Clamp(Math.Abs(e.Delta) / System.Windows.Input.Mouse.MouseWheelDeltaForOneLine, 1, 50);
+        if (scatti == 1) return;   // un solo scatto: lo fa WPF come sempre
+        int righe = scatti * Math.Max(1, SystemParameters.WheelScrollLines);
         for (int k = 0; k < righe; k++)
             if (e.Delta < 0) sv.LineDown(); else sv.LineUp();
+        e.Handled = true;
     }
 
     private static bool ErroreDiRendering(Exception ex)

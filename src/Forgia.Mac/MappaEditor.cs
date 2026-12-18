@@ -481,7 +481,7 @@ public sealed class MappaEditor : Control
             var da = _collegaDa;
             _collegaDa = null;
             var (b, _, _) = Colpito(Mondo(e.GetPosition(this)));
-            if (b != null && b.Stanza != da) _azioni.Collega(da, b.Stanza);
+            if (b != null && b.Stanza != da) MenuDirezioni(da, b.Stanza).Open(this);
             InvalidateVisual();
         }
         else if (_panoramica)
@@ -555,7 +555,7 @@ public sealed class MappaEditor : Control
         return menu;
     }
 
-    private ContextMenu MenuStanza(Stanza s)
+    public ContextMenu MenuStanza(Stanza s)
     {
         var menu = new ContextMenu();
         var nuova = Voce("▢  Nuova stanza collegata");
@@ -569,10 +569,11 @@ public sealed class MappaEditor : Control
         foreach (var v in _azioni.VociAggiungi(s)) aggiungi.Items.Add(v);
         menu.Items.Add(aggiungi);
         var collega = Voce("⇄  Collega a");
-        foreach (var altra in _doc.Avventura.Stanze.Where(x => x != s))
+        foreach (var altra in _doc.Avventura.Stanze.Where(x => x != s && !_azioni.Collegate(s, x)).OrderBy(x => x.Nome))
         {
-            var dest = altra;
-            collega.Items.Add(Voce(dest.Nome, () => _azioni.Collega(s, dest)));
+            var voce = Voce(altra.Nome);
+            VociDirezioni(voce.Items, s, altra);
+            collega.Items.Add(voce);
         }
         collega.IsEnabled = collega.Items.Count > 0;
         menu.Items.Add(collega);
@@ -581,9 +582,36 @@ public sealed class MappaEditor : Control
         iniziale.IsEnabled = _doc.Avventura.StanzaInizialeId != s.Id;
         menu.Items.Add(iniziale);
         menu.Items.Add(Voce(s.Espansa ? "▴  Comprimi" : "▾  Espandi", () => { s.Espansa = !s.Espansa; InvalidateVisual(); }));
+        menu.Items.Add(Voce("▶  Gioca da questa stanza", () => GiocaDa?.Invoke(s)));
         menu.Items.Add(new Separator());
         menu.Items.Add(Voce("✖  Elimina stanza", () => _azioni.Elimina(s)));
         return menu;
+    }
+
+    /// <summary>Chiesto dal menu di una stanza: compila una copia che comincia lì e la apre nell'interprete.</summary>
+    public event Action<Stanza>? GiocaDa;
+
+    /// <summary>Menu delle direzioni per una nuova uscita: la suggerita (dalla posizione dei blocchi) per prima.</summary>
+    private ContextMenu MenuDirezioni(Stanza da, Stanza verso)
+    {
+        var menu = new ContextMenu();
+        menu.Items.Add(new MenuItem { Header = $"Uscita da «{da.Nome}» verso «{verso.Nome}»:", IsEnabled = false });
+        if (_azioni.Collegate(da, verso)) menu.Items.Add(new MenuItem { Header = "Le due stanze sono già collegate.", IsEnabled = false });
+        else VociDirezioni(menu.Items, da, verso);
+        return menu;
+    }
+
+    private void VociDirezioni(ItemCollection voci, Stanza da, Stanza verso)
+    {
+        bool prima = true;
+        foreach (var d in _azioni.DirezioniPerCollegare(da, verso))
+        {
+            var dir = d;
+            var v = Voce((prima ? "➜  " : "     ") + dir.Nome() + (prima ? "  (suggerita)" : ""), () => _azioni.Collega(da, verso, dir));
+            if (prima) v.FontWeight = FontWeight.Bold;
+            prima = false;
+            voci.Add(v);
+        }
     }
 
     public ContextMenu MenuEntita(Entita e)
@@ -600,15 +628,36 @@ public sealed class MappaEditor : Control
             menu.Items.Add(dentro);
         }
         menu.Items.Add(Voce("⧉  Duplica", () => _azioni.Duplica(e)));
+        var sposta = Voce("➜  Sposta in");
+        var qui = _doc.Avventura.Contenitore(e);
+        foreach (var st in _doc.Avventura.Stanze.Where(x => !ReferenceEquals(x, qui)).OrderBy(x => x.Nome))
+        {
+            var dest = st;
+            sposta.Items.Add(Voce(dest.Nome, () => _azioni.Sposta(e, dest)));
+        }
+        sposta.IsEnabled = sposta.Items.Count > 0;
+        menu.Items.Add(sposta);
         if (e is Mostro mo) menu.Items.Add(Voce("★  Salva nel bestiario personale", () => { Operazioni.SalvaNelBestiario(mo); MostroSalvato?.Invoke(mo); }));
         menu.Items.Add(new Separator());
         menu.Items.Add(Voce("✖  Elimina", () => _azioni.Elimina(e)));
         return menu;
     }
 
-    private ContextMenu MenuCollegamento(Collegamento c)
+    public ContextMenu MenuCollegamento(Collegamento c)
     {
         var menu = new ContextMenu();
+        var da = _doc.Avventura.TrovaStanza(c.DaStanzaId);
+        var direzione = Voce("🧭  Direzione");
+        if (da != null)
+            foreach (var d in DirezioniUtil.Tutte)
+            {
+                var dir = d;
+                bool usata = dir != c.Direzione && _doc.Avventura.UsciteDi(da).Any(x => x != c && Avventura.DirezioneDa(x, da) == dir);
+                var v = Voce((dir == c.Direzione ? "✓  " : "     ") + dir.Nome(), () => _doc.Modifica(() => c.Direzione = dir));
+                v.IsEnabled = !usata;
+                direzione.Items.Add(v);
+            }
+        menu.Items.Add(direzione);
         menu.Items.Add(Voce(c.Porta == null ? "🚪  Aggiungi una porta" : "🚪  Togli la porta", () => _azioni.ImpostaPorta(c, c.Porta == null)));
         menu.Items.Add(Voce(c.SoloAndata ? "⇄  Andata e ritorno" : "➝  Solo andata", () => _doc.Modifica(() => c.SoloAndata = !c.SoloAndata)));
         menu.Items.Add(Voce("⇆  Inverti il verso", () => _doc.Modifica(() =>

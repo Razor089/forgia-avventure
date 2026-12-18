@@ -211,8 +211,10 @@ con la spiegazione completa (nei campi delle Proprietà anche l'etichetta intera
   <tr><td>1</td><td>Menu</td><td>File, modifica, visualizzazione, comandi dell'avventura, strumenti e aiuto.</td></tr>
   <tr><td>2</td><td>Barra degli strumenti</td><td>Nuova, Apri, Salva, Annulla/Ripeti, Nuova stanza, Inquadra la mappa, Mappe da tavolo.</td></tr>
   <tr><td>3</td><td>Controlla, Compila, Gioca</td><td>Cerca errori, genera il gioco, aprilo nell'interprete.</td></tr>
-  <tr><td>4</td><td>Esplora avventura</td><td>Albero di stanze, contenuti e uscite. Un clic seleziona l'elemento anche sulla mappa.</td></tr>
-  <tr><td>5</td><td>Casella degli strumenti</td><td>Stanze, mostri, oggetti, armi, armature e trappole da trascinare sulla mappa.</td></tr>
+  <tr><td>4</td><td>Esplora avventura</td><td>Albero di stanze, contenuti e uscite. Un clic seleziona l'elemento anche sulla mappa; il tasto destro apre
+      lo stesso menu della mappa. La casella <b>Cerca</b> in cima filtra l'albero per nome, sinonimi o tipo (Esc la svuota).</td></tr>
+  <tr><td>5</td><td>Casella degli strumenti</td><td>Stanze, mostri, oggetti, armi, armature e trappole da trascinare sulla mappa. La casella <b>Cerca</b>
+      in cima trova una voce in tutti i gruppi insieme (e cerca anche nel bestiario).</td></tr>
   <tr><td>6</td><td>Mappa</td><td>Il cuore dell'editor: un blocco per stanza, le linee sono le uscite.</td></tr>
   <tr><td>7</td><td>Proprietà</td><td>Tutti i dettagli dell'elemento selezionato. Con nulla selezionato mostra le impostazioni dell'avventura.
       Le sezioni si aprono e si chiudono con un clic sul titolo; Forgia ricorda la scelta finché resta aperta.</td></tr>
@@ -850,13 +852,18 @@ oggetti distinti con lo stesso nome, ne sceglierebbe uno senza avvisare e il tes
 e cancella il dettaglio.</div>
 <p>Con il tasto destro si può anche impostare la <b>stanza iniziale</b> (★), espandere o comprimere il blocco ed eliminare la stanza
 (le sue uscite vengono eliminate con lei).</p>
+<p><b>Gioca da questa stanza</b> (tasto destro sulla stanza) compila una copia dell'avventura che comincia lì e la apre nell'interprete: serve a
+provare una parte lontana senza rifare tutto il percorso. L'avventura salvata non cambia. L'eroe parte con l'equipaggiamento di serie: gli oggetti
+che si raccolgono prima di quella stanza non li ha.</p>
+<p>Il tasto destro su un mostro, un oggetto, un personaggio o una cosa offre anche <b>Sposta in</b>: lo porta in un'altra stanza con tutto ciò che
+contiene (si annulla con <kbd>Ctrl</kbd>+<kbd>Z</kbd>).</p>
 
 <!-- ================================================================= -->
 <h2 id="uscite">7. Uscite, porte e chiavi</h2>
 <h3>Creare un'uscita</h3>
-<p>Trascina il simbolo <b>⊕</b> di una stanza sopra un'altra stanza. Forgia sceglie la direzione dalla posizione dei blocchi
-(un blocco più in alto è a nord, a destra è a est…) e, se è già occupata, la più vicina libera. In alternativa usa
-<b>tasto destro → Collega a</b>.</p>
+<p>Trascina il simbolo <b>⊕</b> di una stanza sopra un'altra stanza: si apre il menu delle direzioni ancora libere. In cima, in grassetto,
+c'è quella <b>suggerita</b> dalla posizione dei blocchi (un blocco più in alto è a nord, a destra è a est…). In alternativa usa
+<b>tasto destro → Collega a → stanza → direzione</b>. Per cambiare la direzione di un'uscita già fatta: tasto destro sull'uscita → <b>Direzione</b>.</p>
 <p>Sulla linea compaiono due etichette: vicino a ogni stanza, la direzione con cui se ne esce (per esempio <i>est</i> da una parte, <i>ovest</i> dall'altra).</p>
 <h3>Proprietà dell'uscita</h3>
 <ul>
@@ -1571,7 +1578,13 @@ Le classi derivano da <code>Osservabile</code> (<code>INotifyPropertyChanged</co
 <code>CompilatoreInform</code> lancia <code>inform6</code> e riporta i messaggi agli elementi del modello.</p>
 <p>Il pannello Proprietà (<code>EditorProprieta</code> in WPF, <code>PannelloProprieta</code> in Avalonia) si ricostruisce a ogni cambio di selezione:
 <code>Sezione()</code> apre un gruppo richiudibile, <code>GruppoDettaglio()</code> una sottosezione, <code>FineSezioni()</code> torna in fondo al pannello.
-Se una proprietà fa comparire altri campi, va aggiunta all'elenco di <code>ValoreCambiato</code> (<code>Cambiato</code> su Mac).</p>
+Se una proprietà fa comparire altri campi, va aggiunta all'elenco di <code>ValoreCambiato</code> (<code>Cambiato</code> su Mac).
+Gli elenchi a scelta con più di 12 voci ricevono una casella di filtro (<code>FiltroElenco</code>): la voce scelta resta sempre nell'elenco, così filtrare
+non cambia il valore. Le caselle di testo lunghe hanno un'altezza massima e scorrono al loro interno.</p>
+<p>Le ricerche (albero, casella degli strumenti, filtri) usano <code>Operazioni.Corrisponde</code>: minuscole, senza accenti, tutte le parole cercate.
+I menu del tasto destro sono costruiti dalla mappa (<code>MenuStanza</code>, <code>MenuEntita</code>, <code>MenuCollegamento</code>) e riusati dall'albero.
+<b>Gioca da questa stanza</b> solleva l'evento <code>MappaEditor.GiocaDa</code>: la finestra compila <code>Operazioni.CopiaDaStanza</code> in una cartella
+<code>…-prova</code>, separata da quella del gioco normale.</p>
 <figure><img src="img/diag_03_editor.svg" alt="Diagramma delle classi dell'editor" style="width:100%"><figcaption>Classi dell'editor (Core e interfacce)</figcaption></figure>
 <figure><img src="img/diag_05_compilazione.svg" alt="Sequenza di compilazione" style="width:88%"><figcaption>Sequenza: dal pulsante Gioca all'interprete</figcaption></figure>
 

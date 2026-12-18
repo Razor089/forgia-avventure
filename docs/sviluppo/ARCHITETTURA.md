@@ -253,7 +253,11 @@ classDiagram
     }
     class Operazioni {
         +NuovaStanza(x, y) Stanza
-        +Collega(da, verso) Collegamento
+        +Collega(da, verso, direzione?) Collegamento
+        +DirezioniPerCollegare(da, verso) Direzione[]
+        +Sposta(Entita, Stanza)
+        +CopiaDaStanza(Avventura, Stanza)$ Avventura
+        +Corrisponde(testo, cercato)$ bool
         +Aggiungi(contenitore, Entita)
         +Elimina(sel) / Duplica(sel)
         +CreaDaCodice(codice)$ Entita
@@ -1062,8 +1066,15 @@ schermate senza schermo (`tests/Forgia.Mac.Anteprima`) nel ramo `anteprime-ci`. 
 
 ## Temi dell'interfaccia
 
+Ergonomia dell'editor (WPF e Avalonia): casella **Cerca** sopra l'albero e sopra la casella degli strumenti (`Operazioni.Corrisponde`:
+minuscole, senza accenti, tutte le parole); il tasto destro nell'albero apre i menu della mappa (`MenuStanza`, `MenuEntita`, `MenuCollegamento`);
+**Sposta in** (`Operazioni.Sposta`); il ⊕ trascinato su un'altra stanza apre il menu delle direzioni libere (`DirezioniPerCollegare`, la suggerita
+per prima) e l'uscita ha il sottomenu **Direzione**; **Gioca da questa stanza** (`MappaEditor.GiocaDa` → `CopiaDaStanza`, compilata in `<nome>-prova`);
+filtro sugli elenchi con più di 12 voci (`FiltroElenco` in WPF, dentro `Scelta` su Mac); caselle di testo alte al massimo 170 px.
+
 Note comuni: la stanza selezionata (o sotto il mouse, in WPF) sulla mappa si disegna davanti alle altre; il pannello Proprietà torna in cima
-quando cambia la selezione; in WPF `App.RotellaProporzionale` aggiunge gli scatti mancanti alla rotella (WPF ne conta uno per evento).
+quando cambia la selezione; in WPF `App.RotellaProporzionale` (gestore di classe, chiamato prima di quello di WPF) scorre di uno scatto ogni 120 di ampiezza
+quando un evento ne porta più d'uno (WPF ne conterebbe uno solo).
 `Pozione.parse_name` risponde a `##TheSame`: due pozioni con gli stessi dadi sono indistinguibili, così «bevi la pozione» non chiede «quale?».
 
 Quattro temi, scelti in **Visualizza → Tema** e salvati nelle impostazioni (`Tema`); si applicano all'avvio (le risorse sono statiche).

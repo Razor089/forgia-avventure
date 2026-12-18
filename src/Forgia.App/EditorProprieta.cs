@@ -800,7 +800,7 @@ public sealed partial class EditorProprieta : ScrollViewer
             tb.AcceptsReturn = true;
             tb.TextWrapping = TextWrapping.Wrap;
             tb.MinHeight = 20 * righe;
-            tb.MaxHeight = 400;
+            tb.MaxHeight = 170;   // i testi lunghi scorrono dentro la casella: i campi sotto restano al loro posto
             tb.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
             SpellCheck.SetIsEnabled(tb, true);
             tb.Language = System.Windows.Markup.XmlLanguage.GetLanguage("it-IT");
@@ -832,7 +832,37 @@ public sealed partial class EditorProprieta : ScrollViewer
     private void Scelta(string etichetta, object fonte, string prop, IEnumerable<Voce> voci)
     {
         Etichetta(etichetta);
-        _dove.Children.Add(ComboScelta(fonte, prop, voci, double.NaN));
+        var lista = voci.ToList();
+        var cb = ComboScelta(fonte, prop, lista, double.NaN);
+        if (lista.Count > 12) _dove.Children.Add(FiltroElenco(cb, lista));
+        _dove.Children.Add(cb);
+    }
+
+    /// <summary>
+    /// Casella che filtra un elenco lungo (verbi delle reazioni, stanze, oggetti…): la voce scelta resta sempre nell'elenco,
+    /// così il filtro non cambia il valore. Invio apre l'elenco filtrato.
+    /// </summary>
+    private Grid FiltroElenco(ComboBox cb, List<Voce> lista)
+    {
+        var vista = System.Windows.Data.CollectionViewSource.GetDefaultView(lista);
+        cb.ItemsSource = vista;
+        var box = new TextBox { Margin = new Thickness(0, 0, 0, 2), FontSize = 11.5, ToolTip = "Scrivi per filtrare l'elenco qui sotto; Invio lo apre" };
+        var scritta = new TextBlock { Text = "🔍  filtra l'elenco…", FontSize = 11.5, Foreground = (Brush)FindResource("TestoTenue"), Margin = new Thickness(6, 2, 0, 0), IsHitTestVisible = false };
+        box.TextChanged += (_, _) =>
+        {
+            scritta.Visibility = box.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+            var f = box.Text.Trim();
+            vista.Filter = f.Length == 0 ? null : o => ReferenceEquals(o, cb.SelectedItem) || Operazioni.Corrisponde(((Voce)o).Testo, f);
+        };
+        box.KeyDown += (_, e) =>
+        {
+            if (e.Key == System.Windows.Input.Key.Enter) { cb.Focus(); cb.IsDropDownOpen = true; e.Handled = true; }
+            else if (e.Key == System.Windows.Input.Key.Escape) { box.Clear(); e.Handled = true; }
+        };
+        var g = new Grid { Margin = new Thickness(0, 2, 0, 0) };
+        g.Children.Add(box);
+        g.Children.Add(scritta);
+        return g;
     }
 
     private ComboBox ComboScelta(object fonte, string prop, IEnumerable<Voce> voci, double larghezza)
