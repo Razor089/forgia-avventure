@@ -445,6 +445,9 @@ public sealed class GeneratoreClassico
     private List<string> CorpoReazione(Reazione r, bool accettaDono)
     {
         var c = new List<string>();
+        // ESAMINA che prosegue: prima la descrizione, poi il testo della reazione (che la commenta)
+        bool dopoDescrizione = r.Azione == AzioneReazione.Esaminare && r.Prosegue && r.Fine == FineReazione.Nessuna;
+        if (dopoDescrizione) c.Add("ExamineSub();");
         if (!string.IsNullOrWhiteSpace(r.Testo)) c.Add($"print \"{Stringa(r.Testo)}^\";");
         if (accettaDono) c.Add("move noun to self;");
         c.Add($"ReazFatta({_flag[r.Id]}, {r.Punti});");
@@ -455,7 +458,7 @@ public sealed class GeneratoreClassico
         if (Esiste(r.PortaInId)) c.Add($"PortaIn({Id(r.PortaInId)});");
         if (r.Fine == FineReazione.Vittoria) c.Add("Vinci();");
         if (r.Fine == FineReazione.Morte) c.Add("Muori();");
-        c.Add(r.Prosegue && r.Fine == FineReazione.Nessuna ? "rfalse;" : "rtrue;");
+        c.Add(r.Prosegue && r.Fine == FineReazione.Nessuna && !dopoDescrizione ? "rfalse;" : "rtrue;");
         return c;
     }
 

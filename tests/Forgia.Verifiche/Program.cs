@@ -586,6 +586,9 @@ Console.WriteLine("Avventure classiche");
     sasso.Assente = true; sasso.Punti = 3;
     tutteLeCose.Stanze[0].Reazioni.Add(new Reazione { Azione = AzioneReazione.Pregare, Testo = "Un sasso ti cade in mano dal cielo.", DaAlGiocatoreId = sasso.Id });
     tutteLeCose.Stanze[0].Reazioni.Add(new Reazione { Azione = AzioneReazione.Cantare, Testo = "Canti a squarciagola.", Punti = 1 });
+    // ESAMINA che prosegue: prima la descrizione, poi il testo della reazione
+    tutteLeCose.TutteLeEntita().OfType<Cosa>().First(c => c.Tipo == TipoCosa.Scritto).Reazioni.Add(
+        new Reazione { Azione = AzioneReazione.Esaminare, Prosegue = true, Testo = "Lo rileggi con calma." });
     tutteLeCose.Vittoria.Tipo = TipoVittoria.PrendereOggetto;
     tutteLeCose.Vittoria.BersaglioId = tutteLeCose.TutteLeEntita().OfType<Cosa>().First(c => c.Tipo == TipoCosa.Chiave).Id;
     Verifica(!Validatore.Controlla(tutteLeCose).Any(p => p.Gravita == Gravita.Errore), "avventura con tutte le cose: nessun errore");
@@ -606,6 +609,11 @@ Console.WriteLine("Avventure classiche");
                 var risp = g.Comando(cmd).Replace("\r", "");
                 Verifica(risp.Contains(atteso), $"classica: «{cmd}» → {atteso}" + (risp.Contains(atteso) ? "" : $"  (ho avuto: {risp.Trim().Replace("\n", " / ")})"));
             }
+            var g3 = new InterpreteGlulx(File.ReadAllBytes(rt.PercorsoGioco), 1);
+            g3.Comando();
+            var lettura = g3.Comando("leggi il biglietto");
+            Verifica(lettura.IndexOf("mezzanotte") >= 0 && lettura.IndexOf("mezzanotte") < lettura.IndexOf("Lo rileggi con calma."),
+                "classica: ESAMINA che prosegue scrive prima la descrizione e poi la reazione");
             var g2 = new InterpreteGlulx(File.ReadAllBytes(rt.PercorsoGioco), 1);
             g2.Comando();
             foreach (var (cmd, atteso) in new[]
@@ -662,6 +670,8 @@ Console.WriteLine("Avventure classiche");
                 ("apri il portone con la chiave", "Apri"),
                 ("esamina il portone", "serratura d'ottone. È aperto."),
                 ("nord", "Ingresso del faro"),
+                ("dai la marmellata al vecchio", "Non vedi nulla del genere"),
+                ("siediti", "niente su cui metterti comodo"),
                 ("su", "cancelletto"),
                 ("parla con ettore", "Una lettera, per me?"),
                 ("chiedi a ettore del faro", "finito il petrolio"),

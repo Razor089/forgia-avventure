@@ -76,6 +76,14 @@ Global scena_len = 0;
             ScenaAggiungi(o, description);
 ];
 
+! La parola nomina qualcosa che il giocatore vede? Allora non è lei la cosa che manca
+! ("dai il vino a Mapes": Mapes c'è, e la sua descrizione dice "Mapes"; manca il vino)
+[ ScenaNominaVisibile w  o;
+    objectloop (o provides name)
+        if (WordInProperty(w, o, name) && TestScope(o, player)) rtrue;
+    rfalse;
+];
+
 ! Restituisce la posizione nel buffer della parola del comando che è un
 ! dettaglio della scena (0 se nessuna); in scena_la la sua lunghezza.
 Global scena_la = 0;
@@ -87,6 +95,7 @@ Global scena_la = 0;
         pos = parse-->(i*3);
         if (la < 4) continue;
         if (w && ScenaVuota(w)) continue;
+        if (w && ScenaNominaVisibile(w)) continue;
         if (ScenaContiene(pos, la)) { scena_la = la; return pos; }
     }
     return 0;
