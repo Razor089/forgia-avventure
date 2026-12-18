@@ -107,7 +107,7 @@ public sealed class MappaEditor : Grid
             var b = CreaBlocco(s, a);
             Canvas.SetLeft(b, s.X);
             Canvas.SetTop(b, s.Y);
-            Panel.SetZIndex(b, 10);
+            Panel.SetZIndex(b, LivelloStanza);
             _mondo.Children.Add(Ombra(b));
             _mondo.Children.Add(b);
             _blocchi[s.Id] = b;
@@ -116,6 +116,8 @@ public sealed class MappaEditor : Grid
         foreach (var c in a.Collegamenti) DisegnaCollegamento(c);
         AggiornaSelezione();
     }
+
+    private const int LivelloStanza = 10, LivelloDavanti = 30;
 
     private Border CreaBlocco(Stanza s, Avventura a)
     {
@@ -196,6 +198,9 @@ public sealed class MappaEditor : Grid
         };
         ToolTipService.SetInitialShowDelay(blocco, 900);
         blocco.MouseLeftButtonDown += (_, e) => BloccoGiu(s, e);
+        // le stanze espanse possono coprirsi: quella sotto il mouse viene davanti
+        blocco.MouseEnter += (_, _) => Panel.SetZIndex(blocco, LivelloDavanti);
+        blocco.MouseLeave += (_, _) => Panel.SetZIndex(blocco, _doc.Selezione == s ? LivelloDavanti : LivelloStanza);
         blocco.MouseRightButtonUp += (_, e) => { _doc.Selezione = s; MenuStanza(s).IsOpen = true; e.Handled = true; };
         blocco.Drop += (_, e) => { RilascioSu(s, e); e.Handled = true; };
         return blocco;
@@ -346,6 +351,8 @@ public sealed class MappaEditor : Grid
             bool scelto = sel is Stanza s && s.Id == id;
             b.BorderBrush = scelto ? (Brush)FindResource("StanzaBordoSelezione") : (Brush)FindResource("StanzaBordo");
             b.BorderThickness = new Thickness(scelto ? 3 : 2);
+            // la stanza scelta passa davanti alle vicine (e alle etichette delle uscite), così si legge tutta
+            Panel.SetZIndex(b, scelto || b.IsMouseOver ? LivelloDavanti : LivelloStanza);
             EvidenziaGettoni(b, sel);
         }
         foreach (var (id, elementi) in _linee)

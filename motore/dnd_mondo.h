@@ -245,7 +245,10 @@ Class Trappola
        testo_scatto "Senti un clic sotto i piedi: la trappola scatta!",
        description [;
            if (self.risolta) "La trappola non è più un pericolo.";
-           if (self.trovata) "Un meccanismo nascosto: puoi DISINNESCARLO o provare a SCAVALCARLO proseguendo.";
+           if (self.trovata) {
+               if (self provides testo_esame && self.testo_esame ~= 0) { print (string) self.testo_esame, " "; }
+               "Un meccanismo nascosto: puoi DISINNESCARLO o provare a SCAVALCARLO proseguendo.";
+           }
            print "Esamini con attenzione... ";
            if (SkillCheck(SK_INDAGARE, self.cd_perc, 0)) { self.trovata = 1; new_line; print (string) self.testo_trovata; new_line; rtrue; }
            "Non noti nulla di strano.";

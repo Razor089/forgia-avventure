@@ -660,6 +660,7 @@ public sealed class GeneratoreInform
         };
         if (!string.IsNullOrWhiteSpace(t.TestoTrovata)) p.Add($"testo_trovata {Virgolettata(t.TestoTrovata)}");
         if (!string.IsNullOrWhiteSpace(t.TestoScatto)) p.Add($"testo_scatto {Virgolettata(t.TestoScatto)}");
+        if (!string.IsNullOrWhiteSpace(t.Descrizione)) p.Add($"testo_esame {Virgolettata(t.Descrizione)}");
         Scrivi("Trappola", t, genitore, p, AttributiNome(t, femminileDiClasse: true));
     }
 

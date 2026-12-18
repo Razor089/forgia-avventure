@@ -40,7 +40,27 @@ public partial class App : Application
         int i = Array.IndexOf(e.Args, "--tema");
         if (i >= 0 && i + 1 < e.Args.Length) tema = Temi.Leggi(e.Args[i + 1]);
         Temi.Applica(this, tema);
+        System.Windows.EventManager.RegisterClassHandler(typeof(System.Windows.Controls.ScrollViewer), UIElement.MouseWheelEvent,
+            new System.Windows.Input.MouseWheelEventHandler(RotellaProporzionale), handledEventsToo: true);
         base.OnStartup(e);
+    }
+
+    private static System.Windows.Input.MouseWheelEventArgs? _ultimaRotella;
+
+    /// <summary>
+    /// WPF scorre di tre righe per ogni evento della rotella, qualunque sia l'ampiezza: le rotelle veloci
+    /// (e i touchpad) che mandano più scatti in un solo evento scorrevano pochissimo. Qui si aggiungono gli
+    /// scatti mancanti, solo sul primo pannello scorrevole che riceve l'evento.
+    /// </summary>
+    private static void RotellaProporzionale(object sender, System.Windows.Input.MouseWheelEventArgs e)
+    {
+        if (ReferenceEquals(e, _ultimaRotella) || sender is not System.Windows.Controls.ScrollViewer sv) return;
+        _ultimaRotella = e;
+        if (!e.Handled) return;   // non l'ha gestito un pannello scorrevole: niente da aggiungere
+        int scatti = Math.Abs(e.Delta) / System.Windows.Input.Mouse.MouseWheelDeltaForOneLine;
+        int righe = Math.Min(scatti - 1, 50) * Math.Max(1, SystemParameters.WheelScrollLines);
+        for (int k = 0; k < righe; k++)
+            if (e.Delta < 0) sv.LineDown(); else sv.LineUp();
     }
 
     private static bool ErroreDiRendering(Exception ex)

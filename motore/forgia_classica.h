@@ -299,6 +299,17 @@ Class Persona
     "Non succede niente.";
 ];
 
+! METTI X SU Y / METTI X IN Y quando l'autore ha scritto la reazione «usare X su Y»:
+! per il giocatore sono la stessa cosa (METTI LA RESINA SULLA CREPA = USA LA RESINA SULLA CREPA).
+[ GamePreRoutine  i n;
+    if ((action == ##PutOn or ##Insert) && noun && second && noun provides usa_su) {
+        n = noun.#usa_su / WORDSIZE;
+        for (i = 0 : i + 1 < n : i = i + 2)
+            if (noun.&usa_su-->i == second && noun.&usa_su-->(i + 1) == ##UseOn) <<UseOn second noun>>;
+    }
+    rfalse;
+];
+
 [ SeguiSub;
     if (noun has animate) print_ret (The) noun, " non va da nessuna parte: è qui con te.";
     "Per muoverti indica una direzione: NORD, SUD, EST, OVEST, SU, GIÙ.";

@@ -131,6 +131,16 @@ Scudo scudo_obj "scudo"
 
 Class Pozione
   with heal_n 2, heal_d 4, heal_b 2,
+       ! due pozioni con la stessa cura sono identiche per il parser: BEVI LA POZIONE ne sceglie una
+       ! invece di chiedere «la pozione di guarigione o la pozione di guarigione?»
+       parse_name [;
+         if (parser_action == ##TheSame) {
+           if (parser_one.heal_n == parser_two.heal_n && parser_one.heal_d == parser_two.heal_d
+               && parser_one.heal_b == parser_two.heal_b) return -1;
+           return -2;
+         }
+         return -1;
+       ],
        frantumi "La pozione va in frantumi e il liquido si sparge per terra.",
        before [;
          Drink, Use, Eat, Rub:
@@ -141,6 +151,8 @@ Class Pozione
            HealPlayer(TiraMostra(self.heal_n, self.heal_d, self.heal_b));
            if (action == ##Drink) print "Il liquido ti scalda le vene: ora hai "; else print "Ti senti subito meglio: ora hai ";
            print (PrintHP) 0;
-           ".";
+           print ".^";
+           AfterCombatCommand();    ! se l'azione è già stata usata, il turno finisce qui
+           rtrue;
        ];
 

@@ -1040,7 +1040,8 @@ qualsiasi può diventare distruttibile: selezionalo e, nella sezione <b>Distruzi
   <li><b>CD disinnescarla</b>: <span class="cmd">disinnesca trappola</span> (Rapidità di mano). Se il personaggio passa senza disinnescarla
       può provare a scavalcarla con una prova di Acrobazia.</li>
   <li><b>Tiro salvezza</b>: caratteristica e CD per evitarla, dadi e tipo di danno; <b>CD veleno</b> se avvelena (0 = niente veleno).</li>
-  <li><b>Testi</b>: cosa si legge quando viene scoperta e quando scatta.</li>
+  <li><b>Testi</b>: cosa si legge quando viene scoperta e quando scatta. La <b>descrizione</b> compare quando il giocatore esamina la trappola
+      dopo averla scoperta (<span class="cmd">esamina la grata</span>), seguita dal promemoria DISINNESCA / SCAVALCA.</li>
 </ul>
 <div class="attenzione">La trappola deve proteggere un'uscita che esiste davvero: se cambi le uscite della stanza, <b>Controlla</b> segnala l'errore.</div>
 
@@ -1267,7 +1268,9 @@ Cose, personaggi e stanze hanno ciascuno la propria sezione <b>Reazioni</b>; <b>
       ascoltare, annusare, pregare, nuotare. Con <b>un comando nuovo</b> scrivi tu le parole (<i>«suona, rintocca»</i>): non possono essere comandi che
       il gioco conosce già, e il controllo te lo segnala. Il controllo ti avvisa anche se il comando non compare in nessun testo del gioco
       (una descrizione, uno scritto, la risposta di un personaggio): il giocatore non può indovinare un verbo che nessuno gli suggerisce.
-      Ci sono anche <b>usare</b> e <b>usarci sopra</b>, per le reazioni a <span class="cmd">usa la leva</span> e <span class="cmd">usa la corda sul palo</span>.</li>
+      Ci sono anche <b>usare</b> e <b>usarci sopra</b>, per le reazioni a <span class="cmd">usa la leva</span> e <span class="cmd">usa la corda sul palo</span>.
+      Una reazione «usarci sopra» vale anche per <span class="cmd">metti la corda sul palo</span> e <span class="cmd">metti la corda nel palo</span>:
+      il giocatore non deve indovinare il verbo esatto.</li>
   <li>Per le azioni con due cose (<span class="cmd">metti la tanica nella lanterna</span>, <span class="cmd">dai la lettera a Ettore</span>) scegli
       anche <b>quale</b> cosa: la reazione appartiene alla cosa che riceve o al personaggio.</li>
   <li><b>Solo se…</b> il giocatore ha con sé una cosa, oppure è già successa un'altra reazione o una domanda a un personaggio. Se la condizione
@@ -1350,7 +1353,8 @@ incollare nel Terminale. Forgia per Mac rifà da sola la firma locale dell'app c
 <p><b>Gioca</b> apre il gioco con <b>Lectrote</b>, l'interprete incluso in Forgia (lo stesso delle app esportate, con il modello giusto per
 Windows o per Mac). La prima volta Forgia lo estrae nella sua cartella dei dati: ci vuole qualche secondo, poi l'avvio è immediato. In questa
 copia di prova il salvataggio automatico è spento, così ogni <b>Gioca</b> riparte dall'inizio dell'avventura appena compilata; per salvare a metà
-usa SALVA e CARICA nel gioco.</p>
+usa SALVA e CARICA nel gioco. Chiudi la partita prima di compilare di nuovo: con un interprete che tiene aperto il file (per esempio Gargoyle
+su Windows) l'elenco errori ti chiede di chiuderla.</p>
 <p>Se preferisci un altro interprete (Gargoyle, Spatterlight…), sceglilo da <b>Strumenti → Scegli un altro interprete per giocare</b>; per tornare a
 quello incluso usa <b>Strumenti → Usa l'interprete incluso (Lectrote)</b>. Se l'interprete incluso manca (una copia di Forgia incompleta), Forgia
 cerca Gargoyle nelle cartelle di installazione standard. I giochi compilati restano in <code>%LocalAppData%\Forgia\compilazione</code>

@@ -159,8 +159,10 @@ public sealed class MappaEditor : Control
         using (dc.PushTransform(Matrix.CreateScale(_zoom, _zoom) * Matrix.CreateTranslation(_ox, _oy)))
         {
             foreach (var l in _linee) DisegnaLinea(dc, l, ReferenceEquals(sel, l.Coll));
-            foreach (var b in _blocchi) DisegnaBlocco(dc, b, sel);
+            foreach (var b in _blocchi) if (!ReferenceEquals(b.Stanza, sel)) DisegnaBlocco(dc, b, sel);
             foreach (var l in _linee) DisegnaEtichette(dc, l);   // sopra i blocchi, sempre leggibili
+            // la stanza scelta passa davanti alle vicine e alle etichette, così le stanze espanse si leggono tutte
+            foreach (var b in _blocchi) if (ReferenceEquals(b.Stanza, sel)) DisegnaBlocco(dc, b, sel);
             if (_collegaDa != null)
             {
                 var b = _blocchi.First(x => x.Stanza == _collegaDa);
@@ -376,10 +378,11 @@ public sealed class MappaEditor : Control
     /// <summary>Cosa c'è sotto il punto (coordinate del mondo): blocco, gettone, linea.</summary>
     private (Blocco? Blocco, Gettone? Gettone, Linea? Linea) Colpito(Point m)
     {
-        for (int i = _blocchi.Count - 1; i >= 0; i--)
+        var scelta = _blocchi.FirstOrDefault(b => ReferenceEquals(b.Stanza, _doc.Selezione));   // disegnata davanti
+        for (int i = _blocchi.Count; i >= 0; i--)
         {
-            var b = _blocchi[i];
-            if (!b.Area.Contains(m)) continue;
+            var b = i == _blocchi.Count ? scelta : _blocchi[i];
+            if (b == null || !b.Area.Contains(m)) continue;
             return (b, b.Gettoni.FirstOrDefault(g => g.Area.Contains(m)), null);
         }
         foreach (var l in _linee)

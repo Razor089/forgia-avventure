@@ -76,7 +76,12 @@ public sealed partial class EditorProprieta : ScrollViewer
             default: MostraAvventura(_doc.Avventura); break;
         }
         AggiungiSuggerimenti();
+        // un elemento diverso si guarda dall'inizio; la stessa selezione ricostruita resta dov'era
+        if (!ReferenceEquals(_doc.Selezione, _ultimaSelezione)) ScrollToTop();
+        _ultimaSelezione = _doc.Selezione;
     }
+
+    private object? _ultimaSelezione;
 
     // ==================================================================
     //  Suggerimenti: ogni campo riceve un tooltip con la sua etichetta completa

@@ -75,7 +75,12 @@ public sealed partial class PannelloProprieta : ScrollViewer
         }
         SuggerimentiMancanti(_p);
         Content = _p;
+        // un elemento diverso si guarda dall'inizio; la stessa selezione ricostruita resta dov'era
+        if (!ReferenceEquals(_doc.Selezione, _ultimaSelezione)) Offset = new Vector(Offset.X, 0);
+        _ultimaSelezione = _doc.Selezione;
     }
+
+    private object? _ultimaSelezione;
 
     /// <summary>Etichetta completa più la descrizione della proprietà presa dal modello.</summary>
     private static string Suggerimento(string etichetta, object fonte, string prop)
