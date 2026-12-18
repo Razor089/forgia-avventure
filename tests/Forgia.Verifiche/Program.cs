@@ -564,6 +564,14 @@ Console.WriteLine("Avventure classiche");
         var lettera = v5.TutteLeEntita().OfType<Cosa>().First(c => c.Nome == "lettera");
         v5.RimuoviEntita(lettera);
         Verifica(Validatore.Controlla(v5).Any(p => p.Gravita == Gravita.Errore && p.Messaggio.Contains("non esiste più")), "classica: errore per una reazione che punta a una cosa eliminata");
+        var v6 = Esempi.FaroDiCapoNebbia();
+        var pozzo = new Stanza { Nome = "Pozzo", X = 900, Y = 900 };
+        var isola = new Stanza { Nome = "Isola", X = 900, Y = 600 };
+        v6.Stanze.Add(pozzo); v6.Stanze.Add(isola);
+        v6.Stanze[0].Reazioni.Add(new Reazione { Azione = AzioneReazione.Pregare, Testo = "La terra si apre.", PortaInId = pozzo.Id });
+        var pv6 = Validatore.Controlla(v6);
+        Verifica(!pv6.Any(p => p.Messaggio.Contains("«Pozzo» non è raggiungibile")) && pv6.Any(p => p.Messaggio.Contains("«Isola» non è raggiungibile")),
+            "classica: una stanza raggiunta da una reazione non è segnalata come irraggiungibile");
     }
     // la casella strumenti classica crea ogni cosa, e un'avventura con tutte le cose compila
     var tutteLeCose = Esempi.NuovaClassica();
@@ -572,6 +580,11 @@ Console.WriteLine("Avventure classiche");
         foreach (var (_, _, cod) in voci.Where(x => x.Codice != "stanza"))
             if (Forgia.Core.Editor.Operazioni.CreaDaCodice(cod) is { } nuova) tutteLeCose.Stanze[0].Contenuto.Add(nuova);
     Verifica(tutteLeCose.Stanze[0].Contenuto.Count == Enum.GetValues<TipoCosa>().Length + 1, "casella strumenti classica: ogni voce crea il suo elemento");
+    // una cosa data al giocatore da una reazione vale i suoi punti come se l'avesse presa
+    var sasso = tutteLeCose.TutteLeEntita().OfType<Cosa>().First(c => c.Tipo == TipoCosa.Oggetto);
+    sasso.Assente = true; sasso.Punti = 3;
+    tutteLeCose.Stanze[0].Reazioni.Add(new Reazione { Azione = AzioneReazione.Pregare, Testo = "Un sasso ti cade in mano dal cielo.", DaAlGiocatoreId = sasso.Id });
+    tutteLeCose.Stanze[0].Reazioni.Add(new Reazione { Azione = AzioneReazione.Cantare, Testo = "Canti a squarciagola.", Punti = 1 });
     tutteLeCose.Vittoria.Tipo = TipoVittoria.PrendereOggetto;
     tutteLeCose.Vittoria.BersaglioId = tutteLeCose.TutteLeEntita().OfType<Cosa>().First(c => c.Tipo == TipoCosa.Chiave).Id;
     Verifica(!Validatore.Controlla(tutteLeCose).Any(p => p.Gravita == Gravita.Errore), "avventura con tutte le cose: nessun errore");
@@ -609,6 +622,8 @@ Console.WriteLine("Avventure classiche");
                 ("chiedi al viandante del tempo", "Non saprei proprio."),
                 ("leggi il biglietto", "mezzanotte"),
                 ("prendi l'affresco", "Fa parte della parete."),
+                ("prega", "salito di tre punti"),
+                ("canta", "salito di un punto."),
             })
             {
                 var risp = g2.Comando(cmd).Replace("\r", "");
@@ -638,6 +653,7 @@ Console.WriteLine("Avventure classiche");
                 ("esamina gli scogli", "schiuma bianca"),
                 ("apri la cassetta", "lettera"),
                 ("prendi la lettera", "Presa"),
+                ("esamina la cassetta delle lettere", "latta rossa"),
                 ("punti", "5 punti"),
                 ("guarda sotto lo zerbino", "chiave d'ottone"),
                 ("prendi lo zerbino", "inchiodato"),

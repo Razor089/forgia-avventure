@@ -81,6 +81,12 @@ Global uscite_n = 0;
     if (o == 0) return;
     move o to player;
     give o ~concealed;
+    ! averla in mano vale come prenderla: punti (una volta) ed eventuale vittoria
+    if (o provides presa && o.presa == 0) {
+        o.presa = 1;
+        Guadagna(o.punti);
+        if (o.vittoria) Vinci();
+    }
 ];
 
 [ Sparisce o;
@@ -137,7 +143,8 @@ Class Luogo
 ! --- Porte -----------------------------------------------------------------
 
 Class Porta
-  with lato_a 0,
+  with parse_name [; return ParseNoun(self); ],
+       lato_a 0,
        lato_b 0,
        dir_a 0,
        dir_b 0,
@@ -153,10 +160,32 @@ Class Porta
        after [; Unlock: give self open; ]
   has  scenery door static openable;
 
+! --- Nomi con preposizioni: «corpo di Jafar», «tanica della squadra» --------
+! (come ParseNoun di dnd_core.h, che le avventure classiche non includono)
+#Ifndef ParseNoun;
+[ ParseNoun obj  w n f start;
+    if (obj.#name == 0) return -1;
+    start = wn;
+    for (::) {
+        w = NextWord();
+        if (w ~= 0 && WordInProperty(w, obj, name)) { n = n + f + 1; f = 0; continue; }
+        if (n > 0 && w == 'di' or 'da' or 'dello' or 'della' or 'dei' or 'degli' or 'con' or 'col'
+            or 'il' or 'lo' or 'la' or 'l^' or 'le' or 'gli' or 'sulle' or 'd^') { f++; continue; }
+        if (n > 0 && w == 'a//' or 'ad' or 'al' or 'allo' or 'alla' or 'all^' or 'ai' or 'agli' or 'alle'
+            or 'del' or 'delle' or 'dell^' or 'dal' or 'dallo' or 'dalla' or 'dall^' or 'dalle') { f++; continue; }
+        break;
+    }
+    if (n < 2) { wn = start; return -1; }
+    wn = start + n;
+    return n;
+];
+#Endif;
+
 ! --- Cose ------------------------------------------------------------------
 
 Class Cosa
-  with punti 0,
+  with parse_name [; return ParseNoun(self); ],
+       punti 0,
        presa 0,
        vittoria 0,
        fonte_luce 0,
@@ -207,7 +236,8 @@ Class Cosa
 ];
 
 Class Persona
-  with saluto 0,
+  with parse_name [; return ParseNoun(self); ],
+       saluto 0,
        risposta 0,
        life [;
            Tell:

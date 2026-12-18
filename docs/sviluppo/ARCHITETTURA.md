@@ -834,6 +834,9 @@ e `TestoBloccata`, `Porta` ha `Aperta`. `TipoVittoria` aggiunge `PunteggioMassim
 (classi `Luogo`, `Porta`, `Cosa`, `Persona`; `Guadagna`, `Vinci`, `Muori`, `ReazPronta`/`ReazManca`/`ReazFatta`, `Appare`, `DaAlGiocatore`,
 `Sparisce`, `ApriUscita`, `PortaIn`) e `forgia_classicag.h` (AIUTO, BEVI DA). Del motore D&D riusa solo `dnd_parser.h` e `dnd_scena.h`; i due nomi
 D&D che citano (`Trappola.trovata`, `FightSub`) sono dichiarati vuoti in `forgia_classica.h`. **Questi file non sono condivisi con Rocca Corvina.**
+`Cosa`, `Persona` e `Porta` usano `ParseNoun` (copia di quella di `dnd_core.h`) per capire i nomi con preposizioni («corpo di Jafar»,
+«cassetta delle lettere»); `DaAlGiocatore` conta come una presa (punti della cosa ed eventuale vittoria). Il validatore considera
+raggiungibili anche le stanze in cui porta una reazione (`PortaIn`).
 
 Una reazione diventa un caso nel `before` del suo oggetto (nel `life` per Dare, Mostrare, Baciare, Svegliare e Attaccare sui personaggi):
 

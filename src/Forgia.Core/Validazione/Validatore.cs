@@ -215,14 +215,20 @@ public static class Validatore
         {
             var visti = new HashSet<string> { inizio.Id };
             var coda = new Queue<Stanza>(new[] { inizio });
+            void Visita(string? id) { if (id != null && a.TrovaStanza(id) is { } st && visti.Add(id)) coda.Enqueue(st); }
+            // avventure classiche: una reazione può portare il giocatore in un'altra stanza (salire su un verme, cadere in un pozzo);
+            // quelle delle cose che si portano dietro possono avvenire ovunque
+            var reazioni = a.Classica ? Generazione.GeneratoreClassico.TutteLeReazioni(a).Where(x => x.R.PortaInId != null).ToList() : new();
+            foreach (var (_, r) in reazioni.Where(x => x.Proprietario is Cosa { Fissa: false, Scenario: false }))
+                Visita(r.PortaInId);
             while (coda.Count > 0)
             {
                 var s = coda.Dequeue();
                 foreach (var c in a.Collegamenti.Where(c => c.DaStanzaId == s.Id || (!c.SoloAndata && c.AStanzaId == s.Id)))
-                {
-                    var altro = Avventura.AltroCapo(c, s);
-                    if (visti.Add(altro) && a.TrovaStanza(altro) is { } st) coda.Enqueue(st);
-                }
+                    Visita(Avventura.AltroCapo(c, s));
+                var qui = s.Contenuto.SelectMany(e => e.ConDiscendenti()).Cast<object>().Append(s).ToHashSet();
+                foreach (var (_, r) in reazioni.Where(x => qui.Contains(x.Proprietario)))
+                    Visita(r.PortaInId);
             }
             foreach (var s in a.Stanze.Where(s => !visti.Contains(s.Id)))
                 Avv($"La stanza «{s.Nome}» non è raggiungibile da quella iniziale.", s.Id);
