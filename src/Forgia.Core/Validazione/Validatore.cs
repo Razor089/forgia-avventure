@@ -278,6 +278,10 @@ public static class Validatore
                 if (parole.Count == 0) Err($"La reazione a un comando nuovo di «{Nome(prop)}» non ha le parole del comando.", id);
                 foreach (var w in parole.Where(VerbiLibreria.Parole.Contains))
                     Err($"«{w}» è già un comando di Forgia: nella reazione di «{Nome(prop)}» scegli l'azione corrispondente invece di un comando nuovo.", id);
+                if (parole.Count > 0 && !parole.Any(w => SuggeritoNeiTesti(a, w, r.Id)))
+                    Avv($"Il comando «{parole[0]}» di «{Nome(prop)}» non è suggerito in nessun testo: il giocatore difficilmente lo indovinerà. " +
+                        "Fallo capire in una descrizione, in uno scritto da leggere o nella risposta di un personaggio" +
+                        (prop is Cosa ? " (USA funziona comunque)." : "."), id);
             }
             foreach (var (rif, cosa) in new[] { (r.ConId, "l'altra cosa"), (r.RichiedeId, "la cosa richiesta"), (r.FaApparireId, "la cosa che compare"),
                                                 (r.DaAlGiocatoreId, "la cosa data al giocatore"), (r.FaSparireId, "la cosa che sparisce") })
@@ -321,4 +325,33 @@ public static class Validatore
     }
 
     private static string Breve(string t) => t.Length <= 40 ? t : t[..40] + "…";
+    /// <summary>
+    /// Il verbo di un comando nuovo (o una sua forma: «pianta» → «piantare», «piantalo») compare in qualche testo
+    /// del gioco, esclusa la reazione stessa (che il giocatore legge solo dopo averlo indovinato)?
+    /// </summary>
+    private static bool SuggeritoNeiTesti(Avventura a, string verbo, string idReazione)
+    {
+        var radice = (verbo.Length >= 5 ? verbo[..^1] : verbo).ToLowerInvariant();
+        using var doc = System.Text.Json.JsonDocument.Parse(Salvataggio.FileAvventura.Serializza(a));
+        return Cerca(doc.RootElement, null);
+
+        bool Cerca(System.Text.Json.JsonElement e, string? nome)
+        {
+            switch (e.ValueKind)
+            {
+                case System.Text.Json.JsonValueKind.Object:
+                    if (e.TryGetProperty("Id", out var id) && id.ValueKind == System.Text.Json.JsonValueKind.String && id.GetString() == idReazione) return false;
+                    foreach (var p in e.EnumerateObject())
+                        if (p.Name is not ("Verbo" or "CodiceAggiuntivo" or "Id") && Cerca(p.Value, p.Name)) return true;
+                    return false;
+                case System.Text.Json.JsonValueKind.Array:
+                    foreach (var x in e.EnumerateArray()) if (Cerca(x, nome)) return true;
+                    return false;
+                case System.Text.Json.JsonValueKind.String:
+                    return System.Text.RegularExpressions.Regex.Split(e.GetString()!.ToLowerInvariant(), @"[^\p{L}]+")
+                        .Any(w => w.StartsWith(radice, StringComparison.Ordinal));
+                default: return false;
+            }
+        }
+    }
 }

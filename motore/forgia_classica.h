@@ -169,6 +169,8 @@ Class Porta
     for (::) {
         w = NextWord();
         if (w ~= 0 && WordInProperty(w, obj, name)) { n = n + f + 1; f = 0; continue; }
+        ! in CHIEDI A KYNES DI LIET il «di» separa la persona dall'argomento
+        if (action_to_be == ##Ask or ##AskTo or ##Tell) break;
         if (n > 0 && w == 'di' or 'da' or 'dello' or 'della' or 'dei' or 'degli' or 'con' or 'col'
             or 'il' or 'lo' or 'la' or 'l^' or 'le' or 'gli' or 'sulle' or 'd^') { f++; continue; }
         if (n > 0 && w == 'a//' or 'ad' or 'al' or 'allo' or 'alla' or 'all^' or 'ai' or 'agli' or 'alle'
@@ -190,6 +192,7 @@ Class Cosa
        vittoria 0,
        fonte_luce 0,
        bevibile 0,
+       usa_su 0,
        testo_fissa 0,
        testo_mangia 0,
        before [ fissa;
@@ -251,6 +254,56 @@ Class Persona
        ]
   has  animate;
 
+! --- USA e SEGUI ------------------------------------------------------------
+
+! USA X: prova le reazioni che vogliono X come «altra cosa» (usa_su: coppie
+! oggetto, azione) con un oggetto in vista; poi l'uso naturale della cosa.
+[ UsaVerso x o a;
+    if (a == ##Insert or ##PutOn or ##ThrowAt or ##Give or ##Show) <(a) x o>;
+    else <(a) o x>;
+];
+
+[ UsaCerca x bersaglio  i n o a;
+    if (x == 0 || ~~(x provides usa_su)) rfalse;
+    n = x.#usa_su / WORDSIZE;
+    for (i = 0 : i + 1 < n : i = i + 2) {
+        o = x.&usa_su-->i; a = x.&usa_su-->(i + 1);
+        if (o == 0) continue;
+        if (o == x) { <(a) x>; rtrue; }     ! un comando nuovo della cosa stessa
+        if (bersaglio && (o ~= bersaglio || a == ##UseOn)) continue;
+        if (TestScope(o)) { UsaVerso(x, o, a); rtrue; }
+    }
+    rfalse;
+];
+
+[ UseSub  o;
+    if (UsaCerca(noun, 0)) rtrue;
+    objectloop (o has lockable && o has locked && o provides with_key && o.with_key == noun)
+        if (TestScope(o)) <<Unlock o noun>>;
+    if (noun has switchable && noun hasnt on) <<SwitchOn noun>>;
+    if (noun has edible) <<Eat noun>>;
+    if (noun provides bevibile && noun.bevibile) <<Drink noun>>;
+    if (noun has clothing && noun hasnt worn) <<Wear noun>>;
+    if (noun has openable && noun hasnt open && noun hasnt locked) <<Open noun>>;
+    print "Come vuoi usare ", (the) noun, "? Prova con un verbo più preciso (APRI, ACCENDI, METTI... NEL..., DAI... A...) ";
+    "oppure con USA ... SU qualcosa.";
+];
+
+! USA X SU Y (la grammatica scambia gli oggetti: noun è Y, second è X)
+[ UseOnSub;
+    if (UsaCerca(second, noun)) rtrue;
+    if (noun has container) <<Insert second noun>>;
+    if (noun has supporter) <<PutOn second noun>>;
+    if (noun has lockable && noun has locked) <<Unlock noun second>>;
+    if (noun has animate) <<Show second noun>>;
+    "Non succede niente.";
+];
+
+[ SeguiSub;
+    if (noun has animate) print_ret (The) noun, " non va da nessuna parte: è qui con te.";
+    "Per muoverti indica una direzione: NORD, SUD, EST, OVEST, SU, GIÙ.";
+];
+
 ! --- Aiuto ----------------------------------------------------------------
 
 [ AiutoSub;
@@ -258,6 +311,7 @@ Class Persona
            APRI IL BAULE, METTI LA MONETA NELLA FESSURA, ACCENDI LA LAMPADA.^
            Per muoverti: NORD, SUD, EST, OVEST (o N, S, E, O), SU, GIÙ, ENTRA, ESCI.^
            Con le persone: PARLA CON IL GUARDIANO, CHIEDI AL GUARDIANO DEL FARO, DAI IL PANE AL CANE, MOSTRA LA LETTERA AL CAPITANO.^
+           Per servirti di una cosa: USA LA CHIAVE, USA LA CORDA SUL PALO.^
            Altri comandi utili: GUARDA (o G), INVENTARIO (o I), CERCA, ASCOLTA, ASPETTA, PUNTI,
            SALVA, CARICA, ANNULLA, RICOMINCIA, FINE.^";
 ];

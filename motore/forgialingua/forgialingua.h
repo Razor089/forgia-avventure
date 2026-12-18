@@ -1609,7 +1609,8 @@ Constant LIBRARYV__TX   = " Libreria v";
             " far parte ", (del) x1, ".";
         8:  FL_E(x1); " fuori portata.";
         9:  FL_E(x1); " chius", (genderandnumber) x1, ".";
-        10: FL_E(x1); " troppo pesant", (nop) FL_PesanteFinale(x1), " da portare.";
+        10: print (The) x1, " non "; if (x1 has pluralname) print "sono"; else print "è";
+            " certo qualcosa da portarsi dietro.";
         11: FL_E(x1); " fissat", (genderandnumber) x1, " sul posto.";
         12: if (actor == player) "Hai già le mani piene.";
             print_ret (The) actor, " ha già le mani piene.";
@@ -1693,10 +1694,6 @@ Constant LIBRARYV__TX   = " Libreria v";
 [ FL_Su o;
     if (o == player) { print "in te"; return; }
     print (sul) o;
-];
-! "pesante" / "pesanti"
-[ FL_PesanteFinale o;
-    if (o has pluralname) print "i"; else print "e";
 ];
 
 Constant LIBRARY_FORGIALINGUA;

@@ -156,6 +156,8 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
     for (::) {
         w = NextWord();
         if (w ~= 0 && WordInProperty(w, obj, name)) { n = n + f + 1; f = 0; continue; }
+        ! in CHIEDI A KYNES DI LIET il «di» separa la persona dall'argomento
+        if (action_to_be == ##Ask or ##AskTo or ##Tell) break;
         if (n > 0 && w == 'di' or 'da' or 'dello' or 'della' or 'dei' or 'degli' or 'con' or 'col'
             or 'il' or 'lo' or 'la' or 'l^' or 'le' or 'gli' or 'sulle' or 'd^') { f++; continue; }
         ! "chiave a martello", "statua del santo", "spada dal manico d'osso"

@@ -583,7 +583,8 @@ La proprietà `dialogo` del mostro punta al primo nodo. Gli effetti che danno un
 
 `dnd_scena.h` ridefinisce `ParserError`: con `CANTSEE_PE` copia in `scena_testo` la descrizione della stanza e quelle (stringhe)
 degli oggetti presenti, poi cerca le parole del comando (dalla seconda; almeno 4 lettere; prefisso comune ≥ 4 e ≥ lunghezza − 1,
-per i plurali). Se ne trova una stampa un messaggio adatto all'azione
+per i plurali), saltando quelle che nominano qualcosa in vista (`ScenaNominaVisibile`: in «dai il vino a Mapes» manca il vino,
+non Mapes, anche se la sua descrizione lo nomina). Se ne trova una stampa un messaggio adatto all'azione
 (`action_to_be`) senza ripetere la parola. I `DettaglioScena` dell'editor diventano invece oggetti `scenery` con `name` e `description`; genere e numero (`female`, `pluralname`) li ricava `GeneratoreInform.GenereDettaglio` dall'articolo scritto dall'autore o dalla desinenza della prima parola, con le eccezioni comuni.
 
 ### Forgia Lingua (`motore/forgialingua`)
@@ -836,7 +837,19 @@ e `TestoBloccata`, `Porta` ha `Aperta`. `TipoVittoria` aggiunge `PunteggioMassim
 D&D che citano (`Trappola.trovata`, `FightSub`) sono dichiarati vuoti in `forgia_classica.h`. **Questi file non sono condivisi con Rocca Corvina.**
 `Cosa`, `Persona` e `Porta` usano `ParseNoun` (copia di quella di `dnd_core.h`) per capire i nomi con preposizioni («corpo di Jafar»,
 «cassetta delle lettere»); `DaAlGiocatore` conta come una presa (punti della cosa ed eventuale vittoria). Il validatore considera
-raggiungibili anche le stanze in cui porta una reazione (`PortaIn`).
+raggiungibili anche le stanze in cui porta una reazione (`PortaIn`). Una reazione a Esaminare con *Poi la libreria continua*
+chiama `ExamineSub()` prima del suo testo e poi restituisce `true`: la descrizione viene prima del commento.
+
+**USA e SEGUI.** `forgia_classicag.h` definisce `usa`/`utilizza`/`adopera`/`applica` (`* noun -> Use`, `* held 'su'... noun -> UseOn reverse`:
+`noun` è il bersaglio, `second` lo strumento, come in APRI … CON) e `segui`/`insegui`. `GeneratoreClassico.UsiDi` scrive per ogni cosa la proprietà
+`usa_su`: coppie `oggetto ##Azione` delle reazioni che la vogliono come `ConId` (APRI CON, METTI NEL, DAI A… prima le altre, DAI per ultima) e, in fondo,
+`self ##Fv_<parola>` per i suoi comandi nuovi. `UsaCerca` prova le coppie con il primo oggetto a portata (`TestScope`); poi `UseSub` ripiega sull'uso
+naturale (sblocca ciò che ha `with_key` uguale alla cosa, accende, mangia, beve, indossa, apre) e `UseOnSub` su metti dentro/sopra, sblocca, mostra.
+Una reazione a Usare o UsareSu passa prima dal `before` della cosa, come ogni altra. Il validatore avvisa quando le parole di un comando nuovo
+(o una loro forma: «pianta» → «piantare») non compaiono in nessun testo dell'avventura fuori dalla reazione stessa (`SuggeritoNeiTesti`, sul JSON salvato).
+
+In CHIEDI/DOMANDA/PARLA DI (`action_to_be` Ask, AskTo, Tell) `ParseNoun` si ferma al primo «di»: «chiedi a Kynes di Liet» non legge più
+«Kynes di Liet» come un nome solo (vale anche in `dnd_core.h`, condiviso con Rocca Corvina).
 
 Una reazione diventa un caso nel `before` del suo oggetto (nel `life` per Dare, Mostrare, Baciare, Svegliare e Attaccare sui personaggi):
 

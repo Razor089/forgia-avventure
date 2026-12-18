@@ -552,6 +552,10 @@ Console.WriteLine("Avventure classiche");
         var campana = v.TutteLeEntita().OfType<Cosa>().First(c => c.Reazioni.Any(r => r.Azione == AzioneReazione.Personalizzata));
         campana.Reazioni[0].Verbo = "suona, prendi";
         Verifica(Validatore.Controlla(v).Any(p => p.Gravita == Gravita.Errore && p.Messaggio.Contains("«prendi» è già un comando")), "classica: errore per un comando nuovo che esiste già");
+        Verifica(!Validatore.Controlla(Esempi.FaroDiCapoNebbia()).Any(p => p.Messaggio.Contains("non è suggerito")), "classica: SUONA è suggerito nei testi del faro");
+        campana.Reazioni[0].Verbo = "rintocca";
+        Verifica(Validatore.Controlla(v).Any(p => p.Gravita == Gravita.Avviso && p.Messaggio.Contains("«rintocca»") && p.Messaggio.Contains("non è suggerito")),
+            "classica: avviso per un comando nuovo che nessun testo suggerisce");
         var v2 = Esempi.FaroDiCapoNebbia();
         foreach (var (_, r) in Forgia.Core.Generazione.GeneratoreClassico.TutteLeReazioni(v2)) r.Fine = FineReazione.Nessuna;
         Verifica(Validatore.Controlla(v2).Any(p => p.Gravita == Gravita.Errore && p.Messaggio.Contains("nessuna reazione fa vincere")), "classica: errore se nessuna reazione fa vincere");
@@ -586,6 +590,9 @@ Console.WriteLine("Avventure classiche");
     sasso.Assente = true; sasso.Punti = 3;
     tutteLeCose.Stanze[0].Reazioni.Add(new Reazione { Azione = AzioneReazione.Pregare, Testo = "Un sasso ti cade in mano dal cielo.", DaAlGiocatoreId = sasso.Id });
     tutteLeCose.Stanze[0].Reazioni.Add(new Reazione { Azione = AzioneReazione.Cantare, Testo = "Canti a squarciagola.", Punti = 1 });
+    // ESAMINA che prosegue: prima la descrizione, poi il testo della reazione
+    tutteLeCose.TutteLeEntita().OfType<Cosa>().First(c => c.Tipo == TipoCosa.Scritto).Reazioni.Add(
+        new Reazione { Azione = AzioneReazione.Esaminare, Prosegue = true, Testo = "Lo rileggi con calma." });
     tutteLeCose.Vittoria.Tipo = TipoVittoria.PrendereOggetto;
     tutteLeCose.Vittoria.BersaglioId = tutteLeCose.TutteLeEntita().OfType<Cosa>().First(c => c.Tipo == TipoCosa.Chiave).Id;
     Verifica(!Validatore.Controlla(tutteLeCose).Any(p => p.Gravita == Gravita.Errore), "avventura con tutte le cose: nessun errore");
@@ -606,6 +613,11 @@ Console.WriteLine("Avventure classiche");
                 var risp = g.Comando(cmd).Replace("\r", "");
                 Verifica(risp.Contains(atteso), $"classica: «{cmd}» → {atteso}" + (risp.Contains(atteso) ? "" : $"  (ho avuto: {risp.Trim().Replace("\n", " / ")})"));
             }
+            var g3 = new InterpreteGlulx(File.ReadAllBytes(rt.PercorsoGioco), 1);
+            g3.Comando();
+            var lettura = g3.Comando("leggi il biglietto");
+            Verifica(lettura.IndexOf("mezzanotte") >= 0 && lettura.IndexOf("mezzanotte") < lettura.IndexOf("Lo rileggi con calma."),
+                "classica: ESAMINA che prosegue scrive prima la descrizione e poi la reazione");
             var g2 = new InterpreteGlulx(File.ReadAllBytes(rt.PercorsoGioco), 1);
             g2.Comando();
             foreach (var (cmd, atteso) in new[]
@@ -659,27 +671,32 @@ Console.WriteLine("Avventure classiche");
                 ("guarda sotto lo zerbino", "chiave d'ottone"),
                 ("prendi lo zerbino", "inchiodato"),
                 ("prendi la chiave", "Presa"),
-                ("apri il portone con la chiave", "Apri"),
+                ("usa la chiave", "Apri"),
                 ("esamina il portone", "serratura d'ottone. È aperto."),
                 ("nord", "Ingresso del faro"),
+                ("dai la marmellata al vecchio", "Non vedi nulla del genere"),
+                ("siediti", "niente su cui metterti comodo"),
                 ("su", "cancelletto"),
                 ("parla con ettore", "Una lettera, per me?"),
+                ("segui ettore", "è qui con te"),
+                ("usa ettore", "Come vuoi usare"),
                 ("chiedi a ettore del faro", "finito il petrolio"),
                 ("chiedi a ettore della cantina", "Portati la lampada"),
                 ("chiedi a ettore della marmellata", "Di questo non so niente"),
-                ("dai la lettera a ettore", "diventerò nonno"),
+                ("usa la lettera", "diventerò nonno"),
                 ("inventario", "fiammiferi"),
                 ("prendi la lampada", "Presa"),
                 ("giù", "buio"),
                 ("su", "Ingresso del faro"),
-                ("accendi la lampada", "Accendi"),
+                ("usa la lampada", "Accendi"),
                 ("giù", "Cantina"),
                 ("prendi la tanica", "Presa"),
                 ("su", "Ingresso del faro"),
                 ("su", "Sala della lanterna"),
                 ("accendi la lanterna", "prima il serbatoio"),
-                ("suona la campana", "DONG"),
-                ("metti la tanica nella lanterna", "Versi il petrolio"),
+                ("prendi la lanterna", "non è certo qualcosa da portarsi dietro"),
+                ("usa la campana", "DONG"),
+                ("usa la tanica sulla lanterna", "Versi il petrolio"),
             })
             {
                 var risp = g.Comando(cmd).Replace("\r", "");

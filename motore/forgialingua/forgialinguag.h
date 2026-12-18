@@ -375,8 +375,11 @@ Verb 'mostra' 'presenta'
 Verb 'canta' 'fischia'
     *                                           -> Sing;
 
+! SIEDITI da solo: senza un posto su cui sedersi non si esce da niente
+[ SiediSub; if (parent(player) ~= location) "Sei già sistemato."; "Qui non c'è niente su cui metterti comodo."; ];
+
 Verb 'siedi' 'siediti' 'sdraiati' 'stenditi' 'stai'
-    *                                           -> Exit
+    *                                           -> Siedi
     * 'su'/'sul'/'sullo'/'sull^'/'sulla'/'sui'/'sugli'/'sulle'/'sopra' noun -> Enter
     * 'dentro'/'in'/'nel'/'nello'/'nell^'/'nella'/'nei'/'negli'/'nelle' noun -> Enter
     * 'a//'/'al'/'alla' noun                    -> Enter;
