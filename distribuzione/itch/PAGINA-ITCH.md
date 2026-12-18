@@ -8,7 +8,7 @@ Su itch.io: **Dashboard → Create new project**. I campi sono nell'ordine in cu
 |---|---|
 | **Title** | Forgia |
 | **Project URL** | `forgia` (la pagina sarà `https://<tuo-nome>.itch.io/forgia`) |
-| **Short description or tagline** | Crea avventure testuali in solitaria con le regole della quinta edizione (2024). Senza programmare. |
+| **Short description or tagline** | Crea avventure testuali: in solitaria con le regole della quinta edizione (2024) o classiche. Senza programmare. |
 | **Classification** | Tools |
 | **Kind of project** | Downloadable |
 | **Release status** | In development (passa a *Released* con la 1.0) |
@@ -39,7 +39,7 @@ Si caricano con lo script `carica-su-itch.ps1` (vedi sotto) oppure a mano con *U
 |---|---|
 | **Description** | incolla da `descrizione.html` (aperta nel browser) |
 | **Genre** | (per i Tools non serve) |
-| **Tags** | `interactive-fiction`, `text-based`, `text-adventure`, `game-maker`, `tool`, `tabletop`, `5e`, `solo-rpg`, `italian`, `inform` |
+| **Tags** | `interactive-fiction`, `text-based`, `text-adventure`, `game-maker`, `tool`, `tabletop`, `5e`, `solo-rpg`, `italian`, `inform`, `parser` |
 | **App store links** | niente |
 | **Custom noun** | lascia vuoto |
 | **Community** | Comments (così i giocatori segnalano i problemi sotto la pagina) |
@@ -92,4 +92,5 @@ itch.io chiede se il progetto contiene contenuti prodotti con IA generativa, anc
 
 1. Pubblica la release su GitHub come al solito.
 2. Lancia `carica-su-itch.ps1 -Versione X.Y.Z`: butler invia solo le differenze.
-3. Scrivi un post nel devlog (modello in `devlog-0.15.md`).
+3. Scrivi un post nel devlog (modelli in `devlog-0.15.md` e `devlog-0.23.md`).
+4. Se sono cambiate le funzioni, aggiorna la descrizione incollandola di nuovo da `descrizione.html`.
