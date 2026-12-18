@@ -17,6 +17,9 @@
                 <MenuItem Header="Nuova dall'esempio (Le Segrete di _Rocca Corvina)" ToolTip="Apre una copia dell'avventura completa Rocca Corvina: enigma, Sigillo Nero, magie di Malvo" Click="NuovoEsempioRocca_Click" />
                 <MenuItem Header="Nuova dall'esempio (La Sesta _Lama, vendetta a Sharn)" ToolTip="Apre una copia dell'avventura grande: ventisei stanze, cinque boss, enigmi, dialoghi e un negozio, dal 1° al 6° livello" Click="NuovoEsempioSestaLama_Click" />
                 <MenuItem Header="_Apri…" ToolTip="Apre un file .forgia salvato" InputGestureText="Ctrl+O" Click="Apri_Click" />
+                <MenuItem x:Name="MenuRecenti" Header="Avventure _recenti" ToolTip="Le ultime avventure aperte o salvate" SubmenuOpened="MenuRecenti_Opened">
+                    <MenuItem Header="(nessuna)" IsEnabled="False" />
+                </MenuItem>
                 <Separator />
                 <MenuItem Header="_Salva" ToolTip="Salva l'avventura nel file corrente" InputGestureText="Ctrl+S" Click="Salva_Click" />
                 <MenuItem Header="Salva _con nome…" ToolTip="Salva l'avventura in un nuovo file .forgia" Click="SalvaConNome_Click" />
@@ -37,6 +40,8 @@
                 <Separator />
                 <MenuItem Header="_Duplica" ToolTip="Duplica l'elemento selezionato" InputGestureText="Ctrl+D" Click="Duplica_Click" />
                 <MenuItem Header="_Elimina" ToolTip="Elimina l'elemento selezionato" InputGestureText="Canc" Click="Elimina_Click" />
+                <Separator />
+                <MenuItem Header="_Cerca e sostituisci nei testi…" ToolTip="Cerca un testo in nomi, descrizioni, dialoghi e reazioni di tutta l'avventura e, se vuoi, lo sostituisce" InputGestureText="Ctrl+H" Click="CercaSostituisci_Click" />
             </MenuItem>
             <MenuItem Header="_Visualizza" ToolTip="Zoom, disposizione della mappa e tema dell'editor">
                 <MenuItem Header="_Inquadra tutta la mappa" ToolTip="Adatta lo zoom per vedere tutte le stanze" InputGestureText="Ctrl+0" Click="Inquadra_Click" />
@@ -117,6 +122,8 @@
             <DockPanel>
                 <Ellipse DockPanel.Dock="Left" Style="{StaticResource SpiaStato}" ToolTip="Forgia è pronta" />
                 <TextBlock x:Name="StatoConteggi" DockPanel.Dock="Right" Foreground="{StaticResource TestoConteggi}" ToolTip="Quanti elementi contiene l'avventura" />
+                <TextBlock x:Name="StatoControllo" DockPanel.Dock="Right" Margin="0,0,18,0" Foreground="{StaticResource TestoConteggi}" Cursor="Hand" MouseLeftButtonUp="StatoControllo_Click"
+                           ToolTip="Controllo dell'avventura, aggiornato mentre scrivi: clic per vedere l'elenco degli errori e degli avvisi (F7)" />
                 <TextBlock x:Name="StatoMessaggio" Foreground="{StaticResource TestoStato}" Text="Pronto." TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
             </DockPanel>
         </ContentControl>

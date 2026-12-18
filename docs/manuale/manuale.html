@@ -219,8 +219,19 @@ con la spiegazione completa (nei campi delle Proprietà anche l'etichetta intera
   <tr><td>7</td><td>Proprietà</td><td>Tutti i dettagli dell'elemento selezionato. Con nulla selezionato mostra le impostazioni dell'avventura.
       Le sezioni si aprono e si chiudono con un clic sul titolo; Forgia ricorda la scelta finché resta aperta.</td></tr>
   <tr><td>8</td><td>Elenco errori, Output, Codice Inform</td><td>Problemi trovati, messaggi del compilatore e il codice generato (solo lettura).</td></tr>
-  <tr><td>9</td><td>Barra di stato</td><td>Ultimo messaggio e conteggio di stanze, uscite, mostri, oggetti e trappole.</td></tr>
+  <tr><td>9</td><td>Barra di stato</td><td>Ultimo messaggio, la spia del <b>controllo continuo</b> (vedi sotto) e il conteggio di stanze, uscite, mostri, oggetti e trappole.</td></tr>
 </table>
+
+<h3>Lavorare tranquilli: recenti, copia di recupero, controllo continuo</h3>
+<ul>
+  <li><b>Avventure recenti.</b> <b>File → Avventure recenti</b> elenca le ultime dieci avventure aperte o salvate; le prime cinque compaiono anche
+      nella finestra <b>Nuovo progetto</b>, sotto «Riprendi un'avventura recente». <b>Svuota l'elenco</b> le dimentica (i file restano dove sono).</li>
+  <li><b>Copia di recupero.</b> Ogni minuto, se ci sono modifiche non salvate, Forgia ne tiene una copia a parte. Se il programma si chiude male
+      (un blocco, un'interruzione di corrente), al riavvio chiede se riprendere da quella copia: <b>Sì</b> la apre (poi salvala con <kbd>Ctrl</kbd>+<kbd>S</kbd>),
+      <b>No</b> la elimina. Salvando o chiudendo normalmente la copia sparisce da sola. Non sostituisce il salvataggio: è solo una rete di sicurezza.</li>
+  <li><b>Controllo continuo.</b> Nella barra di stato una spia mostra, poco dopo ogni modifica, quanti errori (✖) e avvisi (⚠) troverebbe
+      <b>Controlla</b>, oppure «✔ nessun problema». Un clic sulla spia apre l'elenco; se l'elenco mostra il risultato di Controlla, si aggiorna da solo.</li>
+</ul>
 
 <h3>I quattro temi dell'editor</h3>
 <p>Dal menu <b>Visualizza → Tema</b> scegli l'aspetto di Forgia. Il tema si applica riavviando il programma: Forgia lo chiede e riapre da solo
@@ -1015,6 +1026,21 @@ si trovano perquisendo il corpo (<span class="cmd">perquisisci goblin</span>): m
 <div class="nota"><b>Sinonimi.</b> Il gioco riconosce l'oggetto da tutte le parole del nome e dei sinonimi. Per una «coppa d'oro» aggiungi
 per esempio <i>calice tesoro</i>, così funzionano anche <span class="cmd">prendi calice</span> e <span class="cmd">esamina tesoro</span>.</div>
 <p><b>Duplica</b> (<kbd>Ctrl</kbd>+<kbd>D</kbd>) crea una copia dell'elemento selezionato nello stesso posto: comodo per tre goblin uguali.</p>
+<h3>Usato da: chi richiama un elemento</h3>
+<p>In fondo alle proprietà di ogni stanza, uscita ed elemento c'è la sezione <b>Usato da</b>: elenca chi lo richiama, per esempio la porta che una chiave apre,
+la reazione che fa apparire un oggetto, la risposta di un dialogo che lo consegna, la condizione di vittoria o la stanza iniziale. Un clic sul nome porta lì.
+Se elimini qualcosa che è ancora usato (o una stanza che contiene qualcosa di usato altrove), Forgia mostra l'elenco e chiede conferma:
+quei campi resterebbero vuoti. Si può comunque annullare con <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</p>
+<h3>Cerca e sostituisci nei testi</h3>
+<p><b>Modifica → Cerca e sostituisci nei testi</b> (<kbd>Ctrl</kbd>+<kbd>H</kbd>; su Mac <kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd>) cerca un testo in tutti i nomi,
+sinonimi, descrizioni, dialoghi, reazioni e messaggi dell'avventura. L'elenco dice dove compare, con un pezzo del testo intorno; il doppio clic porta
+all'elemento. Spunta i campi da cambiare e premi <b>Sostituisci nei campi spuntati</b>: per esempio per rinominare un personaggio ovunque.</p>
+<ul>
+  <li>Senza <b>Maiuscole e minuscole</b> la ricerca le ignora e la sostituzione segue il testo trovato: cercando «malvo» e sostituendo con «tharn»,
+      «Malvo» diventa «Tharn» e «MALVO» diventa «THARN».</li>
+  <li><b>Parola intera</b> evita i pezzi di parola: «re» non trova «regina».</li>
+  <li>Il codice Inform aggiuntivo, i verbi delle reazioni e i dati del bestiario non vengono toccati. Tutta la sostituzione si annulla con un solo <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</li>
+</ul>
 
 <h3>Oggetti distruttibili</h3>
 <p>I giocatori amano rompere le cose. Un <b>forziere</b>, un <b>elemento di scena</b> (un armadio, una cassa, una statua di gesso) o un <b>oggetto</b>
@@ -1527,6 +1553,7 @@ a sud la taverna, giù la Fossa, a nord-est la Città dei Morti, a sud-est gli I
   <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Annulla / Ripeti</td><td><kbd>F1</kbd></td><td>Guida rapida</td></tr>
   <tr><td><kbd>Canc</kbd></td><td>Elimina l'elemento selezionato</td><td><kbd>Ctrl</kbd>+<kbd>0</kbd></td><td>Inquadra tutta la mappa</td></tr>
   <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>Duplica</td><td><kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>Ctrl</kbd>+<kbd>-</kbd></td><td>Zoom</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>H</kbd></td><td>Cerca e sostituisci nei testi (Mac: <kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd>)</td><td></td><td></td></tr>
 </table>
 <p>Mentre si scrive in un campo di testo, <kbd>Ctrl</kbd>+<kbd>Z</kbd> e <kbd>Canc</kbd> agiscono sul testo e non sulla mappa.
 Su Mac si usa <kbd>Cmd</kbd> al posto di <kbd>Ctrl</kbd>; Ripeti è anche <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>.</p>
@@ -1585,6 +1612,17 @@ non cambia il valore. Le caselle di testo lunghe hanno un'altezza massima e scor
 I menu del tasto destro sono costruiti dalla mappa (<code>MenuStanza</code>, <code>MenuEntita</code>, <code>MenuCollegamento</code>) e riusati dall'albero.
 <b>Gioca da questa stanza</b> solleva l'evento <code>MappaEditor.GiocaDa</code>: la finestra compila <code>Operazioni.CopiaDaStanza</code> in una cartella
 <code>…-prova</code>, separata da quella del gioco normale.</p>
+<p><code>VisitaModello</code> (in <code>Editor/Ricerca.cs</code>) percorre per riflessione tutto il modello salvato (proprietà pubbliche senza <code>[JsonIgnore]</code>),
+dando per ogni oggetto l'elemento a cui appartiene (stanza, uscita, entità o l'avventura) e il percorso («Reazione 2 → »). Su questa visita poggiano
+<code>Riferimenti.Di</code> («Usato da»: le proprietà stringa che finiscono in <code>Id</code> e contengono l'id cercato, escluse le estremità delle uscite)
+e <code>CercaSostituisci</code> (le proprietà stringa di testo, esclusi id, codice Inform, <code>Modello</code>, <code>Sfida</code>, <code>Verbo</code>);
+una proprietà nuova del modello entra quindi da sola in entrambe. <code>Operazioni.Elimina</code> calcola <code>UsiEsterni</code> (anche del contenuto di una stanza)
+e, se l'interfaccia ha impostato <code>Operazioni.Conferma</code>, chiede prima di eliminare.</p>
+<p><code>Recupero</code> scrive ogni minuto, se <code>Documento.Revisione</code> è cambiata, una copia <code>recupero-&lt;processo&gt;-&lt;caso&gt;.forgia</code> con un file
+<code>.json</code> di dati (percorso, titolo, processo e ora del suo avvio) nella cartella <code>recupero</code> delle impostazioni; la cancella quando il documento
+non è più modificato e alla chiusura. All'avvio <code>Recupero.Rimaste</code> restituisce le copie dei processi non più in esecuzione e la finestra propone
+di caricarle con <code>Documento.Carica(…, modificata: true)</code>. <code>Recenti</code> tiene l'elenco nelle impostazioni (<code>Impostazioni.Recenti</code>).
+Il controllo continuo è un timer di 800 ms riavviato da <code>StrutturaCambiata</code> e <code>ContenutoCambiato</code> che chiama <code>Validatore.Controlla</code>.</p>
 <figure><img src="img/diag_03_editor.svg" alt="Diagramma delle classi dell'editor" style="width:100%"><figcaption>Classi dell'editor (Core e interfacce)</figcaption></figure>
 <figure><img src="img/diag_05_compilazione.svg" alt="Sequenza di compilazione" style="width:88%"><figcaption>Sequenza: dal pulsante Gioca all'interprete</figcaption></figure>
 

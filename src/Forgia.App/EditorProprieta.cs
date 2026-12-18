@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
+using System.Windows.Documents;
 using System.Windows.Media;
 using Forgia.Core.Editor;
 using Forgia.Core.Catalogo;
@@ -75,6 +76,7 @@ public sealed partial class EditorProprieta : ScrollViewer
             case Trappola t: MostraEntita(t); MostraTrappola(t); break;
             default: MostraAvventura(_doc.Avventura); break;
         }
+        if (_doc.Selezione is Stanza or Collegamento or Entita) SezioneUsatoDa(_doc.Selezione);
         AggiungiSuggerimenti();
         // un elemento diverso si guarda dall'inizio; la stessa selezione ricostruita resta dov'era
         if (!ReferenceEquals(_doc.Selezione, _ultimaSelezione)) ScrollToTop();
@@ -679,6 +681,26 @@ public sealed partial class EditorProprieta : ScrollViewer
         del.Click += (_, _) => _azioni.Elimina(e);
         riga.Children.Add(dup); riga.Children.Add(del);
         _dove.Children.Add(riga);
+    }
+
+    /// <summary>«Usato da»: chi richiama l'elemento (porte, reazioni, dialoghi, vittoria…); un clic porta lì.</summary>
+    private void SezioneUsatoDa(object elemento)
+    {
+        var usi = Riferimenti.Di(_doc.Avventura, elemento);
+        Sezione("Usato da");
+        if (usi.Count == 0) { Nota("Nessun altro elemento lo richiama."); FineSezioni(); return; }
+        foreach (var u in usi)
+        {
+            var uu = u;
+            var link = new Hyperlink(new Run(VisitaModello.NomeElemento(_doc.Avventura, u.Elemento))) { Foreground = (Brush)FindResource("Inchiostro"), ToolTip = "Clic per andare all'elemento" };
+            link.Click += (_, _) => _doc.Selezione = uu.Elemento;
+            var riga = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0), FontSize = 12.5 };
+            riga.Inlines.Add(new Run("• "));
+            riga.Inlines.Add(link);
+            riga.Inlines.Add(new Run(" — " + u.Descrizione) { Foreground = (Brush)FindResource("NotaTesto") });
+            _dove.Children.Add(riga);
+        }
+        FineSezioni();
     }
 
     private void ApriMenuAggiungi(Button origine, object contenitore)

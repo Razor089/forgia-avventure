@@ -11,8 +11,28 @@ classDiagram
         +Modifica(Action)
         +Istantanea()
         +Annulla() / Ripeti()
-        +Carica(Avventura, percorso)
+        +int Revisione
+        +Carica(Avventura, percorso, modificata)
         +Salva(percorso)
+    }
+    class VisitaModello {
+        <<static>>
+        +Tutti(Avventura)$ Nodo[]
+        +NomeElemento(a, e)$ string
+    }
+    class Riferimenti {
+        <<static>>
+        +Di(Avventura, elemento)$ List~Voce~
+    }
+    class CercaSostituisci {
+        <<static>>
+        +Cerca(a, testo, maiuscole, intera)$ List~Occorrenza~
+        +Sostituisci(occorrenze, testo, con)$ int
+    }
+    class Recupero {
+        +Aggiorna(Documento) bool
+        +Cancella()
+        +Rimaste(cartella)$ List~Copia~
     }
     class Operazioni {
         +NuovaStanza(x, y) Stanza
@@ -21,6 +41,8 @@ classDiagram
         +Sposta(Entita, Stanza)
         +CopiaDaStanza(Avventura, Stanza)$ Avventura
         +Corrisponde(testo, cercato)$ bool
+        +UsiEsterni(sel) List~Voce~
+        +Conferma(domanda) sì o no
         +Aggiungi(contenitore, Entita)
         +Elimina(sel) / Duplica(sel)
         +CreaDaCodice(codice)$ Entita
@@ -108,6 +130,10 @@ classDiagram
     }
 
     Operazioni --> Documento : modifica
+    Operazioni ..> Riferimenti
+    Riferimenti ..> VisitaModello
+    CercaSostituisci ..> VisitaModello
+    Recupero ..> Documento
     Documento --> FileAvventura
     GeneratoreInform --> CodiceGenerato
     CompilatoreInform --> Validatore

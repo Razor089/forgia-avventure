@@ -17,6 +17,8 @@ public sealed class FinestraNuovoProgetto : Window
     public Avventura? Avventura { get; private set; }
     public string Messaggio { get; private set; } = "";
     public bool ApriFile { get; private set; }
+    /// <summary>L'avventura recente scelta, da aprire.</summary>
+    public string? FileRecente { get; private set; }
 
     public FinestraNuovoProgetto(Impostazioni imp, bool avvio)
     {
@@ -35,6 +37,19 @@ public sealed class FinestraNuovoProgetto : Window
         }
 
         var destra = new StackPanel { Margin = new Thickness(10), Spacing = 8 };
+        var recenti = Recenti.Esistenti(imp.Recenti).Take(5).ToList();
+        if (recenti.Count > 0)
+        {
+            destra.Children.Add(Nota("Riprendi un'avventura recente:"));
+            foreach (var f in recenti)
+            {
+                var ff = f;
+                var scheda = Scheda("📜", Path.GetFileNameWithoutExtension(ff), Path.GetDirectoryName(ff) ?? "", () => { FileRecente = ff; Close(); }, true);
+                ToolTip.SetTip(scheda, "Apre " + ff);
+                destra.Children.Add(scheda);
+            }
+            destra.Children.Add(new Separator { Margin = new Thickness(0, 4) });
+        }
         destra.Children.Add(Nota("Parti da un esempio, da studiare o modificare:"));
         foreach (var e in NuovoProgetto.Esempi)
         {
@@ -58,7 +73,7 @@ public sealed class FinestraNuovoProgetto : Window
         piede.Children.Add(mostra);
         var griglia = new Grid { ColumnDefinitions = new ColumnDefinitions("1.2*,*"), RowDefinitions = new RowDefinitions("*,Auto"), Margin = new Thickness(4) };
         var sx = Pannello("Crea una nuova avventura", new ScrollViewer { Content = sinistra });
-        var dx = Pannello("Esempi", new ScrollViewer { Content = destra });
+        var dx = Pannello(recenti.Count > 0 ? "Recenti ed esempi" : "Esempi", new ScrollViewer { Content = destra });
         Grid.SetColumn(dx, 1);
         Grid.SetRow(piede, 1); Grid.SetColumnSpan(piede, 2);
         griglia.Children.Add(sx); griglia.Children.Add(dx); griglia.Children.Add(piede);
