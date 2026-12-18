@@ -361,6 +361,7 @@ if (args.Length >= 3)
         partita.Comando();
         foreach (var scelta in new[] { "Aldo", "1", "3", "1" }) partita.Comando(scelta);
         Verifica(partita.Comando("inventario").Contains("Non hai niente con te"), "La Sesta Lama: si comincia senza equipaggiamento");
+        Verifica(partita.Comando("infondi la spada").Contains("Solo un artefice"), "INFONDI capisce anche le parole che seguono");
         var pietra = partita.Comando("tira la pietra"); if (pietra.Contains("(sì/no)")) pietra = partita.Comando("no");   // l'Ispirazione eroica
         Verifica(pietra.Contains("chiave della cella"), "La Sesta Lama: la chiave sotto la pietra");
         partita.Comando("prendi scheggia"); partita.Comando("impugna scheggia");
