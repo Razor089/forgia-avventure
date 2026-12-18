@@ -521,6 +521,165 @@ Console.WriteLine("Forgia Lingua (tests/lingua/prova_lingua.inf)");
     }
 }
 
+Console.WriteLine("Avventure classiche");
+{
+    var faro = Esempi.FaroDiCapoNebbia();
+    var probFaro = Validatore.Controlla(faro);
+    foreach (var p in probFaro) Console.WriteLine("   faro: " + p.Icona + " " + p.Messaggio);
+    Verifica(!probFaro.Any(), "Il faro di Capo Nebbia: nessun errore né avviso");
+    var jsonFaro = FileAvventura.Serializza(faro);
+    var faro2 = FileAvventura.Deserializza(jsonFaro);
+    Verifica(faro2.Classica && FileAvventura.Serializza(faro2) == jsonFaro, "avventura classica: JSON andata e ritorno");
+    Verifica(faro2.TutteLeEntita().OfType<Persona>().Single().Argomenti.Count == 3 && faro2.TutteLeEntita().OfType<Cosa>().Any(c => c.Reazioni.Count == 3), "cose, personaggi, argomenti e reazioni ricaricati");
+    Verifica(!FileAvventura.Deserializza(FileAvventura.Serializza(Esempi.CriptaDelBosco())).Classica, "le avventure di prima restano con le regole della quinta edizione");
+    var codFaro = GeneratoreInform.Genera(faro).Testo;
+    Verifica(codFaro.Contains("Include \"forgia_classica.h\";") && !codFaro.Contains("dnd_motore.h"), "il codice classico non usa il motore D&D");
+    Verifica(codFaro.Contains($"Constant MAX_SCORE = {Forgia.Core.Generazione.GeneratoreClassico.PunteggioMassimo(faro)};"), "punteggio massimo");
+    Verifica(Forgia.Core.Generazione.GeneratoreClassico.PunteggioMassimo(faro) == 56, "punteggio massimo del faro: 56");
+    // l'elenco dei verbi della libreria usato dal validatore è aggiornato rispetto alla grammatica
+    if (args.Length >= 2)
+    {
+        var gram = File.ReadAllText(Path.Combine(args[1], "forgialingua", "forgialinguag.h")) + File.ReadAllText(Path.Combine(args[1], "forgia_classicag.h"));
+        var parole = System.Text.RegularExpressions.Regex.Matches(gram, @"^(?:Verb|Extend)(?:\s+meta|\s+only)?((?:\s+'[^']+')+)", System.Text.RegularExpressions.RegexOptions.Multiline)
+            .SelectMany(m => System.Text.RegularExpressions.Regex.Matches(m.Groups[1].Value, "'([^']+)'").Select(x => x.Groups[1].Value.Split("//")[0].Replace('^', '\''))).ToHashSet();
+        var mancanti = parole.Where(w => !Forgia.Core.Validazione.VerbiLibreria.Parole.Contains(w)).ToList();
+        Verifica(mancanti.Count == 0 && parole.Count > 250, "elenco dei verbi della libreria aggiornato" + (mancanti.Count == 0 ? "" : ": mancano " + string.Join(", ", mancanti)));
+    }
+    // il validatore delle avventure classiche
+    {
+        var v = Esempi.FaroDiCapoNebbia();
+        var campana = v.TutteLeEntita().OfType<Cosa>().First(c => c.Reazioni.Any(r => r.Azione == AzioneReazione.Personalizzata));
+        campana.Reazioni[0].Verbo = "suona, prendi";
+        Verifica(Validatore.Controlla(v).Any(p => p.Gravita == Gravita.Errore && p.Messaggio.Contains("«prendi» è già un comando")), "classica: errore per un comando nuovo che esiste già");
+        var v2 = Esempi.FaroDiCapoNebbia();
+        foreach (var (_, r) in Forgia.Core.Generazione.GeneratoreClassico.TutteLeReazioni(v2)) r.Fine = FineReazione.Nessuna;
+        Verifica(Validatore.Controlla(v2).Any(p => p.Gravita == Gravita.Errore && p.Messaggio.Contains("nessuna reazione fa vincere")), "classica: errore se nessuna reazione fa vincere");
+        var v3 = Esempi.FaroDiCapoNebbia();
+        foreach (var (_, r) in Forgia.Core.Generazione.GeneratoreClassico.TutteLeReazioni(v3)) r.ApreUscitaId = null;
+        Verifica(Validatore.Controlla(v3).Any(p => p.Gravita == Gravita.Avviso && p.Messaggio.Contains("non la apre nessuna reazione")), "classica: avviso per un'uscita bloccata che nessuno apre");
+        var v4 = Esempi.FaroDiCapoNebbia();
+        v4.Stanze[0].Contenuto.Add(Catalogo.CreaOggetto(TipoOggetto.Pozione));
+        Verifica(Validatore.Controlla(v4).Any(p => p.Gravita == Gravita.Errore && p.Messaggio.Contains("appartiene alle avventure con le regole")), "classica: errore per un oggetto della quinta edizione");
+        var v5 = Esempi.FaroDiCapoNebbia();
+        var lettera = v5.TutteLeEntita().OfType<Cosa>().First(c => c.Nome == "lettera");
+        v5.RimuoviEntita(lettera);
+        Verifica(Validatore.Controlla(v5).Any(p => p.Gravita == Gravita.Errore && p.Messaggio.Contains("non esiste più")), "classica: errore per una reazione che punta a una cosa eliminata");
+    }
+    // la casella strumenti classica crea ogni cosa, e un'avventura con tutte le cose compila
+    var tutteLeCose = Esempi.NuovaClassica();
+    tutteLeCose.Titolo = "Tutte le cose";
+    foreach (var (_, _, voci) in Forgia.Core.Editor.Operazioni.CasellaStrumentiClassica())
+        foreach (var (_, _, cod) in voci.Where(x => x.Codice != "stanza"))
+            if (Forgia.Core.Editor.Operazioni.CreaDaCodice(cod) is { } nuova) tutteLeCose.Stanze[0].Contenuto.Add(nuova);
+    Verifica(tutteLeCose.Stanze[0].Contenuto.Count == Enum.GetValues<TipoCosa>().Length + 1, "casella strumenti classica: ogni voce crea il suo elemento");
+    tutteLeCose.Vittoria.Tipo = TipoVittoria.PrendereOggetto;
+    tutteLeCose.Vittoria.BersaglioId = tutteLeCose.TutteLeEntita().OfType<Cosa>().First(c => c.Tipo == TipoCosa.Chiave).Id;
+    Verifica(!Validatore.Controlla(tutteLeCose).Any(p => p.Gravita == Gravita.Errore), "avventura con tutte le cose: nessun errore");
+    if (args.Length >= 3)
+    {
+        var rt = await new CompilatoreInform(args[0], args[1]).CompilaAsync(tutteLeCose, args[2]);
+        foreach (var m in rt.Messaggi) Console.WriteLine($"       {m.Gravita} {m.File}:{m.Riga} {m.Testo} [{m.ElementoNome}]");
+        Verifica(rt.Riuscita, "avventura con tutte le cose: compila");
+        if (rt.PercorsoGioco != null)
+        {
+            var g = new InterpreteGlulx(File.ReadAllBytes(rt.PercorsoGioco), 1);
+            g.Comando();
+            foreach (var (cmd, atteso) in new[]
+            {
+                ("prendi la chiave", "Hai vinto"),
+            })
+            {
+                var risp = g.Comando(cmd).Replace("\r", "");
+                Verifica(risp.Contains(atteso), $"classica: «{cmd}» → {atteso}" + (risp.Contains(atteso) ? "" : $"  (ho avuto: {risp.Trim().Replace("\n", " / ")})"));
+            }
+            var g2 = new InterpreteGlulx(File.ReadAllBytes(rt.PercorsoGioco), 1);
+            g2.Comando();
+            foreach (var (cmd, atteso) in new[]
+            {
+                ("mangia la mela", "Croccante e dolce."),
+                ("bevi dalla borraccia", "Bevi"),
+                ("prendi il mantello", "Preso"),
+                ("indossa il mantello", "Indossi"),
+                ("prendi la lanterna", "Presa"),
+                ("accendi la lanterna", "Accendi"),
+                ("apri la scatola", "Apri"),
+                ("prendi il tavolo", "troppo pesante"),
+                ("entra nell'armadio", "armadio"),
+                ("parla con il viandante", "Buongiorno a te."),
+                ("chiedi al viandante del tempo", "Non saprei proprio."),
+                ("leggi il biglietto", "mezzanotte"),
+                ("prendi l'affresco", "Fa parte della parete."),
+            })
+            {
+                var risp = g2.Comando(cmd).Replace("\r", "");
+                Verifica(risp.Contains(atteso), $"classica: «{cmd}» → {atteso}" + (risp.Contains(atteso) ? "" : $"  (ho avuto: {risp.Trim().Replace("\n", " / ")})"));
+            }
+        }
+    }
+    Verifica(Esempi.NuovaClassica().Classica && Validatore.Controlla(Esempi.NuovaClassica()).Count(p => p.Gravita == Gravita.Errore) == 1, "nuova avventura classica: manca solo il modo di vincere");
+    if (args.Length >= 3)
+    {
+        var comp = new CompilatoreInform(args[0], args[1]);
+        var rf = await comp.CompilaAsync(faro, args[2]);
+        foreach (var m in rf.Messaggi) Console.WriteLine($"       {m.Gravita} {m.File}:{m.Riga} {m.Testo} [{m.ElementoNome}]");
+        foreach (var p in rf.Problemi.Where(p => p.Gravita == Gravita.Errore)) Console.WriteLine($"       {p.Messaggio}");
+        Verifica(rf.Riuscita && !rf.Messaggi.Any(), "Il faro di Capo Nebbia compila senza errori né avvisi");
+        if (!rf.Riuscita) Console.WriteLine(rf.Output);
+        File.WriteAllText(Path.Combine(args[2], "faro_di_capo_nebbia.forgia"), jsonFaro);
+        if (rf.PercorsoGioco != null)
+        {
+            var g = new InterpreteGlulx(File.ReadAllBytes(rf.PercorsoGioco), 1);
+            var inizio = g.Comando();
+            Verifica(inizio.Contains("Scogliera") && inizio.Contains("sirena di un peschereccio") && inizio.Contains("Uscite: nord (portone del faro)."), "classica: inizio, primo ingresso e uscite");
+            foreach (var (cmd, atteso) in new[]
+            {
+                ("nord", "Il portone del faro è chiuso a chiave."),
+                ("ascolta", "gabbiani"),
+                ("esamina gli scogli", "schiuma bianca"),
+                ("apri la cassetta", "lettera"),
+                ("prendi la lettera", "Presa"),
+                ("punti", "5 punti"),
+                ("guarda sotto lo zerbino", "chiave d'ottone"),
+                ("prendi lo zerbino", "inchiodato"),
+                ("prendi la chiave", "Presa"),
+                ("apri il portone con la chiave", "Apri"),
+                ("esamina il portone", "serratura d'ottone. È aperto."),
+                ("nord", "Ingresso del faro"),
+                ("su", "cancelletto"),
+                ("parla con ettore", "Una lettera, per me?"),
+                ("chiedi a ettore del faro", "finito il petrolio"),
+                ("chiedi a ettore della cantina", "Portati la lampada"),
+                ("chiedi a ettore della marmellata", "Di questo non so niente"),
+                ("dai la lettera a ettore", "diventerò nonno"),
+                ("inventario", "fiammiferi"),
+                ("prendi la lampada", "Presa"),
+                ("giù", "buio"),
+                ("su", "Ingresso del faro"),
+                ("accendi la lampada", "Accendi"),
+                ("giù", "Cantina"),
+                ("prendi la tanica", "Presa"),
+                ("su", "Ingresso del faro"),
+                ("su", "Sala della lanterna"),
+                ("accendi la lanterna", "prima il serbatoio"),
+                ("suona la campana", "DONG"),
+                ("metti la tanica nella lanterna", "Versi il petrolio"),
+            })
+            {
+                var risp = g.Comando(cmd).Replace("\r", "");
+                Verifica(risp.Contains(atteso), $"classica: «{cmd}» → {atteso}" + (risp.Contains(atteso) ? "" : $"  (ho avuto: {risp.Trim().Replace("\n", " / ")})"));
+            }
+            var fine = g.Comando("accendi la lanterna");
+            Verifica(fine.Contains("fascio bianchissimo") && fine.Contains("Ettore ti stringe la mano") && fine.Contains("Hai vinto") && fine.Contains("56 punti su 56"),
+                "classica: la lanterna accesa fa vincere, con l'epilogo e tutti i punti" + (fine.Contains("Hai vinto") ? "" : "  (ho avuto: " + fine.Trim().Replace("\n", " / ") + ")"));
+            // la morte: saltare dalla scogliera
+            var g2 = new InterpreteGlulx(File.ReadAllBytes(rf.PercorsoGioco), 1);
+            g2.Comando();
+            var salto = g2.Comando("salta");
+            Verifica(salto.Contains("il mare ti accoglie") && salto.Contains("Sei mort"), "classica: una reazione può far morire");
+        }
+    }
+}
+
 Console.WriteLine("App Lectrote (modelli di prova)");
 {
     var dirProva = Path.Combine(Path.GetTempPath(), "forgia-lectrote-" + Environment.ProcessId);

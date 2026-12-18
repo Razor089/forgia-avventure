@@ -1,0 +1,233 @@
+! ==========================================================================
+!  forgia_classica.h  -  Supporto per le avventure classiche di Forgia
+!  (Inform 6.12 + Forgia Lingua, Glulx; senza le regole della quinta edizione)
+!
+!  Da includere dopo "parser" e "verblib". Il gioco deve:
+!    - dichiarare l'array f_reaz (un byte per reazione e argomento) e
+!      l'array f_uscita (un byte per uscita bloccata) prima degli oggetti;
+!    - definire Epilogo() (il testo della vittoria) e Initialise;
+!    - includere "forgialinguag" e poi "forgia_classicag.h" alla fine.
+!  Con la costante VITTORIA_PUNTI si vince raggiungendo MAX_SCORE.
+!
+!  Dal motore D&D riusa soltanto il filtro italiano dei comandi
+!  (dnd_parser.h) e i dettagli della scena (dnd_scena.h), che non
+!  dipendono dalle regole.
+! ==========================================================================
+
+! dnd_parser.h nomina le trappole del motore D&D: qui non ce ne sono
+Class Trappola with trovata 0;
+
+Include "dnd_parser.h";
+Include "dnd_scena.h";
+
+Global uscite_n = 0;
+
+! dnd_scena.h nomina l'azione del motore D&D: qui non c'è
+[ FightSub; <<Attack noun>>; ];
+
+! --- Punti e finali --------------------------------------------------------
+
+[ Guadagna n;
+    if (n <= 0) return;
+    score = score + n;
+    #Ifdef VITTORIA_PUNTI;
+    if (score >= MAX_SCORE && deadflag == 0) Vinci();
+    #Endif;
+];
+
+[ Vinci;
+    if (deadflag) return;
+    Epilogo();
+    deadflag = 2;
+];
+
+[ Muori; if (deadflag == 0) deadflag = 1; ];
+
+! --- Effetti delle reazioni -------------------------------------------------
+
+! La reazione k può avvenire? (una_volta: solo la prima volta; richiede: una
+! cosa che il giocatore deve avere con sé; dopo: la reazione che deve essere
+! già avvenuta)
+[ ReazPronta k una_volta richiede dopo;
+    if (una_volta && f_reaz->k) rfalse;
+    if (richiede && IndirectlyContains(player, richiede) == 0) rfalse;
+    if (dopo && f_reaz->dopo == 0) rfalse;
+    rtrue;
+];
+
+! La reazione k non avviene solo perché manca la cosa richiesta o la
+! reazione precedente
+[ ReazManca k una_volta richiede dopo;
+    if (una_volta && f_reaz->k) rfalse;
+    if (richiede && IndirectlyContains(player, richiede) == 0) rtrue;
+    if (dopo && f_reaz->dopo == 0) rtrue;
+    rfalse;
+];
+
+! Segna la reazione (o l'argomento) k come avvenuta: i punti si danno una volta sola
+[ ReazFatta k p;
+    if (f_reaz->k) return;
+    f_reaz->k = 1;
+    Guadagna(p);
+];
+
+[ Appare o;
+    if (o == 0) return;
+    move o to real_location;
+    give o ~concealed;
+];
+
+[ DaAlGiocatore o;
+    if (o == 0) return;
+    move o to player;
+    give o ~concealed;
+];
+
+[ Sparisce o;
+    if (o == 0) return;
+    if (o == player) return;
+    remove o;
+];
+
+[ ApriUscita k; f_uscita->k = 1; ];
+
+[ PortaIn r; if (r) PlayerTo(r); ];
+
+! --- Elenco delle uscite in fondo alla descrizione -------------------------
+
+[ Uscita str;
+    if (uscite_n == 0) print "^^Uscite: "; else print ", ";
+    uscite_n++;
+    print (string) str;
+];
+
+! --- Stanze ----------------------------------------------------------------
+
+Class Luogo
+  with punti 0,
+       arrivato 0,
+       primo 0,
+       vittoria 0,
+       before [ p x;
+           Go:
+               ! verso una porta chiusa: «Il portone è chiuso (a chiave).»
+               if (noun == 0 || noun notin compass) rfalse;
+               p = noun.door_dir;
+               if (p == 0) rfalse;
+               x = real_location.&p;
+               if (x == 0) rfalse;
+               x = x-->0;
+               if (metaclass(x) ~= Object || x hasnt door || x has open) rfalse;
+               print (The) x, " ", (isorare) x, " chius", (genderandnumber) x;
+               if (x has locked) print " a chiave";
+               ".";
+       ]
+  has  light;
+
+! In fondo alla descrizione: la prima volta, il testo del primo ingresso, i
+! punti e (se la stanza è l'obiettivo) la vittoria.
+[ ArrivoLuogo r;
+    if (r.arrivato) return;
+    r.arrivato = 1;
+    if (r.primo) { new_line; PrintOrRun(r, primo); }
+    Guadagna(r.punti);
+    if (r.vittoria) Vinci();
+];
+
+! --- Porte -----------------------------------------------------------------
+
+Class Porta
+  with lato_a 0,
+       lato_b 0,
+       dir_a 0,
+       dir_b 0,
+       door_to [;
+           if (real_location == self.lato_a) return self.lato_b;
+           return self.lato_a;
+       ],
+       door_dir [;
+           if (real_location == self.lato_a) return self.dir_a;
+           return self.dir_b;
+       ],
+       ! la libreria risponde «Apri la porta.»: che si apra davvero
+       after [; Unlock: give self open; ]
+  has  scenery door static openable;
+
+! --- Cose ------------------------------------------------------------------
+
+Class Cosa
+  with punti 0,
+       presa 0,
+       vittoria 0,
+       fonte_luce 0,
+       bevibile 0,
+       testo_fissa 0,
+       testo_mangia 0,
+       before [ fissa;
+           Take, Remove:
+               fissa = (self has static || self has scenery);
+               if (fissa && self.testo_fissa ~= 0) { PrintOrRun(self, testo_fissa); rtrue; }
+           Drink:
+               if (self.bevibile) {
+                   remove self;
+                   if (self.testo_mangia) { PrintOrRun(self, testo_mangia); rtrue; }
+                   print "Bevi ", (the) self, ".^";
+                   rtrue;
+               }
+       ],
+       after [;
+           Take:
+               if (self.presa == 0) {
+                   self.presa = 1;
+                   Guadagna(self.punti);
+                   if (self.vittoria) Vinci();
+               }
+           Eat:
+               if (self.testo_mangia) { PrintOrRun(self, testo_mangia); rtrue; }
+           Unlock:
+               if (self has openable) give self open;
+           SwitchOn:
+               if (self.fonte_luce) give self light;
+           SwitchOff:
+               if (self.fonte_luce) give self ~light;
+       ];
+
+! --- Personaggi ------------------------------------------------------------
+
+! L'argomento di CHIEDI/PARLA DI contiene una di queste parole?
+[ ParlaDi a b c d e f g  i w;
+    wn = consult_from;
+    for (i = 0 : i < consult_words : i++) {
+        w = NextWord();
+        if (w == 0) continue;
+        if (w == a or b or c or d) rtrue;
+        if (w == e or f or g) rtrue;
+    }
+    rfalse;
+];
+
+Class Persona
+  with saluto 0,
+       risposta 0,
+       life [;
+           Tell:
+               if (consult_words == 0) {
+                   if (self.saluto) { PrintOrRun(self, saluto); rtrue; }
+                   print_ret (The) self, " ti guarda, in attesa che tu dica qualcosa. (Prova con CHIEDI A ", (the) self, " DI qualcosa.)";
+               }
+               if (self.risposta) { PrintOrRun(self, risposta); rtrue; }
+           Ask, Answer:
+               if (self.risposta) { PrintOrRun(self, risposta); rtrue; }
+       ]
+  has  animate;
+
+! --- Aiuto ----------------------------------------------------------------
+
+[ AiutoSub;
+    print "Scrivi che cosa vuoi fare, cominciando con un verbo: ESAMINA LA PORTA, PRENDI LA LAMPADA,
+           APRI IL BAULE, METTI LA MONETA NELLA FESSURA, ACCENDI LA LAMPADA.^
+           Per muoverti: NORD, SUD, EST, OVEST (o N, S, E, O), SU, GIÙ, ENTRA, ESCI.^
+           Con le persone: PARLA CON IL GUARDIANO, CHIEDI AL GUARDIANO DEL FARO, DAI IL PANE AL CANE, MOSTRA LA LETTERA AL CAPITANO.^
+           Altri comandi utili: GUARDA (o G), INVENTARIO (o I), CERCA, ASCOLTA, ASPETTA, PUNTI,
+           SALVA, CARICA, ANNULLA, RICOMINCIA, FINE.^";
+];

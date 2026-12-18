@@ -21,6 +21,8 @@ Per lavorare sui due repo nella stessa sessione: aprire Claude Code in `Forgia` 
 - `src/Forgia.Mac` — editor **Avalonia** per macOS (stesse funzioni: ogni modifica all'interfaccia va fatta in **entrambi**).
 - `motore/forgialingua` — **Forgia Lingua**, libreria italiana nostra (MIT) per la libreria Inform 6.12.8 (`motore/inform612`);
   copia identica in `RoccaCorvina/lib/forgialingua`. Prove: `tests/lingua/prova_lingua.inf` (lo giocano le verifiche).
+- `motore/forgia_classica.h` e `forgia_classicag.h` — runtime delle **avventure classiche** (senza regole D&D, generate da
+  `GeneratoreClassico`): **non** condivisi con Rocca Corvina. All'avvio la finestra «Nuovo progetto» fa scegliere tra avventura D&D e classica.
 - `motore/` — motore D&D in Inform (`dnd_*.h`) **condiviso con Rocca Corvina** (`Razor089/rocca-corvina`, cartella `src/`):
   ogni modifica va copiata identica nell'altro repo e verificata con il bot della Rocca.
 - `lectrote/` — sorgente dei modelli Lectrote (app esportate e tasto Gioca), costruiti dalla CI con `scripts/modello-lectrote.sh`.

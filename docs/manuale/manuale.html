@@ -87,6 +87,7 @@
   <li><a href="#trappole">Trappole</a></li>
   <li><a href="#avanzati">Elementi avanzati: enigmi, sigilli, prove e mostri speciali</a></li>
   <li><a href="#avventura">Titolo, introduzione e vittoria</a></li>
+  <li><a href="#classiche">Avventure classiche</a></li>
   <li><a href="#compilare">Controllare, compilare e giocare</a></li>
   <li><a href="#mappe">Mappe da tavolo</a></li>
   <li><a href="#giocatori">Come si gioca (per i giocatori)</a> e <a href="#soluzione">soluzione della <i>Sesta Lama</i></a></li>
@@ -105,6 +106,9 @@ padronanze delle armi, incantesimi, trappole, mostri con cui si può trattare.</
 <p>Non serve saper programmare. Disegni la mappa a blocchi, ci metti dentro mostri, oggetti e trappole scegliendoli da un catalogo,
 scrivi le descrizioni, e Forgia scrive per te il codice <b>Inform 6</b> e lo compila in un gioco (<code>.ulx</code>) che provi subito con il tasto <b>Gioca</b>:
 l'interprete (Lectrote) è già dentro Forgia. Il motore di regole è lo stesso di <i>Le Segrete di Rocca Corvina</i>.</p>
+<p>Forgia crea anche <b>avventure classiche</b>, le avventure testuali tradizionali senza dadi né combattimenti: stanze da esplorare,
+cose da esaminare e da usare, personaggi con cui parlare, enigmi e punteggio (<a href="#classiche">capitolo 13</a>).
+Che tipo di avventura creare lo scegli all'avvio, nella finestra <b>Nuovo progetto</b>.</p>
 <p>Le stesse stanze possono diventare <b>mappe da tavolo</b> in PDF, viste dall'alto e in scala per le miniature, da usare nelle sessioni dal vivo.</p>
 
 <h3>Cosa serve</h3>
@@ -128,6 +132,18 @@ l'interprete (Lectrote) è già dentro Forgia. Il motore di regole è lo stesso 
   <li>Il tasto <b>Gioca</b> usa l'interprete incluso: la prima volta Forgia lo prepara in qualche secondo.</li>
 </ol>
 <p>Se preferisci non installare nulla, scarica <code>Forgia-…-windows.zip</code>, scompattalo dove vuoi e avvia <b>Forgia.exe</b>: si aggiorna allo stesso modo.</p>
+
+<h3>Il primo avvio: la finestra Nuovo progetto</h3>
+<p>Come in Visual Studio, all'avvio Forgia chiede che progetto creare:</p>
+<figure><img src="img/cl_nuovo-progetto.png" alt="La finestra Nuovo progetto" style="width:80%"><figcaption>La finestra Nuovo progetto</figcaption></figure>
+<ul>
+  <li><b>Avventura con le regole della quinta edizione</b>: combattimenti, mostri, incantesimi, prove e livelli; il giocatore crea il suo personaggio.
+      È l'avventura descritta nei capitoli dal 4 al 12.</li>
+  <li><b>Avventura classica</b>: un'avventura testuale tradizionale, fatta di esplorazione, oggetti, personaggi ed enigmi (<a href="#classiche">capitolo 13</a>).</li>
+  <li>A destra gli <b>esempi</b> da aprire e studiare, e <b>Apri un'avventura salvata</b>.</li>
+</ul>
+<p>La stessa finestra si apre con <b>File → Nuova avventura</b> (<kbd>Ctrl</kbd>+<kbd>N</kbd>). Se togli la spunta
+<i>Mostra questa finestra all'avvio</i>, Forgia si apre direttamente con un'avventura vuota con le regole della quinta edizione.</p>
 
 <h3>Aggiornare Forgia</h3>
 <p>All'avvio Forgia controlla se è uscita una nuova versione e, se c'è, mostra un avviso sopra la mappa.</p>
@@ -162,7 +178,8 @@ con un clic alla stanza selezionata invece di trascinarli. I file <code>.forgia<
   <tr><td><code>Manuale.pdf</code></td><td>Questo manuale (anche dal menu <b>? → Manuale</b>).</td></tr>
 </table>
 
-<div class="nota"><b>Da dove cominciare.</b> Nel menu <b>File</b> ci sono tre esempi da aprire, giocare (<kbd>F5</kbd>) e studiare:
+<div class="nota"><b>Da dove cominciare.</b> Nel menu <b>File</b> (e nella finestra Nuovo progetto) c'è <i>Il Faro di Capo Nebbia</i>, una breve avventura classica
+senza combattimenti (capitolo 13), e ci sono tre esempi con le regole della quinta edizione da aprire, giocare (<kbd>F5</kbd>) e studiare:
 <i>La Cripta del Bosco</i> (sei stanze: banditi con cui trattare, scheletri dormienti, una trappola, una porta chiusa a chiave e un ghoul),
 <i>Le Segrete di Rocca Corvina</i> (undici stanze: goblin, un capo con la chiave, porte e botole chiuse a chiave, una sacrestia sicura,
 scheletri, una trappola avvelenata, un enigma, un sigillo magico da spezzare e un necromante come boss)
@@ -741,11 +758,11 @@ Berto si appoggia alla tua spalla e insieme tornate a Roccabassa. [...]
 <ul>
   <li><b>File → Salva</b> conserva il file <code>.forgia</code>, da riaprire e modificare.</li>
   <li><b>File → Esporta il gioco con interprete (.html)</b> crea un'unica pagina web con il gioco dentro: mandala a chi vuoi, si apre con un doppio clic
-      in qualunque browser, anche senza Internet (capitolo 13).</li>
+      in qualunque browser, anche senza Internet (capitolo 14).</li>
   <li><b>File → Esporta il gioco come app (Lectrote)</b> crea un vero programma da avviare con un doppio clic, per Windows o per Mac, con il nome
-      della tua avventura: è il modo più "professionale" di distribuirla, per esempio su itch.io (capitolo 13).</li>
+      della tua avventura: è il modo più "professionale" di distribuirla, per esempio su itch.io (capitolo 14).</li>
   <li><b>File → Esporta il gioco (.ulx)</b> crea il file per chi ha già un interprete come Gargoyle o Lectrote.</li>
-  <li><b>Avventura → Mappe da tavolo (PDF)</b> stampa le stanze viste dall'alto, per giocarle anche al tavolo con le miniature (capitolo 14).</li>
+  <li><b>Avventura → Mappe da tavolo (PDF)</b> stampa le stanze viste dall'alto, per giocarle anche al tavolo con le miniature (capitolo 15).</li>
 </ul>
 
 <h3>Riepilogo: la lista di controllo dell'autore</h3>
@@ -1206,7 +1223,76 @@ su di te, <span class="cmd">contro</span> un nemico su di lui. Gli incantesimi c
 I privilegi a scelta (manovre, Colpo guidato, Schivata prodigiosa, Campo protettivo…) vengono proposti dal gioco al momento giusto con una domanda sì/no.</p>
 
 <!-- ================================================================= -->
-<h2 id="compilare">13. Controllare, compilare e giocare</h2>
+<h2 id="classiche">13. Avventure classiche</h2>
+<p>Un'<b>avventura classica</b> è un'avventura testuale tradizionale: niente dadi, punti ferita o combattimenti, ma stanze da esplorare,
+cose da esaminare, prendere e usare, personaggi con cui parlare e <b>enigmi</b> da risolvere per arrivare alla fine. Il giocatore guadagna
+<b>punti</b> quando fa progressi (con il comando <span class="cmd">punti</span> vede a che punto è). Si crea scegliendo <b>Avventura classica</b>
+nella finestra Nuovo progetto; per vederne una finita apri l'esempio <i>Il Faro di Capo Nebbia</i> (<b>File → Nuova dall'esempio</b>) e premi <kbd>F5</kbd>.</p>
+<figure><img src="img/cl_faro.png" alt="Il Faro di Capo Nebbia nell'editor" style="width:100%"><figcaption>Il Faro di Capo Nebbia: stanze, cose e un personaggio; in basso il punteggio massimo</figcaption></figure>
+<p>La mappa, le stanze, le uscite, le porte e i dettagli della scena funzionano come nel resto del manuale (capitoli 6 e 7). Cambiano la
+casella degli strumenti, che offre <b>cose</b> e <b>personaggi</b> al posto di mostri, armi e trappole, e il pannello Proprietà.
+Il bestiario e le mappe da tavolo non servono e spariscono dai menu.</p>
+
+<h3>Le cose</h3>
+<p>Ogni voce della sezione <b>Cose</b> crea una cosa già impostata: un oggetto qualunque, un contenitore (una scatola che si apre),
+un ripiano (un tavolo), una chiave, una fonte di luce (si accende e fa luce), un indumento, un cibo, una bevanda, uno scritto, un mobile
+(fisso, ci si entra) o un elemento di scenario. Il tipo serve solo a partire: sono le caselle del pannello a decidere come si comporta.</p>
+<table>
+  <tr><th style="width:32%">Campo</th><th>Uso</th></tr>
+  <tr><td>Punti quando la prende</td><td>Punti dati la prima volta che il giocatore la prende.</td></tr>
+  <tr><td>Come appare nella stanza</td><td>Una frase al posto del solito elenco: <i>«Sul tavolo c'è una lampada a petrolio.»</i></td></tr>
+  <tr><td>Nascosta</td><td>Non compare nell'elenco della stanza, ma si può esaminare e prendere se il giocatore la nomina (citala nella descrizione).</td></tr>
+  <tr><td>All'inizio non c'è</td><td>La cosa è fuori dal gioco finché una reazione non la fa comparire o non la dà al giocatore.</td></tr>
+  <tr><td>Fissa, Scenario</td><td>Non si prende; una cosa fissa ha anche la frase con cui il gioco rifiuta (<i>«È inchiodato alle assi.»</i>).
+      Lo scenario non viene elencato: va citato nella descrizione.</td></tr>
+  <tr><td>Contenitore, Ripiano</td><td>Ci si mettono le cose dentro o sopra. Il pulsante <b>Metti dentro</b> (o tasto destro → <b>Metti dentro</b>) ne aggiunge.</td></tr>
+  <tr><td>Si apre e si chiude, Chiusa a chiave</td><td>Con la chiave scelta il giocatore la apre (<span class="cmd">apri la cassetta con la chiave</span>).</td></tr>
+  <tr><td>Fa luce, Si accende</td><td>Le stanze <b>buie</b> si vedono solo con una fonte di luce accesa.</td></tr>
+  <tr><td>Si può indossare, mangiare, bere</td><td>Il gioco gestisce da solo <span class="cmd">indossa</span>, <span class="cmd">mangia</span> e <span class="cmd">bevi</span>.</td></tr>
+</table>
+
+<h3>I personaggi</h3>
+<p>Un personaggio ha un <b>saluto</b> (quando il giocatore scrive <span class="cmd">parla con Ettore</span>), una <b>risposta generica</b>
+e una serie di <b>argomenti</b>: ognuno ha le sue parole e la sua risposta, ed eventualmente dei punti. Il giocatore li chiede con
+<span class="cmd">chiedi a Ettore del faro</span> o <span class="cmd">domanda a Ettore della cantina</span>. Le cose che un personaggio porta con sé
+si vedono ma non si prendono: se deve consegnarne una, usa una reazione.</p>
+<figure><img src="img/cl_personaggio.png" alt="Il pannello di un personaggio" style="width:100%"><figcaption>Ettore: argomenti e reazioni</figcaption></figure>
+
+<h3>Le reazioni: gli enigmi</h3>
+<p>Gli enigmi si costruiscono con le <b>reazioni</b>. Una reazione dice: <i>quando il giocatore fa questo, se succede quest'altro, allora…</i>
+Cose, personaggi e stanze hanno ciascuno la propria sezione <b>Reazioni</b>; <b>Aggiungi una reazione</b> ne crea una.</p>
+<ul>
+  <li><b>Quando il giocatore vuole…</b> l'azione: per una cosa spingerla, tirarla, girarla, guardarci sotto, accenderla, aprirla con qualcosa, metterci
+      dentro o sopra qualcosa, tagliarla, bruciarla… per un personaggio dargli o mostrargli una cosa, svegliarlo, baciarlo… per una stanza saltare,
+      ascoltare, annusare, pregare, nuotare. Con <b>un comando nuovo</b> scrivi tu le parole (<i>«suona, rintocca»</i>): non possono essere comandi che
+      il gioco conosce già, e il controllo te lo segnala.</li>
+  <li>Per le azioni con due cose (<span class="cmd">metti la tanica nella lanterna</span>, <span class="cmd">dai la lettera a Ettore</span>) scegli
+      anche <b>quale</b> cosa: la reazione appartiene alla cosa che riceve o al personaggio.</li>
+  <li><b>Solo se…</b> il giocatore ha con sé una cosa, oppure è già successa un'altra reazione o una domanda a un personaggio. Se la condizione
+      manca, il gioco dà la risposta scritta in <i>Altrimenti</i>, o quella normale. <b>Succede una volta sola</b> è spuntato di serie.</li>
+  <li><b>Allora…</b> il gioco risponde con il testo, dà i punti, fa comparire una cosa nella stanza o la dà al giocatore, ne fa sparire una,
+      <b>apre un'uscita bloccata</b>, porta il giocatore in un'altra stanza, e infine può farlo <b>vincere</b> o <b>morire</b>.
+      Di solito la reazione sostituisce la risposta normale; spunta <i>Poi la libreria continua</i> se l'azione deve avvenire comunque.</li>
+</ul>
+<figure><img src="img/cl_reazioni.png" alt="Le reazioni della lanterna" style="width:100%"><figcaption>La lanterna del faro: tre reazioni (versare il petrolio, accenderla, bruciarla)</figcaption></figure>
+<p>Un'<b>uscita bloccata</b> (nel pannello dell'uscita) non si può attraversare e mostra il suo messaggio finché una reazione non la apre:
+nel Faro la scala si apre quando il giocatore consegna la lettera al guardiano.</p>
+<figure><img src="img/cl_uscita-bloccata.png" alt="Un'uscita bloccata" style="width:100%"><figcaption>La scala bloccata dal cancelletto</figcaption></figure>
+
+<h3>Vittoria e punteggio</h3>
+<p>Nelle proprietà dell'avventura scegli come si vince: quando <b>una reazione lo fa vincere</b> (la scelta più comune: «il giocatore vince» in <i>E poi</i>),
+quando raggiunge il <b>punteggio massimo</b>, quando <b>raggiunge una stanza</b> o quando <b>prende una cosa</b>. Il punteggio massimo
+è la somma dei punti di stanze (alla prima visita), cose (la prima volta che si prendono), reazioni e argomenti: lo vedi nel pannello e nella barra di stato.</p>
+<h3>Come gioca il giocatore</h3>
+<p>I comandi sono quelli classici delle avventure testuali in italiano: <span class="cmd">esamina</span>, <span class="cmd">prendi</span>, <span class="cmd">apri</span>,
+<span class="cmd">guarda sotto</span>, <span class="cmd">metti … nel …</span>, <span class="cmd">dai … a …</span>, <span class="cmd">parla con</span>, <span class="cmd">chiedi a … di …</span>,
+le direzioni, <span class="cmd">inventario</span>, <span class="cmd">punti</span>, <span class="cmd">salva</span> e <span class="cmd">annulla</span>. <span class="cmd">aiuto</span> li riassume.</p>
+<div class="nota"><b>Soluzione del Faro di Capo Nebbia.</b> Apri la cassetta e prendi la lettera; guarda sotto lo zerbino e prendi la chiave; apri il portone con la chiave
+ed entra; dai la lettera a Ettore (ricevi i fiammiferi e la scala si apre); prendi la lampada e accendila; scendi in cantina e prendi la tanica; sali due volte fino alla
+lanterna; metti la tanica nella lanterna e accendi la lanterna. 56 punti su 56.</div>
+
+<!-- ================================================================= -->
+<h2 id="compilare">14. Controllare, compilare e giocare</h2>
 <table>
   <tr><th style="width:24%">Comando</th><th>Cosa fa</th></tr>
   <tr><td><b>Controlla</b> <kbd>F7</kbd></td><td>Cerca i problemi senza compilare. <b>✖ Errori</b> (impediscono la compilazione): manca la stanza iniziale o la vittoria,
@@ -1265,7 +1351,7 @@ cerca Gargoyle nelle cartelle di installazione standard. I giochi compilati rest
 (<b>File → Apri la cartella di compilazione</b>).</p>
 
 <!-- ================================================================= -->
-<h2 id="mappe">14. Mappe da tavolo</h2>
+<h2 id="mappe">15. Mappe da tavolo</h2>
 <p>Per ogni stanza Forgia disegna una mappa vista dall'alto, da stampare e usare al tavolo con le miniature: griglia da 1,5 m (5 piedi),
 muri, porte nel lato giusto, scale per su e giù, arredi e, nella copia del master, i segnalini.</p>
 <figure>
@@ -1310,7 +1396,7 @@ cambia mentre scrivi e il PDF usa sempre lo stato attuale. Non c'è nessun pulsa
 lungo i segni e accosta i fogli seguendo i numeri.</div>
 
 <!-- ================================================================= -->
-<h2 id="giocatori">15. Come si gioca (per i giocatori)</h2>
+<h2 id="giocatori">16. Come si gioca (per i giocatori)</h2>
 <p>All'inizio il gioco guida la creazione del personaggio: classe (barbaro, chierico, guerriero, ladro, mago, paladino, artefice), specie,
 background e abilità. Poi si scrivono comandi in italiano; <span class="cmd">aiuto</span> li elenca tutti.</p>
 <table>
@@ -1415,7 +1501,7 @@ a sud la taverna, giù la Fossa, a nord-est la Città dei Morti, a sud-est gli I
 </table>
 
 <!-- ================================================================= -->
-<h2 id="tasti">16. Scorciatoie da tastiera</h2>
+<h2 id="tasti">17. Scorciatoie da tastiera</h2>
 <table>
   <tr><th>Tasti</th><th>Azione</th><th>Tasti</th><th>Azione</th></tr>
   <tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>Nuova avventura</td><td><kbd>F7</kbd></td><td>Controlla</td></tr>
@@ -1429,7 +1515,7 @@ a sud la taverna, giù la Fossa, a nord-est la Città dei Morti, a sud-est gli I
 Su Mac si usa <kbd>Cmd</kbd> al posto di <kbd>Ctrl</kbd>; Ripeti è anche <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>.</p>
 
 <!-- ================================================================= -->
-<h2 id="problemi">17. Problemi frequenti</h2>
+<h2 id="problemi">18. Problemi frequenti</h2>
 <table>
   <tr><th style="width:36%">Problema</th><th>Soluzione</th></tr>
   <tr><td>«Non trovo il compilatore Inform 6»</td><td>La cartella <code>strumenti</code> deve stare accanto a <code>Forgia.exe</code>. Scompatta di nuovo lo zip completo.</td></tr>
@@ -1448,7 +1534,7 @@ Su Mac si usa <kbd>Cmd</kbd> al posto di <kbd>Ctrl</kbd>; Ripeti è anche <kbd>C
 
 <!--SVILUPPATORI-->
 <!-- ================================================================= -->
-<h2 id="sviluppatori" style="break-before: page">18. Per gli sviluppatori: architettura e diagrammi</h2>
+<h2 id="sviluppatori" style="break-before: page">19. Per gli sviluppatori: architettura e diagrammi</h2>
 <p>Questo capitolo è per chi lavora al codice di Forgia o del motore. I sorgenti dei diagrammi sono in
 <code>docs/sviluppo/diagrammi/*.mmd</code> (formato Mermaid, che GitHub mostra direttamente); le immagini del manuale si rigenerano con
 <code>scripts/diagrammi.sh</code>. La guida completa, con le convenzioni e i comandi di verifica, è <code>docs/sviluppo/ARCHITETTURA.md</code>.</p>
@@ -1478,6 +1564,20 @@ Le classi derivano da <code>Osservabile</code> (<code>INotifyPropertyChanged</co
 Se una proprietà fa comparire altri campi, va aggiunta all'elenco di <code>ValoreCambiato</code> (<code>Cambiato</code> su Mac).</p>
 <figure><img src="img/diag_03_editor.svg" alt="Diagramma delle classi dell'editor" style="width:100%"><figcaption>Classi dell'editor (Core e interfacce)</figcaption></figure>
 <figure><img src="img/diag_05_compilazione.svg" alt="Sequenza di compilazione" style="width:88%"><figcaption>Sequenza: dal pulsante Gioca all'interprete</figcaption></figure>
+
+<h3>Le avventure classiche</h3>
+<p><code>Avventura.Tipo</code> (<code>TipoAvventura.Dnd</code> o <code>Classica</code>) sceglie il generatore: <code>GeneratoreInform.Genera</code> passa le avventure
+classiche a <code>GeneratoreClassico</code>, che non include il motore D&amp;D ma <code>motore/forgia_classica.h</code> (classi <code>Luogo</code>, <code>Porta</code>,
+<code>Cosa</code>, <code>Persona</code>, punteggio e routine delle reazioni) e la grammatica <code>forgia_classicag.h</code>; riusa solo <code>dnd_parser.h</code>
+(filtro italiano dei comandi) e <code>dnd_scena.h</code> (parole citate nelle descrizioni). Questi due file <b>non</b> sono condivisi con Rocca Corvina.
+Le entità sono <code>Cosa</code> e <code>Persona</code> (in <code>Modello/Classico.cs</code>); stanze, cose e personaggi hanno una lista di <code>Reazione</code>.</p>
+<p>Ogni reazione diventa un caso nel <code>before</code> (o nel <code>life</code> per i personaggi) del suo oggetto: l'azione Inform viene da
+<code>AzioniReazione.AzioneInform</code> (<code>MettereDentro</code> diventa l'azione finta <code>Receive</code> sulla cosa che riceve, <code>LanciareContro</code>
+<code>ThrownAt</code>), un comando nuovo diventa un verbo <code>Fv_parola</code>. Lo stato «già successo» è un byte dell'array <code>f_reaz</code> (anche per gli
+argomenti), le uscite bloccate leggono <code>f_uscita</code>. <code>Validatore</code> ha un ramo apposito (riferimenti, verbi già esistenti in
+<code>VerbiLibreria</code>, uscite che nessuno apre, vittoria raggiungibile) e i pannelli delle due interfacce condividono elenchi e titoli con
+<code>ModuloClassico</code>; la finestra iniziale usa <code>NuovoProgetto</code>.</p>
+<figure><img src="img/diag_13_classiche.svg" alt="Classi delle avventure classiche" style="width:90%"><figcaption>Modello e generazione delle avventure classiche</figcaption></figure>
 
 <h3>Il motore di gioco (Inform 6)</h3>
 <p>Il motore è in <code>motore/</code> (identico a <code>src/</code> del progetto <i>Le Segrete di Rocca Corvina</i>): <code>dnd_core.h</code>
@@ -1588,7 +1688,7 @@ con un piccolo interprete Glulx (<code>InterpreteGlulx.cs</code>): decine di fra
 
 <!-- ================================================================= -->
 <!--/SVILUPPATORI-->
-<h2 id="crediti">19. Crediti e licenze</h2>
+<h2 id="crediti">20. Crediti e licenze</h2>
 <ul>
   <li>Forgia e il motore D&amp;D: Nemo (Davide). Sorgenti: <a href="https://github.com/Razor089/forgia-avventure">github.com/Razor089/forgia-avventure</a>.</li>
   <li>Compilatore Inform 6 di Graham Nelson e David Kinder (Artistic License 2.0); Inform Library 6.12.8 di Graham Nelson, David Griffith e altri (Artistic License 2.0);

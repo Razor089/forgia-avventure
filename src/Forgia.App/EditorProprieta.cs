@@ -17,7 +17,7 @@ public sealed record Voce(object? Valore, string Testo);
 /// Il pannello "Proprietà": costruisce il modulo adatto all'elemento selezionato
 /// (avventura, stanza, uscita, mostro, oggetto, trappola) con binding bidirezionali sul modello.
 /// </summary>
-public sealed class EditorProprieta : ScrollViewer
+public sealed partial class EditorProprieta : ScrollViewer
 {
     private readonly Documento _doc;
     private readonly Azioni _azioni;
@@ -60,8 +60,14 @@ public sealed class EditorProprieta : ScrollViewer
         _pulizia = null;
         _pannello.Children.Clear();
         FineSezioni();
+        bool classica = _doc.Avventura.Classica;
         switch (_doc.Selezione)
         {
+            case Stanza s when classica: MostraStanzaClassica(s); break;
+            case Collegamento c when classica: MostraCollegamentoClassico(c); break;
+            case Cosa c: MostraEntita(c); MostraCosa(c); break;
+            case Persona p: MostraEntita(p); MostraPersona(p); break;
+            case null when classica: MostraAvventuraClassica(_doc.Avventura); break;
             case Stanza s: MostraStanza(s); break;
             case Collegamento c: MostraCollegamento(c); break;
             case Mostro m: MostraEntita(m); MostraMostro(m); break;
@@ -149,7 +155,10 @@ public sealed class EditorProprieta : ScrollViewer
         if (e.PropertyName is nameof(Mostro.Comportamento) or nameof(CondizioneVittoria.Tipo) or nameof(Oggetto.ChiusoAChiave) or nameof(Avventura.Avanzamento)
             or nameof(Oggetto.ProvaAzione) or nameof(Oggetto.DaIspirazione) or nameof(Oggetto.CustoditoDaId) or nameof(Mostro.EvocaId)
             or nameof(Mostro.IncantesimoUsi) or nameof(Mostro.RitirataUsi) or nameof(Stanza.EnigmaUscitaId)
-            or nameof(Oggetto.Distruttibile) or nameof(Oggetto.Fragile))
+            or nameof(Oggetto.Distruttibile) or nameof(Oggetto.Fragile)
+            or nameof(Reazione.Azione) or nameof(Reazione.RichiedeId) or nameof(Reazione.DopoId) or nameof(Collegamento.Bloccata)
+            or nameof(Cosa.Fissa) or nameof(Cosa.Apribile) or nameof(Cosa.ChiusaAChiave) or nameof(Cosa.Contenitore) or nameof(Cosa.Ripiano)
+            or nameof(Cosa.Accendibile) or nameof(Cosa.Luce) or nameof(Cosa.Commestibile))
             PianificaMostra();
     }
 
@@ -240,35 +249,12 @@ public sealed class EditorProprieta : ScrollViewer
             Testo("Se si sbaglia l'ordine (tutto torna come prima)", s, nameof(s.EnigmaErrore), righe: 2);
             Testo("Frase aggiunta alla descrizione dopo la soluzione", s, nameof(s.EnigmaDopo), righe: 2);
         }
-        Sezione("Dettagli della scena");
-        Nota("Le cose citate nella descrizione che il giocatore potrebbe voler esaminare. Senza dettaglio rispondono comunque " +
-             "«fa solo parte dell'ambiente»; con un dettaglio ricevono una descrizione tutta loro.");
-        foreach (var d in s.Dettagli.ToList())
-        {
-            Osserva(d);
-            var sezione = _dove;
-            _dove = GruppoDettaglio(d);
-            Testo("Parole (separate da virgole): «affresco, affreschi, dipinto»", d, nameof(d.Parole));
-            Testo("Cosa vede il giocatore", d, nameof(d.Descrizione), righe: 2);
-            var dd = d;
-            Pulsante("✖  Elimina questo dettaglio", () => { _doc.Modifica(() => s.Dettagli.Remove(dd)); Mostra(); });
-            _dove = sezione;
-        }
-        Pulsante("✚  Aggiungi un dettaglio", () => NuovoDettaglio(s))
-            .ToolTip = "Un elemento della descrizione con una descrizione propria (ESAMINA)";
+        SezioneDettagli(s);
 
         Sezione("Avanzate");
         Testo("Codice Inform aggiuntivo (proprietà della stanza, per esperti)", s, nameof(s.CodiceAggiuntivo), righe: 3);
 
-        Sezione("Uscite");
-        var uscite = _doc.Avventura.UsciteDi(s).ToList();
-        if (uscite.Count == 0) Nota("Nessuna uscita: trascina ⊕ dalla stanza a un'altra, oppure tasto destro → Nuova stanza collegata.");
-        foreach (var c in uscite)
-        {
-            var dest = _doc.Avventura.TrovaStanza(Avventura.AltroCapo(c, s));
-            var link = Pulsante($"{Avventura.DirezioneDa(c, s).Nome()}  →  {dest?.Nome}{(c.Porta != null ? "  (" + c.Porta.Nome + ")" : "")}", () => _doc.Selezione = c);
-            link.HorizontalContentAlignment = HorizontalAlignment.Left;
-        }
+        SezioneUscite(s);
 
         Sezione("Contenuto");
         var aggiungi = Pulsante("✚  Aggiungi mostro, oggetto o trappola…", null);
@@ -288,6 +274,39 @@ public sealed class EditorProprieta : ScrollViewer
             Pulsante("★  Fai partire l'avventura da qui", () => _azioni.ImpostaIniziale(s));
 
         MostraMappaDaTavolo(s);
+    }
+
+    private void SezioneDettagli(Stanza s)
+    {
+        Sezione("Dettagli della scena");
+        Nota("Le cose citate nella descrizione che il giocatore potrebbe voler esaminare. Senza dettaglio rispondono comunque " +
+             "«fa solo parte dell'ambiente»; con un dettaglio ricevono una descrizione tutta loro.");
+        foreach (var d in s.Dettagli.ToList())
+        {
+            Osserva(d);
+            var sezione = _dove;
+            _dove = GruppoDettaglio(d);
+            Testo("Parole (separate da virgole): «affresco, affreschi, dipinto»", d, nameof(d.Parole));
+            Testo("Cosa vede il giocatore", d, nameof(d.Descrizione), righe: 2);
+            var dd = d;
+            Pulsante("✖  Elimina questo dettaglio", () => { _doc.Modifica(() => s.Dettagli.Remove(dd)); Mostra(); });
+            _dove = sezione;
+        }
+        Pulsante("✚  Aggiungi un dettaglio", () => NuovoDettaglio(s))
+            .ToolTip = "Un elemento della descrizione con una descrizione propria (ESAMINA)";
+    }
+
+    private void SezioneUscite(Stanza s)
+    {
+        Sezione("Uscite");
+        var uscite = _doc.Avventura.UsciteDi(s).ToList();
+        if (uscite.Count == 0) Nota("Nessuna uscita: trascina ⊕ dalla stanza a un'altra, oppure tasto destro → Nuova stanza collegata.");
+        foreach (var c in uscite)
+        {
+            var dest = _doc.Avventura.TrovaStanza(Avventura.AltroCapo(c, s));
+            var link = Pulsante($"{Avventura.DirezioneDa(c, s).Nome()}  →  {dest?.Nome}{(c.Porta != null ? "  (" + c.Porta.Nome + ")" : "")}", () => _doc.Selezione = c);
+            link.HorizontalContentAlignment = HorizontalAlignment.Left;
+        }
     }
 
     private void MostraMappaDaTavolo(Stanza s)

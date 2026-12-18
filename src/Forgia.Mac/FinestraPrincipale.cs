@@ -66,7 +66,7 @@ public sealed class FinestraPrincipale : Window
 
         Content = CostruisciLayout();
 
-        _doc.StrutturaCambiata += () => { _mappa.Aggiorna(); Pianifica(); };
+        _doc.StrutturaCambiata += () => { _mappa.Aggiorna(); Pianifica(); AdattaAlTipo(); };
         _doc.ContenutoCambiato += () => { _mappa.Aggiorna(); Pianifica(); };
         _doc.SelezioneCambiata += () => { SelezionaNellAlbero(_doc.Selezione); _mappa.MostraSelezione(); };
         _doc.StatoCambiato += AggiornaTitolo;
@@ -91,9 +91,11 @@ public sealed class FinestraPrincipale : Window
             _mappa.Centra();
             var file = args.FirstOrDefault(a => a.EndsWith(FileAvventura.Estensione, StringComparison.OrdinalIgnoreCase) && File.Exists(a));
             if (file != null) ApriFile(file);
+            else if (_imp.MostraNuovoProgetto && !args.Contains("--anteprima")) _ = NuovoProgetto(avvio: true);
             if (OperatingSystem.IsMacOS() && _imp.CercaAggiornamenti) _ = CercaAggiornamenti(false);
         };
 
+        AdattaAlTipo();
         _proprieta.Mostra();
         AggiornaAlbero();
         AggiornaTitolo();
@@ -124,7 +126,7 @@ public sealed class FinestraPrincipale : Window
         // Menu
         var menu = new Menu { Background = Tema.SfondoMenu, Foreground = Tema.TestoMenu, BorderBrush = Tema.BordoMenu, BorderThickness = new Thickness(0, 0, 0, 1) };
         menu.Items.Add(MenuVoci("_File",
-            ("Nuova avventura", "Cmd+N", () => _ = Nuovo(false)), ("Nuova dall'esempio (La Cripta del Bosco)", "", () => _ = Nuovo(true)), ("Nuova dall'esempio (Il Mulino dei Lupi, il tutorial)", "", () => _ = NuovoMulino()), ("Nuova dall'esempio (Le Segrete di Rocca Corvina)", "", () => _ = NuovoRocca()), ("Nuova dall'esempio (La Sesta Lama, vendetta a Sharn)", "", () => _ = NuovoSestaLama()),
+            ("Nuova avventura…", "Cmd+N", () => _ = Nuovo(false)), ("Nuova dall'esempio (Il Faro di Capo Nebbia, classica)", "", () => _ = NuovoEsempio(Esempi.FaroDiCapoNebbia, "Il Faro di Capo Nebbia")), ("Nuova dall'esempio (La Cripta del Bosco)", "", () => _ = Nuovo(true)), ("Nuova dall'esempio (Il Mulino dei Lupi, il tutorial)", "", () => _ = NuovoMulino()), ("Nuova dall'esempio (Le Segrete di Rocca Corvina)", "", () => _ = NuovoRocca()), ("Nuova dall'esempio (La Sesta Lama, vendetta a Sharn)", "", () => _ = NuovoSestaLama()),
             ("Apri…", "Cmd+O", () => _ = Apri()), ("-", "", null), ("Salva", "Cmd+S", () => _ = Salva(false)), ("Salva con nome…", "", () => _ = Salva(true)),
             ("-", "", null), ("Esporta il gioco (.ulx)…", "", () => _ = Esporta()), ("Esporta il gioco con interprete (.html)…", "", () => _ = EsportaHtml()),
             ("Esporta l'app per macOS (Lectrote)…", "", () => _ = EsportaApp(SistemaApp.Mac)), ("Esporta l'app per Windows (Lectrote)…", "", () => _ = EsportaApp(SistemaApp.Windows)), ("Apri la cartella di compilazione", "", ApriCartellaCompilazione)));
@@ -164,7 +166,12 @@ public sealed class FinestraPrincipale : Window
             ("✚  Nuova", "Nuova avventura", () => _ = Nuovo(false)), ("📂  Apri", "Apri un'avventura", () => _ = Apri()), ("💾  Salva", "Salva", () => _ = Salva(false)),
             ("↶", "Annulla", () => _doc.Annulla()), ("↷", "Ripeti", () => _doc.Ripeti()), ("▢  Nuova stanza", "Aggiunge una stanza", NuovaStanza),
             ("⌖  Inquadra", "Inquadra tutta la mappa", () => _mappa.Centra()), ("🖨  Mappe da tavolo", "Esporta le mappe delle stanze in PDF", () => _ = EsportaMappe(null)),
-        }) barraSx.Children.Add(PulsanteBarra(t, tip, az));
+        })
+        {
+            var pb = PulsanteBarra(t, tip, az);
+            if (t.Contains("Mappe da tavolo")) _soloDnd.Add(pb);
+            barraSx.Children.Add(pb);
+        }
         var barraDx = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Margin = new Thickness(8, 0, 0, 0) };
         barraDx.Children.Add(PulsanteBarra("✔  Controlla", "Cerca errori (F7)", Controlla));
         barraDx.Children.Add(PulsanteBarra("⚒  Compila", "Genera e compila il gioco (F6)", () => _ = Compila()));
@@ -204,7 +211,7 @@ public sealed class FinestraPrincipale : Window
         var griglia = new Grid { ColumnDefinitions = new ColumnDefinitions("250,5,*,5,370"), Margin = new Thickness(4) };
         var sinistra = new Grid { RowDefinitions = new RowDefinitions("*,5,*") };
         var p1 = Pannello("Esplora avventura", _albero, suggerimento: "Stanze, contenuti e uscite dell'avventura in forma di elenco");
-        var p2 = Pannello("Casella degli strumenti", new ScrollViewer { Content = CasellaStrumenti() }, suggerimento: "Clicca un elemento per aggiungerlo alla stanza selezionata");
+        var p2 = Pannello("Casella degli strumenti", _casella, suggerimento: "Clicca un elemento per aggiungerlo alla stanza selezionata");
         Grid.SetRow(p2, 2);
         var split1 = new GridSplitter { Background = Tema.Divisore, ResizeDirection = GridResizeDirection.Rows };
         Grid.SetRow(split1, 1);
@@ -231,6 +238,9 @@ public sealed class FinestraPrincipale : Window
             griglia.Children.Add(s);
         }
         radice.Children.Add(griglia);
+        // voci dei menu che non servono nelle avventure classiche
+        foreach (var mi in menu.Items.OfType<MenuItem>().SelectMany(m => m.Items.OfType<MenuItem>()))
+            if (mi.Header is string h && (h.StartsWith("Mappe da tavolo") || h.StartsWith("Bestiario personale"))) _soloDnd.Add(mi);
         return radice;
     }
 
@@ -266,7 +276,8 @@ public sealed class FinestraPrincipale : Window
         ["Mappe da tavolo (PDF)…"] = "Esporta in PDF le mappe delle stanze viste dall'alto",
         ["Modifica"] = "Annulla, ripeti, duplica ed elimina",
         ["Mostra il codice Inform"] = "Mostra il codice Inform 6 generato dall'avventura",
-        ["Nuova avventura"] = "Crea un'avventura vuota con una sola stanza",
+        ["Nuova avventura…"] = "Sceglie che avventura creare: con le regole della quinta edizione o classica, oppure un esempio",
+        ["Nuova dall'esempio (Il Faro di Capo Nebbia, classica)"] = "Apre una copia della breve avventura classica d'esempio: niente dadi né combattimenti, solo enigmi, personaggi e punteggio",
         ["Nuova dall'esempio (La Cripta del Bosco)"] = "Apre una copia della breve avventura d'esempio, da studiare o modificare",
         ["Tema: Classico (cuoio e bronzo antico)"] = "Cuoio scuro, cornici e targhe di bronzo antico, medaglioni: il tema di serie (si applica riavviando Forgia)",
         ["Tema: Standard (tomo del Master)"] = "Cuoio rosso, ottone lucido, pergamena e oro, più leggero e compatto (si applica riavviando Forgia)",
@@ -365,10 +376,24 @@ public sealed class FinestraPrincipale : Window
         AggiornaRisultatiMostri();
     }
 
+    private readonly ScrollViewer _casella = new();
+    private bool? _classicaMostrata;
+    private readonly List<Control> _soloDnd = new();
+
+    /// <summary>Casella strumenti e menu cambiano con il tipo di avventura (quinta edizione o classica).</summary>
+    private void AdattaAlTipo()
+    {
+        bool classica = _doc.Avventura.Classica;
+        if (_classicaMostrata == classica) return;
+        _classicaMostrata = classica;
+        _casella.Content = CasellaStrumenti();
+        foreach (var c in _soloDnd) c.IsVisible = !classica;
+    }
+
     private Control CasellaStrumenti()
     {
         var sp = new StackPanel();
-        foreach (var (gruppo, aperto, voci) in Operazioni.CasellaStrumenti().Select(g => g.Gruppo == "Personaggi" ? (g.Gruppo, false, g.Voci) : g))
+        foreach (var (gruppo, aperto, voci) in Operazioni.CasellaStrumenti(_doc.Avventura).Select(g => g.Gruppo == "Personaggi" ? (g.Gruppo, false, g.Voci) : g))
         {
             var interno = new StackPanel();
             foreach (var (icona, nome, codice) in voci)
@@ -387,7 +412,7 @@ public sealed class FinestraPrincipale : Window
                 Header = Tema.TestataGruppo(gruppo),
                 IsExpanded = aperto, Content = interno, Margin = new Thickness(4, 4, 4, 0), HorizontalAlignment = HorizontalAlignment.Stretch,
             });
-            if (gruppo == "Personaggi") sp.Children.Add(SezioneMostri());
+            if (gruppo == "Personaggi" && !_doc.Avventura.Classica) sp.Children.Add(SezioneMostri());
         }
         return sp;
     }
@@ -425,6 +450,9 @@ public sealed class FinestraPrincipale : Window
     {
         var a = _doc.Avventura;
         var tutte = a.TutteLeEntita().ToList();
+        if (a.Classica)
+            _conteggi.Text = $"Stanze: {a.Stanze.Count}   Uscite: {a.Collegamenti.Count}   Cose: {tutte.OfType<Cosa>().Count()}   Personaggi: {tutte.OfType<Persona>().Count()}   Punti: {Forgia.Core.Generazione.GeneratoreClassico.PunteggioMassimo(a)}";
+        else
         _conteggi.Text = $"Stanze: {a.Stanze.Count}   Uscite: {a.Collegamenti.Count}   Mostri: {tutte.OfType<Mostro>().Count()}   Oggetti: {tutte.OfType<Oggetto>().Count()}   Trappole: {tutte.OfType<Trappola>().Count()}";
         AggiornaTitolo();
     }
@@ -548,10 +576,34 @@ public sealed class FinestraPrincipale : Window
 
     private async Task Nuovo(bool esempio)
     {
+        if (!esempio) { await NuovoProgetto(avvio: false); return; }
+        await NuovoEsempio(Esempi.CriptaDelBosco, "La Cripta del Bosco");
+    }
+
+    private async Task NuovoEsempio(Func<Avventura> crea, string titolo)
+    {
         if (!await ConfermaAbbandono()) return;
-        _doc.Carica(esempio ? Esempi.CriptaDelBosco() : Esempi.NuovaVuota(), null);
+        _doc.Carica(crea(), null);
         _mappa.Centra();
-        Stato(esempio ? "Caricato l'esempio «La Cripta del Bosco». Premi F5 per giocarlo." : "Nuova avventura.");
+        Stato(Forgia.Core.Editor.NuovoProgetto.MessaggioEsempio(titolo));
+    }
+
+    /// <summary>La finestra «Nuovo progetto»: avventura con le regole della quinta edizione, classica, un esempio o un file.</summary>
+    private async Task NuovoProgetto(bool avvio)
+    {
+        if (!avvio && !await ConfermaAbbandono()) return;
+        var w = new FinestraNuovoProgetto(_imp, avvio);
+        await w.ShowDialog(this);
+        if (w.ApriFile)
+        {
+            var file = await Dialoghi.ApriFile(this, "Apri un'avventura", "Avventure di Forgia", "forgia", _imp.UltimaCartella ?? Strumenti.CartellaEsempi);
+            if (file != null) ApriFile(file);
+            return;
+        }
+        if (w.Avventura == null) return;
+        _doc.Carica(w.Avventura, null);
+        _mappa.Centra();
+        Stato(w.Messaggio);
     }
 
     private async Task NuovoMulino()

@@ -18,6 +18,17 @@ public sealed class Azioni : Operazioni
     /// <summary>Le voci per aggiungere mostri, oggetti e trappole a un contenitore.</summary>
     public IEnumerable<object> VociAggiungi(object contenitore)
     {
+        if (A.Classica)
+        {
+            if (contenitore is Stanza) yield return Voce("☺  Personaggio", () => Aggiungi(contenitore, Catalogo.CreaPersona()));
+            foreach (var t in Enum.GetValues<TipoCosa>())
+            {
+                var tipo = t;
+                if (contenitore is not Stanza && tipo is TipoCosa.Mobile or TipoCosa.Scenario) continue;
+                yield return Voce($"{Simboli.Simbolo(tipo)}  {NomiCosa.Nome(tipo)}", () => Aggiungi(contenitore, Catalogo.CreaCosa(tipo)));
+            }
+            yield break;
+        }
         bool stanza = contenitore is Stanza;
         if (stanza)
         {
@@ -91,7 +102,7 @@ public static class Icone
     public static string NomeTipo(TipoOggetto t) => Simboli.NomeTipo(t);
     public static string NomeTipo(Entita e) => e switch
     {
-        Mostro => "Mostro", Trappola => "Trappola", Oggetto o => NomeTipo(o.Tipo), _ => "Elemento",
+        Mostro => "Mostro", Trappola => "Trappola", Oggetto o => NomeTipo(o.Tipo), Persona => "Personaggio", Cosa c => NomiCosa.Nome(c.Tipo), _ => "Elemento",
     };
 
     public static Brush Colore(Entita e)

@@ -37,7 +37,7 @@ public sealed class GeneratoreInform
     private readonly Dictionary<string, int> _gemelli;
     private GeneratoreInform(Avventura a) { _a = a; _gemelli = Gemelli.Numeri(a); }
 
-    public static CodiceGenerato Genera(Avventura a) => new GeneratoreInform(a).Esegui();
+    public static CodiceGenerato Genera(Avventura a) => a.Classica ? GeneratoreClassico.Genera(a) : new GeneratoreInform(a).Esegui();
 
     private void R(string riga = "")
     {
