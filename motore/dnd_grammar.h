@@ -173,7 +173,7 @@ Verb 'presagio' 'presagi'               * -> Presagio * number -> Presagio;
 Verb 'illusione'                        * -> Illusione * noun -> Illusione;
 Verb 'campo'                            * -> Campo * 'difensivo' -> Campo;
 Verb 'modello'                          * -> Modello * 'guardiano' -> ModelloG * 'infiltrato' -> ModelloI;
-Verb 'infondi'                          * -> Infondi;
+Verb 'infondi'                          * -> Infondi * topic -> Infondi;
 Verb 'infusioni'                        * -> Infusioni;
 Verb 'suona'                            * noun -> Use;
 Verb 'omuncolo'                         * -> Omuncolo * 'contro' noun -> Omuncolo * 'attacca' noun -> Omuncolo * noun -> Omuncolo;
