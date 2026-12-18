@@ -132,6 +132,33 @@ public sealed class GeneratoreClassico
         }
     }
 
+    /// <summary>
+    /// Le reazioni che vogliono questa cosa come «altra cosa» (APRI … CON, METTI … NEL, MOSTRA … A…): coppie oggetto e azione
+    /// per USA, che le prova con il primo oggetto in vista («usa la tanica sulla lanterna» = «metti la tanica nella lanterna»);
+    /// in fondo i comandi nuovi della cosa stessa.
+    /// </summary>
+    private List<string> UsiDi(Cosa c)
+    {
+        var usi = new List<(int Ordine, string Voce)>();
+        foreach (var (prop, r) in TutteLeReazioni(_a))
+        {
+            // un comando nuovo della cosa stessa: «usa il martellatore» = «pianta il martellatore»
+            if (prop == c && r.Azione == AzioneReazione.Personalizzata && ParoleVerbo(r.Verbo) is [var p0, ..]
+                && _verbi.GetValueOrDefault(p0) is { } fv && !usi.Any(u => u.Voce.EndsWith("##" + fv)))
+            {
+                usi.Add((2, $"{Id(c.Id)} ##{fv}"));
+                continue;
+            }
+            if (r.ConId != c.Id || prop is not (Cosa or Persona) || prop is Cosa { Id: var pid } && pid == c.Id) continue;
+            if (r.Azione.Uso() is not (UsoAzione.ConStrumento or UsoAzione.Ricevere or UsoAzione.APersonaggio)) continue;
+            var azione = r.Azione.AzioneInform();
+            if (azione.Length == 0) continue;
+            var voce = $"{Id(((Entita)prop).Id)} ##{azione}";
+            if (!usi.Any(u => u.Voce == voce)) usi.Add((r.Azione == AzioneReazione.Dare ? 1 : 0, voce));
+        }
+        return usi.OrderBy(u => u.Ordine).Select(u => u.Voce).ToList();
+    }
+
     private static string PrimaParola(string parole) =>
         parole.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault() ?? "dettaglio";
 
@@ -288,6 +315,8 @@ public sealed class GeneratoreClassico
         if ((c.Fissa || c.Scenario) && !string.IsNullOrWhiteSpace(c.TestoFissa)) parti.Add($"testo_fissa {Virgolettata(c.TestoFissa)}");
         if ((c.Commestibile || c.Bevibile) && !string.IsNullOrWhiteSpace(c.TestoMangia)) parti.Add($"testo_mangia {Virgolettata(c.TestoMangia)}");
         if (Esiste(c.ChiaveId)) parti.Add($"with_key {Id(c.ChiaveId)}");
+        var usi = UsiDi(c);
+        if (usi.Count > 0) parti.Add("usa_su " + string.Join(' ', usi));
         var before = CasiReazioni(c.Reazioni, c, persona: false, vita: false);
         if (before.Count > 0) parti.Add(Routine("before", before));
         if (!string.IsNullOrWhiteSpace(c.CodiceAggiuntivo)) parti.Add(c.CodiceAggiuntivo.Trim().TrimEnd(','));

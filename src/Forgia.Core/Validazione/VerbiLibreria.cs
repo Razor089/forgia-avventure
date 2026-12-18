@@ -37,5 +37,6 @@ public static class VerbiLibreria
         "togli", "trace", "trangugia", "transcript", "trascina", "trascrizione", "trasferisci", "trasporta", "tree",
         "trova", "tuffati", "uccidi", "uffa", "unisci", "unscript", "urla", "uscire", "va", "vai", "vedi", "verbose",
         "verifica", "verify", "versa", "version", "versione", "veste", "vestiti", "x", "z",
+        "usa", "utilizza", "adopera", "applica", "segui", "insegui",
     };
 }

@@ -840,6 +840,17 @@ D&D che citano (`Trappola.trovata`, `FightSub`) sono dichiarati vuoti in `forgia
 raggiungibili anche le stanze in cui porta una reazione (`PortaIn`). Una reazione a Esaminare con *Poi la libreria continua*
 chiama `ExamineSub()` prima del suo testo e poi restituisce `true`: la descrizione viene prima del commento.
 
+**USA e SEGUI.** `forgia_classicag.h` definisce `usa`/`utilizza`/`adopera`/`applica` (`* noun -> Use`, `* held 'su'... noun -> UseOn reverse`:
+`noun` è il bersaglio, `second` lo strumento, come in APRI … CON) e `segui`/`insegui`. `GeneratoreClassico.UsiDi` scrive per ogni cosa la proprietà
+`usa_su`: coppie `oggetto ##Azione` delle reazioni che la vogliono come `ConId` (APRI CON, METTI NEL, DAI A… prima le altre, DAI per ultima) e, in fondo,
+`self ##Fv_<parola>` per i suoi comandi nuovi. `UsaCerca` prova le coppie con il primo oggetto a portata (`TestScope`); poi `UseSub` ripiega sull'uso
+naturale (sblocca ciò che ha `with_key` uguale alla cosa, accende, mangia, beve, indossa, apre) e `UseOnSub` su metti dentro/sopra, sblocca, mostra.
+Una reazione a Usare o UsareSu passa prima dal `before` della cosa, come ogni altra. Il validatore avvisa quando le parole di un comando nuovo
+(o una loro forma: «pianta» → «piantare») non compaiono in nessun testo dell'avventura fuori dalla reazione stessa (`SuggeritoNeiTesti`, sul JSON salvato).
+
+In CHIEDI/DOMANDA/PARLA DI (`action_to_be` Ask, AskTo, Tell) `ParseNoun` si ferma al primo «di»: «chiedi a Kynes di Liet» non legge più
+«Kynes di Liet» come un nome solo (vale anche in `dnd_core.h`, condiviso con Rocca Corvina).
+
 Una reazione diventa un caso nel `before` del suo oggetto (nel `life` per Dare, Mostrare, Baciare, Svegliare e Attaccare sui personaggi):
 
 ```inform

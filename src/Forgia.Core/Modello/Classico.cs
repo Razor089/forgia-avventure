@@ -182,9 +182,9 @@ public enum AzioneReazione
     // su una cosa (o un personaggio)
     Esaminare, Prendere, Lasciare, Aprire, Chiudere, Spingere, Tirare, Girare, Toccare, Annusare, Ascoltare, Assaggiare,
     Mangiare, Bere, Strofinare, Schiacciare, Accendere, Spegnere, Salire, Entrare, Cercare, GuardareSotto, Agitare,
-    Indossare, Togliere, Attaccare, Baciare, Svegliare,
+    Indossare, Togliere, Attaccare, Baciare, Svegliare, Usare,
     // con un'altra cosa
-    AprireCon, TagliareCon, BruciareCon, ScavareCon, LegareA, MettereDentro, MettereSopra, LanciareContro,
+    UsareSu, AprireCon, TagliareCon, BruciareCon, ScavareCon, LegareA, MettereDentro, MettereSopra, LanciareContro,
     // a un personaggio
     Dare, Mostrare,
     // in una stanza, senza oggetto
@@ -217,7 +217,7 @@ public static class AzioniReazione
         AzioneReazione.LegareA => "legare (a)", AzioneReazione.MettereDentro => "metterci dentro", AzioneReazione.MettereSopra => "metterci sopra",
         AzioneReazione.LanciareContro => "lanciarle contro", AzioneReazione.Dare => "dargli", AzioneReazione.Mostrare => "mostrargli",
         AzioneReazione.AscoltareIntorno => "ascoltare (nella stanza)", AzioneReazione.AnnusareIntorno => "annusare (nella stanza)",
-        AzioneReazione.Personalizzata => "un comando nuovo…",
+        AzioneReazione.UsareSu => "usarci sopra (con)", AzioneReazione.Personalizzata => "un comando nuovo…",
         _ => a.ToString().ToLowerInvariant(),
     };
 
@@ -233,7 +233,7 @@ public static class AzioniReazione
         AzioneReazione.Salire => "SALI SU, ARRAMPICATI", AzioneReazione.Entrare => "ENTRA", AzioneReazione.Cercare => "CERCA, FRUGA",
         AzioneReazione.GuardareSotto => "GUARDA SOTTO", AzioneReazione.Agitare => "AGITA, SCUOTI", AzioneReazione.Indossare => "INDOSSA",
         AzioneReazione.Togliere => "TOGLI", AzioneReazione.Attaccare => "ATTACCA, ROMPI", AzioneReazione.Baciare => "BACIA",
-        AzioneReazione.Svegliare => "SVEGLIA", AzioneReazione.AprireCon => "APRI … CON …", AzioneReazione.TagliareCon => "TAGLIA … CON …",
+        AzioneReazione.Svegliare => "SVEGLIA", AzioneReazione.Usare => "USA", AzioneReazione.UsareSu => "USA … SU …", AzioneReazione.AprireCon => "APRI … CON …", AzioneReazione.TagliareCon => "TAGLIA … CON …",
         AzioneReazione.BruciareCon => "BRUCIA … CON …", AzioneReazione.ScavareCon => "SCAVA … CON …", AzioneReazione.LegareA => "LEGA … A …",
         AzioneReazione.MettereDentro => "METTI … NEL …", AzioneReazione.MettereSopra => "METTI … SUL …", AzioneReazione.LanciareContro => "LANCIA … CONTRO …",
         AzioneReazione.Dare => "DAI … A …", AzioneReazione.Mostrare => "MOSTRA … A …", AzioneReazione.Saltare => "SALTA",
@@ -244,7 +244,7 @@ public static class AzioniReazione
 
     public static UsoAzione Uso(this AzioneReazione a) => a switch
     {
-        AzioneReazione.AprireCon or AzioneReazione.TagliareCon or AzioneReazione.BruciareCon or AzioneReazione.ScavareCon or AzioneReazione.LegareA => UsoAzione.ConStrumento,
+        AzioneReazione.UsareSu or AzioneReazione.AprireCon or AzioneReazione.TagliareCon or AzioneReazione.BruciareCon or AzioneReazione.ScavareCon or AzioneReazione.LegareA => UsoAzione.ConStrumento,
         AzioneReazione.MettereDentro or AzioneReazione.MettereSopra or AzioneReazione.LanciareContro => UsoAzione.Ricevere,
         AzioneReazione.Dare or AzioneReazione.Mostrare => UsoAzione.APersonaggio,
         AzioneReazione.Saltare or AzioneReazione.Pregare or AzioneReazione.Cantare or AzioneReazione.Aspettare or AzioneReazione.Pensare
@@ -270,7 +270,7 @@ public static class AzioniReazione
         AzioneReazione.LanciareContro => "ThrowAt", AzioneReazione.Dare => "Give", AzioneReazione.Mostrare => "Show",
         AzioneReazione.Saltare => "Jump", AzioneReazione.Pregare => "Pray", AzioneReazione.Cantare => "Sing",
         AzioneReazione.Aspettare => "Wait", AzioneReazione.Pensare => "Think", AzioneReazione.Dormire => "Sleep",
-        AzioneReazione.Nuotare => "Swim", _ => "",
+        AzioneReazione.Nuotare => "Swim", AzioneReazione.Usare => "Use", AzioneReazione.UsareSu => "UseOn", _ => "",
     };
 
     /// <summary>Le azioni che hanno senso per una cosa, un personaggio o una stanza.</summary>

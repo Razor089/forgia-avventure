@@ -1265,7 +1265,9 @@ Cose, personaggi e stanze hanno ciascuno la propria sezione <b>Reazioni</b>; <b>
   <li><b>Quando il giocatore vuole…</b> l'azione: per una cosa spingerla, tirarla, girarla, guardarci sotto, accenderla, aprirla con qualcosa, metterci
       dentro o sopra qualcosa, tagliarla, bruciarla… per un personaggio dargli o mostrargli una cosa, svegliarlo, baciarlo… per una stanza saltare,
       ascoltare, annusare, pregare, nuotare. Con <b>un comando nuovo</b> scrivi tu le parole (<i>«suona, rintocca»</i>): non possono essere comandi che
-      il gioco conosce già, e il controllo te lo segnala.</li>
+      il gioco conosce già, e il controllo te lo segnala. Il controllo ti avvisa anche se il comando non compare in nessun testo del gioco
+      (una descrizione, uno scritto, la risposta di un personaggio): il giocatore non può indovinare un verbo che nessuno gli suggerisce.
+      Ci sono anche <b>usare</b> e <b>usarci sopra</b>, per le reazioni a <span class="cmd">usa la leva</span> e <span class="cmd">usa la corda sul palo</span>.</li>
   <li>Per le azioni con due cose (<span class="cmd">metti la tanica nella lanterna</span>, <span class="cmd">dai la lettera a Ettore</span>) scegli
       anche <b>quale</b> cosa: la reazione appartiene alla cosa che riceve o al personaggio.</li>
   <li><b>Solo se…</b> il giocatore ha con sé una cosa, oppure è già successa un'altra reazione o una domanda a un personaggio. Se la condizione
@@ -1287,6 +1289,10 @@ quando raggiunge il <b>punteggio massimo</b>, quando <b>raggiunge una stanza</b>
 <p>I comandi sono quelli classici delle avventure testuali in italiano: <span class="cmd">esamina</span>, <span class="cmd">prendi</span>, <span class="cmd">apri</span>,
 <span class="cmd">guarda sotto</span>, <span class="cmd">metti … nel …</span>, <span class="cmd">dai … a …</span>, <span class="cmd">parla con</span>, <span class="cmd">chiedi a … di …</span>,
 le direzioni, <span class="cmd">inventario</span>, <span class="cmd">punti</span>, <span class="cmd">salva</span> e <span class="cmd">annulla</span>. <span class="cmd">aiuto</span> li riassume.</p>
+<p><span class="cmd">usa</span> (o <span class="cmd">adopera</span>, <span class="cmd">utilizza</span>) aiuta chi non trova il verbo giusto: <span class="cmd">usa la tanica</span>
+o <span class="cmd">usa la tanica sulla lanterna</span> fa ciò che una tua reazione prevede per quella cosa (qui metterla nella lanterna), se l'altra cosa o il
+personaggio è a portata; <span class="cmd">usa la chiave</span> apre ciò che chiude, <span class="cmd">usa la lampada</span> la accende, <span class="cmd">usa il pane</span>
+lo mangia; se la cosa ha un tuo comando nuovo, USA fa quello. Non serve preparare niente: Forgia lo ricava dalle reazioni.</p>
 <div class="nota"><b>Soluzione del Faro di Capo Nebbia.</b> Apri la cassetta e prendi la lettera; guarda sotto lo zerbino e prendi la chiave; apri il portone con la chiave
 ed entra; dai la lettera a Ettore (ricevi i fiammiferi e la scala si apre); prendi la lampada e accendila; scendi in cantina e prendi la tanica; sali due volte fino alla
 lanterna; metti la tanica nella lanterna e accendi la lanterna. 56 punti su 56.</div>
@@ -1573,7 +1579,9 @@ classiche a <code>GeneratoreClassico</code>, che non include il motore D&amp;D m
 Le entità sono <code>Cosa</code> e <code>Persona</code> (in <code>Modello/Classico.cs</code>); stanze, cose e personaggi hanno una lista di <code>Reazione</code>.</p>
 <p>Ogni reazione diventa un caso nel <code>before</code> (o nel <code>life</code> per i personaggi) del suo oggetto: l'azione Inform viene da
 <code>AzioniReazione.AzioneInform</code> (<code>MettereDentro</code> diventa l'azione finta <code>Receive</code> sulla cosa che riceve, <code>LanciareContro</code>
-<code>ThrownAt</code>), un comando nuovo diventa un verbo <code>Fv_parola</code>. Lo stato «già successo» è un byte dell'array <code>f_reaz</code> (anche per gli
+<code>ThrownAt</code>), un comando nuovo diventa un verbo <code>Fv_parola</code>. Ogni cosa riceve nella proprietà <code>usa_su</code> le coppie
+<i>oggetto, azione</i> delle reazioni che la vogliono come «altra cosa» (e i suoi comandi nuovi): <code>UseSub</code> e <code>UseOnSub</code> di
+<code>forgia_classica.h</code> le provano con il primo oggetto a portata. Lo stato «già successo» è un byte dell'array <code>f_reaz</code> (anche per gli
 argomenti), le uscite bloccate leggono <code>f_uscita</code>. <code>Validatore</code> ha un ramo apposito (riferimenti, verbi già esistenti in
 <code>VerbiLibreria</code>, uscite che nessuno apre, vittoria raggiungibile) e i pannelli delle due interfacce condividono elenchi e titoli con
 <code>ModuloClassico</code>; la finestra iniziale usa <code>NuovoProgetto</code>.</p>
