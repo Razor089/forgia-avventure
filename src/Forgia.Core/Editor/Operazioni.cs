@@ -149,8 +149,36 @@ public class Operazioni
         }
     }
 
-    public void Elimina(object? sel)
+    /// <summary>
+    /// Chiede conferma all'utente (testo della domanda → sì/no). Se c'è, prima di eliminare un elemento ancora usato
+    /// altrove (una chiave richiamata da una porta, una stanza che contiene l'obiettivo…) l'interfaccia lo chiede.
+    /// </summary>
+    public Func<string, Task<bool>>? Conferma { get; set; }
+
+    /// <summary>Chi richiama l'elemento o quello che contiene, da fuori di ciò che verrebbe eliminato.</summary>
+    public IReadOnlyList<Riferimenti.Voce> UsiEsterni(object sel)
     {
+        var via = new HashSet<object>(ReferenceEqualityComparer.Instance) { sel };
+        if (sel is Stanza s)
+        {
+            foreach (var e in s.Contenuto.SelectMany(x => x.ConDiscendenti())) via.Add(e);
+            foreach (var c in A.Collegamenti.Where(c => c.DaStanzaId == s.Id || c.AStanzaId == s.Id)) via.Add(c);
+        }
+        else if (sel is Entita en) foreach (var e in en.ConDiscendenti()) via.Add(e);
+        return via.SelectMany(x => Riferimenti.Di(A, x))
+            .Where(v => v.Elemento == null || !via.Contains(v.Elemento)).Distinct().ToList();
+    }
+
+    public async void Elimina(object? sel)
+    {
+        if (sel is not (Stanza or Collegamento or Entita)) return;
+        if (Conferma != null && UsiEsterni(sel) is { Count: > 0 } usi)
+        {
+            var elenco = string.Join("\n", usi.Take(8).Select(u => $"• {VisitaModello.NomeElemento(A, u.Elemento)}: {u.Descrizione}"))
+                         + (usi.Count > 8 ? $"\n• … e altri {usi.Count - 8}" : "");
+            if (!await Conferma($"{VisitaModello.NomeElemento(A, sel)} è ancora usato da:\n\n{elenco}\n\nEliminandolo, quei campi resteranno vuoti. Vuoi eliminarlo lo stesso? (Si può sempre annullare.)"))
+                return;
+        }
         switch (sel)
         {
             case Stanza s: _doc.Modifica(() => A.RimuoviStanza(s)); break;

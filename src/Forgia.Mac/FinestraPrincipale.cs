@@ -37,6 +37,12 @@ public sealed class FinestraPrincipale : Window
     private readonly TextBlock _testoAggiornamento = new() { Foreground = Tema.Inchiostro, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
     private NuovaVersione? _nuovaVersione;
     private bool _sincronizza, _aggiornamento, _compilazione, _chiusuraConfermata;
+    private readonly Recupero _recupero = new(Path.Combine(Impostazioni.Cartella, "recupero"));
+    private readonly Avalonia.Threading.DispatcherTimer _timerRecupero = new() { Interval = TimeSpan.FromSeconds(60) };
+    private readonly Avalonia.Threading.DispatcherTimer _timerControllo = new() { Interval = TimeSpan.FromMilliseconds(800) };
+    private readonly TextBlock _spiaControllo = new() { Foreground = Tema.Conteggi, Margin = new Thickness(0, 0, 18, 0), Cursor = new Cursor(StandardCursorType.Hand) };
+    private readonly MenuItem _menuRecenti = new() { Header = "Avventure recenti" };
+    private FinestraCercaSostituisci? _cerca;
 
     /// <summary>Per le verifiche automatiche (schermate senza schermo).</summary>
     public Documento Documento => _doc;
@@ -47,6 +53,7 @@ public sealed class FinestraPrincipale : Window
     {
         Operazioni.Personale ??= BestiarioPersonale.Carica(Path.Combine(Impostazioni.Cartella, "bestiario.json"));
         _azioni = new AzioniMac(_doc);
+        _azioni.Conferma = async domanda => await Dialoghi.Chiedi(this, "Forgia", domanda, "Elimina", "Annulla") == "Elimina";
         _mappa = new MappaEditor(_doc, _azioni);
         _mappa.GiocaDa += s => _ = Gioca(Operazioni.CopiaDaStanza(_doc.Avventura, s), $"Partita di prova da «{s.Nome}»: ");
         _proprieta = new PannelloProprieta(_doc, _azioni, this);
@@ -67,8 +74,14 @@ public sealed class FinestraPrincipale : Window
 
         Content = CostruisciLayout();
 
-        _doc.StrutturaCambiata += () => { _mappa.Aggiorna(); Pianifica(); AdattaAlTipo(); };
-        _doc.ContenutoCambiato += () => { _mappa.Aggiorna(); Pianifica(); };
+        _doc.StrutturaCambiata += () => { _mappa.Aggiorna(); Pianifica(); AdattaAlTipo(); PianificaControllo(); };
+        _doc.ContenutoCambiato += () => { _mappa.Aggiorna(); Pianifica(); PianificaControllo(); };
+        _timerControllo.Tick += (_, _) => { _timerControllo.Stop(); ControlloContinuo(); };
+        _timerRecupero.Tick += (_, _) => _recupero.Aggiorna(_doc);
+        _timerRecupero.Start();
+        Closed += (_, _) => { _timerRecupero.Stop(); _recupero.Cancella(); };
+        _spiaControllo.PointerReleased += (_, _) => Controlla();
+        ToolTip.SetTip(_spiaControllo, "Controllo dell'avventura, aggiornato mentre scrivi: clic per vedere l'elenco degli errori e degli avvisi (F7)");
         _doc.SelezioneCambiata += () => { SelezionaNellAlbero(_doc.Selezione); _mappa.MostraSelezione(); };
         _doc.StatoCambiato += AggiornaTitolo;
         // la voce scelta sta su un nastro scuro: il testo deve schiarirsi
@@ -87,11 +100,13 @@ public sealed class FinestraPrincipale : Window
         };
         KeyDown += Tasti;
         Closing += Chiusura;
-        Opened += (_, _) =>
+        Opened += async (_, _) =>
         {
             _mappa.Centra();
             var file = args.FirstOrDefault(a => a.EndsWith(FileAvventura.Estensione, StringComparison.OrdinalIgnoreCase) && File.Exists(a));
-            if (file != null) ApriFile(file);
+            bool recuperata = !args.Contains("--anteprima") && await OffriRecupero();
+            if (recuperata) { }
+            else if (file != null) ApriFile(file);
             else if (_imp.MostraNuovoProgetto && !args.Contains("--anteprima")) _ = NuovoProgetto(avvio: true);
             if (OperatingSystem.IsMacOS() && _imp.CercaAggiornamenti) _ = CercaAggiornamenti(false);
         };
@@ -101,6 +116,91 @@ public sealed class FinestraPrincipale : Window
         AggiornaAlbero();
         AggiornaTitolo();
         AggiornaConteggi();
+        AggiornaRecenti();
+        ControlloContinuo();
+    }
+
+    // ==================================================================
+    //  Copia di recupero, controllo continuo, recenti, cerca e sostituisci
+    // ==================================================================
+
+    /// <summary>All'avvio: se Forgia si era chiuso senza salvare, propone di riprendere il lavoro. True se l'ha ripreso.</summary>
+    private async Task<bool> OffriRecupero()
+    {
+        foreach (var c in Recupero.Rimaste(Path.Combine(Impostazioni.Cartella, "recupero")))
+        {
+            var dove = c.PercorsoOriginale != null ? $"\n({c.PercorsoOriginale})" : "\n(non era ancora stata salvata)";
+            var r = await Dialoghi.Chiedi(this, "Recupera il lavoro", $"Forgia si è chiuso senza salvare «{c.Titolo}»{dove}.\n\nC'è una copia di recupero del {c.Data:d MMMM yyyy, HH:mm}: vuoi riprendere da lì?",
+                "Recupera", "Elimina la copia", "Più tardi");
+            if (r == "Elimina la copia") { c.Cancella(); continue; }
+            if (r != "Recupera") return false;
+            try
+            {
+                _doc.Carica(c.Carica(), c.PercorsoOriginale, modificata: true);
+                c.Cancella();
+                _recupero.Aggiorna(_doc);
+                _mappa.Centra();
+                Stato("Recuperata la copia di «" + c.Titolo + "»: salvala con Cmd+S.");
+                return true;
+            }
+            catch (Exception ex) { await Dialoghi.Messaggio(this, "Impossibile leggere la copia di recupero:\n" + ex.Message); }
+        }
+        return false;
+    }
+
+    private void PianificaControllo()
+    {
+        _timerControllo.Stop();
+        _timerControllo.Start();
+    }
+
+    /// <summary>La spia nella barra di stato: errori e avvisi del controllo, aggiornati poco dopo ogni modifica.</summary>
+    private void ControlloContinuo()
+    {
+        List<Problema> problemi;
+        try { problemi = Validatore.Controlla(_doc.Avventura).ToList(); }
+        catch { return; }
+        int errori = problemi.Count(p => p.Gravita == Gravita.Errore), avvisi = problemi.Count(p => p.Gravita == Gravita.Avviso);
+        _spiaControllo.Text = errori + avvisi == 0 ? "✔ nessun problema" : $"✖ {errori}   ⚠ {avvisi}";
+        _spiaControllo.FontWeight = errori > 0 ? FontWeight.Bold : FontWeight.Normal;
+        if (_elencoDalControllo) { MostraProblemi(problemi, Array.Empty<MessaggioCompilatore>(), porta: false); _elencoDalControllo = true; }
+    }
+
+    /// <summary>Ricostruisce File → Avventure recenti.</summary>
+    private void AggiornaRecenti()
+    {
+        _menuRecenti.Items.Clear();
+        var recenti = Recenti.Esistenti(_imp.Recenti).ToList();
+        if (recenti.Count == 0) { _menuRecenti.Items.Add(new MenuItem { Header = "(nessuna)", IsEnabled = false }); return; }
+        foreach (var f in recenti)
+        {
+            var ff = f;
+            var voce = new MenuItem { Header = (Path.GetFileNameWithoutExtension(ff) + "   —   " + Path.GetFileName(Path.GetDirectoryName(ff))).Replace("_", "__") };
+            ToolTip.SetTip(voce, ff);
+            voce.Click += async (_, _) => { if (await ConfermaAbbandono()) ApriFile(ff); };
+            _menuRecenti.Items.Add(voce);
+        }
+        _menuRecenti.Items.Add(new Separator());
+        var svuota = new MenuItem { Header = "Svuota l'elenco" };
+        ToolTip.SetTip(svuota, "Dimentica le avventure recenti (i file restano dove sono)");
+        svuota.Click += (_, _) => { _imp.Recenti.Clear(); _imp.Salva(); AggiornaRecenti(); };
+        _menuRecenti.Items.Add(svuota);
+    }
+
+    private void RicordaRecente(string percorso)
+    {
+        Recenti.Aggiungi(_imp.Recenti, percorso);
+        _imp.Salva();
+        AggiornaRecenti();
+    }
+
+    private void CercaSostituisci()
+    {
+        var proposta = FocusManager?.GetFocusedElement() is TextBox { SelectedText: { Length: > 0 and < 80 } t } ? t : "";
+        if (_cerca is { IsVisible: true }) { _cerca.Activate(); _cerca.Metti(proposta); return; }
+        _cerca = new FinestraCercaSostituisci(_doc);
+        _cerca.Show(this);
+        _cerca.Metti(proposta);
     }
 
     // ==================================================================
@@ -125,15 +225,18 @@ public sealed class FinestraPrincipale : Window
         var radice = new DockPanel();
 
         // Menu
+        _recentiCondiviso = _menuRecenti;
+        ToolTip.SetTip(_menuRecenti, "Le ultime avventure aperte o salvate");
         var menu = new Menu { Background = Tema.SfondoMenu, Foreground = Tema.TestoMenu, BorderBrush = Tema.BordoMenu, BorderThickness = new Thickness(0, 0, 0, 1) };
         menu.Items.Add(MenuVoci("_File",
             ("Nuova avventura…", "Cmd+N", () => _ = Nuovo(false)), ("Nuova dall'esempio (Il Faro di Capo Nebbia, classica)", "", () => _ = NuovoEsempio(Esempi.FaroDiCapoNebbia, "Il Faro di Capo Nebbia")), ("Nuova dall'esempio (La Cripta del Bosco)", "", () => _ = Nuovo(true)), ("Nuova dall'esempio (Il Mulino dei Lupi, il tutorial)", "", () => _ = NuovoMulino()), ("Nuova dall'esempio (Le Segrete di Rocca Corvina)", "", () => _ = NuovoRocca()), ("Nuova dall'esempio (La Sesta Lama, vendetta a Sharn)", "", () => _ = NuovoSestaLama()),
-            ("Apri…", "Cmd+O", () => _ = Apri()), ("-", "", null), ("Salva", "Cmd+S", () => _ = Salva(false)), ("Salva con nome…", "", () => _ = Salva(true)),
+            ("Apri…", "Cmd+O", () => _ = Apri()), ("@recenti", "", null), ("-", "", null), ("Salva", "Cmd+S", () => _ = Salva(false)), ("Salva con nome…", "", () => _ = Salva(true)),
             ("-", "", null), ("Esporta il gioco (.ulx)…", "", () => _ = Esporta()), ("Esporta il gioco con interprete (.html)…", "", () => _ = EsportaHtml()),
             ("Esporta l'app per macOS (Lectrote)…", "", () => _ = EsportaApp(SistemaApp.Mac)), ("Esporta l'app per Windows (Lectrote)…", "", () => _ = EsportaApp(SistemaApp.Windows)), ("Apri la cartella di compilazione", "", ApriCartellaCompilazione)));
         menu.Items.Add(MenuVoci("_Modifica",
             ("Annulla", "Cmd+Z", () => _doc.Annulla()), ("Ripeti", "Cmd+Shift+Z", () => _doc.Ripeti()), ("-", "", null),
-            ("Duplica", "Cmd+D", () => _azioni.Duplica(_doc.Selezione)), ("Elimina", "Canc", () => _azioni.Elimina(_doc.Selezione))));
+            ("Duplica", "Cmd+D", () => _azioni.Duplica(_doc.Selezione)), ("Elimina", "Canc", () => _azioni.Elimina(_doc.Selezione)),
+            ("-", "", null), ("Cerca e sostituisci nei testi…", "Cmd+Alt+F", CercaSostituisci)));
         menu.Items.Add(MenuVoci("_Visualizza",
             ("Inquadra tutta la mappa", "Cmd+0", () => _mappa.Centra()), ("Zoom avanti", "Cmd++", () => _mappa.Zoom(1.2)), ("Zoom indietro", "Cmd+-", () => _mappa.Zoom(1 / 1.2)),
             ("-", "", null), ("Espandi tutte le stanze", "", () => { foreach (var s in _doc.Avventura.Stanze) s.Espansa = true; _mappa.Aggiorna(); }),
@@ -200,6 +303,8 @@ public sealed class FinestraPrincipale : Window
         var stato = new DockPanel();
         DockPanel.SetDock(_conteggi, Dock.Right);
         stato.Children.Add(_conteggi);
+        DockPanel.SetDock(_spiaControllo, Dock.Right);
+        stato.Children.Add(_spiaControllo);
         if (Tema.SpiaStato() is { } spia) { DockPanel.SetDock(spia, Dock.Left); stato.Children.Add(spia); }
         stato.Children.Add(_stato);
         ToolTip.SetTip(_conteggi, "Quanti elementi contiene l'avventura");
@@ -260,6 +365,7 @@ public sealed class FinestraPrincipale : Window
         ["Disegno senza scheda video (più compatibile)"] = "Se Forgia si blocca o si chiude ridimensionando la finestra, attiva questa voce: il disegno non usa la scheda video",
         ["Duplica"] = "Duplica l'elemento selezionato",
         ["Elimina"] = "Elimina l'elemento selezionato",
+        ["Cerca e sostituisci nei testi…"] = "Cerca un testo in nomi, descrizioni, dialoghi e reazioni di tutta l'avventura e, se vuoi, lo sostituisce",
         ["Esci"] = "Chiude Forgia (chiede di salvare le modifiche)",
         ["Espandi tutte le stanze"] = "Mostra il contenuto di tutte le stanze sulla mappa",
         ["Esporta il gioco (.ulx)…"] = "Compila e salva il gioco Glulx (.ulx) da distribuire o giocare con qualsiasi interprete",
@@ -298,6 +404,9 @@ public sealed class FinestraPrincipale : Window
         ["Zoom indietro"] = "Rimpicciolisce la mappa",
     };
 
+    /// <summary>Il sottomenu dei recenti, da inserire nel menu File (MenuVoci è statico).</summary>
+    private static MenuItem? _recentiCondiviso;
+
     private static MenuItem MenuVoci(string titolo, params (string Testo, string Tasto, Action? Azione)[] voci)
     {
         var mi = new MenuItem { Header = titolo, Foreground = Tema.TestoMenu };
@@ -305,6 +414,7 @@ public sealed class FinestraPrincipale : Window
         foreach (var (testo, tasto, azione) in voci)
         {
             if (testo == "-") { mi.Items.Add(new Separator()); continue; }
+            if (testo == "@recenti") { mi.Items.Add(_recentiCondiviso!); continue; }
             var v = new MenuItem { Header = testo, InputGesture = string.IsNullOrEmpty(tasto) ? null : Gesto(tasto) };
             if (azione != null) v.Click += (_, _) => azione();
             ToolTip.SetTip(v, SuggerimentiMenu.TryGetValue(testo, out var tip) ? tip : testo);
@@ -608,6 +718,7 @@ public sealed class FinestraPrincipale : Window
             case Key.Z when cmd && !scrivendo: if (shift) _doc.Ripeti(); else _doc.Annulla(); break;
             case Key.Y when cmd && !scrivendo: _doc.Ripeti(); break;
             case Key.D when cmd && !scrivendo: _azioni.Duplica(_doc.Selezione); break;
+            case Key.F when cmd && (e.KeyModifiers & KeyModifiers.Alt) != 0: CercaSostituisci(); break;
             case Key.Delete or Key.Back when !scrivendo: _azioni.Elimina(_doc.Selezione); break;
             case Key.D0 when cmd: _mappa.Centra(); break;
             case Key.OemPlus when cmd: _mappa.Zoom(1.2); break;
@@ -673,6 +784,7 @@ public sealed class FinestraPrincipale : Window
         if (!avvio && !await ConfermaAbbandono()) return;
         var w = new FinestraNuovoProgetto(_imp, avvio);
         await w.ShowDialog(this);
+        if (w.FileRecente != null) { ApriFile(w.FileRecente); return; }
         if (w.ApriFile)
         {
             var file = await Dialoghi.ApriFile(this, "Apri un'avventura", "Avventure di Forgia", "forgia", _imp.UltimaCartella ?? Strumenti.CartellaEsempi);
@@ -721,7 +833,9 @@ public sealed class FinestraPrincipale : Window
         try
         {
             _doc.Carica(FileAvventura.Carica(percorso), percorso);
-            _imp.UltimaCartella = Path.GetDirectoryName(percorso); _imp.Salva();
+            _imp.UltimaCartella = Path.GetDirectoryName(percorso);
+            if (!percorso.StartsWith(Strumenti.CartellaApp)) RicordaRecente(percorso); else _imp.Salva();
+            _recupero.Aggiorna(_doc);
             _mappa.Centra();
             Stato("Aperto " + percorso);
         }
@@ -740,7 +854,9 @@ public sealed class FinestraPrincipale : Window
         try
         {
             _doc.Salva(percorso);
-            _imp.UltimaCartella = Path.GetDirectoryName(percorso); _imp.Salva();
+            _imp.UltimaCartella = Path.GetDirectoryName(percorso);
+            RicordaRecente(percorso);
+            _recupero.Aggiorna(_doc);
             Stato("Salvato " + percorso);
             return true;
         }
@@ -862,11 +978,16 @@ public sealed class FinestraPrincipale : Window
     {
         var p = Validatore.Controlla(_doc.Avventura);
         MostraProblemi(p, Array.Empty<MessaggioCompilatore>());
+        _elencoDalControllo = true;
         Stato(p.Count == 0 ? "Nessun problema trovato." : $"{p.Count(x => x.Gravita == Gravita.Errore)} errori, {p.Count(x => x.Gravita == Gravita.Avviso)} avvisi.");
     }
 
-    private void MostraProblemi(IEnumerable<Problema> problemi, IEnumerable<MessaggioCompilatore> messaggi)
+    /// <summary>L'elenco errori mostra il risultato di Controlla (non della compilazione): la spia lo tiene aggiornato.</summary>
+    private bool _elencoDalControllo;
+
+    private void MostraProblemi(IEnumerable<Problema> problemi, IEnumerable<MessaggioCompilatore> messaggi, bool porta = true)
     {
+        _elencoDalControllo = false;
         var voci = new List<ListBoxItem>();
         foreach (var p in problemi.OrderBy(p => p.Gravita))
             voci.Add(new ListBoxItem { Content = $"{p.Icona}  {p.Messaggio}", Tag = p.ElementoId, Foreground = p.Gravita == Gravita.Errore ? Tema.Rosso : Tema.Avviso });
@@ -878,7 +999,7 @@ public sealed class FinestraPrincipale : Window
             });
         _problemi.ItemsSource = voci;
         _schedaProblemi.Header = voci.Count == 0 ? "Elenco errori" : $"Elenco errori ({voci.Count})";
-        _schede.SelectedItem = _schedaProblemi;
+        if (porta) _schede.SelectedItem = _schedaProblemi;
     }
 
     private async Task Compila() => await CompilaAsync();
@@ -1058,7 +1179,8 @@ public sealed class FinestraPrincipale : Window
         "• Porte: tasto destro su un'uscita → Aggiungi una porta.\n" +
         "• Mostri, oggetti, trappole: seleziona una stanza e clicca nella Casella degli strumenti, o tasto destro → Aggiungi.\n" +
         "• Forzieri e bottino: tasto destro sul forziere o sul mostro.\n" +
-        "• Clic su un punto vuoto della mappa: titolo, introduzione e vittoria.\n\n" +
+        "• Clic su un punto vuoto della mappa: titolo, introduzione e vittoria.\n" +
+        "• Cmd+Alt+F cerca e sostituisce un testo in tutta l'avventura; «Usato da», in fondo alle Proprietà, dice chi richiama l'elemento.\n\n" +
         "F7 controlla, F6 compila, F5 compila e gioca. Il manuale completo è nel menu ?.", "OK");
 
     private Task Informazioni() => Dialoghi.Chiedi(this, "Informazioni su Forgia",

@@ -19,6 +19,8 @@ public sealed class FinestraNuovoProgetto : Window
     public string Messaggio { get; private set; } = "";
     /// <summary>True se l'utente ha chiesto di aprire un file.</summary>
     public bool ApriFile { get; private set; }
+    /// <summary>L'avventura recente scelta, da aprire.</summary>
+    public string? FileRecente { get; private set; }
 
     public FinestraNuovoProgetto(Impostazioni imp, bool avvio)
     {
@@ -38,6 +40,18 @@ public sealed class FinestraNuovoProgetto : Window
         }
 
         var destra = new StackPanel { Margin = new Thickness(10) };
+        var recenti = Recenti.Esistenti(imp.Recenti).Take(5).ToList();
+        if (recenti.Count > 0)
+        {
+            destra.Children.Add(Nota("Riprendi un'avventura recente:"));
+            foreach (var f in recenti)
+            {
+                var ff = f;
+                destra.Children.Add(Scheda("📜", System.IO.Path.GetFileNameWithoutExtension(ff), System.IO.Path.GetDirectoryName(ff) ?? "",
+                    () => { FileRecente = ff; DialogResult = true; }, piccola: true, suggerimento: "Apre " + ff));
+            }
+            destra.Children.Add(new Separator { Margin = new Thickness(0, 4, 0, 8) });
+        }
         destra.Children.Add(Nota("Parti da un esempio, da studiare o modificare:"));
         foreach (var e in NuovoProgetto.Esempi)
         {
@@ -64,7 +78,7 @@ public sealed class FinestraNuovoProgetto : Window
         griglia.RowDefinitions.Add(new RowDefinition());
         griglia.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         var sx = Pannello("Crea una nuova avventura", new ScrollViewer { Content = sinistra, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
-        var dx = Pannello("Esempi", new ScrollViewer { Content = destra, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        var dx = Pannello(recenti.Count > 0 ? "Recenti ed esempi" : "Esempi", new ScrollViewer { Content = destra, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         Grid.SetColumn(dx, 1);
         var piede = new DockPanel();
         DockPanel.SetDock(annulla, Dock.Right);
@@ -88,7 +102,7 @@ public sealed class FinestraNuovoProgetto : Window
     };
 
     /// <summary>Una scheda cliccabile: simbolo grande, titolo e descrizione.</summary>
-    private Border Scheda(string simbolo, string titolo, string descrizione, Action azione, bool piccola = false)
+    private Border Scheda(string simbolo, string titolo, string descrizione, Action azione, bool piccola = false, string? suggerimento = null)
     {
         var testo = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         testo.Children.Add(new TextBlock { Text = titolo, FontFamily = (FontFamily)FindResource("FontTitoli"), FontWeight = FontWeights.Bold, FontSize = piccola ? 13 : 16, Foreground = (Brush)FindResource("Inchiostro"), TextWrapping = TextWrapping.Wrap });
@@ -102,7 +116,7 @@ public sealed class FinestraNuovoProgetto : Window
         {
             Child = riga, Padding = new Thickness(10, piccola ? 6 : 12, 10, piccola ? 6 : 12), Margin = new Thickness(0, 0, 0, 8), CornerRadius = new CornerRadius(4),
             Background = (Brush)FindResource("Pergamena"), BorderBrush = (Brush)FindResource("OroScuro"), BorderThickness = new Thickness(1), Cursor = Cursors.Hand,
-            ToolTip = piccola ? $"Apre una copia di «{titolo}»" : $"Crea: {titolo.ToLowerInvariant()}",
+            ToolTip = suggerimento ?? (piccola ? $"Apre una copia di «{titolo}»" : $"Crea: {titolo.ToLowerInvariant()}"),
         };
         b.MouseEnter += (_, _) => b.BorderBrush = (Brush)FindResource("Oro");
         b.MouseLeave += (_, _) => b.BorderBrush = (Brush)FindResource("OroScuro");

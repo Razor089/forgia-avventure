@@ -248,8 +248,28 @@ classDiagram
         +Modifica(Action)
         +Istantanea()
         +Annulla() / Ripeti()
-        +Carica(Avventura, percorso)
+        +int Revisione
+        +Carica(Avventura, percorso, modificata)
         +Salva(percorso)
+    }
+    class VisitaModello {
+        <<static>>
+        +Tutti(Avventura)$ Nodo[]
+        +NomeElemento(a, e)$ string
+    }
+    class Riferimenti {
+        <<static>>
+        +Di(Avventura, elemento)$ List~Voce~
+    }
+    class CercaSostituisci {
+        <<static>>
+        +Cerca(a, testo, maiuscole, intera)$ List~Occorrenza~
+        +Sostituisci(occorrenze, testo, con)$ int
+    }
+    class Recupero {
+        +Aggiorna(Documento) bool
+        +Cancella()
+        +Rimaste(cartella)$ List~Copia~
     }
     class Operazioni {
         +NuovaStanza(x, y) Stanza
@@ -258,6 +278,8 @@ classDiagram
         +Sposta(Entita, Stanza)
         +CopiaDaStanza(Avventura, Stanza)$ Avventura
         +Corrisponde(testo, cercato)$ bool
+        +UsiEsterni(sel) List~Voce~
+        +Conferma(domanda) sì o no
         +Aggiungi(contenitore, Entita)
         +Elimina(sel) / Duplica(sel)
         +CreaDaCodice(codice)$ Entita
@@ -336,6 +358,10 @@ classDiagram
     }
 
     Operazioni --> Documento : modifica
+    Operazioni ..> Riferimenti
+    Riferimenti ..> VisitaModello
+    CercaSostituisci ..> VisitaModello
+    Recupero ..> Documento
     Documento --> FileAvventura
     GeneratoreInform --> CodiceGenerato
     CompilatoreInform --> Validatore
@@ -1071,6 +1097,16 @@ minuscole, senza accenti, tutte le parole); il tasto destro nell'albero apre i m
 **Sposta in** (`Operazioni.Sposta`); il ⊕ trascinato su un'altra stanza apre il menu delle direzioni libere (`DirezioniPerCollegare`, la suggerita
 per prima) e l'uscita ha il sottomenu **Direzione**; **Gioca da questa stanza** (`MappaEditor.GiocaDa` → `CopiaDaStanza`, compilata in `<nome>-prova`);
 filtro sugli elenchi con più di 12 voci (`FiltroElenco` in WPF, dentro `Scelta` su Mac); caselle di testo alte al massimo 170 px.
+
+Dalla 0.25 (Core in `Editor/Ricerca.cs` e `Editor/Recupero.cs`, interfacce in entrambe le app):
+- **Usato da**: `Riferimenti.Di` sulla visita per riflessione `VisitaModello` (proprietà stringa `…Id` che contengono l'id; escluse
+  `DaStanzaId`/`AStanzaId`); sezione in fondo al pannello Proprietà; `Operazioni.Elimina` chiede conferma (`Operazioni.Conferma`) se `UsiEsterni` non è vuoto.
+- **Cerca e sostituisci** (`CercaSostituisci`, finestra `FinestraCercaSostituisci` non modale, Ctrl+H / Cmd+Alt+F): campi di testo del modello esclusi id,
+  `Codice…`, `Modello`, `Sfida`, `Verbo`, `UsciteBloccate`; senza «maiuscole» la sostituzione copia le maiuscole del testo trovato (`ComeOriginale`); un solo `Modifica`.
+- **Copia di recupero** (`Recupero`): ogni 60 s se `Documento.Revisione` è cambiata, in `<impostazioni>/recupero`; si cancella quando il documento
+  non è modificato e alla chiusura; all'avvio `Rimaste` (processi non più vivi, confrontando pid e ora di avvio) e la proposta di recupero.
+- **Recenti** (`Recenti`, `Impostazioni.Recenti`): menu File e finestra Nuovo progetto.
+- **Controllo continuo**: timer di 800 ms → `Validatore.Controlla` → spia nella barra di stato; aggiorna anche l'elenco errori se mostra un Controlla.
 
 Note comuni: la stanza selezionata (o sotto il mouse, in WPF) sulla mappa si disegna davanti alle altre; il pannello Proprietà torna in cima
 quando cambia la selezione; in WPF `App.RotellaProporzionale` (gestore di classe, chiamato prima di quello di WPF) scorre di uno scatto ogni 120 di ampiezza

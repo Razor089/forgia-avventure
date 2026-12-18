@@ -19,6 +19,8 @@ public sealed class Impostazioni
     public bool CercaAggiornamenti { get; set; } = true;
     /// <summary>All'avvio mostra la finestra «Nuovo progetto» per scegliere che avventura creare.</summary>
     public bool MostraNuovoProgetto { get; set; } = true;
+    /// <summary>Le ultime avventure aperte o salvate, dalla più recente (File → Avventure recenti).</summary>
+    public List<string> Recenti { get; set; } = new();
 
     public static string Cartella => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Forgia");
     private static string Percorso => Path.Combine(Cartella, "impostazioni.json");

@@ -73,6 +73,7 @@ public sealed partial class PannelloProprieta : ScrollViewer
             case Trappola t: MostraEntita(t); MostraTrappola(t); break;
             default: MostraAvventura(_doc.Avventura); break;
         }
+        if (_doc.Selezione is Stanza or Collegamento or Entita) SezioneUsatoDa(_doc.Selezione);
         SuggerimentiMancanti(_p);
         Content = _p;
         // un elemento diverso si guarda dall'inizio; la stessa selezione ricostruita resta dov'era
@@ -608,6 +609,24 @@ public sealed partial class PannelloProprieta : ScrollViewer
 
     /// <summary>Chiude la sezione corrente: quello che segue va in fondo al pannello, sempre visibile.</summary>
     private void FineSezioni() => _dove = _p;
+
+    /// <summary>«Usato da»: chi richiama l'elemento (porte, reazioni, dialoghi, vittoria…); un clic porta lì.</summary>
+    private void SezioneUsatoDa(object elemento)
+    {
+        var usi = Riferimenti.Di(_doc.Avventura, elemento);
+        Sezione("Usato da");
+        if (usi.Count == 0) { Nota("Nessun altro elemento lo richiama."); FineSezioni(); return; }
+        foreach (var u in usi)
+        {
+            var uu = u;
+            var nome = new TextBlock { Text = "• " + VisitaModello.NomeElemento(_doc.Avventura, u.Elemento), Foreground = Tema.Inchiostro, TextDecorations = TextDecorations.Underline, TextWrapping = TextWrapping.Wrap, Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand) };
+            ToolTip.SetTip(nome, "Clic per andare all'elemento");
+            nome.PointerReleased += (_, _) => _doc.Selezione = uu.Elemento;
+            _dove.Children.Add(nome);
+            _dove.Children.Add(new TextBlock { Text = "   " + u.Descrizione, Foreground = Tema.Nota, FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
+        }
+        FineSezioni();
+    }
 
     private static string TitoloDettaglio(DettaglioScena d) => string.IsNullOrWhiteSpace(d.Parole) ? "(nuovo dettaglio)" : d.Parole;
 

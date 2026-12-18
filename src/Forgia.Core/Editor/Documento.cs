@@ -17,6 +17,8 @@ public sealed class Documento
     public Avventura Avventura { get; private set; }
     public string? Percorso { get; set; }
     public bool Modificato { get; private set; }
+    /// <summary>Cresce a ogni modifica: la copia di recupero la usa per sapere se riscriversi.</summary>
+    public int Revisione { get; private set; }
 
     /// <summary>Stanza, Collegamento, Entita oppure null (= proprietà dell'avventura).</summary>
     public object? Selezione
@@ -90,12 +92,13 @@ public sealed class Documento
         SelezioneCambiata?.Invoke();
     }
 
-    /// <summary>Sostituisce l'avventura (nuovo file o file aperto).</summary>
-    public void Carica(Avventura a, string? percorso)
+    /// <summary>Sostituisce l'avventura (nuovo file o file aperto); <paramref name="modificata"/> per una copia recuperata, da salvare.</summary>
+    public void Carica(Avventura a, string? percorso, bool modificata = false)
     {
         Avventura = a;
         Percorso = percorso;
-        Modificato = false;
+        Modificato = modificata;
+        Revisione++;
         _annulla.Clear();
         _ripeti.Clear();
         _selezione = null;
@@ -115,6 +118,7 @@ public sealed class Documento
     private void SegnaModificato()
     {
         Modificato = true;
+        Revisione++;
         StatoCambiato?.Invoke();
     }
 

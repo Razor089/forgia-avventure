@@ -486,6 +486,62 @@ Console.WriteLine("Operazioni dell'editor (sposta, collega, gioca da una stanza,
              && !Forgia.Core.Editor.Operazioni.Corrisponde("Spada lunga", "ascia"), "ricerca: maiuscole, accenti e più parole");
 }
 
+Console.WriteLine("Usato da, cerca e sostituisci, copia di recupero, recenti");
+{
+    // «Usato da»: la chiave della porta e l'obiettivo della vittoria
+    var aR = new Avventura { Titolo = "Prova riferimenti" };
+    var sR1 = new Stanza { Nome = "Cella", Descrizione = "La cella di Malvo. MALVO dorme." };
+    var sR2 = new Stanza { Nome = "Corridoio" };
+    aR.Stanze.Add(sR1); aR.Stanze.Add(sR2); aR.StanzaInizialeId = sR1.Id;
+    var chiaveR = Catalogo.CreaOggetto(TipoOggetto.Chiave); chiaveR.Nome = "chiave di Malvo";
+    sR1.Contenuto.Add(chiaveR);
+    aR.Collegamenti.Add(new Collegamento { DaStanzaId = sR1.Id, AStanzaId = sR2.Id, Direzione = Direzione.Nord, Porta = new Porta { ChiusaAChiave = true, ChiaveId = chiaveR.Id } });
+    aR.Vittoria.BersaglioId = chiaveR.Id;
+    var rifR = Forgia.Core.Editor.Riferimenti.Di(aR, chiaveR);
+    Verifica(rifR.Count == 2 && rifR.Any(r => r.Elemento is Collegamento && r.Descrizione.Contains("chiave")) && rifR.Any(r => r.Elemento == null && r.Descrizione.Contains("vincere")),
+             "usato da: la chiave è richiamata dalla porta e dalla vittoria");
+    Verifica(Forgia.Core.Editor.Riferimenti.Di(aR, sR1).Any(r => r.Descrizione == "stanza iniziale") && Forgia.Core.Editor.Riferimenti.Di(aR, sR2).Count == 0,
+             "usato da: la stanza iniziale sì, le uscite no");
+
+    // Cerca e sostituisci: maiuscole come nell'originale, parola intera, codice escluso
+    aR.CodiceAggiuntivo = "! Malvo";
+    var trovR = Forgia.Core.Editor.CercaSostituisci.Cerca(aR, "malvo");
+    Verifica(trovR.Count == 2 && trovR.Sum(o => o.Volte) == 3, "cerca: trova nome e descrizione, non il codice Inform");
+    Verifica(Forgia.Core.Editor.CercaSostituisci.Cerca(aR, "malv", parolaIntera: true).Count == 0 && Forgia.Core.Editor.CercaSostituisci.Cerca(aR, "malvo", maiuscole: true).Count == 0,
+             "cerca: parola intera e maiuscole");
+    var docR = new Forgia.Core.Editor.Documento(aR);
+    int fatteR = 0;
+    docR.Modifica(() => fatteR = Forgia.Core.Editor.CercaSostituisci.Sostituisci(trovR, "malvo", "tharn"));
+    Verifica(fatteR == 3 && sR1.Descrizione == "La cella di Tharn. THARN dorme." && chiaveR.Nome == "chiave di Tharn" && aR.CodiceAggiuntivo == "! Malvo",
+             "sostituisci: «Tharn», «THARN», codice intatto");
+    docR.Annulla();
+    Verifica(docR.Avventura.Stanze[0].Descrizione.Contains("Malvo"), "sostituisci si annulla");
+
+    // Copia di recupero: scritta solo se modificata, ritrovata se il processo non c'è più, cancellata al salvataggio
+    var cartR = Path.Combine(Path.GetFullPath(args[2]), "recupero");
+    if (Directory.Exists(cartR)) Directory.Delete(cartR, true);
+    var recR = new Forgia.Core.Editor.Recupero(cartR);
+    var docR2 = new Forgia.Core.Editor.Documento(aR);
+    Verifica(!recR.Aggiorna(docR2), "recupero: niente copia senza modifiche");
+    docR2.Modifica(() => sR2.Nome = "Corridoio buio");
+    Verifica(recR.Aggiorna(docR2) && !recR.Aggiorna(docR2), "recupero: copia scritta una volta per modifica");
+    Verifica(Forgia.Core.Editor.Recupero.Rimaste(cartR).Count == 0, "recupero: la copia di un Forgia aperto non è «rimasta»");
+    var datiR = Directory.GetFiles(cartR, "*.json").Single();
+    File.WriteAllText(datiR, File.ReadAllText(datiR).Replace($"\"Processo\":{Environment.ProcessId}", "\"Processo\":999999"));
+    var rimR = Forgia.Core.Editor.Recupero.Rimaste(cartR);
+    Verifica(rimR.Count == 1 && rimR[0].Titolo == "Prova riferimenti" && rimR[0].Carica().Stanze[1].Nome == "Corridoio buio", "recupero: la copia rimasta si ricarica");
+    rimR[0].Cancella();
+    docR2.Modifica(() => sR2.Nome = "Corridoio");
+    recR.Aggiorna(docR2);
+    docR2.Salva(Path.Combine(cartR, "salvata.forgia"));
+    recR.Aggiorna(docR2);
+    Verifica(Directory.GetFiles(cartR, "recupero-*").Length == 0, "recupero: dopo il salvataggio la copia sparisce");
+
+    var recentiR = new List<string> { Path.GetFullPath("b.forgia"), Path.GetFullPath("a.forgia") };
+    Forgia.Core.Editor.Recenti.Aggiungi(recentiR, "a.forgia");
+    Verifica(recentiR.Count == 2 && recentiR[0] == Path.GetFullPath("a.forgia"), "recenti: in cima, senza doppioni");
+}
+
 Console.WriteLine("Forgia Lingua (tests/lingua/prova_lingua.inf)");
 {
     // Il gioco di prova della lingua, compilato con la libreria 6.12 e Forgia Lingua soltanto (senza motore D&D)
