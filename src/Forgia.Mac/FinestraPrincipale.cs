@@ -48,6 +48,7 @@ public sealed class FinestraPrincipale : Window
         Operazioni.Personale ??= BestiarioPersonale.Carica(Path.Combine(Impostazioni.Cartella, "bestiario.json"));
         _azioni = new AzioniMac(_doc);
         _mappa = new MappaEditor(_doc, _azioni);
+        _mappa.GiocaDa += s => _ = Gioca(Operazioni.CopiaDaStanza(_doc.Avventura, s), $"Partita di prova da «{s.Nome}»: ");
         _proprieta = new PannelloProprieta(_doc, _azioni, this);
         _proprieta.MappeRichieste += s => _ = EsportaMappe(s);
         _mappa.MostroSalvato += m => { AggiornaRisultatiMostri(); Stato($"«{m.Nome}» salvato nel bestiario personale."); };
@@ -210,8 +211,8 @@ public sealed class FinestraPrincipale : Window
         // Area di lavoro
         var griglia = new Grid { ColumnDefinitions = new ColumnDefinitions("250,5,*,5,370"), Margin = new Thickness(4) };
         var sinistra = new Grid { RowDefinitions = new RowDefinitions("*,5,*") };
-        var p1 = Pannello("Esplora avventura", _albero, suggerimento: "Stanze, contenuti e uscite dell'avventura in forma di elenco");
-        var p2 = Pannello("Casella degli strumenti", _casella, suggerimento: "Clicca un elemento per aggiungerlo alla stanza selezionata");
+        var p1 = Pannello("Esplora avventura", ConRicerca(_cercaAlbero, _albero), suggerimento: "Stanze, contenuti e uscite dell'avventura in forma di elenco");
+        var p2 = Pannello("Casella degli strumenti", ConRicerca(_cercaStrumenti, _casella), suggerimento: "Clicca un elemento per aggiungerlo alla stanza selezionata");
         Grid.SetRow(p2, 2);
         var split1 = new GridSplitter { Background = Tema.Divisore, ResizeDirection = GridResizeDirection.Rows };
         Grid.SetRow(split1, 1);
@@ -387,12 +388,14 @@ public sealed class FinestraPrincipale : Window
         if (_classicaMostrata == classica) return;
         _classicaMostrata = classica;
         _casella.Content = CasellaStrumenti();
+        FiltraStrumenti();
         foreach (var c in _soloDnd) c.IsVisible = !classica;
     }
 
     private Control CasellaStrumenti()
     {
         var sp = new StackPanel();
+        _vociStrumenti.Clear();
         foreach (var (gruppo, aperto, voci) in Operazioni.CasellaStrumenti(_doc.Avventura).Select(g => g.Gruppo == "Personaggi" ? (g.Gruppo, false, g.Voci) : g))
         {
             var interno = new StackPanel();
@@ -407,11 +410,13 @@ public sealed class FinestraPrincipale : Window
                 b.Click += (_, _) => ClicStrumento(codice);
                 interno.Children.Add(b);
             }
-            sp.Children.Add(new Expander
+            var exp = new Expander
             {
                 Header = Tema.TestataGruppo(gruppo),
                 IsExpanded = aperto, Content = interno, Margin = new Thickness(4, 4, 4, 0), HorizontalAlignment = HorizontalAlignment.Stretch,
-            });
+            };
+            foreach (var (b, (_, nome, _)) in interno.Children.Zip(voci)) _vociStrumenti.Add((b, $"{nome} {gruppo}", exp));
+            sp.Children.Add(exp);
             if (gruppo == "Personaggi" && !_doc.Avventura.Classica) sp.Children.Add(SezioneMostri());
         }
         return sp;
@@ -457,33 +462,107 @@ public sealed class FinestraPrincipale : Window
         AggiornaTitolo();
     }
 
+    private readonly TextBox _cercaAlbero = new() { Watermark = "🔍  Cerca stanze, personaggi, oggetti…", Margin = new Thickness(4, 3) };
+    private readonly TextBox _cercaStrumenti = new() { Watermark = "🔍  Cerca nella casella…", Margin = new Thickness(4, 3) };
+    private readonly List<(Control Voce, string Testo, Expander Gruppo)> _vociStrumenti = new();
+
+    /// <summary>Casella di ricerca sopra un pannello; Esc la svuota.</summary>
+    private Control ConRicerca(TextBox cerca, Control contenuto)
+    {
+        if (cerca.Tag == null)
+        {
+            cerca.Tag = "pronta";
+            cerca.KeyDown += (_, e) => { if (e.Key == Key.Escape && !string.IsNullOrEmpty(cerca.Text)) { cerca.Text = ""; e.Handled = true; } };
+            cerca.PropertyChanged += (_, e) =>
+            {
+                if (e.Property != TextBox.TextProperty) return;
+                if (cerca == _cercaAlbero) AggiornaAlbero();
+                else { _cercaMostri.Text = cerca.Text; FiltraStrumenti(); }
+            };
+        }
+        var dp = new DockPanel();
+        DockPanel.SetDock(cerca, Dock.Top);
+        dp.Children.Add(cerca);
+        dp.Children.Add(contenuto);
+        return dp;
+    }
+
+    private string FiltroAlbero => (_cercaAlbero.Text ?? "").Trim();
+
+    private bool Trovata(Entita e) => Operazioni.Corrisponde($"{e.Nome} {e.Sinonimi} {TipoDi(e)}", FiltroAlbero) || e.Figli().Any(Trovata);
+
+    private static string TipoDi(Entita e) => e switch
+    {
+        Mostro => "mostro", Oggetto o => Simboli.NomeTipo(o.Tipo), Trappola => "trappola", Persona => "personaggio", _ => "cosa"
+    };
+
+    private void FiltraStrumenti()
+    {
+        var f = (_cercaStrumenti.Text ?? "").Trim();
+        foreach (var (voce, testo, _) in _vociStrumenti) voce.IsVisible = Operazioni.Corrisponde(testo, f);
+        foreach (var g in _vociStrumenti.Select(v => v.Gruppo).Distinct().ToList())
+        {
+            bool qualcuna = _vociStrumenti.Any(v => v.Gruppo == g && v.Voce.IsVisible);
+            g.IsVisible = qualcuna;
+            if (f.Length > 0 && qualcuna) g.IsExpanded = true;
+        }
+    }
+
     private void AggiornaAlbero()
     {
         _sincronizza = true;
         var a = _doc.Avventura;
+        var filtro = FiltroAlbero;
+        bool filtra = filtro.Length > 0;
         var radice = new TreeViewItem { Header = $"📜  {a.Titolo}", IsExpanded = true, FontWeight = FontWeight.Bold };
         foreach (var s in a.Stanze.OrderBy(s => s.Nome))
         {
-            var ns = new TreeViewItem { Header = $"{(a.StanzaInizialeId == s.Id ? "★" : "▢")}  {s.Nome}", Tag = s, IsExpanded = true, FontWeight = FontWeight.Normal };
-            foreach (var e in s.Contenuto) Nodo(ns, e);
+            bool stanzaTrovata = Operazioni.Corrisponde(s.Nome + " stanza", filtro);
+            var contenuto = s.Contenuto.Where(e => !filtra || stanzaTrovata || Trovata(e)).ToList();
+            if (filtra && !stanzaTrovata && contenuto.Count == 0) continue;
+            var ns = NodoConMenu($"{(a.StanzaInizialeId == s.Id ? "★" : "▢")}  {s.Nome}", s);
+            foreach (var e in contenuto) Nodo(ns, e);
             radice.Items.Add(ns);
         }
-        if (a.Collegamenti.Count > 0)
+        var collegamenti = a.Collegamenti.Where(c => !filtra || Operazioni.Corrisponde(
+            $"{a.TrovaStanza(c.DaStanzaId)?.Nome} {a.TrovaStanza(c.AStanzaId)?.Nome} {c.Direzione.Nome()} {c.Porta?.Nome} uscita porta", filtro)).ToList();
+        if (collegamenti.Count > 0)
         {
-            var u = new TreeViewItem { Header = $"⇄  Uscite ({a.Collegamenti.Count})", Tag = "uscite", FontWeight = FontWeight.Normal };
-            foreach (var c in a.Collegamenti)
-                u.Items.Add(new TreeViewItem { Header = $"{a.TrovaStanza(c.DaStanzaId)?.Nome} → {c.Direzione.Nome()} → {a.TrovaStanza(c.AStanzaId)?.Nome}", Tag = c, FontWeight = FontWeight.Normal });
+            var u = new TreeViewItem { Header = $"⇄  Uscite ({collegamenti.Count})", Tag = "uscite", FontWeight = FontWeight.Normal, IsExpanded = filtra };
+            foreach (var c in collegamenti)
+                u.Items.Add(NodoConMenu($"{a.TrovaStanza(c.DaStanzaId)?.Nome} → {c.Direzione.Nome()} → {a.TrovaStanza(c.AStanzaId)?.Nome}", c));
             radice.Items.Add(u);
         }
+        if (filtra && radice.Items.Count == 0)
+            radice.Items.Add(new TreeViewItem { Header = "Nessun elemento trovato.", IsEnabled = false, FontStyle = FontStyle.Italic });
         _albero.Items.Clear();
         _albero.Items.Add(radice);
         _sincronizza = false;
         SelezionaNellAlbero(_doc.Selezione);
     }
 
+    /// <summary>Voce dell'albero con il menu del tasto destro (lo stesso della mappa).</summary>
+    private TreeViewItem NodoConMenu(string testo, object tag)
+    {
+        var n = new TreeViewItem { Header = testo, Tag = tag, IsExpanded = true, FontWeight = FontWeight.Normal };
+        n.PointerReleased += (_, e) =>
+        {
+            if (e.InitialPressMouseButton != MouseButton.Right || e.Handled) return;
+            ContextMenu? menu = tag switch
+            {
+                Entita en => _mappa.MenuEntita(en), Stanza st => _mappa.MenuStanza(st), Collegamento co => _mappa.MenuCollegamento(co), _ => null
+            };
+            if (menu == null) return;
+            _doc.Selezione = tag;
+            menu.Open(n);
+            e.Handled = true;
+        };
+        return n;
+    }
+
     private void Nodo(TreeViewItem padre, Entita e)
     {
-        var n = new TreeViewItem { Header = $"{Simboli.Simbolo(e)}  {Gemelli.NomeMostrato(_doc.Avventura, e)}", Tag = e, IsExpanded = true, FontWeight = FontWeight.Normal };
+        var n = NodoConMenu($"{Simboli.Simbolo(e)}  {Gemelli.NomeMostrato(_doc.Avventura, e)}", e);
         foreach (var f in e.Figli()) Nodo(n, f);
         padre.Items.Add(n);
     }
@@ -804,7 +883,7 @@ public sealed class FinestraPrincipale : Window
 
     private async Task Compila() => await CompilaAsync();
 
-    private async Task<string?> CompilaAsync()
+    private async Task<string?> CompilaAsync(Avventura? copia = null)
     {
         if (_compilazione) return null;
         var inform6 = Strumenti.Inform6();
@@ -815,7 +894,8 @@ public sealed class FinestraPrincipale : Window
         try
         {
             var comp = new CompilatoreInform(inform6, Strumenti.CartellaMotore);
-            var r = await Task.Run(() => comp.CompilaAsync(_doc.Avventura, Strumenti.CartellaCompilazione(CompilatoreInform.NomeFile(_doc.Avventura.Titolo))));
+            var avv = copia ?? _doc.Avventura;
+            var r = await Task.Run(() => comp.CompilaAsync(avv, Strumenti.CartellaCompilazione(CompilatoreInform.NomeFile(avv.Titolo) + (copia != null ? "-prova" : ""))));
             _output.Text = r.Output.Length > 0 ? r.Output : "(compilazione non eseguita: correggi prima gli errori)";
             if (r.Codice != null) _codice.Text = r.Codice.Testo;
             MostraProblemi(r.Problemi, r.Messaggi);
@@ -838,9 +918,9 @@ public sealed class FinestraPrincipale : Window
         finally { _compilazione = false; }
     }
 
-    private async Task Gioca()
+    private async Task Gioca(Avventura? copia = null, string prefisso = "")
     {
-        var gioco = await CompilaAsync();
+        var gioco = await CompilaAsync(copia);
         if (gioco == null) return;
         // ordine: l'interprete scelto dall'utente, poi Lectrote incluso in Forgia, poi Gargoyle se installato
         var scelto = !string.IsNullOrEmpty(_imp.Interprete) && (File.Exists(_imp.Interprete) || Directory.Exists(_imp.Interprete)) ? _imp.Interprete : null;
@@ -851,7 +931,7 @@ public sealed class FinestraPrincipale : Window
             {
                 var exe = await Task.Run(() => InterpreteIncluso.Prepara(SistemaApp.Mac, modello, Impostazioni.Cartella));
                 InterpreteIncluso.Gioca(exe, gioco);
-                Stato("Buona avventura! (interprete Lectrote incluso)");
+                Stato(prefisso + "Buona avventura! (interprete Lectrote incluso)");
                 return;
             }
             catch (Exception ex) { Stato("Interprete incluso non disponibile: " + ex.Message); }
@@ -866,7 +946,7 @@ public sealed class FinestraPrincipale : Window
             interprete = await ScegliInterprete();
             if (interprete == null) return;
         }
-        try { Strumenti.Gioca(interprete, gioco); Stato("Buona avventura!"); }
+        try { Strumenti.Gioca(interprete, gioco); Stato(prefisso + "Buona avventura!"); }
         catch (Exception ex) { await Dialoghi.Messaggio(this, "Impossibile avviare l'interprete:\n" + ex.Message); }
     }
 

@@ -76,7 +76,17 @@ public sealed partial class CompilatoreInform
         var inf = Path.Combine(cartellaUscita, nome + ".inf");
         var ulx = Path.Combine(cartellaUscita, nome + ".ulx");
         await File.WriteAllTextAsync(inf, codice.Testo, new UTF8Encoding(false), ct);
-        if (File.Exists(ulx)) File.Delete(ulx);
+        try { if (File.Exists(ulx)) File.Delete(ulx); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // il gioco compilato prima è ancora aperto (per esempio dopo GIOCA) e Windows blocca il file
+            const string testo = "Il gioco compilato prima è ancora aperto (forse nella finestra di GIOCA): chiudi la partita e compila di nuovo.";
+            return new RisultatoCompilazione
+            {
+                Riuscita = false, PercorsoSorgente = inf, Codice = codice, Problemi = problemi, Output = testo,
+                Messaggi = new List<MessaggioCompilatore> { new(Gravita.Errore, nome + ".ulx", 0, testo, null, null) },
+            };
+        }
 
         // Inform 6 accetta percorsi di al massimo 127 caratteri (anche l'intero include_path):
         // il motore viene copiato in una sottocartella breve e si usano solo percorsi relativi.

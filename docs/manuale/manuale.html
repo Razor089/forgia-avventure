@@ -211,8 +211,10 @@ con la spiegazione completa (nei campi delle Proprietà anche l'etichetta intera
   <tr><td>1</td><td>Menu</td><td>File, modifica, visualizzazione, comandi dell'avventura, strumenti e aiuto.</td></tr>
   <tr><td>2</td><td>Barra degli strumenti</td><td>Nuova, Apri, Salva, Annulla/Ripeti, Nuova stanza, Inquadra la mappa, Mappe da tavolo.</td></tr>
   <tr><td>3</td><td>Controlla, Compila, Gioca</td><td>Cerca errori, genera il gioco, aprilo nell'interprete.</td></tr>
-  <tr><td>4</td><td>Esplora avventura</td><td>Albero di stanze, contenuti e uscite. Un clic seleziona l'elemento anche sulla mappa.</td></tr>
-  <tr><td>5</td><td>Casella degli strumenti</td><td>Stanze, mostri, oggetti, armi, armature e trappole da trascinare sulla mappa.</td></tr>
+  <tr><td>4</td><td>Esplora avventura</td><td>Albero di stanze, contenuti e uscite. Un clic seleziona l'elemento anche sulla mappa; il tasto destro apre
+      lo stesso menu della mappa. La casella <b>Cerca</b> in cima filtra l'albero per nome, sinonimi o tipo (Esc la svuota).</td></tr>
+  <tr><td>5</td><td>Casella degli strumenti</td><td>Stanze, mostri, oggetti, armi, armature e trappole da trascinare sulla mappa. La casella <b>Cerca</b>
+      in cima trova una voce in tutti i gruppi insieme (e cerca anche nel bestiario).</td></tr>
   <tr><td>6</td><td>Mappa</td><td>Il cuore dell'editor: un blocco per stanza, le linee sono le uscite.</td></tr>
   <tr><td>7</td><td>Proprietà</td><td>Tutti i dettagli dell'elemento selezionato. Con nulla selezionato mostra le impostazioni dell'avventura.
       Le sezioni si aprono e si chiudono con un clic sul titolo; Forgia ricorda la scelta finché resta aperta.</td></tr>
@@ -850,13 +852,18 @@ oggetti distinti con lo stesso nome, ne sceglierebbe uno senza avvisare e il tes
 e cancella il dettaglio.</div>
 <p>Con il tasto destro si può anche impostare la <b>stanza iniziale</b> (★), espandere o comprimere il blocco ed eliminare la stanza
 (le sue uscite vengono eliminate con lei).</p>
+<p><b>Gioca da questa stanza</b> (tasto destro sulla stanza) compila una copia dell'avventura che comincia lì e la apre nell'interprete: serve a
+provare una parte lontana senza rifare tutto il percorso. L'avventura salvata non cambia. L'eroe parte con l'equipaggiamento di serie: gli oggetti
+che si raccolgono prima di quella stanza non li ha.</p>
+<p>Il tasto destro su un mostro, un oggetto, un personaggio o una cosa offre anche <b>Sposta in</b>: lo porta in un'altra stanza con tutto ciò che
+contiene (si annulla con <kbd>Ctrl</kbd>+<kbd>Z</kbd>).</p>
 
 <!-- ================================================================= -->
 <h2 id="uscite">7. Uscite, porte e chiavi</h2>
 <h3>Creare un'uscita</h3>
-<p>Trascina il simbolo <b>⊕</b> di una stanza sopra un'altra stanza. Forgia sceglie la direzione dalla posizione dei blocchi
-(un blocco più in alto è a nord, a destra è a est…) e, se è già occupata, la più vicina libera. In alternativa usa
-<b>tasto destro → Collega a</b>.</p>
+<p>Trascina il simbolo <b>⊕</b> di una stanza sopra un'altra stanza: si apre il menu delle direzioni ancora libere. In cima, in grassetto,
+c'è quella <b>suggerita</b> dalla posizione dei blocchi (un blocco più in alto è a nord, a destra è a est…). In alternativa usa
+<b>tasto destro → Collega a → stanza → direzione</b>. Per cambiare la direzione di un'uscita già fatta: tasto destro sull'uscita → <b>Direzione</b>.</p>
 <p>Sulla linea compaiono due etichette: vicino a ogni stanza, la direzione con cui se ne esce (per esempio <i>est</i> da una parte, <i>ovest</i> dall'altra).</p>
 <h3>Proprietà dell'uscita</h3>
 <ul>
@@ -1040,7 +1047,8 @@ qualsiasi può diventare distruttibile: selezionalo e, nella sezione <b>Distruzi
   <li><b>CD disinnescarla</b>: <span class="cmd">disinnesca trappola</span> (Rapidità di mano). Se il personaggio passa senza disinnescarla
       può provare a scavalcarla con una prova di Acrobazia.</li>
   <li><b>Tiro salvezza</b>: caratteristica e CD per evitarla, dadi e tipo di danno; <b>CD veleno</b> se avvelena (0 = niente veleno).</li>
-  <li><b>Testi</b>: cosa si legge quando viene scoperta e quando scatta.</li>
+  <li><b>Testi</b>: cosa si legge quando viene scoperta e quando scatta. La <b>descrizione</b> compare quando il giocatore esamina la trappola
+      dopo averla scoperta (<span class="cmd">esamina la grata</span>), seguita dal promemoria DISINNESCA / SCAVALCA.</li>
 </ul>
 <div class="attenzione">La trappola deve proteggere un'uscita che esiste davvero: se cambi le uscite della stanza, <b>Controlla</b> segnala l'errore.</div>
 
@@ -1267,7 +1275,9 @@ Cose, personaggi e stanze hanno ciascuno la propria sezione <b>Reazioni</b>; <b>
       ascoltare, annusare, pregare, nuotare. Con <b>un comando nuovo</b> scrivi tu le parole (<i>«suona, rintocca»</i>): non possono essere comandi che
       il gioco conosce già, e il controllo te lo segnala. Il controllo ti avvisa anche se il comando non compare in nessun testo del gioco
       (una descrizione, uno scritto, la risposta di un personaggio): il giocatore non può indovinare un verbo che nessuno gli suggerisce.
-      Ci sono anche <b>usare</b> e <b>usarci sopra</b>, per le reazioni a <span class="cmd">usa la leva</span> e <span class="cmd">usa la corda sul palo</span>.</li>
+      Ci sono anche <b>usare</b> e <b>usarci sopra</b>, per le reazioni a <span class="cmd">usa la leva</span> e <span class="cmd">usa la corda sul palo</span>.
+      Una reazione «usarci sopra» vale anche per <span class="cmd">metti la corda sul palo</span> e <span class="cmd">metti la corda nel palo</span>:
+      il giocatore non deve indovinare il verbo esatto.</li>
   <li>Per le azioni con due cose (<span class="cmd">metti la tanica nella lanterna</span>, <span class="cmd">dai la lettera a Ettore</span>) scegli
       anche <b>quale</b> cosa: la reazione appartiene alla cosa che riceve o al personaggio.</li>
   <li><b>Solo se…</b> il giocatore ha con sé una cosa, oppure è già successa un'altra reazione o una domanda a un personaggio. Se la condizione
@@ -1350,7 +1360,8 @@ incollare nel Terminale. Forgia per Mac rifà da sola la firma locale dell'app c
 <p><b>Gioca</b> apre il gioco con <b>Lectrote</b>, l'interprete incluso in Forgia (lo stesso delle app esportate, con il modello giusto per
 Windows o per Mac). La prima volta Forgia lo estrae nella sua cartella dei dati: ci vuole qualche secondo, poi l'avvio è immediato. In questa
 copia di prova il salvataggio automatico è spento, così ogni <b>Gioca</b> riparte dall'inizio dell'avventura appena compilata; per salvare a metà
-usa SALVA e CARICA nel gioco.</p>
+usa SALVA e CARICA nel gioco. Chiudi la partita prima di compilare di nuovo: con un interprete che tiene aperto il file (per esempio Gargoyle
+su Windows) l'elenco errori ti chiede di chiuderla.</p>
 <p>Se preferisci un altro interprete (Gargoyle, Spatterlight…), sceglilo da <b>Strumenti → Scegli un altro interprete per giocare</b>; per tornare a
 quello incluso usa <b>Strumenti → Usa l'interprete incluso (Lectrote)</b>. Se l'interprete incluso manca (una copia di Forgia incompleta), Forgia
 cerca Gargoyle nelle cartelle di installazione standard. I giochi compilati restano in <code>%LocalAppData%\Forgia\compilazione</code>
@@ -1567,7 +1578,13 @@ Le classi derivano da <code>Osservabile</code> (<code>INotifyPropertyChanged</co
 <code>CompilatoreInform</code> lancia <code>inform6</code> e riporta i messaggi agli elementi del modello.</p>
 <p>Il pannello Proprietà (<code>EditorProprieta</code> in WPF, <code>PannelloProprieta</code> in Avalonia) si ricostruisce a ogni cambio di selezione:
 <code>Sezione()</code> apre un gruppo richiudibile, <code>GruppoDettaglio()</code> una sottosezione, <code>FineSezioni()</code> torna in fondo al pannello.
-Se una proprietà fa comparire altri campi, va aggiunta all'elenco di <code>ValoreCambiato</code> (<code>Cambiato</code> su Mac).</p>
+Se una proprietà fa comparire altri campi, va aggiunta all'elenco di <code>ValoreCambiato</code> (<code>Cambiato</code> su Mac).
+Gli elenchi a scelta con più di 12 voci ricevono una casella di filtro (<code>FiltroElenco</code>): la voce scelta resta sempre nell'elenco, così filtrare
+non cambia il valore. Le caselle di testo lunghe hanno un'altezza massima e scorrono al loro interno.</p>
+<p>Le ricerche (albero, casella degli strumenti, filtri) usano <code>Operazioni.Corrisponde</code>: minuscole, senza accenti, tutte le parole cercate.
+I menu del tasto destro sono costruiti dalla mappa (<code>MenuStanza</code>, <code>MenuEntita</code>, <code>MenuCollegamento</code>) e riusati dall'albero.
+<b>Gioca da questa stanza</b> solleva l'evento <code>MappaEditor.GiocaDa</code>: la finestra compila <code>Operazioni.CopiaDaStanza</code> in una cartella
+<code>…-prova</code>, separata da quella del gioco normale.</p>
 <figure><img src="img/diag_03_editor.svg" alt="Diagramma delle classi dell'editor" style="width:100%"><figcaption>Classi dell'editor (Core e interfacce)</figcaption></figure>
 <figure><img src="img/diag_05_compilazione.svg" alt="Sequenza di compilazione" style="width:88%"><figcaption>Sequenza: dal pulsante Gioca all'interprete</figcaption></figure>
 

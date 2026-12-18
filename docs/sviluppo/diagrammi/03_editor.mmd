@@ -16,7 +16,11 @@ classDiagram
     }
     class Operazioni {
         +NuovaStanza(x, y) Stanza
-        +Collega(da, verso) Collegamento
+        +Collega(da, verso, direzione?) Collegamento
+        +DirezioniPerCollegare(da, verso) Direzione[]
+        +Sposta(Entita, Stanza)
+        +CopiaDaStanza(Avventura, Stanza)$ Avventura
+        +Corrisponde(testo, cercato)$ bool
         +Aggiungi(contenitore, Entita)
         +Elimina(sel) / Duplica(sel)
         +CreaDaCodice(codice)$ Entita

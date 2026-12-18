@@ -75,7 +75,12 @@ public sealed partial class PannelloProprieta : ScrollViewer
         }
         SuggerimentiMancanti(_p);
         Content = _p;
+        // un elemento diverso si guarda dall'inizio; la stessa selezione ricostruita resta dov'era
+        if (!ReferenceEquals(_doc.Selezione, _ultimaSelezione)) Offset = new Vector(Offset.X, 0);
+        _ultimaSelezione = _doc.Selezione;
     }
+
+    private object? _ultimaSelezione;
 
     /// <summary>Etichetta completa più la descrizione della proprietà presa dal modello.</summary>
     private static string Suggerimento(string etichetta, object fonte, string prop)
@@ -667,7 +672,7 @@ public sealed partial class PannelloProprieta : ScrollViewer
         Etichetta(etichetta);
         var pi = Prop(fonte, prop);
         var tb = new TextBox { Text = pi.GetValue(fonte) as string ?? "" };
-        if (righe > 1) { tb.AcceptsReturn = true; tb.TextWrapping = TextWrapping.Wrap; tb.MinHeight = 20 * righe; tb.MaxHeight = 400; }
+        if (righe > 1) { tb.AcceptsReturn = true; tb.TextWrapping = TextWrapping.Wrap; tb.MinHeight = 20 * righe; tb.MaxHeight = 170; }   // i testi lunghi scorrono dentro la casella
         tb.GotFocus += (_, _) => _doc.Istantanea();
         tb.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty && (string?)pi.GetValue(fonte) != tb.Text) pi.SetValue(fonte, tb.Text ?? ""); };
         ToolTip.SetTip(tb, Suggerimento(etichetta, fonte, prop));
@@ -697,18 +702,39 @@ public sealed partial class PannelloProprieta : ScrollViewer
         var lista = voci.ToList();
         if (nessuna != null) lista.Insert(0, new Voce(null, nessuna));
         var attuale = pi.GetValue(fonte);
+        var mostrate = lista;   // con il filtro: le voci che corrispondono, più quella scelta
         var cb = new ComboBox { ItemsSource = lista.Select(v => v.Testo).ToList(), HorizontalAlignment = HorizontalAlignment.Stretch,
                                 SelectedIndex = lista.FindIndex(v => Equals(v.Valore, attuale)) };
+        if (lista.Count > 12)
+        {
+            var filtro = new TextBox { Watermark = "🔍  filtra l'elenco…", FontSize = 12, Margin = new Thickness(0, 2, 0, 2) };
+            ToolTip.SetTip(filtro, "Scrivi per filtrare l'elenco qui sotto; Invio lo apre");
+            filtro.PropertyChanged += (_, e) =>
+            {
+                if (e.Property != TextBox.TextProperty) return;
+                var f = (filtro.Text ?? "").Trim();
+                var ora = pi.GetValue(fonte);
+                mostrate = lista.Where(v => Equals(v.Valore, ora) || Operazioni.Corrisponde(v.Testo, f)).ToList();
+                cb.ItemsSource = mostrate.Select(v => v.Testo).ToList();
+                cb.SelectedIndex = mostrate.FindIndex(v => Equals(v.Valore, ora));
+            };
+            filtro.KeyDown += (_, e) =>
+            {
+                if (e.Key == Avalonia.Input.Key.Enter) { cb.Focus(); cb.IsDropDownOpen = true; e.Handled = true; }
+                else if (e.Key == Avalonia.Input.Key.Escape) { filtro.Text = ""; e.Handled = true; }
+            };
+            _dove.Children.Add(filtro);
+        }
         cb.SelectionChanged += (_, _) =>
         {
-            if (cb.SelectedIndex < 0) return;
-            var v = lista[cb.SelectedIndex].Valore;
+            if (cb.SelectedIndex < 0 || cb.SelectedIndex >= mostrate.Count) return;
+            var v = mostrate[cb.SelectedIndex].Valore;
             if (Equals(pi.GetValue(fonte), v)) return;
             _doc.Istantanea();
             pi.SetValue(fonte, v);
         };
         var base_ = Suggerimento(etichetta, fonte, prop);
-        void Tip() => ToolTip.SetTip(cb, cb.SelectedIndex >= 0 ? $"{base_}\n\nScelta attuale: {lista[cb.SelectedIndex].Testo}" : base_);
+        void Tip() => ToolTip.SetTip(cb, cb.SelectedIndex >= 0 && cb.SelectedIndex < mostrate.Count ? $"{base_}\n\nScelta attuale: {mostrate[cb.SelectedIndex].Testo}" : base_);
         Tip();
         cb.SelectionChanged += (_, _) => Tip();
         _dove.Children.Add(cb);

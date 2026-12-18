@@ -194,6 +194,7 @@ if (args.Length >= 3)
         ("posa tutto tranne la fiaccola", "asce da lancio: Posate"),
         ("inventario", "una fiaccola"),
         ("prendi tutto", "pozione di guarigione: Presa"),
+        ("esamina la pozione", "Una fiala"),          // due pozioni uguali: niente «quale intendi?»
         ("dagli la pozione", "Tobia non sembra interessato"),
         ("dagliela", "Tobia non sembra interessato"),
         ("mostrargli la pozione", "Tobia non sembra colpito"),
@@ -452,6 +453,37 @@ if (args.Length >= 3)
     vLivello.LivelloIniziale = 6;
     Verifica(GeneratoreInform.Genera(vLivello).Testo.Contains("Constant LIVELLO_INIZIALE = 6;"), "livello iniziale nel codice");
     Verifica((await comp.CompilaAsync(vLivello, args[2])).Riuscita, "avventura con eroe di 6° livello compila");
+    var vTrappola = FileAvventura.Deserializza(json);
+    var grata = Catalogo.CreaTrappola(); grata.Descrizione = "Una grata lucida.";
+    vTrappola.Stanze[0].Contenuto.Add(grata);
+    Verifica(GeneratoreInform.Genera(vTrappola).Testo.Contains("testo_esame \"Una grata lucida.\""), "descrizione della trappola nel codice");
+}
+
+Console.WriteLine("Operazioni dell'editor (sposta, collega, gioca da una stanza, ricerca)");
+{
+    var aE = new Avventura { Titolo = "Prova operazioni" };
+    var sA = new Stanza { Nome = "Atrio", X = 0, Y = 0 };
+    var sB = new Stanza { Nome = "Cortile", X = 300, Y = 0 };
+    aE.Stanze.Add(sA); aE.Stanze.Add(sB); aE.StanzaInizialeId = sA.Id;
+    var docE = new Forgia.Core.Editor.Documento(aE);
+    var opE = new Forgia.Core.Editor.Operazioni(docE);
+    var pozE = Catalogo.CreaOggetto(TipoOggetto.Pozione);
+    opE.Aggiungi(sA, pozE);
+    opE.Sposta(pozE, sB);
+    Verifica(sB.Contenuto.Contains(pozE) && !sA.Contenuto.Contains(pozE), "Sposta: l'oggetto passa nell'altra stanza");
+    docE.Annulla();
+    Verifica(docE.Avventura.Stanze[0].Contenuto.Count == 1 && docE.Avventura.Stanze[1].Contenuto.Count == 0, "Sposta si annulla");
+    aE = docE.Avventura; sA = aE.Stanze[0]; sB = aE.Stanze[1];
+    var dirsE = opE.DirezioniPerCollegare(sA, sB);
+    Verifica(dirsE[0] == Direzione.Est && dirsE.Distinct().Count() == dirsE.Count, "direzioni per collegare: est suggerita per prima, senza doppioni");
+    opE.Collega(sA, sB, Direzione.Su);
+    Verifica(aE.Collegamenti.Single().Direzione == Direzione.Su && opE.Collegate(sA, sB), "collega con la direzione scelta");
+    Verifica(!opE.DirezioniPerCollegare(sA, sB).Contains(Direzione.Su), "la direzione usata non è più proposta");
+    var copiaE = Forgia.Core.Editor.Operazioni.CopiaDaStanza(aE, sB);
+    Verifica(copiaE.StanzaInizialeId == sB.Id && aE.StanzaInizialeId == sA.Id, "gioca da una stanza: copia che parte lì, originale intatto");
+    Verifica(GeneratoreInform.Genera(copiaE).Testo.Contains("location = " ), "la copia si genera");
+    Verifica(Forgia.Core.Editor.Operazioni.Corrisponde("Pozione di guarigione", "GUARIG") && Forgia.Core.Editor.Operazioni.Corrisponde("Città perduta", "citta per")
+             && !Forgia.Core.Editor.Operazioni.Corrisponde("Spada lunga", "ascia"), "ricerca: maiuscole, accenti e più parole");
 }
 
 Console.WriteLine("Forgia Lingua (tests/lingua/prova_lingua.inf)");
@@ -696,7 +728,7 @@ Console.WriteLine("Avventure classiche");
                 ("accendi la lanterna", "prima il serbatoio"),
                 ("prendi la lanterna", "non è certo qualcosa da portarsi dietro"),
                 ("usa la campana", "DONG"),
-                ("usa la tanica sulla lanterna", "Versi il petrolio"),
+                ("metti la tanica nella lanterna", "Versi il petrolio"),   // METTI vale come la reazione «usarci sopra»
             })
             {
                 var risp = g.Comando(cmd).Replace("\r", "");

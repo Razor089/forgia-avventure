@@ -143,6 +143,7 @@
                         <ContentControl DockPanel.Dock="Top" Style="{StaticResource IntestazionePannello}">
                             <ContentControl Style="{StaticResource TitoloPannello}" Content="Esplora avventura" ToolTip="Stanze, contenuti e uscite dell'avventura in forma di elenco" />
                         </ContentControl>
+                        <ContentControl x:Name="ContenitoreRicercaAlbero" DockPanel.Dock="Top" />
                         <TreeView x:Name="Albero" Background="Transparent" BorderThickness="0" Padding="2" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ToolTip="Tutti gli elementi dell'avventura: clicca per selezionarli e modificarli" ToolTipService.InitialShowDelay="1500" />
                     </DockPanel>
                 </ContentControl>
@@ -152,6 +153,7 @@
                         <ContentControl DockPanel.Dock="Top" Style="{StaticResource IntestazionePannello}">
                             <ContentControl Style="{StaticResource TitoloPannello}" Content="Casella degli strumenti" ToolTip="Trascina gli elementi sulla mappa, o cliccali per aggiungerli alla stanza selezionata" />
                         </ContentControl>
+                        <ContentControl x:Name="ContenitoreRicercaStrumenti" DockPanel.Dock="Top" />
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel x:Name="PannelloStrumenti" Margin="0,2,0,6" />
                         </ScrollViewer>

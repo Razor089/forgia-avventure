@@ -40,7 +40,25 @@ public partial class App : Application
         int i = Array.IndexOf(e.Args, "--tema");
         if (i >= 0 && i + 1 < e.Args.Length) tema = Temi.Leggi(e.Args[i + 1]);
         Temi.Applica(this, tema);
+        System.Windows.EventManager.RegisterClassHandler(typeof(System.Windows.Controls.ScrollViewer), UIElement.MouseWheelEvent,
+            new System.Windows.Input.MouseWheelEventHandler(RotellaProporzionale), handledEventsToo: true);
         base.OnStartup(e);
+    }
+
+    /// <summary>
+    /// WPF scorre di tre righe per ogni evento della rotella, qualunque sia l'ampiezza: le rotelle veloci
+    /// (e i touchpad) che mandano più scatti in un solo evento scorrevano pochissimo. Questo gestore di classe
+    /// viene chiamato prima di quello di WPF: scorre lui, uno scatto ogni 120 di ampiezza, e segna l'evento gestito.
+    /// </summary>
+    private static void RotellaProporzionale(object sender, System.Windows.Input.MouseWheelEventArgs e)
+    {
+        if (e.Handled || sender is not System.Windows.Controls.ScrollViewer sv) return;
+        int scatti = Math.Clamp(Math.Abs(e.Delta) / System.Windows.Input.Mouse.MouseWheelDeltaForOneLine, 1, 50);
+        if (scatti == 1) return;   // un solo scatto: lo fa WPF come sempre
+        int righe = scatti * Math.Max(1, SystemParameters.WheelScrollLines);
+        for (int k = 0; k < righe; k++)
+            if (e.Delta < 0) sv.LineDown(); else sv.LineUp();
+        e.Handled = true;
     }
 
     private static bool ErroreDiRendering(Exception ex)

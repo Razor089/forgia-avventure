@@ -253,7 +253,11 @@ classDiagram
     }
     class Operazioni {
         +NuovaStanza(x, y) Stanza
-        +Collega(da, verso) Collegamento
+        +Collega(da, verso, direzione?) Collegamento
+        +DirezioniPerCollegare(da, verso) Direzione[]
+        +Sposta(Entita, Stanza)
+        +CopiaDaStanza(Avventura, Stanza)$ Avventura
+        +Corrisponde(testo, cercato)$ bool
         +Aggiungi(contenitore, Entita)
         +Elimina(sel) / Duplica(sel)
         +CreaDaCodice(codice)$ Entita
@@ -436,7 +440,7 @@ classDiagram
     }
     class Trappola {
         <<Class Inform>>
-        cd_perc, cd_disinnesco, cd_ts
+        cd_perc, cd_disinnesco, cd_ts, testo_esame
     }
     class Arma {
         <<Class Inform>>
@@ -845,7 +849,8 @@ chiama `ExamineSub()` prima del suo testo e poi restituisce `true`: la descrizio
 `usa_su`: coppie `oggetto ##Azione` delle reazioni che la vogliono come `ConId` (APRI CON, METTI NEL, DAI A… prima le altre, DAI per ultima) e, in fondo,
 `self ##Fv_<parola>` per i suoi comandi nuovi. `UsaCerca` prova le coppie con il primo oggetto a portata (`TestScope`); poi `UseSub` ripiega sull'uso
 naturale (sblocca ciò che ha `with_key` uguale alla cosa, accende, mangia, beve, indossa, apre) e `UseOnSub` su metti dentro/sopra, sblocca, mostra.
-Una reazione a Usare o UsareSu passa prima dal `before` della cosa, come ogni altra. Il validatore avvisa quando le parole di un comando nuovo
+Una reazione a Usare o UsareSu passa prima dal `before` della cosa, come ogni altra. `GamePreRoutine` (in `forgia_classica.h`) trasforma
+METTI X SU/IN Y in `<<UseOn Y X>>` quando X ha in `usa_su` la coppia `Y ##UseOn`: per il giocatore «metti» e «usa» sono la stessa cosa. Il validatore avvisa quando le parole di un comando nuovo
 (o una loro forma: «pianta» → «piantare») non compaiono in nessun testo dell'avventura fuori dalla reazione stessa (`SuggeritoNeiTesti`, sul JSON salvato).
 
 In CHIEDI/DOMANDA/PARLA DI (`action_to_be` Ask, AskTo, Tell) `ParseNoun` si ferma al primo «di»: «chiedi a Kynes di Liet» non legge più
@@ -1060,6 +1065,17 @@ schermate senza schermo (`tests/Forgia.Mac.Anteprima`) nel ramo `anteprime-ci`. 
 - Gli errori non gestiti finiscono in `%AppData%\Forgia\errori.log` (Mac: cartella delle impostazioni).
 
 ## Temi dell'interfaccia
+
+Ergonomia dell'editor (WPF e Avalonia): casella **Cerca** sopra l'albero e sopra la casella degli strumenti (`Operazioni.Corrisponde`:
+minuscole, senza accenti, tutte le parole); il tasto destro nell'albero apre i menu della mappa (`MenuStanza`, `MenuEntita`, `MenuCollegamento`);
+**Sposta in** (`Operazioni.Sposta`); il ⊕ trascinato su un'altra stanza apre il menu delle direzioni libere (`DirezioniPerCollegare`, la suggerita
+per prima) e l'uscita ha il sottomenu **Direzione**; **Gioca da questa stanza** (`MappaEditor.GiocaDa` → `CopiaDaStanza`, compilata in `<nome>-prova`);
+filtro sugli elenchi con più di 12 voci (`FiltroElenco` in WPF, dentro `Scelta` su Mac); caselle di testo alte al massimo 170 px.
+
+Note comuni: la stanza selezionata (o sotto il mouse, in WPF) sulla mappa si disegna davanti alle altre; il pannello Proprietà torna in cima
+quando cambia la selezione; in WPF `App.RotellaProporzionale` (gestore di classe, chiamato prima di quello di WPF) scorre di uno scatto ogni 120 di ampiezza
+quando un evento ne porta più d'uno (WPF ne conterebbe uno solo).
+`Pozione.parse_name` risponde a `##TheSame`: due pozioni con gli stessi dadi sono indistinguibili, così «bevi la pozione» non chiede «quale?».
 
 Quattro temi, scelti in **Visualizza → Tema** e salvati nelle impostazioni (`Tema`); si applicano all'avvio (le risorse sono statiche).
 Il collaudo può forzarli con `--tema classico|standard|studio|neumorfico` (con `--solo-schermate` l'autotest WPF salta i ridimensionamenti).
