@@ -879,6 +879,18 @@ Una reazione a Usare o UsareSu passa prima dal `before` della cosa, come ogni al
 METTI X SU/IN Y in `<<UseOn Y X>>` quando X ha in `usa_su` la coppia `Y ##UseOn`: per il giocatore «metti» e «usa» sono la stessa cosa. Il validatore avvisa quando le parole di un comando nuovo
 (o una loro forma: «pianta» → «piantare») non compaiono in nessun testo dell'avventura fuori dalla reazione stessa (`SuggeritoNeiTesti`, sul JSON salvato).
 
+**Parole d'ordine** (`AzioneReazione.Dire`, su stanze e personaggi; le frasi stanno in `Reazione.Verbo`, separate da virgole).
+`GeneratoreClassico.FrasiDire` le riduce a parole di dizionario senza articoli, preposizioni e punteggiatura e il generatore scrive un array
+`fr_<reazione>_<n> --> n 'parola' …` per frase. Nella stanza la reazione è un caso `Parola` del `before`; su un personaggio è un caso `Answer`
+della `life`, unito a quello degli argomenti (`action == ##Answer && FraseDetta(…)` prima di `ParlaDi`), e il personaggio riceve `parole_dette`.
+In `forgia_classicag.h`: `Extend 'rispondi' first * FraseLibera -> Parola` (DI' senza «a qualcuno»: il token `FraseLibera` fallisce se c'è
+«a/al/alla…», così resta la riga di Answer e la libreria non sceglie «(a te)») e `Verb 'digita' 'componi' 'pronuncia' 'sussurra' 'recita'`.
+La prima parola di ogni frase che non è già un verbo diventa un verbo del gioco (`* -> Parola`, `* topic -> Parola`), per scrivere
+APRITI SESAMO da solo. In `forgia_classica.h`: `FraseCalcola` (dopo DI', DIGITA… o dalla prima parola, fino al punto), `FraseUguale` (salta
+virgolette, punteggiatura e `fr_vuote`), `FraseDetta(arr)` (con Answer usa `consult_from`/`consult_words`) e `ParolaSub`, che prova la
+`life` dei personaggi presenti con `parole_dette` (con `sw__var = ##Answer`) e poi risponde «Le tue parole si perdono nel silenzio».
+Il validatore segnala frasi vuote, frasi che cominciano con un comando del gioco e parole che non compaiono in nessun testo.
+
 In CHIEDI/DOMANDA/PARLA DI (`action_to_be` Ask, AskTo, Tell) `ParseNoun` si ferma al primo «di»: «chiedi a Kynes di Liet» non legge più
 «Kynes di Liet» come un nome solo (vale anche in `dnd_core.h`, condiviso con Rocca Corvina).
 
@@ -961,7 +973,7 @@ classDiagram
         Class Luogo, Porta, Cosa, Persona
         ReazPronta() / ReazFatta()
         Appare() / Sparisce() / ApriUscita()
-        Vinci() / Muori()
+        Vinci() / Muori() / FraseDetta()
     }
     Entita <|-- Cosa
     Entita <|-- Persona

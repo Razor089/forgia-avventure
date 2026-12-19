@@ -144,7 +144,7 @@ public sealed class Reazione : Osservabile
 
     public string Id { get; set; } = NuovoId.Genera("re");
     public AzioneReazione Azione { get => _azione; set => Set(ref _azione, value); }
-    /// <summary>Azione personalizzata: le parole del nuovo comando, separate da virgole ("suona, rintocca").</summary>
+    /// <summary>Azione personalizzata: le parole del nuovo comando, separate da virgole ("suona, rintocca"). Dire una parola: le frasi giuste ("apriti sesamo, sesamo").</summary>
     public string Verbo { get => _verbo; set => Set(ref _verbo, value); }
     /// <summary>L'altra cosa dell'azione: la chiave in APRI … CON, l'oggetto da mettere dentro, da dare o da mostrare.
     /// Vuoto = qualsiasi.</summary>
@@ -191,6 +191,8 @@ public enum AzioneReazione
     Saltare, Pregare, Cantare, Aspettare, Pensare, Dormire, Nuotare, AscoltareIntorno, AnnusareIntorno,
     /// <summary>Un comando nuovo, con le parole scelte dall'autore.</summary>
     Personalizzata,
+    /// <summary>Dire una parola o una frase (parola d'ordine): DI' APRITI SESAMO, APRITI SESAMO, DI' … A personaggio. Le frasi sono in Verbo.</summary>
+    Dire,
 }
 
 /// <summary>Come si usa un'azione: su chi agisce e quale azione Inform la scatena.</summary>
@@ -218,6 +220,7 @@ public static class AzioniReazione
         AzioneReazione.LanciareContro => "lanciarle contro", AzioneReazione.Dare => "dargli", AzioneReazione.Mostrare => "mostrargli",
         AzioneReazione.AscoltareIntorno => "ascoltare (nella stanza)", AzioneReazione.AnnusareIntorno => "annusare (nella stanza)",
         AzioneReazione.UsareSu => "usarci sopra (con)", AzioneReazione.Personalizzata => "un comando nuovo…",
+        AzioneReazione.Dire => "dire una parola (parola d'ordine)…",
         _ => a.ToString().ToLowerInvariant(),
     };
 
@@ -239,7 +242,7 @@ public static class AzioniReazione
         AzioneReazione.Dare => "DAI … A …", AzioneReazione.Mostrare => "MOSTRA … A …", AzioneReazione.Saltare => "SALTA",
         AzioneReazione.Pregare => "PREGA", AzioneReazione.Cantare => "CANTA", AzioneReazione.Aspettare => "ASPETTA",
         AzioneReazione.Pensare => "PENSA", AzioneReazione.Dormire => "DORMI", AzioneReazione.Nuotare => "NUOTA",
-        AzioneReazione.AscoltareIntorno => "ASCOLTA", AzioneReazione.AnnusareIntorno => "ANNUSA", _ => "",
+        AzioneReazione.AscoltareIntorno => "ASCOLTA", AzioneReazione.AnnusareIntorno => "ANNUSA", AzioneReazione.Dire => "DI' …", _ => "",
     };
 
     public static UsoAzione Uso(this AzioneReazione a) => a switch
@@ -248,7 +251,8 @@ public static class AzioniReazione
         AzioneReazione.MettereDentro or AzioneReazione.MettereSopra or AzioneReazione.LanciareContro => UsoAzione.Ricevere,
         AzioneReazione.Dare or AzioneReazione.Mostrare => UsoAzione.APersonaggio,
         AzioneReazione.Saltare or AzioneReazione.Pregare or AzioneReazione.Cantare or AzioneReazione.Aspettare or AzioneReazione.Pensare
-            or AzioneReazione.Dormire or AzioneReazione.Nuotare or AzioneReazione.AscoltareIntorno or AzioneReazione.AnnusareIntorno => UsoAzione.Stanza,
+            or AzioneReazione.Dormire or AzioneReazione.Nuotare or AzioneReazione.AscoltareIntorno or AzioneReazione.AnnusareIntorno
+            or AzioneReazione.Dire => UsoAzione.Stanza,
         _ => UsoAzione.Cosa,
     };
 
@@ -281,6 +285,7 @@ public static class AzioniReazione
     {
         AzioneReazione.Dare, AzioneReazione.Mostrare, AzioneReazione.Esaminare, AzioneReazione.Toccare, AzioneReazione.Baciare,
         AzioneReazione.Svegliare, AzioneReazione.Attaccare, AzioneReazione.Ascoltare, AzioneReazione.Annusare, AzioneReazione.Personalizzata,
+        AzioneReazione.Dire,
     };
     public static IEnumerable<AzioneReazione> PerStanza() => Enum.GetValues<AzioneReazione>().Where(a => a.Uso() == UsoAzione.Stanza || a == AzioneReazione.Personalizzata);
 }

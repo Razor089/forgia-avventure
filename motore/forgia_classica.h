@@ -315,6 +315,95 @@ Class Persona
     "Per muoverti indica una direzione: NORD, SUD, EST, OVEST, SU, GIÙ.";
 ];
 
+! --- DI' «parola»: parole d'ordine e frasi da pronunciare ---------------
+! Le reazioni «dire una parola» confrontano le parole del comando con un
+! array (n, parola1 … parolaN) scritto dal gioco. Si salta ciò che non conta:
+! virgolette, punteggiatura, articoli e preposizioni (come nelle frasi
+! dell'autore, da cui il generatore le toglie).
+
+Property individual parole_dette;
+Global frase_da = 0;
+Global frase_n = 0;
+
+Array fr_vuote table
+    'di//' 'del' 'della' 'dello' 'dei' 'degli' 'delle' 'da' 'dal' 'dalla' 'dallo' 'dai' 'dagli' 'dalle'
+    'il' 'lo' 'la' 'i//' 'gli' 'le' 'l//' 'l^' 'un' 'uno' 'una' 'un^' 'e//' 'ed' 'con' 'in' 'nel' 'nella'
+    'a//' 'al' 'alla' 'allo' 'ai' 'agli' 'alle' 'per' 'su' 'sul' 'sulla' 'd//' 'd^' 'dell^' 'all^' 'nell^' 'sull^' 'o//';
+
+[ FraseSalta i  w c j;
+    if (WordLength(i) == 1) {
+        c = WordAddress(i)->0;
+        if (c == 34 or 39 or 33 or 44 or 63 or 58 or 59 or 171 or 187) rtrue;
+    }
+    w = WordValue(i);
+    if (w == 0) rfalse;
+    for (j = 1 : j <= fr_vuote-->0 : j++) if (fr_vuote-->j == w) rtrue;
+    rfalse;
+];
+
+[ FraseUguale arr da n  i j;
+    for (i = da : i < da + n : i++) {
+        if (FraseSalta(i)) continue;
+        j++;
+        if (j > arr-->0) rfalse;
+        if (WordValue(i) ~= arr-->j) rfalse;
+    }
+    return j == arr-->0;
+];
+
+! Dove comincia e quanto è lunga la frase: dopo DI', DIGITA…, oppure dalla
+! prima parola (APRITI SESAMO); finisce dove finisce il comando.
+[ FraseCalcola  i n w;
+    i = verb_wordnum;
+    w = WordValue(i);
+    if (w == 'rispondi' or 'di//' or 'dici' or 'dì' or 'di^' or 'grida' or 'urla'
+        or 'digita' or 'componi' or 'pronuncia' or 'sussurra' or 'recita') i++;
+    frase_da = i;
+    n = NumberWords();
+    for ( : i <= n : i++) {
+        w = WordValue(i);
+        if (w == './/' or THEN1__WD or THEN2__WD or THEN3__WD) break;
+    }
+    frase_n = i - frase_da;
+];
+
+! Token della grammatica: DI' seguito da parole senza «a qualcuno» (DI' APRITI
+! SESAMO). Se c'è «a», «al», «alla»… la frase è rivolta a un personaggio e la
+! riga di Answer la prende; così la libreria non sceglie da sola «(a te)».
+[ FraseLibera  w n;
+    while (true) {
+        w = NextWordStopped();
+        if (w == -1 or THEN1__WD or THEN2__WD or THEN3__WD || w == './/') { wn--; break; }
+        if (w == 'a//' or 'ad' or 'al' or 'allo' or 'all^' or 'alla' or 'ai' or 'agli' or 'alle') return GPR_FAIL;
+        n++;
+    }
+    if (n == 0) return GPR_FAIL;
+    return GPR_PREPOSITION;
+];
+
+! Vero se il giocatore ha detto la frase arr (anche rivolto a un personaggio).
+[ FraseDetta arr;
+    if (action == ##Answer) return FraseUguale(arr, consult_from, consult_words);
+    FraseCalcola();
+    return FraseUguale(arr, frase_da, frase_n);
+];
+
+! DI' qualcosa senza dire a chi: prima la stanza (le sue reazioni, in before),
+! poi i personaggi presenti che aspettano una parola.
+[ ParolaSub  o a s r;
+    FraseCalcola();
+    if (frase_n == 0) "Che cosa vuoi dire? Per esempio: DI' CIAO.";
+    objectloop (o in location) {
+        if (~~(o provides parole_dette)) continue;
+        a = action; s = sw__var; action = ##Answer; sw__var = ##Answer;
+        consult_from = frase_da; consult_words = frase_n; second = o;
+        r = RunLife(o, ##Answer);
+        action = a; sw__var = s;
+        if (r) rtrue;
+    }
+    "Le tue parole si perdono nel silenzio. Non succede niente.";
+];
+
 ! --- Aiuto ----------------------------------------------------------------
 
 [ AiutoSub;

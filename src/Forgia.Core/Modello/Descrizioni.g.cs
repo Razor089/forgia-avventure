@@ -128,7 +128,7 @@ public static class Descrizioni
         ["Reazione.Testo"] = "Che cosa legge il giocatore.",
         ["Reazione.TestoSeManca"] = "Risposta se manca la cosa richiesta o non è ancora avvenuta la reazione precedente (vuoto = l'azione va come al solito).",
         ["Reazione.UnaVolta"] = "Avviene una volta sola; le volte dopo l'azione va come al solito.",
-        ["Reazione.Verbo"] = "Azione personalizzata: le parole del nuovo comando, separate da virgole (\"suona, rintocca\").",
+        ["Reazione.Verbo"] = "Azione personalizzata: le parole del nuovo comando, separate da virgole (\"suona, rintocca\"). Dire una parola: le frasi giuste (\"apriti sesamo, sesamo\").",
         ["RispostaDialogo.Cd"] = "Classe Difficoltà della prova.",
         ["RispostaDialogo.Costo"] = "Monete d'oro da pagare per questa risposta.",
         ["RispostaDialogo.FallimentoId"] = "La battuta se la prova fallisce. Vuota: si torna alle domande.",

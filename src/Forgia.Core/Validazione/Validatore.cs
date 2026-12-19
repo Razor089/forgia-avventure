@@ -283,6 +283,16 @@ public static class Validatore
                         "Fallo capire in una descrizione, in uno scritto da leggere o nella risposta di un personaggio" +
                         (prop is Cosa ? " (USA funziona comunque)." : "."), id);
             }
+            if (r.Azione == AzioneReazione.Dire)
+            {
+                var frasi = Generazione.GeneratoreClassico.FrasiDire(r.Verbo);
+                if (frasi.Count == 0) Err($"La reazione «dire una parola» di «{Nome(prop)}» non ha le parole da dire.", id);
+                foreach (var f in frasi.Where(f => VerbiLibreria.Parole.Contains(f[0])))
+                    Avv($"«{string.Join(' ', f)}» comincia con «{f[0]}», che è già un comando: il giocatore dovrà scrivere DI' {string.Join(' ', f).ToUpperInvariant()}.", id);
+                if (frasi.Count > 0 && !frasi.SelectMany(f => f).Any(w => SuggeritoNeiTesti(a, w, r.Id)))
+                    Avv($"La parola d'ordine «{string.Join(' ', frasi[0])}» di «{Nome(prop)}» non compare in nessun testo: il giocatore non potrà scoprirla. " +
+                        "Mettila in uno scritto, in un dettaglio o nella risposta di un personaggio.", id);
+            }
             foreach (var (rif, cosa) in new[] { (r.ConId, "l'altra cosa"), (r.RichiedeId, "la cosa richiesta"), (r.FaApparireId, "la cosa che compare"),
                                                 (r.DaAlGiocatoreId, "la cosa data al giocatore"), (r.FaSparireId, "la cosa che sparisce") })
                 if (rif != null && a.TrovaEntita(rif) == null) Err($"Nella reazione {dove} {cosa} non esiste più.", id);
@@ -348,7 +358,7 @@ public static class Validatore
                     foreach (var x in e.EnumerateArray()) if (Cerca(x, nome)) return true;
                     return false;
                 case System.Text.Json.JsonValueKind.String:
-                    return System.Text.RegularExpressions.Regex.Split(e.GetString()!.ToLowerInvariant(), @"[^\p{L}]+")
+                    return System.Text.RegularExpressions.Regex.Split(e.GetString()!.ToLowerInvariant(), @"[^\p{L}\p{N}]+")
                         .Any(w => w.StartsWith(radice, StringComparison.Ordinal));
                 default: return false;
             }

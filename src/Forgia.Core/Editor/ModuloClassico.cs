@@ -17,7 +17,7 @@ public static class ModuloClassico
 
     /// <summary>Voce leggibile di un'azione: «spingere (SPINGI, PREMI)».</summary>
     public static string NomeAzione(AzioneReazione a) =>
-        a == AzioneReazione.Personalizzata ? a.Nome() : $"{a.Nome()}  ({a.Esempio()})";
+        a is AzioneReazione.Personalizzata or AzioneReazione.Dire ? a.Nome() : $"{a.Nome()}  ({a.Esempio()})";
 
     /// <summary>Le reazioni del proprietario.</summary>
     public static IList<Reazione> Reazioni(object proprietario) => proprietario switch
@@ -39,9 +39,12 @@ public static class ModuloClassico
     /// <summary>Titolo di una reazione nel pannello: «SPINGI», «METTI … NEL … (tanica)», «suona, rintocca».</summary>
     public static string Titolo(Avventura a, Reazione r)
     {
-        var testo = r.Azione == AzioneReazione.Personalizzata
-            ? (string.IsNullOrWhiteSpace(r.Verbo) ? "comando nuovo" : r.Verbo.Trim().ToUpperInvariant())
-            : r.Azione.Esempio().Split(',')[0];
+        var testo = r.Azione switch
+        {
+            AzioneReazione.Personalizzata => string.IsNullOrWhiteSpace(r.Verbo) ? "comando nuovo" : r.Verbo.Trim().ToUpperInvariant(),
+            AzioneReazione.Dire => string.IsNullOrWhiteSpace(r.Verbo) ? "DI' …" : $"DI' «{r.Verbo.Split(',')[0].Trim().ToUpperInvariant()}»",
+            _ => r.Azione.Esempio().Split(',')[0],
+        };
         if (r.ConId != null && a.TrovaEntita(r.ConId) is { } con) testo += $"  ({con.Nome})";
         if (r.Fine == FineReazione.Vittoria) testo += "  ★";
         else if (r.Fine == FineReazione.Morte) testo += "  ☠";

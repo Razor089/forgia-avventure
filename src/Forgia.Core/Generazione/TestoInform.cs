@@ -13,6 +13,9 @@ public static class TestoInform
         "alla", "allo", "ai", "agli", "alle", "per", "su", "sul", "sulla", "d", "dell", "all", "nell", "sull", "o"
     };
 
+    /// <summary>Articoli e preposizioni, che non distinguono un nome (né una parola d'ordine).</summary>
+    public static bool Vuota(string parola) => ParoleVuote.Contains(parola);
+
     /// <summary>Testo dell'utente → contenuto di una stringa Inform (senza virgolette esterne).</summary>
     public static string Stringa(string? testo)
     {

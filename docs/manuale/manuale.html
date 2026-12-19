@@ -60,6 +60,10 @@
   .lab { background: #edf2e6; border-left: 4px solid #5b7a3c; padding: 6px 10px; margin: 8px 0 12px; break-inside: avoid; }
   .tag { font: bold 8pt Georgia, serif; padding: 0 4px; border-radius: 3px; color: #fff; white-space: nowrap; }
   .tag.d20 { background: var(--rosso); } .tag.cla { background: #3c5a7a; }
+  .mappe { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 18px; margin: 8px 0 12px; }
+  .mappe figure { margin: 0; break-inside: avoid; } .mappe figcaption { font-style: normal; text-align: left; }
+  .es { border: 1px solid #b9a77f; border-radius: 4px; padding: 6px 10px; margin: 6px 0; break-inside: avoid; }
+  .sol { background: #f3f1ec; border-left: 4px solid #6b5a44; padding: 6px 10px; margin: 6px 0 14px; }
 </style>
 </head>
 <body>
@@ -838,7 +842,7 @@ guarda le sue proprietà: è il modo più rapido per imparare.</div>
 <p>Il tutorial ti ha insegnato a <i>costruire</i> un'avventura. Questo capitolo ti insegna a <i>inventarla</i>: come nasce un'idea, come
 diventa una trama, come si progettano luoghi, porte, enigmi e personaggi che il giocatore ricorderà. Non serve aver mai scritto una storia.
 Servono un foglio, un'ora di tempo e qualche trucco del mestiere. Questi trucchi vengono dalla sceneggiatura, dalla narrativa, dai giochi di
-ruolo da tavolo e da quarant'anni di avventure testuali; le fonti sono elencate alla fine (<a href="#scrivere-fonti">6.12</a>).</p>
+ruolo da tavolo e da quarant'anni di avventure testuali; le fonti sono elencate alla fine (<a href="#scrivere-fonti">6.13</a>).</p>
 <p>I consigli valgono sia per le <b>avventure della quinta edizione</b> sia per le <b>avventure classiche</b>. Dove le due cambiano, lo trovi
 segnato con <span class="tag d20">5ª ed.</span> o <span class="tag cla">Classica</span>. Lungo tutto il capitolo costruiamo insieme un
 esempio, <i>L'orologio di Valdombra</i>, nei riquadri verdi <b>Laboratorio</b>. Nel <a href="#tutclassico">capitolo 15</a> lo costruiamo
@@ -894,6 +898,32 @@ giocatore ne è la causa. Le strutture qui sotto sono impalcature: aiutano a non
   <tr><td><b>III. La resa dei conti</b></td><td>un quarto</td><td>Tutto ciò che il giocatore ha raccolto (oggetti, informazioni, amicizie)
       serve nello scontro o nell'enigma finale. Poi l'epilogo: come è cambiato il mondo.</td></tr>
 </table>
+<figure>
+<svg viewBox="0 0 600 210" width="92%" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="10">
+  <defs><marker id="d6m8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#8e1b1b"/></marker><marker id="d6m8b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#3c5a7a"/></marker></defs>
+  <line x1="40" y1="180" x2="585" y2="180" stroke="#2b1d12" stroke-width="1"/>
+  <line x1="40" y1="180" x2="40" y2="20" stroke="#2b1d12" stroke-width="1"/>
+  <text transform="rotate(-90 22 100)" x="22" y="100" text-anchor="middle" fill="#2b1d12" font-size="9" font-style="italic">tensione</text>
+  
+  <line x1="176" y1="25" x2="176" y2="180" stroke="#9c7a44" stroke-dasharray="3 3"/>
+  <line x1="448" y1="25" x2="448" y2="180" stroke="#9c7a44" stroke-dasharray="3 3"/>
+  <text x="108" y="197" text-anchor="middle" fill="#8e1b1b" font-size="9.5" font-weight="bold">I. La chiamata (¼)</text>
+  <text x="312" y="197" text-anchor="middle" fill="#8e1b1b" font-size="9.5" font-weight="bold">II. La prova (½)</text>
+  <text x="516" y="197" text-anchor="middle" fill="#8e1b1b" font-size="9.5" font-weight="bold">III. La resa dei conti (¼)</text>
+  <path d="M40 165 C 80 160, 110 150, 150 130 S 220 115, 250 105 S 300 75, 312 70 S 330 95, 345 100 S 380 70, 400 60 S 430 120, 448 128 S 500 60, 535 30 S 565 120, 585 150" fill="none" stroke="#8e1b1b" stroke-width="2.2"/>
+  <circle cx="150" cy="130" r="3.5" fill="#8e1b1b"/>
+  <text x="150" y="120" text-anchor="middle" fill="#2b1d12" font-size="9" font-style="italic">la soglia</text>
+  <circle cx="312" cy="70" r="3.5" fill="#8e1b1b"/>
+  <text x="312" y="60" text-anchor="middle" fill="#2b1d12" font-size="9" font-style="italic">la svolta</text>
+  <circle cx="448" cy="128" r="3.5" fill="#8e1b1b"/>
+  <text x="448" y="146" text-anchor="middle" fill="#2b1d12" font-size="9" font-style="italic">il momento buio</text>
+  <circle cx="535" cy="30" r="3.5" fill="#8e1b1b"/>
+  <text x="535" y="24" text-anchor="middle" fill="#2b1d12" font-size="9" font-style="italic">il culmine</text>
+  <circle cx="585" cy="150" r="3.5" fill="#8e1b1b"/>
+  <text x="572" y="168" text-anchor="middle" fill="#2b1d12" font-size="9" font-style="italic">epilogo</text>
+  <text x="52" y="150" text-anchor="start" fill="#2b1d12" font-size="9" font-style="italic">zona sicura</text>
+</svg>
+<figcaption>La tensione nei tre atti: sale a gradini, ha una svolta a metà, crolla nel momento buio e poi raggiunge il culmine.</figcaption></figure>
 <h4>Il cerchio della storia</h4>
 <p>Una versione più narrativa dei tre atti, resa popolare dallo sceneggiatore Dan Harmon, gira in otto tappe. Funziona benissimo per
 un'avventura perché ogni tappa è anche un <i>luogo</i>:</p>
@@ -907,6 +937,39 @@ un'avventura perché ogni tappa è anche un <i>luogo</i>:</p>
   <li><b>Si torna</b>: la strada di ritorno è diversa (una scorciatoia, un inseguimento, una porta che ora si apre dall'altro lato).</li>
   <li><b>Si è cambiati</b>: e con l'eroe è cambiato il mondo da cui era partito.</li>
 </ol>
+<figure>
+<svg viewBox="0 0 560 300" width="80%" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="10">
+  <defs><marker id="d6m9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#8e1b1b"/></marker><marker id="d6m9b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#3c5a7a"/></marker></defs>
+  <circle cx="280" cy="150" r="105" fill="none" stroke="#9c7a44" stroke-width="1.6"/>
+  <line x1="183" y1="150" x2="377" y2="150" stroke="#3c5a7a" stroke-dasharray="4 3"/>
+  <text x="280" y="138" text-anchor="middle" fill="#3c5a7a" font-size="9.5" font-style="italic">il mondo noto</text>
+  <text x="280" y="170" text-anchor="middle" fill="#3c5a7a" font-size="9.5" font-style="italic">l'ignoto</text>
+  <circle cx="280.0" cy="45.0" r="5" fill="#8e1b1b" stroke="#8e1b1b" stroke-width="1.3"/>
+  <text x="280.0" y="29.0" text-anchor="middle" fill="#2b1d12" font-size="10" font-weight="bold">1. zona sicura</text>
+  <circle cx="354.2" cy="75.8" r="5" fill="#f6eedb" stroke="#8e1b1b" stroke-width="1.3"/>
+  <text x="365.6" y="68.4" text-anchor="start" fill="#2b1d12" font-size="10">2. un bisogno</text>
+  <circle cx="385.0" cy="150.0" r="5" fill="#f6eedb" stroke="#8e1b1b" stroke-width="1.3"/>
+  <text x="401.0" y="154.0" text-anchor="start" fill="#2b1d12" font-size="10">3. si entra nell'ignoto</text>
+  <circle cx="354.2" cy="224.2" r="5" fill="#f6eedb" stroke="#8e1b1b" stroke-width="1.3"/>
+  <text x="365.6" y="239.6" text-anchor="start" fill="#2b1d12" font-size="10">4. ci si adatta</text>
+  <circle cx="280.0" cy="255.0" r="5" fill="#8e1b1b" stroke="#8e1b1b" stroke-width="1.3"/>
+  <text x="280.0" y="283.0" text-anchor="middle" fill="#2b1d12" font-size="10" font-weight="bold">5. si ottiene</text>
+  <circle cx="205.8" cy="224.2" r="5" fill="#f6eedb" stroke="#8e1b1b" stroke-width="1.3"/>
+  <text x="194.4" y="239.6" text-anchor="end" fill="#2b1d12" font-size="10">6. si paga un prezzo</text>
+  <circle cx="175.0" cy="150.0" r="5" fill="#f6eedb" stroke="#8e1b1b" stroke-width="1.3"/>
+  <text x="159.0" y="154.0" text-anchor="end" fill="#2b1d12" font-size="10">7. si torna</text>
+  <circle cx="205.8" cy="75.8" r="5" fill="#f6eedb" stroke="#8e1b1b" stroke-width="1.3"/>
+  <text x="194.4" y="68.4" text-anchor="end" fill="#2b1d12" font-size="10">8. si è cambiati</text>
+  <path d="M296.4 46.3 A 105 105 0 0 1 341.7 65.1" fill="none" stroke="#8e1b1b" stroke-width="1.6" marker-end="url(#d6m9)"/>
+  <path d="M364.9 88.3 A 105 105 0 0 1 383.7 133.6" fill="none" stroke="#8e1b1b" stroke-width="1.6" marker-end="url(#d6m9)"/>
+  <path d="M383.7 166.4 A 105 105 0 0 1 364.9 211.7" fill="none" stroke="#8e1b1b" stroke-width="1.6" marker-end="url(#d6m9)"/>
+  <path d="M341.7 234.9 A 105 105 0 0 1 296.4 253.7" fill="none" stroke="#8e1b1b" stroke-width="1.6" marker-end="url(#d6m9)"/>
+  <path d="M263.6 253.7 A 105 105 0 0 1 218.3 234.9" fill="none" stroke="#8e1b1b" stroke-width="1.6" marker-end="url(#d6m9)"/>
+  <path d="M195.1 211.7 A 105 105 0 0 1 176.3 166.4" fill="none" stroke="#8e1b1b" stroke-width="1.6" marker-end="url(#d6m9)"/>
+  <path d="M176.3 133.6 A 105 105 0 0 1 195.1 88.3" fill="none" stroke="#8e1b1b" stroke-width="1.6" marker-end="url(#d6m9)"/>
+  <path d="M218.3 65.1 A 105 105 0 0 1 263.6 46.3" fill="none" stroke="#8e1b1b" stroke-width="1.6" marker-end="url(#d6m9)"/>
+</svg>
+<figcaption>Il cerchio della storia: la metà in alto è il mondo noto, quella in basso l'ignoto. Le tappe 1 e 5 sono i due poli: si parte da casa per ottenere qualcosa.</figcaption></figure>
 <h4>La struttura in cinque stanze</h4>
 <p>Per un'avventura breve, o per ogni capitolo di una lunga, usa lo schema delle <b>cinque stanze</b> ideato da Johnn Four per i giochi di
 ruolo da tavolo. Le «stanze» sono momenti, non per forza luoghi:</p>
@@ -955,16 +1018,170 @@ più comuni di chi viene dalla narrativa.</p>
 <p>Nelle avventure testuali lo spazio è il racconto. Ogni stanza è un capitolo che il giocatore legge nell'ordine che sceglie, e il modo in cui
 colleghi le stanze decide il ritmo della storia.</p>
 <h4>La forma della mappa</h4>
+<p>La forma della mappa decide quanta libertà ha il giocatore e quanto deve camminare. Ecco le sei forme più usate; le avventure riuscite
+quasi sempre ne mescolano due o tre. Nei disegni la stella <b>★</b> è la partenza, il riquadro bordato di rosso è la meta, le linee
+tratteggiate sono passaggi speciali e i rettangolini blu sono porte chiuse.</p>
+<div class="mappe">
+<figure>
+<svg viewBox="0 0 230 150" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="10">
+  <defs><marker id="d6m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#8e1b1b"/></marker><marker id="d6m1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#3c5a7a"/></marker></defs>
+  <rect x="13.0" y="105.0" width="34.0" height="20" rx="4" fill="#8e1b1b" stroke="#8e1b1b" stroke-width="1.1"/>
+  <text x="30" y="118.5" text-anchor="middle" fill="#fff" font-weight="bold">★ A</text>
+  <rect x="58.0" y="70.0" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="75" y="83.5" text-anchor="middle" fill="#2b1d12">B</text>
+  <rect x="108.0" y="95.0" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="125" y="108.5" text-anchor="middle" fill="#2b1d12">C</text>
+  <rect x="148.0" y="55.0" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="165" y="68.5" text-anchor="middle" fill="#2b1d12">D</text>
+  <rect x="188.0" y="25.0" width="34.0" height="20" rx="4" fill="#e7d3a7" stroke="#8e1b1b" stroke-width="1.1"/>
+  <text x="205" y="38.5" text-anchor="middle" fill="#2b1d12" font-weight="bold">E</text>
+  <line x1="42.9" y1="105.0" x2="62.1" y2="90.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="92.0" y1="88.5" x2="108.0" y2="96.5" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="135.0" y1="95.0" x2="155.0" y2="75.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="178.3" y1="55.0" x2="191.7" y2="45.0" stroke="#9c7a44" stroke-width="1.3"/>
+</svg>
+<figcaption><b>Lineare (il corridoio).</b> Una stanza dopo l'altra. Chiara, ma rigida: va bene per l'inizio, per un inseguimento o per il finale, non per tutta l'avventura.</figcaption></figure>
+<figure>
+<svg viewBox="0 0 230 150" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="10">
+  <defs><marker id="d6m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#8e1b1b"/></marker><marker id="d6m2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#3c5a7a"/></marker></defs>
+  <rect x="13.0" y="65.0" width="34.0" height="20" rx="4" fill="#8e1b1b" stroke="#8e1b1b" stroke-width="1.1"/>
+  <text x="30" y="78.5" text-anchor="middle" fill="#fff" font-weight="bold">★ A</text>
+  <rect x="68.0" y="30.0" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="85" y="43.5" text-anchor="middle" fill="#2b1d12">B</text>
+  <rect x="68.0" y="100.0" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="85" y="113.5" text-anchor="middle" fill="#2b1d12">C</text>
+  <rect x="128.0" y="10.0" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="145" y="23.5" text-anchor="middle" fill="#2b1d12">D</text>
+  <rect x="128.0" y="50.0" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="145" y="63.5" text-anchor="middle" fill="#2b1d12">E</text>
+  <rect x="128.0" y="100.0" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="145" y="113.5" text-anchor="middle" fill="#2b1d12">F</text>
+  <rect x="188.0" y="50.0" width="34.0" height="20" rx="4" fill="#e7d3a7" stroke="#8e1b1b" stroke-width="1.1"/>
+  <text x="205" y="63.5" text-anchor="middle" fill="#2b1d12" font-weight="bold">G</text>
+  <line x1="45.7" y1="65.0" x2="69.3" y2="50.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="45.7" y1="85.0" x2="69.3" y2="100.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="102.0" y1="34.3" x2="128.0" y2="25.7" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="102.0" y1="45.7" x2="128.0" y2="54.3" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="102.0" y1="110.0" x2="128.0" y2="110.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="162.0" y1="60.0" x2="188.0" y2="60.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <text x="145" y="135" text-anchor="middle" fill="#8e1b1b" font-size="8.5" font-style="italic">D e F: vicoli ciechi</text>
+</svg>
+<figcaption><b>Ad albero.</b> Le strade si dividono e alcune finiscono in vicoli ciechi. Dà l'impressione di scegliere, ma costringe a tornare indietro: metti nei vicoli ciechi qualcosa che valga il viaggio.</figcaption></figure>
+<figure>
+<svg viewBox="0 0 230 150" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="10">
+  <defs><marker id="d6m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#8e1b1b"/></marker><marker id="d6m3b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#3c5a7a"/></marker></defs>
+  <rect x="84.2" y="65.0" width="61.6" height="20" rx="4" fill="#8e1b1b" stroke="#8e1b1b" stroke-width="1.1"/>
+  <text x="115" y="78.5" text-anchor="middle" fill="#fff" font-weight="bold">★ piazza</text>
+  <rect x="98.0" y="10.0" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="115.0" y="23.5" text-anchor="middle" fill="#2b1d12">A</text>
+  <line x1="115.0" y1="65.0" x2="115.0" y2="30.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <rect x="169.0" y="37.5" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="186.01408311032398" y="51.0" text-anchor="middle" fill="#2b1d12">B</text>
+  <line x1="140.8" y1="65.0" x2="169.0" y2="54.1" stroke="#9c7a44" stroke-width="1.3"/>
+  <rect x="169.0" y="92.5" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="186.01408311032398" y="106.0" text-anchor="middle" fill="#2b1d12">C</text>
+  <line x1="140.8" y1="85.0" x2="169.0" y2="95.9" stroke="#9c7a44" stroke-width="1.3"/>
+  <rect x="98.0" y="120.0" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="115.0" y="133.5" text-anchor="middle" fill="#2b1d12">D</text>
+  <line x1="115.0" y1="85.0" x2="115.0" y2="120.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <rect x="27.0" y="92.5" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="43.98591688967602" y="106.0" text-anchor="middle" fill="#2b1d12">E</text>
+  <line x1="89.2" y1="85.0" x2="61.0" y2="95.9" stroke="#9c7a44" stroke-width="1.3"/>
+  <rect x="27.0" y="37.5" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="43.985916889676034" y="51.0" text-anchor="middle" fill="#2b1d12">F</text>
+  <line x1="89.2" y1="65.0" x2="61.0" y2="54.1" stroke="#9c7a44" stroke-width="1.3"/>
+</svg>
+<figcaption><b>Il mozzo con i raggi.</b> Una piazza da cui partono più strade. Dà libertà: il giocatore sceglie l'ordine dei problemi, e torna sempre in un posto che conosce.</figcaption></figure>
+<figure>
+<svg viewBox="0 0 230 150" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="10">
+  <defs><marker id="d6m4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#8e1b1b"/></marker><marker id="d6m4b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#3c5a7a"/></marker></defs>
+  <rect x="13.0" y="65.0" width="34.0" height="20" rx="4" fill="#8e1b1b" stroke="#8e1b1b" stroke-width="1.1"/>
+  <text x="30" y="78.5" text-anchor="middle" fill="#fff" font-weight="bold">★ A</text>
+  <rect x="68.0" y="20.0" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="85" y="33.5" text-anchor="middle" fill="#2b1d12">B</text>
+  <rect x="68.0" y="110.0" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="85" y="123.5" text-anchor="middle" fill="#2b1d12">C</text>
+  <rect x="128.0" y="65.0" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="145" y="78.5" text-anchor="middle" fill="#2b1d12">D</text>
+  <rect x="188.0" y="20.0" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="205" y="33.5" text-anchor="middle" fill="#2b1d12">E</text>
+  <rect x="188.0" y="110.0" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="205" y="123.5" text-anchor="middle" fill="#2b1d12">F</text>
+  <line x1="42.2" y1="65.0" x2="72.8" y2="40.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="42.2" y1="85.0" x2="72.8" y2="110.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="98.3" y1="40.0" x2="131.7" y2="65.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="98.3" y1="110.0" x2="131.7" y2="85.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="158.3" y1="65.0" x2="191.7" y2="40.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="158.3" y1="85.0" x2="191.7" y2="110.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="205.0" y1="40.0" x2="205.0" y2="110.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="102.0" y1="30.0" x2="188.0" y2="30.0" stroke="#9c7a44" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <text x="145.0" y="26.0" text-anchor="middle" fill="#9c7a44" font-size="8.5" font-style="italic">scala segreta</text>
+</svg>
+<figcaption><b>Ad anelli.</b> Si torna al punto di partenza per un'altra strada. È il segreto delle mappe migliori: una mappa con anelli si esplora, una senza si percorre.</figcaption></figure>
+<figure>
+<svg viewBox="0 0 230 150" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="10">
+  <defs><marker id="d6m5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#8e1b1b"/></marker><marker id="d6m5b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#3c5a7a"/></marker></defs>
+  <rect x="4" y="14" width="66" height="128" rx="8" fill="#edf2e6" stroke="#5b7a3c" stroke-dasharray="3 3"/>
+  <rect x="82" y="14" width="66" height="128" rx="8" fill="#e8eef4" stroke="#3c5a7a" stroke-dasharray="3 3"/>
+  <rect x="160" y="14" width="66" height="128" rx="8" fill="#f6e8e4" stroke="#8e1b1b" stroke-dasharray="3 3"/>
+  <text x="37" y="10" text-anchor="middle" fill="#5b7a3c" font-size="8.5" font-weight="bold">zona 1</text>
+  <text x="115" y="10" text-anchor="middle" fill="#3c5a7a" font-size="8.5" font-weight="bold">zona 2</text>
+  <text x="193" y="10" text-anchor="middle" fill="#8e1b1b" font-size="8.5" font-weight="bold">zona 3</text>
+  <rect x="20.0" y="30.0" width="34.0" height="20" rx="4" fill="#8e1b1b" stroke="#8e1b1b" stroke-width="1.1"/>
+  <text x="37" y="43.5" text-anchor="middle" fill="#fff" font-weight="bold">★ A</text>
+  <rect x="6.2" y="100.0" width="61.6" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="37" y="113.5" text-anchor="middle" fill="#2b1d12" font-size="8.5">chiave 1</text>
+  <rect x="98.0" y="30.0" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="115" y="43.5" text-anchor="middle" fill="#2b1d12">B</text>
+  <rect x="84.2" y="100.0" width="61.6" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="115" y="113.5" text-anchor="middle" fill="#2b1d12" font-size="8.5">chiave 2</text>
+  <rect x="176.0" y="30.0" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="193" y="43.5" text-anchor="middle" fill="#2b1d12">C</text>
+  <rect x="174.6" y="100.0" width="36.8" height="20" rx="4" fill="#e7d3a7" stroke="#8e1b1b" stroke-width="1.1"/>
+  <text x="193" y="113.5" text-anchor="middle" fill="#2b1d12" font-weight="bold">fine</text>
+  <line x1="37.0" y1="50.0" x2="37.0" y2="100.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="115.0" y1="50.0" x2="115.0" y2="100.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="193.0" y1="50.0" x2="193.0" y2="100.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="54.0" y1="40.0" x2="98.0" y2="40.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <rect x="73.0" y="32.0" width="6" height="16" fill="#3c5a7a" transform="rotate(0 76.0 40.0)"/>
+  <text x="76.0" y="29.0" text-anchor="middle" fill="#3c5a7a" font-size="8.5" font-weight="bold">1</text>
+  <line x1="132.0" y1="40.0" x2="176.0" y2="40.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <rect x="151.0" y="32.0" width="6" height="16" fill="#3c5a7a" transform="rotate(0 154.0 40.0)"/>
+  <text x="154.0" y="29.0" text-anchor="middle" fill="#3c5a7a" font-size="8.5" font-weight="bold">2</text>
+</svg>
+<figcaption><b>A chiuse (a zone).</b> Zone libere, separate da porte che si aprono con ciò che si trova nella zona precedente. Dosa la libertà: è la forma di quasi tutte le avventure lunghe.</figcaption></figure>
+<figure>
+<svg viewBox="0 0 230 150" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="10">
+  <defs><marker id="d6m6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#8e1b1b"/></marker><marker id="d6m6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#3c5a7a"/></marker></defs>
+  <rect x="13.0" y="105.0" width="34.0" height="20" rx="4" fill="#8e1b1b" stroke="#8e1b1b" stroke-width="1.1"/>
+  <text x="30" y="118.5" text-anchor="middle" fill="#fff" font-weight="bold">★ A</text>
+  <rect x="13.0" y="50.0" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="30" y="63.5" text-anchor="middle" fill="#2b1d12">B</text>
+  <rect x="73.0" y="15.0" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="90" y="28.5" text-anchor="middle" fill="#2b1d12">C</text>
+  <rect x="133.0" y="15.0" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="150" y="28.5" text-anchor="middle" fill="#2b1d12">D</text>
+  <rect x="188.0" y="50.0" width="34.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="205" y="63.5" text-anchor="middle" fill="#2b1d12">E</text>
+  <rect x="188.0" y="105.0" width="34.0" height="20" rx="4" fill="#e7d3a7" stroke="#8e1b1b" stroke-width="1.1"/>
+  <text x="205" y="118.5" text-anchor="middle" fill="#2b1d12" font-weight="bold">F</text>
+  <line x1="30.0" y1="105.0" x2="30.0" y2="70.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="47.0" y1="50.1" x2="73.0" y2="34.9" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="107.0" y1="25.0" x2="133.0" y2="25.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="165.7" y1="35.0" x2="189.3" y2="50.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="205.0" y1="70.0" x2="205.0" y2="105.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="188.0" y1="115.0" x2="47.0" y2="115.0" stroke="#8e1b1b" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#d6m6)"/>
+  <text x="117.5" y="111.0" text-anchor="middle" fill="#8e1b1b" font-size="8.5" font-style="italic">grata: si apre da qui</text>
+</svg>
+<figcaption><b>Con la scorciatoia.</b> Un passaggio che si apre solo dall'altro lato (una grata, un chiavistello) e riporta all'inizio. Il giocatore sente di aver conquistato il luogo.</figcaption></figure>
+</div>
 <ul>
-  <li><b>Il corridoio</b> (una stanza dopo l'altra) è chiaro ma rigido: va bene per l'inizio o per un inseguimento, non per tutta l'avventura.</li>
-  <li><b>Il mozzo con i raggi</b> (una piazza da cui partono più strade) dà libertà: il giocatore sceglie l'ordine dei problemi.</li>
-  <li><b>Gli anelli</b> sono il segreto delle mappe migliori. Collega le stanze in modo che si possa tornare al punto di partenza per un'altra
-      strada: una scala di servizio, un passaggio segreto, una finestra. I giochi di ruolo da tavolo chiamano questa tecnica
-      «xandering» (prima «jaquaying», dalla progettista Jennell Jaquays): una mappa con anelli si esplora, una senza si percorre.</li>
-  <li><b>La scorciatoia</b> che si apre dall'altro lato (un chiavistello, una grata) è la ricompensa più bella di un'esplorazione:
-      il giocatore sente di aver <i>conquistato</i> il luogo.</li>
+  <li>Gli anelli si chiamano anche <b>xandering</b> (prima «jaquaying», dalla progettista Jennell Jaquays): collega le stanze con una scala di
+      servizio, un passaggio segreto, una finestra.</li>
   <li><b>La vista anticipata</b>: fai vedere un luogo prima di poterlo raggiungere (la torre in cima alla collina, la luce dietro la grata).
       È la promessa spaziale di ciò che verrà.</li>
+  <li><b>Pensa al ritorno.</b> In una mappa a chiuse, ogni zona nuova deve avere una scorciatoia verso la precedente, o il giocatore passerà
+      metà del tempo a camminare.</li>
 </ul>
 <h4>Ogni stanza ha un lavoro da fare</h4>
 <p>Prima di scrivere una stanza chiediti: <b>che cosa ci viene a fare il giocatore?</b> Imparare qualcosa, trovare qualcosa, superare
@@ -991,15 +1208,50 @@ l'orologio a cassa nasconde un cunicolo che porta alla stalla, e dalla stalla si
 per andare alla stalla»), e il fieno schiacciato nella stalla lo conferma. La torre si vede dalla piazza («le lancette ferme sulla
 mezzanotte»): è la vista anticipata. Nella bottega, il dettaglio <i>tazza</i> dice: «Il tè è freddo, ma qualcuno l'ha zuccherato e non
 l'ha mai bevuto.» Iride è andata via di fretta, o non è mai andata via.</div>
+<figure>
+<svg viewBox="0 0 520 250" width="88%" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="10">
+  <defs><marker id="d6m7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#8e1b1b"/></marker><marker id="d6m7b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#3c5a7a"/></marker></defs>
+  <rect x="235.4" y="120.0" width="49.2" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="260" y="133.5" text-anchor="middle" fill="#2b1d12">Piazza</text>
+  <rect x="386.1" y="120.0" width="67.8" height="20" rx="4" fill="#8e1b1b" stroke="#8e1b1b" stroke-width="1.1"/>
+  <text x="420" y="133.5" text-anchor="middle" fill="#fff" font-weight="bold">★ Locanda</text>
+  <rect x="44.4" y="120.0" width="111.2" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="100" y="133.5" text-anchor="middle" fill="#2b1d12">Bottega di Iride</text>
+  <rect x="75.4" y="30.0" width="49.2" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="100" y="43.5" text-anchor="middle" fill="#2b1d12">Stalla</text>
+  <rect x="238.5" y="30.0" width="43.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="260" y="43.5" text-anchor="middle" fill="#2b1d12">Torre</text>
+  <rect x="235.4" y="210.0" width="49.2" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="260" y="223.5" text-anchor="middle" fill="#2b1d12">Fucina</text>
+  <rect x="370.6" y="210.0" width="98.8" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="420" y="223.5" text-anchor="middle" fill="#2b1d12">Forno di Bruno</text>
+  <line x1="284.6" y1="130.0" x2="386.1" y2="130.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="235.4" y1="130.0" x2="155.6" y2="130.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="242.2" y1="120.0" x2="117.8" y2="50.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="260.0" y1="140.0" x2="260.0" y2="210.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="277.8" y1="140.0" x2="402.2" y2="210.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="260.0" y1="120.0" x2="260.0" y2="50.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <rect x="257.0" y="77.0" width="6" height="16" fill="#3c5a7a" transform="rotate(-90 260.0 85.0)"/>
+  <text x="260.0" y="74.0" text-anchor="middle" fill="#3c5a7a" font-size="8.5" font-weight="bold">portone</text>
+  <line x1="100.0" y1="120.0" x2="100.0" y2="50.0" stroke="#8e1b1b" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#d6m7)"/>
+  <text x="42" y="88" text-anchor="middle" fill="#8e1b1b" font-size="8.5" font-style="italic">orologio</text>
+  <text x="42" y="99" text-anchor="middle" fill="#8e1b1b" font-size="8.5" font-style="italic">a cassa</text>
+  <text x="360" y="40" text-anchor="middle" fill="#9c7a44" font-size="8.5" font-style="italic">vista dalla piazza:</text>
+  <text x="360" y="51" text-anchor="middle" fill="#9c7a44" font-size="8.5" font-style="italic">«le lancette ferme»</text>
+  <text x="160" y="188" text-anchor="middle" fill="#3c5a7a" font-size="8.5" font-style="italic">sud-ovest: il bosco</text>
+  <text x="160" y="199" text-anchor="middle" fill="#3c5a7a" font-size="8.5" font-style="italic">(uscita bloccata)</text>
+  <line x1="245" y1="140" x2="205" y2="178" stroke="#3c5a7a" stroke-width="1.2" stroke-dasharray="2 3"/>
+</svg>
+<figcaption>La mappa di Valdombra: un mozzo con un anello (la freccia tratteggiata, dall'orologio a cassa alla stalla), una porta chiusa a chiave e un'uscita bloccata.</figcaption></figure>
 
 <h3 id="scrivere-porte">6.5 Porte, chiavi e cancelli</h3>
 <p>Ogni porta chiusa è una <b>domanda</b> («come entro?») e ogni chiave è una <b>risposta</b>. Le porte decidono in che ordine il giocatore vive
 la storia: sono lo strumento con cui l'autore dosa la libertà. Le chiavi però non devono essere sempre chiavi:</p>
-<table>
+<table style="break-inside: auto">
   <tr><th style="width:22%">Tipo di chiave</th><th>Esempi</th><th style="width:30%">In Forgia</th></tr>
   <tr><td><b>Un oggetto</b></td><td>La chiave, il lasciapassare, il sigillo del vescovo, la leva mancante.</td><td>Porta chiusa a chiave; reazione «aprire con».</td></tr>
   <tr><td><b>Un permesso</b></td><td>Il custode ti fa passare se gli porti la lettera, se lo convinci, se lo paghi.</td><td>Dialogo con effetto «apri un passaggio»; reazione «dare a» che apre l'uscita bloccata.</td></tr>
-  <tr><td><b>Una conoscenza</b></td><td>La parola d'ordine, la combinazione, l'ordine in cui premere le statue.</td><td>Enigma dei meccanismi; comando nuovo; argomento di un personaggio.</td></tr>
+  <tr><td><b>Una conoscenza</b></td><td>La parola d'ordine, la combinazione, l'ordine in cui premere le statue.</td><td>Enigma dei meccanismi; reazione «dire una parola» <span class="tag cla">Classica</span>; comando nuovo; argomento di un personaggio.</td></tr>
   <tr><td><b>Un'abilità</b> <span class="tag d20">5ª ed.</span></td><td>Scassinare, sfondare, arrampicarsi, decifrare.</td><td>Scassina, sfonda, prove di abilità sugli oggetti.</td></tr>
   <tr><td><b>Uno stato</b></td><td>Il buio (serve luce), la corrente (serve una corda), la sorveglianza (serve non farsi vedere).</td><td>Stanza buia; uscita sorvegliata; reazioni con «Solo se…».</td></tr>
   <tr><td><b>Un evento</b></td><td>Il ponte si abbassa quando suona la campana; il guardiano si addormenta.</td><td>Reazione che apre un'uscita bloccata.</td></tr>
@@ -1014,6 +1266,44 @@ la storia: sono lo strumento con cui l'autore dosa la libertà. Le chiavi però 
   <li><b>Più chiavi per la stessa porta</b> <span class="tag d20">5ª ed.</span>: in un gioco di ruolo il ladro scassina, il barbaro sfonda,
       il bardo convince. Ogni porta importante merita almeno due soluzioni.</li>
 </ul>
+<figure>
+<svg viewBox="0 0 600 170" width="94%" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="10">
+  <defs><marker id="d6m10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#8e1b1b"/></marker><marker id="d6m10b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#3c5a7a"/></marker></defs>
+  <text x="150" y="14" text-anchor="middle" fill="#5b7a3c" font-size="10.5" font-weight="bold">Così funziona</text>
+  <text x="450" y="14" text-anchor="middle" fill="#8e1b1b" font-size="10.5" font-weight="bold">Così il gioco si blocca</text>
+  <rect x="23.0" y="50.0" width="74.0" height="20" rx="4" fill="#8e1b1b" stroke="#8e1b1b" stroke-width="1.1"/>
+  <text x="60" y="63.5" text-anchor="middle" fill="#fff" font-weight="bold">★ ingresso</text>
+  <rect x="126.1" y="50.0" width="67.8" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="160" y="63.5" text-anchor="middle" fill="#2b1d12">corridoio</text>
+  <rect x="235.4" y="50.0" width="49.2" height="20" rx="4" fill="#e7d3a7" stroke="#8e1b1b" stroke-width="1.1"/>
+  <text x="260" y="63.5" text-anchor="middle" fill="#2b1d12" font-weight="bold">tesoro</text>
+  <rect x="135.4" y="115.0" width="49.2" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="160" y="128.5" text-anchor="middle" fill="#2b1d12" font-size="9">chiave</text>
+  <line x1="97.0" y1="60.0" x2="126.1" y2="60.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="193.9" y1="60.0" x2="235.4" y2="60.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <rect x="207.0" y="52.0" width="6" height="16" fill="#3c5a7a" transform="rotate(0 210.0 60.0)"/>
+  <text x="210.0" y="49.0" text-anchor="middle" fill="#3c5a7a" font-size="8.5" font-weight="bold">porta</text>
+  <line x1="160.0" y1="70.0" x2="160.0" y2="115.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <text x="160" y="155" text-anchor="middle" fill="#5b7a3c" font-size="9" font-style="italic">vedi la porta, poi trovi la chiave</text>
+  <line x1="300" y1="25" x2="300" y2="160" stroke="#9c7a44" stroke-dasharray="3 3"/>
+  <rect x="323.0" y="50.0" width="74.0" height="20" rx="4" fill="#8e1b1b" stroke="#8e1b1b" stroke-width="1.1"/>
+  <text x="360" y="63.5" text-anchor="middle" fill="#fff" font-weight="bold">★ ingresso</text>
+  <rect x="426.1" y="50.0" width="67.8" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="460" y="63.5" text-anchor="middle" fill="#2b1d12">corridoio</text>
+  <rect x="530.4" y="50.0" width="49.2" height="20" rx="4" fill="#e7d3a7" stroke="#8e1b1b" stroke-width="1.1"/>
+  <text x="555" y="63.5" text-anchor="middle" fill="#2b1d12" font-weight="bold">tesoro</text>
+  <rect x="530.4" y="115.0" width="49.2" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="555" y="128.5" text-anchor="middle" fill="#2b1d12" font-size="9">chiave</text>
+  <line x1="397.0" y1="60.0" x2="426.1" y2="60.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <line x1="493.9" y1="60.0" x2="530.4" y2="60.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <rect x="504.5" y="52.0" width="6" height="16" fill="#3c5a7a" transform="rotate(0 507.5 60.0)"/>
+  <text x="507.5" y="49.0" text-anchor="middle" fill="#3c5a7a" font-size="8.5" font-weight="bold">porta</text>
+  <line x1="555.0" y1="70.0" x2="555.0" y2="115.0" stroke="#9c7a44" stroke-width="1.3"/>
+  <text x="460" y="155" text-anchor="middle" fill="#8e1b1b" font-size="9" font-style="italic">la chiave è dietro la porta che apre</text>
+</svg>
+<figcaption>La regola d'oro: la chiave deve essere raggiungibile senza passare dalla porta che apre. Il controllo di Forgia non può accorgersene da solo: verificalo sul diagramma delle dipendenze.</figcaption></figure>
+<p>Gli esercizi 1–5 del paragrafo <a href="#scrivere-esercizi">6.12</a> mostrano come costruire in Forgia le porte che non si aprono con una
+chiave: convincendo qualcuno, dicendo una parola magica, digitando un codice, rubando una parola d'ordine, trovando un passaggio segreto.</p>
 
 <h3 id="scrivere-enigmi">6.6 Gli enigmi</h3>
 <p>Un buon enigma non è un ostacolo: è una <b>scena</b> in cui il giocatore si sente intelligente. Il momento magico è l'«aha!»: tutti i pezzi
@@ -1035,6 +1325,27 @@ erano davanti a lui, e all'improvviso li vede insieme. Il tuo lavoro è rendere 
 deve capire, metti almeno tre indizi</b>. Uno lo perderà, uno lo fraintenderà, il terzo lo troverà. Gli indizi devono stare in posti diversi e
 avere forme diverse: una scritta, una frase di un personaggio, un dettaglio della scena. Il rovescio della regola è altrettanto utile: se il
 giocatore ha in mano tre indizi, deve poter arrivare almeno a una conclusione.</p>
+<figure>
+<svg viewBox="0 0 560 150" width="84%" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="10">
+  <defs><marker id="d6m11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#8e1b1b"/></marker><marker id="d6m11b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#3c5a7a"/></marker></defs>
+  <rect x="40.0" y="30.0" width="110.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="95" y="43.5" text-anchor="middle" fill="#2b1d12">indizio 1</text>
+  <text x="95" y="18" text-anchor="middle" fill="#9c7a44" font-size="9" font-style="italic">uno scritto</text>
+  <rect x="225.0" y="30.0" width="110.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="280" y="43.5" text-anchor="middle" fill="#2b1d12">indizio 2</text>
+  <text x="280" y="18" text-anchor="middle" fill="#9c7a44" font-size="9" font-style="italic">un personaggio</text>
+  <rect x="410.0" y="30.0" width="110.0" height="20" rx="4" fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1"/>
+  <text x="465" y="43.5" text-anchor="middle" fill="#2b1d12">indizio 3</text>
+  <text x="465" y="18" text-anchor="middle" fill="#9c7a44" font-size="9" font-style="italic">un oggetto</text>
+  <rect x="210.0" y="110.0" width="140.0" height="20" rx="4" fill="#8e1b1b" stroke="#8e1b1b" stroke-width="1.1"/>
+  <text x="280" y="123.5" text-anchor="middle" fill="#fff" font-weight="bold">la soluzione</text>
+  <line x1="118.1" y1="50.0" x2="256.9" y2="110.0" stroke="#8e1b1b" stroke-width="1.3" marker-end="url(#d6m11)"/>
+  <line x1="280.0" y1="50.0" x2="280.0" y2="110.0" stroke="#8e1b1b" stroke-width="1.3" marker-end="url(#d6m11)"/>
+  <line x1="441.9" y1="50.0" x2="303.1" y2="110.0" stroke="#8e1b1b" stroke-width="1.3" marker-end="url(#d6m11)"/>
+  <text x="470" y="112" text-anchor="middle" fill="#8e1b1b" font-size="9" font-style="italic">ne bastano due</text>
+  <text x="470" y="124" text-anchor="middle" fill="#8e1b1b" font-size="9" font-style="italic">per capire</text>
+</svg>
+<figcaption>Tre indizi in tre posti e in tre forme diverse: chi ne trova due capisce già.</figcaption></figure>
 <h4>Il diagramma delle dipendenze</h4>
 <p>Ron Gilbert, autore di grandi avventure grafiche degli anni Ottanta e Novanta, progettava gli enigmi con un
 <b>diagramma delle dipendenze</b>. In cima metti l'obiettivo finale. Sotto, ciò che serve per raggiungerlo; sotto ancora, ciò che serve per
@@ -1205,6 +1516,33 @@ lo fa ricordare. La <b>voce</b> e il <b>gesto</b> lo fanno sembrare vivo in poch
 </ul>
 
 <h3 id="scrivere-ritmo">6.8 Ritmo, tensione e sorpresa</h3>
+<figure>
+<svg viewBox="0 0 600 180" width="92%" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="10">
+  <defs><marker id="d6m12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#8e1b1b"/></marker><marker id="d6m12b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#3c5a7a"/></marker></defs>
+  <line x1="30" y1="152" x2="585" y2="152" stroke="#2b1d12" stroke-width="1"/>
+  <polyline points="30,125 90,95 130,120 175,70 215,115 265,85 310,125 355,55 400,110 445,45 490,105 535,22 585,120" fill="none" stroke="#8e1b1b" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="90" cy="95" r="3" fill="#8e1b1b"/>
+  <text x="90" y="87" text-anchor="middle" fill="#2b1d12" font-size="9" font-style="italic">enigma</text>
+  <circle cx="175" cy="70" r="3" fill="#8e1b1b"/>
+  <text x="175" y="62" text-anchor="middle" fill="#2b1d12" font-size="9" font-style="italic">scontro</text>
+  <circle cx="265" cy="85" r="3" fill="#8e1b1b"/>
+  <text x="265" y="77" text-anchor="middle" fill="#2b1d12" font-size="9" font-style="italic">scoperta</text>
+  <circle cx="355" cy="55" r="3" fill="#8e1b1b"/>
+  <text x="355" y="47" text-anchor="middle" fill="#2b1d12" font-size="9" font-style="italic">svolta</text>
+  <circle cx="445" cy="45" r="3" fill="#8e1b1b"/>
+  <text x="445" y="37" text-anchor="middle" fill="#2b1d12" font-size="9" font-style="italic">trappola</text>
+  <circle cx="535" cy="22" r="3" fill="#8e1b1b"/>
+  <text x="535" y="14" text-anchor="middle" fill="#2b1d12" font-size="9" font-style="italic">culmine</text>
+  <circle cx="130" cy="120" r="3" fill="#5b7a3c"/>
+  <text x="130" y="134" text-anchor="middle" fill="#5b7a3c" font-size="9" font-style="italic">respiro</text>
+  <circle cx="310" cy="125" r="3" fill="#5b7a3c"/>
+  <text x="310" y="139" text-anchor="middle" fill="#5b7a3c" font-size="9" font-style="italic">zona sicura</text>
+  <circle cx="490" cy="105" r="3" fill="#5b7a3c"/>
+  <text x="490" y="119" text-anchor="middle" fill="#5b7a3c" font-size="9" font-style="italic">respiro</text>
+  <text x="30" y="168" text-anchor="start" fill="#2b1d12" font-size="9">inizio</text>
+  <text x="585" y="168" text-anchor="end" fill="#2b1d12" font-size="9">fine</text>
+</svg>
+<figcaption>Il ritmo di una buona avventura: picchi (enigmi, scontri, scoperte) sempre più alti, alternati a momenti di respiro.</figcaption></figure>
 <ul>
   <li><b>Alterna.</b> Dopo uno scontro, un luogo tranquillo; dopo un enigma, un incontro; dopo un dialogo lungo, una scoperta. Il ritmo nasce
       dal contrasto.</li>
@@ -1293,7 +1631,149 @@ conosci la soluzione, quindi ogni enigma ti sembra ovvio. Non lo è. L'unico mod
   <li>Controlla con <kbd>F7</kbd>, gioca, fai giocare, correggi. Ripeti.</li>
 </ol></div>
 
-<h3 id="scrivere-fonti">6.12 Per approfondire</h3>
+<h3 id="scrivere-esercizi">6.12 Esercizi: le cose difficili</h3>
+<p>Le parti più difficili da progettare sono gli enigmi e le porte che non si aprono con una chiave. Questi esercizi le affrontano una alla
+volta. Prova prima da solo, con carta e penna o direttamente in Forgia; poi leggi la soluzione, che spiega come costruirla con l'editor
+<span class="tag cla">Classica</span> e con quello della <span class="tag d20">5ª ed.</span> Non esiste una soluzione unica: se la tua è
+diversa ma rispetta i criteri del paragrafo 6.6, va benissimo.</p>
+<div class="nota"><b>Come si fa un esercizio.</b> Crea un'avventura nuova (classica o della quinta edizione) con due o tre stanze: non serve
+altro. Costruisci l'enigma, premi <kbd>F7</kbd> per il controllo, poi <kbd>F5</kbd> e prova a risolverlo come farebbe un giocatore che non
+sa niente: con i comandi giusti, con quelli sbagliati e con quelli strani.</div>
+
+<h4>Esercizio 1 — La guardia del ponte: convincere qualcuno</h4>
+<div class="es"><b>Il problema.</b> Una guardia sbarra il ponte che porta al castello. Il giocatore deve passare <b>senza combattere</b>.
+Progetta <b>due modi diversi</b> per convincerla, e fai in modo che il giocatore possa scoprirli da solo.<br>
+<i>Suggerimento:</i> applica la scheda in sei righe (6.7). Che cosa <i>desidera</i> la guardia? Che cosa le <i>serve</i> davvero? Di che cosa ha paura?</div>
+<div class="sol"><b>Una soluzione.</b> La guardia, Ugo, desidera finire il turno; ha bisogno di notizie della figlia malata; ha paura del capitano.
+Primo modo: portargli il <i>lasciapassare</i> firmato dal capitano (lo scambio). Secondo modo: dirgli che la figlia è guarita, cosa che il
+giocatore ha saputo dalla guaritrice del villaggio (il permesso conquistato con una conoscenza).<br>
+<span class="tag cla">Classica</span> Sull'uscita del ponte spunta <b>Bloccata</b> con il testo «Ugo ti sbarra il passo con la lancia:
+«Nessuno passa senza il permesso del capitano.»». Su Ugo: un argomento «figlia, famiglia, casa» («Ha la febbre da tre giorni. E io sono qui
+a guardare un ponte.»). Due reazioni che <b>aprono l'uscita bloccata</b>: <i>dargli</i> «lasciapassare»; e <i>mostrargli</i> «fiala di
+medicina» con <i>è già successo</i> l'argomento «figlia» (chi gli mostra la medicina senza sapere della figlia legge l'<i>Altrimenti</i>:
+«Ugo guarda la fiala senza capire.»). La guaritrice, chiedendole di Ugo, dà la fiala e spiega a chi serve.<br>
+<span class="tag d20">5ª ed.</span> Nella stanza, sezione <b>Enigma dei meccanismi</b>, scegli il ponte come <b>Uscita che si apre</b> e scrivi
+il testo «Se si prova a passare prima»: non servono meccanismi. Dai a Ugo un <b>dialogo</b>: una risposta «Ecco il lasciapassare» che
+<i>richiede l'oggetto</i>; una «Tua figlia sta meglio, la guaritrice ha la medicina» con una prova di <b>Persuasione</b> CD 12; una
+«Il capitano ti farà frustare se non mi lasci passare» con <b>Intimidire</b> CD 15, il cui fallimento lo <i>fa attaccare</i>. Le battute di
+successo hanno l'effetto <b>apri un passaggio</b>. Così il ladro, il bardo e il guerriero hanno ciascuno la sua strada (come la Gola degli
+Ingranaggi della <i>Sesta Lama</i>).</div>
+
+<h4>Esercizio 2 — «Apriti Sesamo»: una parola magica</h4>
+<div class="es"><b>Il problema.</b> Una parete di roccia nasconde la grotta dei briganti. Si apre solo pronunciando una parola. Progetta
+<b>dove</b> il giocatore trova la parola, e fai in modo che non debba indovinarla.<br>
+<i>Suggerimento:</i> la regola dei tre indizi vale anche per le parole. E pensa a che cosa succede se il giocatore la dice nel posto sbagliato.</div>
+<div class="sol"><b>Una soluzione.</b> La parola è «sesamo». Primo indizio: il brigante ubriaco della locanda, chiedendogli della grotta,
+borbotta «...e poi si dice apriti, ma apriti cosa? Un seme! Un seme da pane...». Secondo: nel covo abbandonato una lista della spesa dei
+briganti con «sesamo — 3 sacchi» sottolineato due volte. Terzo: alla parete, un'incisione con una spiga e la scritta «Il pane si apre col seme».<br>
+<span class="tag cla">Classica</span> Nella stanza davanti alla parete aggiungi una reazione <b>dire una parola (parola d'ordine)</b>.
+Nelle parole scrivi <code>apriti sesamo, sesamo</code> (due frasi giuste, separate da una virgola); come effetto <b>Apre l'uscita</b>
+(bloccata) della grotta, e un testo da ricordare: «La roccia trema e si apre con un boato. Dall'interno esce un odore di cuoio e di monete.»
+Il giocatore può scrivere <span class="cmd">apriti sesamo</span>, <span class="cmd">di' apriti sesamo</span>, <span class="cmd">di' «Apriti,
+Sesamo!»</span> o soltanto <span class="cmd">sesamo</span>: maiuscole, virgolette, articoli e punteggiatura non contano. Chi dice
+un'altra cosa legge «Le tue parole si perdono nel silenzio»: aggiungi una seconda reazione «dire una parola» con <code>apriti</code> e il testo
+«La roccia sembra ascoltare, ma aspetta qualcos'altro.»: è un fallimento che racconta. Se la parola non compare in nessun testo del gioco,
+il controllo te lo segnala.<br>
+<span class="tag d20">5ª ed.</span> Le regole della quinta edizione non hanno parole libere: la parete diventa un personaggio, un volto di pietra
+scolpito nella roccia, <b>guardingo</b>, con un dialogo. Tra le risposte del giocatore ci sono «Sesamo», «Grano», «Orzo»: quella giusta ha
+l'effetto <b>apri un passaggio</b>, le altre una battuta («Il volto chiude gli occhi.»); per un tocco di pericolo, una lo <i>fa attaccare</i>:
+il volto è un mostro del bestiario (un gargoyle, per esempio) che si stacca dalla roccia. Mettendo la risposta giusta tra quelle che richiedono un oggetto (la lista della spesa) il
+giocatore la vede solo dopo aver trovato l'indizio.</div>
+
+<h4>Esercizio 3 — Il tastierino: una password da digitare</h4>
+<div class="es"><b>Il problema.</b> Nel laboratorio dell'alchimista una porta d'ottone ha un tastierino a quattro cifre. Il codice è 4721.
+Spezza il codice in indizi sparsi, così che il giocatore debba <b>ricomporlo</b>, non trovarlo scritto per intero.<br>
+<i>Suggerimento:</i> un indizio può dare una parte della soluzione e un altro l'ordine delle parti.</div>
+<div class="sol"><b>Una soluzione.</b> Sul diario dell'alchimista: «Le cifre della porta sono gli anni dei miei figli, dal più grande.» Nella
+camera, tre ritratti con una targhetta ciascuno: «Marco, 7 anni», «Lia, 2 anni», «Teo, 1 anno», e un quarto ritratto, voltato contro il
+muro, che si scopre <b>guardandoci sotto</b> o <b>girandolo</b>: «Anna, 4 anni». Ordine dal più grande: 4, 7, 2, 1.<br>
+<span class="tag cla">Classica</span> Nella stanza della porta un elemento di scena «tastierino» con la descrizione «Dieci tasti d'ottone, dallo zero
+al nove. Sopra, una targhetta: DIGITA IL CODICE.» e una reazione della stanza <b>dire una parola</b> con le parole <code>4721</code> che apre
+l'uscita bloccata. Il giocatore scrive <span class="cmd">digita 4721</span> (oppure <span class="cmd">componi 4721</span> o solo
+<span class="cmd">4721</span>). Una seconda reazione «dire una parola» con il codice al contrario (<code>1274</code>) può rispondere «Il
+tastierino ronza, poi tace. Forse l'ordine è un altro.»: chi ha capito metà dell'enigma riceve un aiuto.<br>
+<span class="tag d20">5ª ed.</span> Usa l'<b>enigma dei meccanismi</b>: quattro meccanismi ⚙ nella stanza, uno per tasto, con un simbolo invece del
+numero (il tasto della luna, del gallo, della spiga, del pesce: i numeri come nomi di oggetti confondono il parser). Dai a ciascuno il suo
+<b>Ordine</b> (1, 2, 3, 4) e lascia gli indizi negli stessi posti, con i simboli al posto degli anni. Un errore riporta tutto all'inizio,
+come in un vero tastierino.</div>
+
+<h4>Esercizio 4 — La parola d'ordine della guardia</h4>
+<div class="es"><b>Il problema.</b> Il cancello del palazzo è sorvegliato. La guardia chiede la parola d'ordine, che cambia ogni notte.
+Progetta come il giocatore la scopre, e che cosa succede se la sbaglia.<br>
+<i>Suggerimento:</i> una parola d'ordine rubata è più divertente di una parola d'ordine trovata.</div>
+<div class="sol"><b>Una soluzione.</b> Il giocatore la sente dire da un servitore che passa il cancello prima di lui (un dettaglio nella
+descrizione della piazza: «Un servitore sussurra qualcosa alla guardia: ti sembra di sentire «corvo nero».»), oppure la trova nel biglietto
+caduto dalla tasca dello stesso servitore. Se sbaglia, la guardia lo caccia, ma lo lascia riprovare.<br>
+<span class="tag cla">Classica</span> Sulla guardia (il personaggio) una reazione <b>dire una parola</b> con <code>corvo nero</code>, che
+<b>apre l'uscita bloccata</b> del cancello. Il giocatore scrive <span class="cmd">di' corvo nero alla guardia</span>, oppure, davanti a lei,
+<span class="cmd">di' corvo nero</span> o solo <span class="cmd">corvo nero</span>. Le parole sbagliate ricevono la <b>risposta alle domande che
+non conosce</b> del personaggio: scrivila pensando anche a questo («La guardia ti squadra. «Sbagliato. Sparisci.»»). Un argomento «parola,
+ordine» risponde «Se non la sai, non sei dei nostri.»<br>
+<span class="tag d20">5ª ed.</span> Un dialogo con la guardia: la risposta «Corvo nero» <i>richiede</i> il biglietto (compare solo a chi lo
+ha), le altre («Aquila d'oro», «Sono un amico del re») portano a «Sbagliato. Sparisci.». Aggiungi una risposta con <b>Inganno</b> CD 15
+(«Sono il nuovo cuoco, nessuno mi ha detto la parola»): chi non ha trovato il biglietto ha comunque una possibilità.</div>
+
+<h4>Esercizio 5 — Il passaggio segreto nella biblioteca</h4>
+<div class="es"><b>Il problema.</b> Dietro la libreria dello studio c'è una scala segreta. Si apre tirando un libro. Il giocatore non deve
+tirare tutti i libri a caso: progetta gli indizi che indicano <b>quale</b>.<br>
+<i>Suggerimento:</i> un'anomalia nella scena (6.4, raccontare con gli oggetti) è il miglior indizio di un passaggio segreto.</div>
+<div class="sol"><b>Una soluzione.</b> La descrizione dello studio nomina la libreria. Il dettaglio «libreria, libri, scaffali» dice: «File
+di libri impolverati. Su uno solo, rosso, la polvere non c'è.» Il libro rosso, esaminato: «<i>Trattato sulle porte</i>. Il dorso è consumato,
+come se qualcuno lo tirasse spesso verso di sé.» Il verbo è suggerito, e il giocatore lo prova.<br>
+<span class="tag cla">Classica</span> Un elemento di scena «libro rosso» con una reazione <b>tirare</b> che <b>apre l'uscita bloccata</b> (giù,
+verso la scala) e dà 3 punti: «Clic. La libreria ruota su se stessa e scopre una scala che scende nel buio.» Aggiungi una reazione
+<b>spingere</b> con il testo «Il libro non si muove. Forse nell'altra direzione.»: un tentativo quasi giusto merita un aiuto. Metti la
+scala in una stanza <b>buia</b>: ora serve anche una luce, e l'enigma si collega al resto.<br>
+<span class="tag d20">5ª ed.</span> Un solo <b>meccanismo</b> ⚙ «libro rosso» con Ordine 1 e il testo dell'attivazione; nella stanza scegli la
+scala come <b>Uscita che si apre</b>. Il giocatore lo attiva con <span class="cmd">tira il libro rosso</span> (o premi, spingi, gira). Il
+l'uscita non compare nell'elenco finché non si apre: è proprio un passaggio segreto. Nel testo «Se si prova a passare prima» scrivi ciò che
+risponderebbe una parete qualunque («Non puoi andare da quella parte.»), per non svelarlo.</div>
+
+<h4>Esercizio 6 — Le tre campane: un enigma di sequenza</h4>
+<div class="es"><b>Il problema.</b> Nel campanile tre campane (piccola, media, grande) aprono la cripta se suonate nell'ordine giusto.
+Progetta l'indizio dell'ordine in modo che <b>non sia scritto in chiaro</b>, e decidi che cosa succede con un ordine sbagliato.<br>
+<i>Suggerimento:</i> una filastrocca, un quadro, un rituale descritto da un personaggio.</div>
+<div class="sol"><b>Una soluzione.</b> La filastrocca dei bambini del paese, che la vecchia del forno canta se le chiedi delle campane:
+«Prima la mamma che chiama a raccolta, poi il nonno che dorme e borbotta, per ultimo il bimbo che ride e scappa.» Mamma = media, nonno
+= grande, bimbo = piccola.<br>
+<span class="tag cla">Classica</span> Su ogni campana un <b>comando nuovo</b> con le parole <code>suona, rintocca</code> (la filastrocca e la
+descrizione del campanile le suggeriscono). La reazione della campana media non ha condizioni; quella della grande ha <i>è già successo</i>
+la media; quella della piccola ha <i>è già successo</i> la grande, <b>apre l'uscita bloccata</b> della cripta e dà i punti. Nelle reazioni
+con condizione scrivi l'<i>Altrimenti</i>: «La campana stona, e il suono si spegne nel nulla.». Senza un azzeramento le campane giuste restano
+suonate: per un enigma breve va bene. Togli la spunta <i>Succede una volta sola</i> alle prime due, così il giocatore può riprovare.<br>
+<span class="tag d20">5ª ed.</span> È il caso perfetto per l'<b>enigma dei meccanismi</b>: tre meccanismi ⚙ con Ordine 1 (media), 2 (grande),
+3 (piccola), la cripta come Uscita che si apre, e nei testi dell'errore «Le campane stonano tutte insieme. Il silenzio torna, e devi ricominciare.»
+Il gioco azzera la sequenza da solo.</div>
+
+<h4>Esercizio 7 — Il fiume: un ostacolo con più soluzioni</h4>
+<div class="es"><b>Il problema.</b> Un fiume in piena separa il giocatore dalla torre. Progetta <b>tre</b> modi diversi di attraversarlo, che
+usino oggetti e luoghi diversi.<br>
+<i>Suggerimento:</i> un buon ostacolo premia la creatività. Che cosa farebbe una persona vera davanti a un fiume?</div>
+<div class="sol"><b>Una soluzione.</b> Legare la corda all'albero sulla riva e calarsi lungo il cavo che attraversa il fiume; convincere il
+traghettatore (che vuole il suo cane, smarrito nel bosco); aspettare la notte, quando la diga a monte chiude le chiuse e l'acqua cala.<br>
+<span class="tag cla">Classica</span> Sull'uscita del fiume spunta <b>Bloccata</b> («La corrente ti strapperebbe via.»). Tre reazioni che la aprono:
+su «albero» <i>legare (a)</i> con «corda»; nella stanza un <b>comando nuovo</b> «chiama» con <i>il giocatore ha con sé</i> «collare
+del cane» (il cane, che vaga lì vicino, riconosce il suo collare e corre dal padrone, che per gratitudine ti traghetta); nella stanza della
+diga, sulla «ruota della diga», una reazione <i>girare</i>. Ogni reazione apre la stessa uscita con un testo diverso: più reazioni possono
+aprire la stessa uscita, e la prima che il giocatore trova vince.<br>
+<span class="tag d20">5ª ed.</span> La corda e l'albero diventano una <b>prova di abilità</b> su un elemento di scena (Atletica CD 12), il
+traghettatore un dialogo con l'effetto <b>apri un passaggio</b> (una risposta che richiede il collare), la diga un <b>meccanismo</b> ⚙ con Ordine 1
+nella stanza della diga, che apre la sua uscita a enigma.</div>
+
+<h4>Esercizio 8 — Ripara l'enigma cattivo</h4>
+<div class="es"><b>Il problema.</b> Ecco un enigma scritto male. Trova almeno tre difetti e riscrivilo.<br>
+<i>«Nella cripta c'è una statua. La porta a nord è chiusa. Per aprirla bisogna scrivere PREGA LA STATUA tenendo in mano la candela
+nera, che si trova nella stanza dopo la porta.»</i></div>
+<div class="sol"><b>I difetti.</b> 1. <b>Il verbo va indovinato</b>: niente suggerisce di pregare. 2. <b>La chiave sta dietro la porta</b> che
+apre (la candela è dopo la porta): il gioco è bloccato. 3. <b>La porta non dà indizi</b>: «è chiusa» non dice niente. 4. La statua non ha
+un dettaglio che la leghi alla porta.<br>
+<b>Una riscrittura.</b> La porta a nord: «Sull'architrave è scolpita una donna in preghiera, con una candela tra le mani.» La statua:
+«Una santa con le mani giunte. Tra le dita c'è un incavo, della misura di una candela.» La candela nera è nella sacrestia, <i>prima</i> della
+cripta. La reazione: sulla statua <i>metterci dentro</i> (o <i>usarci sopra</i>) la candela, così funzionano sia <span class="cmd">metti la candela
+nella statua</span> sia <span class="cmd">usa la candela sulla statua</span>. Il testo: «La candela si accende da sola. La santa apre gli occhi, e la porta a nord scivola di lato.» Ora ogni passo è suggerito,
+e la preghiera è diventata un'immagine invece di un verbo da indovinare.</div>
+
+<h3 id="scrivere-fonti">6.13 Per approfondire</h3>
 <p>I consigli di questo capitolo sono rielaborati, con parole nostre, da questi testi (in inglese), che vale la pena leggere per intero:</p>
 <ul>
   <li>Graham Nelson, <a href="https://ifarchive.org/if-archive/info/Craft.Of.Adventure.pdf"><i>The Craft of Adventure</i></a>
@@ -1824,6 +2304,12 @@ Cose, personaggi e stanze hanno ciascuno la propria sezione <b>Reazioni</b>; <b>
       ascoltare, annusare, pregare, nuotare. Con <b>un comando nuovo</b> scrivi tu le parole (<i>«suona, rintocca»</i>): non possono essere comandi che
       il gioco conosce già, e il controllo te lo segnala. Il controllo ti avvisa anche se il comando non compare in nessun testo del gioco
       (una descrizione, uno scritto, la risposta di un personaggio): il giocatore non può indovinare un verbo che nessuno gli suggerisce.
+      Con <b>dire una parola (parola d'ordine)</b>, in una stanza o su un personaggio, scrivi le parole giuste (<i>«apriti sesamo, sesamo»</i>:
+      più frasi separate da virgole): il giocatore le scrive da sole (<span class="cmd">apriti sesamo</span>), con <span class="cmd">di'</span>,
+      <span class="cmd">digita</span>, <span class="cmd">pronuncia</span> (<span class="cmd">digita 4721</span>) o rivolte al personaggio
+      (<span class="cmd">di' corvo nero alla guardia</span>); maiuscole, virgolette, articoli e punteggiatura non contano. Il controllo ti avvisa se
+      la parola non compare in nessun testo, e se comincia con un comando del gioco (allora si dovrà scriverla dopo DI'). Vedi gli esercizi del
+      <a href="#scrivere-esercizi">paragrafo 6.12</a>.
       Ci sono anche <b>usare</b> e <b>usarci sopra</b>, per le reazioni a <span class="cmd">usa la leva</span> e <span class="cmd">usa la corda sul palo</span>.
       Una reazione «usarci sopra» vale anche per <span class="cmd">metti la corda sul palo</span> e <span class="cmd">metti la corda nel palo</span>:
       il giocatore non deve indovinare il verbo esatto.</li>
@@ -2615,7 +3101,8 @@ risolvono enigmi. I comandi per muoversi, per gli oggetti e per la partita sono 
   <tr><td><span class="cmd">parla con</span> … (saluta)</td><td>Il personaggio saluta e aspetta una domanda.</td></tr>
   <tr><td><span class="cmd">chiedi a</span> … <span class="cmd">di</span> … (domanda)</td><td>Chiede di un argomento: <span class="cmd">chiedi a Ettore del faro</span>. Alcuni argomenti danno punti.</td></tr>
   <tr><td><span class="cmd">dai</span> … <span class="cmd">a</span> …, <span class="cmd">mostra</span> … <span class="cmd">a</span> …</td><td>Consegna o mostra una cosa: spesso è così che si sbloccano gli enigmi con le persone.</td></tr>
-  <tr><td><span class="cmd">rispondi</span> …, <span class="cmd">di'</span> …</td><td>Dice una parola, per esempio una parola d'ordine, se l'avventura la prevede.</td></tr>
+  <tr><td><span class="cmd">di'</span> …, <span class="cmd">rispondi</span> …, <span class="cmd">pronuncia</span> …, <span class="cmd">digita</span> …</td><td>Dice una parola d'ordine o una formula magica (<span class="cmd">di' apriti sesamo</span>), anche a un personaggio
+      (<span class="cmd">di' corvo nero alla guardia</span>), o digita un codice (<span class="cmd">digita 4721</span>). Spesso basta scrivere la parola da sola.</td></tr>
 </table>
 
 <h4>La partita</h4>
@@ -2722,7 +3209,9 @@ Le entità sono <code>Cosa</code> e <code>Persona</code> (in <code>Modello/Class
 <code>ThrownAt</code>), un comando nuovo diventa un verbo <code>Fv_parola</code>. Ogni cosa riceve nella proprietà <code>usa_su</code> le coppie
 <i>oggetto, azione</i> delle reazioni che la vogliono come «altra cosa» (e i suoi comandi nuovi): <code>UseSub</code> e <code>UseOnSub</code> di
 <code>forgia_classica.h</code> le provano con il primo oggetto a portata. Lo stato «già successo» è un byte dell'array <code>f_reaz</code> (anche per gli
-argomenti), le uscite bloccate leggono <code>f_uscita</code>. <code>Validatore</code> ha un ramo apposito (riferimenti, verbi già esistenti in
+argomenti), le uscite bloccate leggono <code>f_uscita</code>. Le parole d'ordine (reazione <code>Dire</code>) diventano array <code>fr_…</code> di parole di dizionario,
+confrontati da <code>FraseDetta</code> con il comando (azione <code>Parola</code>, da DI', DIGITA o dalla prima parola della frase, che diventa un verbo)
+o con l'argomento di <code>Answer</code> quando la parola è detta a un personaggio. <code>Validatore</code> ha un ramo apposito (riferimenti, verbi già esistenti in
 <code>VerbiLibreria</code>, uscite che nessuno apre, vittoria raggiungibile) e i pannelli delle due interfacce condividono elenchi e titoli con
 <code>ModuloClassico</code>; la finestra iniziale usa <code>NuovoProgetto</code>.</p>
 <figure><img src="img/diag_13_classiche.svg" alt="Classi delle avventure classiche" style="width:90%"><figcaption>Modello e generazione delle avventure classiche</figcaption></figure>

@@ -9,7 +9,7 @@ public static class VerbiLibreria
 {
     public static readonly HashSet<string> Parole = new(StringComparer.OrdinalIgnoreCase)
     {
-        "abbandona", "abbassa", "abbraccia", "abstract", "accarezza", "accendi", "accidenti", "acquista", "actions",
+        "componi", "digita", "pronuncia", "recita", "sussurra", "abbandona", "abbassa", "abbraccia", "abstract", "accarezza", "accendi", "accidenti", "acquista", "actions",
         "afferra", "affetta", "agita", "aiuto", "allaccia", "alza", "alzati", "ammazza", "annoda", "annusa", "apri",
         "arrampica", "arrampicati", "ascolta", "aspetta", "assaggia", "attacca", "attendi", "attiva", "attraversa",
         "avanza", "avvia", "avvisi", "avvita", "aziona", "bacia", "basta", "bestemmia", "bevi", "blocca", "breve",
