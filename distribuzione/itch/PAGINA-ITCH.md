@@ -92,5 +92,5 @@ itch.io chiede se il progetto contiene contenuti prodotti con IA generativa, anc
 
 1. Pubblica la release su GitHub come al solito.
 2. Lancia `carica-su-itch.ps1 -Versione X.Y.Z`: butler invia solo le differenze.
-3. Scrivi un post nel devlog (modelli in `devlog-0.15.md` e `devlog-0.23.md`).
+3. Scrivi un post nel devlog (modelli in `devlog-0.15.md`, `devlog-0.23.md` e `devlog-0.26.md`).
 4. Se sono cambiate le funzioni, aggiorna la descrizione incollandola di nuovo da `descrizione.html`.
