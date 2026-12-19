@@ -1063,6 +1063,8 @@ classDiagram
 `<!--/SVILUPPATORI-->` (il capitolo 22 e la sua voce nell'indice) e rinumera i crediti, togliendo 1 al loro numero qualunque sia. È quello incluso nei pacchetti e allegato
 alle release. Con il terzo argomento `completo` include anche il capitolo per gli sviluppatori: la CI lo salva solo come artefatto
 della build (`manuale-completo`, 90 giorni). Per aggiungere altro materiale tecnico al manuale basta racchiuderlo tra gli stessi marcatori.
+La copertina è un'immagine (`docs/manuale/img/copertina.jpg`) senza la riga della versione: versione e data le scrive sopra la pagina
+(`.cop-versione`, con `{{VERSIONE}}` e `{{DATA}}` sostituiti da `manuale.sh`), così l'immagine non va rifatta a ogni release.
 Il capitolo 19 è il glossario dei comandi di gioco (quinta edizione e classiche): va aggiornato quando si aggiungono verbi a
 `dnd_grammar.h`, `forgia_classicag.h` o alla grammatica di Forgia Lingua.
 Il capitolo 6 («L'arte di scrivere un'avventura») è una guida di scrittura per gli autori, comune ai due tipi di avventura; i riquadri
