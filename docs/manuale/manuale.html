@@ -34,22 +34,9 @@
   @font-face { font-family: "Cinzel"; src: url(../../src/Forgia.App/Risorse/Cinzel-Regular.ttf); font-weight: 400; }
   @page :first { margin: 0; }
   .copertina { position: relative; width: 210mm; height: 297mm; overflow: hidden; color: #eadbb8; text-align: center; break-after: page; }
-  .copertina .arte { position: absolute; inset: 0; width: 210mm; height: 297mm; }
-  .copertina > div, .copertina h1 { position: absolute; left: 0; right: 0; }
-  .cop-alto { top: 18.5mm; font: 400 9.5pt Cinzel, Georgia, serif; letter-spacing: 6px; color: #d9b45a; text-transform: uppercase; }
-  .cop-titolo { top: 150mm; margin: 0; font: 700 64pt/1 Cinzel, Georgia, serif; letter-spacing: 12px; padding-left: 12px;
-                background: linear-gradient(180deg, #fff6d0 0%, #f0cd72 40%, #b98a2e 70%, #7d561a 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
-                filter: drop-shadow(0 1.2mm 0 rgba(0,0,0,.75)) drop-shadow(0 0 4mm rgba(255,170,70,.25)); }
-  .cop-sotto { top: 184mm; font: 400 13.5pt/1.45 Cinzel, Georgia, serif; color: #ecdcb4; letter-spacing: 1px; }
-  .cop-medaglioni { top: 228mm; display: flex; justify-content: center; gap: 4.5mm; }
-  .cop-medaglioni div { width: 21mm; font: 400 6.8pt Cinzel, Georgia, serif; color: #cdb787; letter-spacing: .5px; }
-  .cop-medaglioni span { display: block; width: 12mm; height: 12mm; margin: 0 auto 1.6mm; border-radius: 50%; line-height: 12mm;
-                          font: 15pt "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", serif; color: #2a1a06;
-                          background: radial-gradient(circle at 35% 30%, #fff3c4 0%, #e0b85a 45%, #8a6020 100%);
-                          box-shadow: 0 0.6mm 1.2mm rgba(0,0,0,.7), inset 0 0 0 0.4mm #5a3c0c, inset 0 0 0 0.9mm #f2d78a; }
-  .cop-motto { top: 254mm; font: italic 10pt Georgia, serif; color: #b8a27a; }
-  .cop-piede { top: 266mm; font: 400 8.6pt Cinzel, Georgia, serif; color: #d9b45a; letter-spacing: 1.5px; line-height: 1.6; }
-  .cop-piede span { font-size: 7.2pt; color: #a8916a; letter-spacing: 1px; }
+  .copertina .arte { position: absolute; inset: 0; width: 210mm; height: 297mm; object-fit: cover; }
+  .cop-versione { position: absolute; left: 0; right: 0; top: 270.3mm; font: 400 12pt/1 "Times New Roman", Times, serif; font-variant-numeric: lining-nums; color: #dccaa0;
+                  text-transform: uppercase; letter-spacing: .3px; text-shadow: 0 .3mm .4mm rgba(0,0,0,.6); }
   .indice { columns: 2; column-gap: 24px; font-size: 10pt; }
   .indice a { color: var(--inchiostro); text-decoration: none; }
   .indice li { break-inside: avoid; }
@@ -69,16 +56,8 @@
 <body>
 
 <section class="copertina">
-  <img class="arte" src="img/copertina.svg" alt="">
-  <div class="cop-alto">Manuale d'uso</div>
-  <h1 class="cop-titolo">FORGIA</h1>
-  <div class="cop-sotto">Crea avventure testuali in solitaria<br>con le regole di Dungeons &amp; Dragons 2024</div>
-  <div class="cop-medaglioni">
-    <div><span>▢</span>Stanze</div><div><span>☠</span>Mostri</div><div><span>☺</span>Personaggi</div>
-    <div><span>❝</span>Dialoghi</div><div><span>⚿</span>Chiavi</div><div><span>⚔</span>Combattimento</div>
-  </div>
-  <div class="cop-motto">«Ogni grande avventura comincia da una stanza vuota.»</div>
-  <div class="cop-piede">Versione {{VERSIONE}} · {{DATA}}<br><span>Editor per Windows e macOS · gioco in Inform 6 (Glulx)</span></div>
+  <img class="arte" src="img/copertina.jpg" alt="Forgia, manuale d'uso">
+  <div class="cop-versione">Versione {{VERSIONE}} - {{DATA}}</div>
 </section>
 
 <h2 id="indice">Indice</h2>
