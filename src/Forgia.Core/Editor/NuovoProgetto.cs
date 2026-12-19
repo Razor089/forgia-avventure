@@ -22,6 +22,7 @@ public static class NuovoProgetto
     public static readonly (string Titolo, string Tipo, Func<Avventura> Crea)[] Esempi =
     {
         ("Il Faro di Capo Nebbia", "classica · breve", Catalogo.Esempi.FaroDiCapoNebbia),
+        ("L'orologio di Valdombra (il tutorial classico)", "classica · breve", Catalogo.Esempi.OrologioDiValdombra),
         ("La Cripta del Bosco", "quinta edizione · breve", Catalogo.Esempi.CriptaDelBosco),
         ("Il Mulino dei Lupi (il tutorial)", "quinta edizione · breve", Catalogo.Esempi.MulinoDeiLupi),
         ("Le Segrete di Rocca Corvina", "quinta edizione · media", Catalogo.Esempi.RoccaCorvina),

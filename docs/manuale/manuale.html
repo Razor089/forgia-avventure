@@ -93,6 +93,7 @@
   <li><a href="#avanzati">Elementi avanzati: enigmi, sigilli, prove e mostri speciali</a></li>
   <li><a href="#avventura">Titolo, introduzione e vittoria</a></li>
   <li><a href="#classiche">Avventure classiche</a></li>
+  <li><a href="#tutclassico">Tutorial classico: <i>L'orologio di Valdombra</i></a></li>
   <li><a href="#compilare">Controllare, compilare e giocare</a></li>
   <li><a href="#mappe">Mappe da tavolo</a></li>
   <li><a href="#giocatori">Come si gioca (per i giocatori)</a> e <a href="#soluzione">soluzione della <i>Sesta Lama</i></a></li>
@@ -772,16 +773,29 @@ Berto si appoggia alla tua spalla e insieme tornate a Roccabassa. [...]
   <li>Scrivi <span class="cmd">info</span> durante il gioco: spiega le regole, utile anche per l'autore.</li>
 </ul>
 <p>Ogni volta che qualcosa ti sembra strano, torna in Forgia, correggi, <kbd>F5</kbd> e riprova: è il ciclo di lavoro di ogni autore di avventure.</p>
+<p>Gli strumenti dell'editor che rendono il ciclo più veloce:</p>
+<ul>
+  <li><b>Gioca da questa stanza</b> (tasto destro sulla stanza): prova la sala della macina senza rifare la strada, il dialogo con Ghita e la cantina.
+      L'eroe parte con l'equipaggiamento di serie, senza la chiave e gli oggetti raccolti prima.</li>
+  <li><b>Il controllo continuo</b> (l'indicatore in basso a destra) si aggiorna mentre scrivi: non serve aspettare la fine per premere <kbd>F7</kbd>.</li>
+  <li><b>Usato da</b>, in fondo alle proprietà: seleziona la chiave della botola e vedi quale porta la usa; seleziona Berto e vedi che la vittoria
+      dipende dal suo dialogo. Prima di cancellare qualcosa, guarda qui.</li>
+  <li><b>Cerca</b> sopra l'albero: con molte stanze, scrivi «lupo» e trovi subito il mostro, ovunque sia.</li>
+  <li><b>Cerca e sostituisci</b> (<kbd>Ctrl+H</kbd>): vuoi che il paese si chiami Roccalta invece di Roccabassa? Un colpo solo cambia nomi,
+      descrizioni, dialoghi ed epilogo.</li>
+  <li>Durante la partita scrivi <span class="cmd">trascrizione</span>: tutto ciò che fai finisce in un file di testo. Chiedilo anche a chi prova il tuo gioco
+      (<a href="#scrivere-collaudo">6.11</a>): leggere i comandi degli altri è il modo migliore di scoprire che cosa manca.</li>
+</ul>
 
 <h3>Passo 14 — Condividi la tua avventura</h3>
 <ul>
   <li><b>File → Salva</b> conserva il file <code>.forgia</code>, da riaprire e modificare.</li>
   <li><b>File → Esporta il gioco con interprete (.html)</b> crea un'unica pagina web con il gioco dentro: mandala a chi vuoi, si apre con un doppio clic
-      in qualunque browser, anche senza Internet (capitolo 15).</li>
+      in qualunque browser, anche senza Internet (capitolo 16).</li>
   <li><b>File → Esporta il gioco come app (Lectrote)</b> crea un vero programma da avviare con un doppio clic, per Windows o per Mac, con il nome
-      della tua avventura: è il modo più "professionale" di distribuirla, per esempio su itch.io (capitolo 15).</li>
+      della tua avventura: è il modo più "professionale" di distribuirla, per esempio su itch.io (capitolo 16).</li>
   <li><b>File → Esporta il gioco (.ulx)</b> crea il file per chi ha già un interprete come Gargoyle o Lectrote.</li>
-  <li><b>Avventura → Mappe da tavolo (PDF)</b> stampa le stanze viste dall'alto, per giocarle anche al tavolo con le miniature (capitolo 16).</li>
+  <li><b>Avventura → Mappe da tavolo (PDF)</b> stampa le stanze viste dall'alto, per giocarle anche al tavolo con le miniature (capitolo 17).</li>
 </ul>
 
 <h3>Riepilogo: la lista di controllo dell'autore</h3>
@@ -795,9 +809,29 @@ Berto si appoggia alla tua spalla e insieme tornate a Roccabassa. [...]
   <tr><td>☐</td><td>la vittoria abbia il suo obiettivo e i traguardi bastino per arrivare preparati allo scontro finale;</td></tr>
   <tr><td>☐</td><td><kbd>F7</kbd> non segnali errori, e tu abbia finito l'avventura almeno due volte, per strade diverse.</td></tr>
 </table>
-<p>Hai costruito la tua prima avventura. I prossimi capitoli spiegano ogni elemento nel dettaglio; per vedere tutto quello che Forgia sa fare
-(enigmi con meccanismi, sigilli magici, mostri che evocano e lanciano incantesimi) apri <b>File → Nuova dall'esempio (Le Segrete di Rocca Corvina)</b>
-o, per un'avventura lunga e ricca di dialoghi, <b>La Sesta Lama</b>.</p>
+<p>Hai costruito la tua prima avventura. Prima di inventarne una tua, leggi il <a href="#scrivere">capitolo 6</a>: spiega come si trovano
+un'idea, una trama, enigmi e personaggi che funzionano. Se vuoi un'avventura senza dadi né combattimenti, il <a href="#tutclassico">capitolo 15</a>
+ne costruisce una classica completa, passo per passo.</p>
+<div class="lab"><b>Per andare oltre: il Mulino, versione due.</b> Il Mulino usa solo una parte di ciò che Forgia sa fare. Ecco come potresti ampliarlo,
+con il capitolo dove trovi come si fa:
+<ul>
+  <li><b>Un enigma a meccanismi</b> (<a href="#avanzati">capitolo 12</a>): nella sala della macina, tre leve da tirare nell'ordine giusto per sbloccare la
+      ruota del mulino. L'ordine è scritto in un dettaglio della cantina.</li>
+  <li><b>Una prova su un oggetto</b> (capitolo 12): un sacco di farina da frugare con Indagare per trovare la chiave della soffitta, invece di
+      portarla il capitano; un armadio da sfondare con l'Atletica.</li>
+  <li><b>Un indizio e un'uscita sorvegliata</b> (capitolo 12): il lupo dorme; chi ha una buona Percezione passiva legge entrando «il lupo ha un orecchio
+      ritto», e chi vuole passare oltre senza combattere deve muoversi furtivamente.</li>
+  <li><b>Abilità speciali dei mostri</b> (capitolo 12): il capitano che grida quando ti vede e, una volta per combattimento, chiama un bandito
+      «in riserva» nascosto tra i sacchi.</li>
+  <li><b>Un fulcro magico</b> (capitolo 12): un idolo di legno nella sala della macina che permette al capitano di chiamare rinforzi; chi lo spezza
+      prima dello scontro combatte un nemico solo.</li>
+  <li><b>Più dialoghi</b> (<a href="#mostri">capitolo 9</a>): Ghita con una risposta che richiede una prova di Intuizione per capire che mente; Berto che
+      racconta qualcosa in più sui banditi e indica dove hanno nascosto il bottino.</li>
+  <li><b>Le mappe da tavolo</b> (capitolo 17): stampa le cinque stanze e giocale con gli amici, con le miniature.</li>
+</ul>
+Per vedere queste funzioni in un'avventura vera apri <b>File → Nuova dall'esempio (Le Segrete di Rocca Corvina)</b> (enigmi con meccanismi, sigilli
+magici, mostri che evocano e lanciano incantesimi) o, per un'avventura lunga e ricca di dialoghi, <b>La Sesta Lama</b>. Seleziona un elemento e
+guarda le sue proprietà: è il modo più rapido per imparare.</div>
 
 <!-- ================================================================= -->
 <h2 id="scrivere">6. L'arte di scrivere un'avventura</h2>
@@ -807,7 +841,8 @@ Servono un foglio, un'ora di tempo e qualche trucco del mestiere. Questi trucchi
 ruolo da tavolo e da quarant'anni di avventure testuali; le fonti sono elencate alla fine (<a href="#scrivere-fonti">6.12</a>).</p>
 <p>I consigli valgono sia per le <b>avventure della quinta edizione</b> sia per le <b>avventure classiche</b>. Dove le due cambiano, lo trovi
 segnato con <span class="tag d20">5ª ed.</span> o <span class="tag cla">Classica</span>. Lungo tutto il capitolo costruiamo insieme un
-esempio, <i>L'orologio di Valdombra</i>, nei riquadri verdi <b>Laboratorio</b>.</p>
+esempio, <i>L'orologio di Valdombra</i>, nei riquadri verdi <b>Laboratorio</b>. Nel <a href="#tutclassico">capitolo 15</a> lo costruiamo
+passo per passo nell'editor, e il risultato finito si apre da <b>File → Nuova dall'esempio</b>.</p>
 
 <h3 id="scrivere-idea">6.1 L'idea: trovare una storia che valga la pena giocare</h3>
 <p><b>Un'avventura è una promessa.</b> Nelle prime righe il giocatore deve capire chi è, che cosa vuole e perché non può averlo subito.
@@ -839,10 +874,12 @@ Un'avventura con un segreto ben pensato si scrive quasi da sola, perché ogni st
 di quello che è successo?».</p>
 <div class="lab"><b>Laboratorio — L'orologio di Valdombra.</b>
 <i>Quando gli orologi di Valdombra si fermano tutti a mezzanotte e il sole non sorge più, tu, il viandante appena arrivato in paese, devi far
-ripartire il grande orologio della torre prima che il buio eterno faccia uscire ciò che vive nei boschi, ma la torre è sbarrata e l'orologiaia
-Iride, l'unica che sapeva ripararlo, è scomparsa.</i><br>
-<b>Il segreto (solo per noi):</b> Iride ha fermato l'orologio di proposito. Anni fa ha stretto un patto: il tempo che non scorre non può
-riscuotere il debito. Se l'orologio riparte, a mezzanotte qualcuno verrà a prenderla. L'eroe lo scoprirà solo alla fine, e dovrà scegliere.</div>
+ripartire il grande orologio della torre prima che il buio eterno faccia entrare in paese ciò che ulula nel bosco, ma la torre è sbarrata e
+l'orologiaia Iride, l'unica che sapeva ripararlo, è scomparsa.</i><br>
+<b>Il segreto (solo per noi):</b> anni fa, per salvare il fratello Bruno, Iride ha stretto un patto con il Signore delle Ore: al primo
+rintocco della mezzanotte sarà sua. Per questo ha fermato l'orologio, ha gettato il bilanciere nel pozzo e si è nascosta nella torre.
+Il patto però vale «finché dura la notte»: se l'orologio ripartisse dall'alba invece che dalla mezzanotte, sarebbe libera.
+L'eroe lo scoprirà a poco a poco, e alla fine dovrà scegliere.</div>
 
 <h3 id="scrivere-trama">6.2 La trama: una forma che regge</h3>
 <p>Una trama non è una sequenza di avvenimenti: è un <b>cambiamento</b>. All'inizio il mondo è in un modo, alla fine è in un altro, e il
@@ -891,11 +928,12 @@ ruolo da tavolo. Le «stanze» sono momenti, non per forza luoghi:</p>
 «ma» e «quindi» («trova la spada, <i>ma</i> è spezzata, <i>quindi</i> deve cercare il fabbro, <i>ma</i> il fabbro è prigioniero…»),
 ogni scena nasce dalla precedente e il giocatore sente che la storia lo trascina.</div>
 <div class="lab"><b>Laboratorio.</b> I. Il viandante arriva in un paese dove è sempre mezzanotte: la locanda è l'unico posto illuminato
-(zona sicura). II. Esplora la piazza, la bottega di Iride, la casa del fratello Bruno, il pozzo; raccoglie i pezzi per riparare l'orologio.
-<b>Svolta a metà</b>: nel laboratorio trova una lettera da cui si capisce che Iride ha fermato il tempo apposta, <i>ma</i> non perché.
-Momento buio: nella torre manca il bilanciere, e qualcuno l'ha gettato nel pozzo. III. In cima alla torre trova Iride nascosta tra gli ingranaggi.
-<i>Quindi</i> la scelta: far ripartire l'orologio (il paese si salva, il patto scatta) o trovare un'altra via (il dialogo con Iride, una prova di
-Persuasione, un oggetto raccolto prima che rompe il patto).</div>
+(la zona sicura) e Marta, l'ostessa, gli dà una lanterna. II. Esplora la piazza, la bottega di Iride, il forno di Bruno, la fucina e la
+stalla, e raccoglie ciò che serve per riparare l'orologio. <b>Svolta a metà</b>: nella bottega trova il diario di Iride e capisce che l'orologio
+è stato fermato apposta, <i>ma</i> Bruno non vuole dargli la chiave della torre, <i>quindi</i> deve portargli notizie della sorella.
+Momento buio: il bilanciere è in fondo al pozzo, e gli ingranaggi sono arrugginiti. III. Dietro il quadrante trova Iride, nascosta.
+<i>Quindi</i> la scelta: puntare la lancetta sulla luna (l'orologio batte la mezzanotte, il paese si salva, Iride è perduta) o sull'allodola
+(l'orologio riparte dall'alba e il patto scade). Due finali, e il migliore vale tutti i punti.</div>
 
 <h3 id="scrivere-giocatore">6.3 Il protagonista è il giocatore</h3>
 <p>In un romanzo il protagonista decide da solo. In un'avventura decide chi gioca: è la differenza più importante, e la fonte degli errori
@@ -948,8 +986,9 @@ esaminato è un pezzetto del tuo segreto.</p>
       una cosa da fare subito.</li>
 </ul>
 <div class="lab"><b>Laboratorio.</b> La mappa di Valdombra è un mozzo: la <b>piazza</b> al centro, con il pozzo e la torre; attorno la
-<b>locanda</b> (zona sicura), la <b>bottega di Iride</b>, la <b>casa di Bruno</b> e la <b>stalla</b>. Un anello: dalla bottega una porticina
-nel retro dà sul vicolo che torna alla stalla, e si apre solo dall'interno. La torre si vede da ogni stanza («le lancette ferme sulla
+<b>locanda</b> (zona sicura), la <b>bottega di Iride</b>, il <b>forno di Bruno</b>, la <b>fucina</b> e la <b>stalla</b>. Un anello: nella bottega,
+l'orologio a cassa nasconde un cunicolo che porta alla stalla, e dalla stalla si torna in piazza. Marta lo suggerisce («Iride ci entrava dentro
+per andare alla stalla»), e il fieno schiacciato nella stalla lo conferma. La torre si vede dalla piazza («le lancette ferme sulla
 mezzanotte»): è la vista anticipata. Nella bottega, il dettaglio <i>tazza</i> dice: «Il tè è freddo, ma qualcuno l'ha zuccherato e non
 l'ha mai bevuto.» Iride è andata via di fretta, o non è mai andata via.</div>
 
@@ -1008,61 +1047,69 @@ ognuna di quelle cose, e così via, finché arrivi a cose che si possono fare su
       dipende tutto.</li>
 </ul>
 <figure>
-<svg viewBox="0 0 610 300" width="92%" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="10.5">
+<svg viewBox="0 0 680 350" width="96%" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="10.5">
   <defs><marker id="fd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#8e1b1b"/></marker></defs>
   <g stroke="#8e1b1b" stroke-width="1.3" fill="none" marker-end="url(#fd)">
-    <line x1="50" y1="250" x2="85" y2="212"/>
-    <line x1="145" y1="250" x2="110" y2="212"/>
-    <line x1="97" y1="190" x2="97" y2="152"/>
-    <line x1="255" y1="250" x2="255" y2="212"/>
-    <line x1="255" y1="190" x2="245" y2="152"/>
-    <line x1="370" y1="190" x2="370" y2="152"/>
-    <line x1="97" y1="130" x2="200" y2="96"/>
-    <line x1="240" y1="130" x2="240" y2="96"/>
-    <line x1="370" y1="130" x2="280" y2="96"/>
-    <line x1="240" y1="74" x2="305" y2="44"/>
-    <line x1="510" y1="130" x2="370" y2="44"/>
-    <line x1="445" y1="250" x2="497" y2="152"/>
-    <line x1="505" y1="250" x2="510" y2="152"/>
-    <line x1="565" y1="250" x2="523" y2="152"/>
+    <line x1="45" y1="310" x2="80" y2="272"/>
+    <line x1="135" y1="310" x2="100" y2="272"/>
+    <line x1="90" y1="250" x2="90" y2="212"/>
+    <line x1="232" y1="310" x2="240" y2="272"/>
+    <line x1="240" y1="250" x2="275" y2="212"/>
+    <line x1="348" y1="310" x2="305" y2="212"/>
+    <line x1="450" y1="310" x2="450" y2="272"/>
+    <line x1="450" y1="250" x2="320" y2="152"/>
+    <line x1="90" y1="190" x2="260" y2="152"/>
+    <line x1="290" y1="190" x2="290" y2="152"/>
+    <line x1="90" y1="190" x2="105" y2="152"/>
+    <line x1="290" y1="130" x2="220" y2="96"/>
+    <line x1="110" y1="130" x2="185" y2="96"/>
+    <line x1="130" y1="130" x2="560" y2="96"/>
+    <line x1="540" y1="310" x2="575" y2="96"/>
+    <line x1="625" y1="310" x2="600" y2="96"/>
+    <line x1="200" y1="74" x2="330" y2="44"/>
+    <line x1="585" y1="74" x2="400" y2="44"/>
   </g>
   <g fill="#f6eedb" stroke="#9c7a44" stroke-width="1.1">
-    <rect x="7" y="250" width="86" height="22" rx="4"/>
-    <rect x="97" y="250" width="96" height="22" rx="4"/>
-    <rect x="203" y="250" width="104" height="22" rx="4"/>
-    <rect x="416" y="250" width="58" height="22" rx="4"/>
-    <rect x="481" y="250" width="48" height="22" rx="4"/>
-    <rect x="529" y="250" width="72" height="22" rx="4"/>
-    <rect x="42" y="190" width="110" height="22" rx="4"/>
-    <rect x="203" y="190" width="104" height="22" rx="4"/>
-    <rect x="313" y="190" width="114" height="22" rx="4"/>
-    <rect x="32" y="130" width="130" height="22" rx="4"/>
-    <rect x="181" y="130" width="118" height="22" rx="4"/>
-    <rect x="305" y="130" width="130" height="22" rx="4"/>
-    <rect x="450" y="130" width="120" height="22" rx="4"/>
-    <rect x="175" y="74" width="130" height="22" rx="4"/>
+    <rect x="5" y="310" width="80" height="22" rx="4"/>
+    <rect x="89" y="310" width="92" height="22" rx="4"/>
+    <rect x="182" y="310" width="100" height="22" rx="4"/>
+    <rect x="296" y="310" width="104" height="22" rx="4"/>
+    <rect x="404" y="310" width="92" height="22" rx="4"/>
+    <rect x="510" y="310" width="60" height="22" rx="4"/>
+    <rect x="588" y="310" width="74" height="22" rx="4"/>
+    <rect x="35" y="250" width="110" height="22" rx="4"/>
+    <rect x="188" y="250" width="104" height="22" rx="4"/>
+    <rect x="388" y="250" width="124" height="22" rx="4"/>
+    <rect x="25" y="190" width="130" height="22" rx="4"/>
+    <rect x="230" y="190" width="120" height="22" rx="4"/>
+    <rect x="62" y="130" width="96" height="22" rx="4"/>
+    <rect x="220" y="130" width="140" height="22" rx="4"/>
+    <rect x="135" y="74" width="130" height="22" rx="4"/>
+    <rect x="515" y="74" width="140" height="22" rx="4"/>
   </g>
-  <rect x="255" y="20" width="160" height="24" rx="5" fill="#8e1b1b"/>
+  <rect x="275" y="20" width="180" height="24" rx="5" fill="#8e1b1b"/>
   <g fill="#2b1d12" text-anchor="middle">
-    <text x="50" y="265">corda (stalla)</text>
-    <text x="145" y="265">gancio (fabbro)</text>
-    <text x="255" y="265">lettera (bottega)</text>
-    <text x="445" y="265">diario</text>
-    <text x="505" y="265">fede</text>
-    <text x="565" y="265">campanaro</text>
-    <text x="97" y="205">lega il gancio</text>
-    <text x="255" y="205">dalla a Bruno</text>
-    <text x="370" y="205">lanterna (locanda)</text>
-    <text x="97" y="145">ripesca il bilanciere</text>
-    <text x="240" y="145">chiave della torre</text>
-    <text x="370" y="145">sali nella torre buia</text>
-    <text x="510" y="145">l'ora delle nozze</text>
-    <text x="240" y="89">rimetti il bilanciere</text>
+    <text x="45" y="325">corda (stalla)</text>
+    <text x="135" y="325">gancio (fucina)</text>
+    <text x="232" y="325">lettera (bottega)</text>
+    <text x="348" y="325">lanterna (locanda)</text>
+    <text x="450" y="325">oliera (fucina)</text>
+    <text x="540" y="325">diario</text>
+    <text x="625" y="325">Marta</text>
+    <text x="90" y="265">lega il gancio</text>
+    <text x="240" y="265">dalla a Bruno</text>
+    <text x="450" y="265">olia gli ingranaggi</text>
+    <text x="90" y="205">ripesca dal pozzo</text>
+    <text x="290" y="205">entra nella torre</text>
+    <text x="110" y="145">medaglione</text>
+    <text x="290" y="145">rimetti il bilanciere</text>
+    <text x="200" y="89">lancetta (da Iride)</text>
+    <text x="585" y="89">l'allodola: l'alba</text>
   </g>
-  <text x="335" y="36" text-anchor="middle" fill="#fff" font-weight="bold">l'orologio riparte</text>
-  <text x="505" y="292" text-anchor="middle" fill="#8e1b1b" font-style="italic" font-size="9.5">tre indizi, una conclusione</text>
+  <text x="365" y="36" text-anchor="middle" fill="#fff" font-weight="bold">l'orologio riparte all'alba</text>
+  <text x="676" y="345" text-anchor="end" fill="#8e1b1b" font-style="italic" font-size="9.5">tre indizi (con il medaglione), una conclusione</text>
 </svg>
-<figcaption>Il diagramma delle dipendenze di Valdombra: quattro catene che si possono affrontare in qualunque ordine e si uniscono in cima.</figcaption></figure>
+<figcaption>Il diagramma delle dipendenze di Valdombra: catene che si possono affrontare in qualunque ordine e si uniscono più in alto. Il medaglione serve due volte: convince Iride ed è uno dei tre indizi.</figcaption></figure>
 <h4>Un catalogo di enigmi</h4>
 <table style="break-inside: auto">
   <tr><th style="width:24%">Tipo</th><th>Com'è fatto</th><th style="width:30%">Come lo costruisci in Forgia</th></tr>
@@ -1107,11 +1154,12 @@ ognuna di quelle cose, e così via, finché arrivi a cose che si possono fare su
 <p>Per chi comincia (come autore e come giocatore) punta a un'avventura <b>cortese</b>: niente vicoli ciechi nascosti, nessun oggetto
 indispensabile che si possa distruggere, nessuna morte senza avvertimento. <span class="tag d20">5ª ed.</span> In un'avventura con i dadi
 c'è anche il caso: se una prova fallita chiude una strada, assicurati che ne resti un'altra (un'altra risposta, un'altra porta, un altro modo).</p>
-<div class="lab"><b>Laboratorio.</b> L'enigma finale di Valdombra è impostare le lancette «all'ora giusta». Tre indizi: il <b>diario</b> di Iride
-(«il tempo più felice della mia vita sono stati quei pochi minuti prima delle sette»), la <b>fede</b> trovata nel pozzo con incisa una data e
-un'ora, e il <b>campanaro</b> che, chiedendogli delle nozze, ricorda «le campane suonarono alle sette meno un quarto». Chi trova anche solo due
-indizi capisce: le sei e quarantacinque. In un'avventura classica è un comando nuovo sull'orologio (<span class="cmd">regola le lancette</span>,
-suggerito dal diario); nella 5ª edizione può diventare una risposta nel dialogo con Iride, o un meccanismo a sequenza con tre ruote dentate.</div>
+<div class="lab"><b>Laboratorio.</b> L'enigma finale di Valdombra è puntare la lancetta delle ore sulla figura giusta del quadrante, che
+non ha numeri ma figure. Tre indizi portano all'<b>allodola</b>: il <b>diario</b> di Iride («se l'alba arrivasse prima del rintocco, sarei
+libera»), il <b>medaglione</b> ripescato nel pozzo (un'allodola incisa e la frase «L'alba scioglie ogni promessa della notte») e <b>Marta</b>,
+che chiedendole dell'orologio spiega che «l'allodola è l'alba». Chi ne trova anche solo due capisce. In Forgia sono reazioni «usarci
+sopra» sulla luna e sull'allodola, ciascuna con il suo finale; una terza sul quadrante risponde a chi scrive solo <span class="cmd">usa la
+lancetta</span> chiedendogli su quale figura puntarla. Nella 5ª edizione l'enigma può diventare un meccanismo o una risposta nel dialogo con Iride.</div>
 
 <h3 id="scrivere-personaggi">6.7 Personaggi credibili e interessanti</h3>
 <p>Un personaggio non è una descrizione: è un <b>desiderio che si muove</b>. Chi gioca ricorda i personaggi che volevano qualcosa, che
@@ -1152,7 +1200,7 @@ lo fa ricordare. La <b>voce</b> e il <b>gesto</b> lo fanno sembrare vivo in poch
       essere: gentile, astuto, minaccioso, pratico. Le prove (Persuasione, Inganno, Intimidire, Intuizione) e le risposte che costano monete
       trasformano il carattere in gioco.</li>
   <li><b>Argomenti a strati.</b> <span class="tag cla">Classica</span> Ogni argomento importante merita una risposta che apra un argomento
-      nuovo («chiedi a Bruno della torre» → parla del <i>campanaro</i> → «chiedi al campanaro delle nozze»). Il giocatore impara a chiedere
+      nuovo (Marta nomina Iride, Bruno e l'orologio a cassa: ognuno è un argomento da chiederle). Il giocatore impara a chiedere
       seguendo le parole che il personaggio usa.</li>
 </ul>
 
@@ -1734,7 +1782,9 @@ I privilegi a scelta (manovre, Colpo guidato, Schivata prodigiosa, Campo protett
 <p>Un'<b>avventura classica</b> è un'avventura testuale tradizionale: niente dadi, punti ferita o combattimenti, ma stanze da esplorare,
 cose da esaminare, prendere e usare, personaggi con cui parlare e <b>enigmi</b> da risolvere per arrivare alla fine. Il giocatore guadagna
 <b>punti</b> quando fa progressi (con il comando <span class="cmd">punti</span> vede a che punto è). Si crea scegliendo <b>Avventura classica</b>
-nella finestra Nuovo progetto; per vederne una finita apri l'esempio <i>Il Faro di Capo Nebbia</i> (<b>File → Nuova dall'esempio</b>) e premi <kbd>F5</kbd>.</p>
+nella finestra Nuovo progetto; per vederne una finita apri l'esempio <i>Il Faro di Capo Nebbia</i> (<b>File → Nuova dall'esempio</b>) e premi <kbd>F5</kbd>.
+Se preferisci imparare facendo, il <a href="#tutclassico">capitolo 15</a> costruisce passo per passo un'avventura classica completa,
+<i>L'orologio di Valdombra</i>, usando tutte le funzioni descritte qui.</p>
 <figure><img src="img/cl_faro.png" alt="Il Faro di Capo Nebbia nell'editor" style="width:100%"><figcaption>Il Faro di Capo Nebbia: stanze, cose e un personaggio; in basso il punteggio massimo</figcaption></figure>
 <p>La mappa, le stanze, le uscite, le porte e i dettagli della scena funzionano come nel resto del manuale (capitoli 7 e 8). Cambiano la
 casella degli strumenti, che offre <b>cose</b> e <b>personaggi</b> al posto di mostri, armi e trappole, e il pannello Proprietà.
@@ -1797,7 +1847,7 @@ quando raggiunge il <b>punteggio massimo</b>, quando <b>raggiunge una stanza</b>
 <h3>Come gioca il giocatore</h3>
 <p>I comandi sono quelli classici delle avventure testuali in italiano: <span class="cmd">esamina</span>, <span class="cmd">prendi</span>, <span class="cmd">apri</span>,
 <span class="cmd">guarda sotto</span>, <span class="cmd">metti … nel …</span>, <span class="cmd">dai … a …</span>, <span class="cmd">parla con</span>, <span class="cmd">chiedi a … di …</span>,
-le direzioni, <span class="cmd">inventario</span>, <span class="cmd">punti</span>, <span class="cmd">salva</span> e <span class="cmd">annulla</span>. <span class="cmd">aiuto</span> li riassume; l'elenco completo è nel <a href="#glossario-classiche">glossario</a> (capitolo 18).</p>
+le direzioni, <span class="cmd">inventario</span>, <span class="cmd">punti</span>, <span class="cmd">salva</span> e <span class="cmd">annulla</span>. <span class="cmd">aiuto</span> li riassume; l'elenco completo è nel <a href="#glossario-classiche">glossario</a> (capitolo 19).</p>
 <p><span class="cmd">usa</span> (o <span class="cmd">adopera</span>, <span class="cmd">utilizza</span>) aiuta chi non trova il verbo giusto: <span class="cmd">usa la tanica</span>
 o <span class="cmd">usa la tanica sulla lanterna</span> fa ciò che una tua reazione prevede per quella cosa (qui metterla nella lanterna), se l'altra cosa o il
 personaggio è a portata; <span class="cmd">usa la chiave</span> apre ciò che chiude, <span class="cmd">usa la lampada</span> la accende, <span class="cmd">usa il pane</span>
@@ -1807,7 +1857,383 @@ ed entra; dai la lettera a Ettore (ricevi i fiammiferi e la scala si apre); pren
 lanterna; metti la tanica nella lanterna e accendi la lanterna. 56 punti su 56.</div>
 
 <!-- ================================================================= -->
-<h2 id="compilare">15. Controllare, compilare e giocare</h2>
+<!-- ================================================================= -->
+<h2 id="tutclassico">15. Tutorial classico: L'orologio di Valdombra, dall'idea al gioco finito</h2>
+<p>In questo capitolo costruiamo, passo per passo, l'avventura classica progettata nel <a href="#scrivere">capitolo 6</a>:
+<i>L'orologio di Valdombra</i>. Nove stanze, tre personaggi, una ventina di cose, un passaggio segreto, una stanza buia e due finali.
+Sono 54 punti. Alla fine avrai usato <b>tutto</b> ciò che l'editor classico offre, e saprai costruire qualsiasi enigma.</p>
+<div class="nota"><b>Il risultato finito è già dentro Forgia.</b> Apri <b>File → Nuova dall'esempio (L'orologio di Valdombra, il tutorial
+classico)</b>, oppure sceglilo nella finestra <b>Nuovo progetto</b>. Tienilo aperto in un'altra finestra di Forgia per confrontarlo con il tuo
+a ogni passo, oppure premi <kbd>F5</kbd> e giocalo prima di cominciare: conoscere la storia aiuta. Le prove automatiche di Forgia giocano
+questa avventura fino ai due finali a ogni nuova versione, quindi funziona di sicuro.</div>
+<p><b>Prima di cominciare</b> rileggi i riquadri «Laboratorio» del capitolo 6: lì ci sono la promessa, il segreto, la trama, la mappa, il
+diagramma delle dipendenze e gli indizi. Questo capitolo li trasforma in un gioco. Ci vuole circa un'ora e mezza. Ricorda che <kbd>Ctrl+Z</kbd>
+annulla qualunque errore e che Forgia salva da solo una copia di recupero ogni minuto.</p>
+
+<h3>Passo 1 — Una nuova avventura classica</h3>
+<ol class="passi">
+  <li><b>File → Nuova avventura…</b> e scegli <b>Avventura classica</b>. Compare una sola stanza, «Ingresso», con la ★ della partenza.</li>
+  <li>Clicca un punto vuoto della mappa (o la radice dell'albero) per vedere le <b>proprietà dell'avventura</b> e compila:</li>
+</ol>
+<table class="campi" style="break-inside: auto">
+  <tr><th style="width:30%">Campo</th><th>Che cosa scrivere</th></tr>
+  <tr><td>Titolo · Sottotitolo · Autore</td><td>L'orologio di Valdombra · Un'avventura testuale d'esempio · il tuo nome</td></tr>
+  <tr><td>Elenca le uscite…</td><td>✔ (in fondo a ogni stanza il gioco scrive «Uscite: nord, est…»: aiuta chi comincia)</td></tr>
+  <tr><td>Introduzione</td><td>Sei arrivato a Valdombra a piedi, al tramonto, in cerca di un letto per la notte. Ma la notte non è più finita: tutti gli orologi del paese
+      si sono fermati a mezzanotte, e il sole non è sorto. Dal bosco, a ogni ora che non passa, gli ululati si fanno più vicini.</td></tr>
+  <tr><td>Epilogo</td><td>Valdombra ha ricominciato a contare le ore.</td></tr>
+  <tr><td>Il giocatore vince quando…</td><td>una reazione lo fa vincere (avremo due finali, ognuno con il suo testo: l'epilogo li chiude entrambi)</td></tr>
+</table>
+<p>L'introduzione è la <b>promessa</b> (6.1): chi sei, che cosa è successo, che cosa rischia il paese. Nota che non dice che cosa fare: lo
+scoprirà il giocatore parlando con l'ostessa.</p>
+
+<h3>Passo 2 — La mappa: nove stanze</h3>
+<p>Rinomina «Ingresso» in <b>Locanda del Pendolo</b>: sarà la partenza. Poi crea le altre stanze con il <b>tasto destro → Nuova stanza a…</b>
+(come al passo 3 del <a href="#tutorial">tutorial del Mulino</a>), che le crea già collegate. Questa è la mappa da ottenere:</p>
+<table style="break-inside: auto">
+  <tr><th style="width:26%">Stanza</th><th>Uscite</th><th style="width:30%">Particolarità</th></tr>
+  <tr><td><b>Locanda del Pendolo</b> ★</td><td>ovest → Piazza</td><td>La partenza: luce, calore, Marta.</td></tr>
+  <tr><td><b>Piazza</b></td><td>est → Locanda · ovest → Bottega di Iride · sud → Fucina · sud-est → Forno di Bruno · nord-ovest → Stalla · nord → Base della torre</td><td>Il mozzo. Il portone della torre è chiuso a chiave.</td></tr>
+  <tr><td><b>Bottega di Iride</b></td><td>est → Piazza</td><td>L'orologio a cassa porta alla stalla (passo 6).</td></tr>
+  <tr><td><b>Stalla</b></td><td>sud-est → Piazza</td><td>Chiude l'anello.</td></tr>
+  <tr><td><b>Fucina</b></td><td>nord → Piazza</td><td></td></tr>
+  <tr><td><b>Forno di Bruno</b></td><td>nord-ovest → Piazza</td><td></td></tr>
+  <tr><td><b>Base della torre</b></td><td>sud → Piazza · su → Sala degli ingranaggi</td><td></td></tr>
+  <tr><td><b>Sala degli ingranaggi</b></td><td>giù → Base · su → Dietro il quadrante</td><td>Buia. La botola in alto è bloccata.</td></tr>
+  <tr><td><b>Dietro il quadrante</b></td><td>giù → Sala degli ingranaggi</td><td>5 punti alla prima visita. Iride.</td></tr>
+</table>
+<p>Per le uscite diagonali e per «su» e «giù» usa il tasto destro → <b>Collega a</b> → stanza → direzione, oppure trascina il ⊕ di una stanza su
+un'altra e scegli la direzione dal menu. Disponi i blocchi come preferisci: la posizione sulla mappa non cambia il gioco, ma una mappa ordinata ti
+aiuta a pensare. Ora le <b>descrizioni</b>. Seleziona ogni stanza e scrivi:</p>
+<table class="campi" style="break-inside: auto">
+  <tr><th style="width:22%">Stanza</th><th>Descrizione</th></tr>
+  <tr><td>Locanda del Pendolo</td><td>Una sala bassa e calda, l'unico posto acceso di Valdombra. Sul camino un orologio a cucù tace con il becco aperto. A ovest la porta dà sulla piazza.</td></tr>
+  <tr><td>Piazza</td><td>Le lancette della torre segnano mezzanotte, come ieri, come domani. Sotto, il pozzo respira un'aria fredda. A est la locanda è l'unica finestra accesa del paese;
+      a ovest la bottega dell'orologiaia ha la porta socchiusa. A nord si alza la torre; a sud c'è la fucina, a sudest il forno, a nordovest la stalla.</td></tr>
+  <tr><td>Bottega di Iride</td><td>Una bottega stretta, piena di orologi fermi: a pendolo, da tasca, a cucù. Segnano tutti mezzanotte. Contro la parete di fondo c'è un orologio a cassa
+      alto come un uomo. La piazza è a est.</td></tr>
+  <tr><td>Stalla</td><td>Una stalla vuota che sa di fieno e di cavallo: le bestie sono scappate quando è sceso il buio. Il fieno è ammucchiato in un angolo. A sudest si torna in piazza.</td></tr>
+  <tr><td>Fucina</td><td>La fucina è fredda: il fuoco è spento da quando il fabbro è fuggito con i cavalli. Un mantice sfondato, una rastrelliera di attrezzi: tenaglie, lime,
+      martelli e un gancio di ferro. La piazza è a nord.</td></tr>
+  <tr><td>Forno di Bruno</td><td>Il forno è tiepido, ma le pale sono appese e le madie quasi vuote. Odora di farina e di qualcosa di bruciato. La piazza è a nordovest.</td></tr>
+  <tr><td>Base della torre</td><td>L'interno della torre è un camino di pietra che sale nel buio. Una scala di legno si arrampica lungo le pareti. La piazza è a sud.</td></tr>
+  <tr><td>Sala degli ingranaggi</td><td>Ruote dentate grandi come carri, catene, perni: il cuore dell'orologio, immobile e rosso di ruggine. Al centro un perno vuoto aspetta il bilanciere.
+      In alto una botola porta al quadrante. La scala scende alla base.</td></tr>
+  <tr><td>Dietro il quadrante</td><td>Sei dietro il quadrante, un'enorme ruota di vetro smerigliato. Le dodici figure delle ore si vedono al contrario: in cima la luna, poi il gallo,
+      il fornaio, la tessitrice e le altre, giù fino all'allodola. Al centro sporge il perno delle lancette, ma la lancetta delle ore non c'è.
+      Una botola scende agli ingranaggi.</td></tr>
+</table>
+<p>Ogni descrizione comincia da ciò che colpisce e finisce con le uscite (6.4). La piazza è la più lunga perché è il mozzo: deve dire dove si
+può andare. Poi:</p>
+<ul>
+  <li><b>Piazza</b>, <i>Testo del primo ingresso</i>: «Dal bosco, oltre i tetti, arriva un ululato. Poi un altro, più vicino.» È la pressione (6.8):
+      non c'è un cronometro, ma il pericolo si sente.</li>
+  <li><b>Piazza</b>, sezione <b>Avanzate</b>, <i>Uscite bloccate</i>: <code>sud-ovest: Il sentiero per il bosco sprofonda nel buio. Senza il sole, laggiù non ci vai.</code>
+      Chi prova a uscire dal paese trova un muro raccontato, non un «Non puoi andare da quella parte».</li>
+  <li><b>Sala degli ingranaggi</b>: spunta <b>Buia: serve una fonte di luce accesa</b>.</li>
+  <li><b>Dietro il quadrante</b>: <i>Punti la prima volta che ci entra</i> 5; <i>Testo del primo ingresso</i>: «Qualcuno, nell'ombra, trattiene il respiro.»</li>
+</ul>
+<p><b>Il portone e la botola.</b> Seleziona l'uscita tra Piazza e Base della torre (clic sulla linea): nella sezione <b>Porta</b> spunta
+<b>C'è una porta</b>, nome «portone della torre», genere maschile, descrizione «Un portone di quercia rinforzato con borchie di ferro. Sopra l'arco
+è scolpita una clessidra.», <b>Chiusa a chiave</b> ✔. La chiave la sceglieremo al passo 7, quando esisterà. Poi seleziona l'uscita tra Sala degli
+ingranaggi e Dietro il quadrante: spunta <b>Bloccata: si apre solo con una reazione</b> e scrivi «Una ruota dentata ferma di traverso blocca
+la botola. Finché l'orologio non si muove, non si muove nemmeno lei.» È una porta che si apre con un <i>evento</i> (6.5).</p>
+<div class="nota"><b>Controlla subito.</b> L'indicatore in basso a destra (il <b>controllo continuo</b>) mostra già qualche ✖ e ⚠: per esempio
+che nessuna reazione fa vincere e che la botola non la apre nessuno. È normale: è la tua lista delle cose da fare. Cliccalo per vedere l'elenco;
+si aggiorna da solo mentre lavori.</div>
+
+<h3>Passo 3 — La locanda: Marta, la lanterna e i dettagli</h3>
+<p>Seleziona la Locanda. Dalla <b>casella degli strumenti</b> trascina nella stanza un <b>Personaggio</b> (oppure, nella sezione <b>Contenuto</b>
+della stanza, premi <b>✚ Aggiungi una cosa o un personaggio…</b>). Compila:</p>
+<table class="campi" style="break-inside: auto">
+  <tr><th style="width:30%">Campo</th><th>Che cosa scrivere</th></tr>
+  <tr><td>Nome · Nome proprio · Genere</td><td>Marta · ✔ · femminile</td></tr>
+  <tr><td>Altre parole per indicarlo (sinonimi)</td><td>ostessa oste locandiera</td></tr>
+  <tr><td>Descrizione</td><td>Una donna robusta con un grembiule a quadri. Asciuga lo stesso bicchiere da quando sei entrato.</td></tr>
+  <tr><td>Come appare nella stanza</td><td>Marta, l'ostessa, asciuga lo stesso bicchiere da un'ora.</td></tr>
+  <tr><td>Quando il giocatore gli parla</td><td>«Un forestiero, a quest'ora? Che poi, quale ora... Da quando l'orologio della torre si è fermato, a Valdombra è sempre mezzanotte.
+      Prendi pure la lanterna, là fuori non si vede a un palmo. E chiedimi quello che vuoi: dell'orologio, di Iride, di Bruno.»</td></tr>
+  <tr><td>Risposta alle domande che non conosce</td><td>Marta alza le spalle. «Chiedi a Bruno, il fornaio. È lui che sa tutto, e non dice niente.»</td></tr>
+</table>
+<p>Il saluto fa tre lavori: dà la lanterna, spiega la situazione e <b>suggerisce gli argomenti</b> (orologio, Iride, Bruno). Ora premi
+<b>✚ Aggiungi un argomento</b> cinque volte:</p>
+<table class="campi" style="break-inside: auto">
+  <tr><th style="width:28%">Parole</th><th>Risposta</th><th style="width:8%">Punti</th></tr>
+  <tr><td>orologio, torre, quadrante, ore, figure</td><td>«Iride l'ha costruito con le sue mani. Non ha numeri, sai? Ha dodici figure: la luna è la mezzanotte, l'allodola è l'alba, poi vengono il gallo,
+      il fornaio, la tessitrice... I bambini imparano le ore guardando lassù.»</td><td>2</td></tr>
+  <tr><td>iride, orologiaia</td><td>«È sparita la notte stessa in cui si è fermato tutto. Suo fratello Bruno dice che è partita. Bruno dice tante cose.»</td><td></td></tr>
+  <tr><td>bruno, fornaio, fratello, forno</td><td>«Il forno è a sudest della piazza. Era un uomo allegro, una volta. Adesso impasta pane che nessuno mangia.»</td><td></td></tr>
+  <tr><td>bottega, orologio a cassa, cassa, stalla</td><td>«Nella bottega di Iride c'è un orologio a cassa alto come un uomo. Lei ci entrava dentro per andare alla stalla: diceva che era la
+      strada più corta. Matta come un cucù, quella ragazza.»</td><td></td></tr>
+  <tr><td>buio, notte, bosco, lupi, ululati</td><td>«Li senti? Più dura il buio, più si avvicinano. Se il sole non torna, prima o poi entreranno in paese.»</td><td></td></tr>
+</table>
+<p>Il primo argomento è il <b>primo dei tre indizi</b> dell'enigma finale (6.6), e vale due punti per premiare chi fa domande. Ogni risposta
+nomina un'altra cosa da chiedere o da cercare: sono gli <i>argomenti a strati</i> (6.7).</p>
+<p><b>Le cose della locanda.</b> Dalla sezione <b>Cose</b> della casella strumenti trascina nella stanza:</p>
+<table class="campi" style="break-inside: auto">
+  <tr><th style="width:22%">Strumento</th><th>Come compilarlo</th></tr>
+  <tr><td>Ripiano</td><td>«bancone», sinonimi «banco bancone», descrizione «Un bancone di castagno, lucido di gomiti.»; <b>Fissa</b> ✔ con la risposta «Ci vorrebbero
+      quattro uomini.» Poi, nella sezione <b>Sopra</b>, <b>✚ Metti sopra una cosa…</b> due volte:</td></tr>
+  <tr><td>↳ Fonte di luce</td><td>«lanterna» (femminile), sinonimi «lume», descrizione «Una lanterna di latta con il vetro pulito e lo stoppino nuovo.» Le spunte
+      <b>Fa luce</b> e <b>Si accende e si spegne</b> sono già messe: senza luce accesa la Sala degli ingranaggi sarà buia.</td></tr>
+  <tr><td>↳ Bevanda</td><td>«boccale di sidro», sinonimi «boccale sidro», descrizione «Sidro di mele, torbido e profumato.», testo quando si beve «Il sidro è aspro e ti scalda fino alle orecchie.»</td></tr>
+  <tr><td>Mobile fisso</td><td>«panca» (femminile), «Una panca di legno davanti al camino.», come appare «Davanti al camino c'è una panca di legno.», spunta
+      <b>Ci si può entrare o salire sopra</b>: il giocatore potrà sedersi.</td></tr>
+</table>
+<p>Infine, nella sezione <b>Dettagli della scena</b> della stanza, due dettagli: «orologio a cucù, cucù, uccellino, becco» → «L'uccellino di legno
+è rimasto fuori, a becco aperto, come se gli avessero tolto la voce a metà del verso.»; «camino, fuoco, brace» → «Un fuoco basso e testardo:
+l'unico calore del paese.»</p>
+<div class="nota"><b>Prova subito.</b> Premi <kbd>F5</kbd>: il gioco parte nella locanda. Scrivi <span class="cmd">parla con marta</span>,
+<span class="cmd">chiedi a marta dell'orologio</span>, <span class="cmd">prendi la lanterna</span>, <span class="cmd">accendila</span>,
+<span class="cmd">siediti sulla panca</span>, <span class="cmd">esamina il cucù</span>. Giocare spesso, a pezzi, è il modo migliore per accorgersi
+subito di ciò che manca.</div>
+
+<h3>Passo 4 — La piazza e il pozzo</h3>
+<p>Nella Piazza trascina un <b>Elemento di scena</b>: «pozzo», sinonimi «pozzo fondo», descrizione «Un pozzo di pietra senza secchio né carrucola.
+In fondo, molto in basso, qualcosa luccica.» Lo scenario non compare nell'elenco della stanza: lo cita la descrizione. Il «qualcosa luccica» è una
+promessa: il giocatore saprà che c'è da ripescare qualcosa prima ancora di avere gli attrezzi.</p>
+<p>Poi due <b>reazioni della stanza</b> (sezione <b>Reazioni</b> della Piazza, <b>✚ Aggiungi una reazione</b>), tutte con <i>Succede una volta sola</i> tolta,
+così rispondono ogni volta:</p>
+<table class="campi" style="break-inside: auto">
+  <tr><th style="width:30%">Quando il giocatore vuole…</th><th>Il gioco risponde</th></tr>
+  <tr><td>ascoltare (nella stanza)</td><td>Nessun ticchettio, da nessuna parte. Solo gli ululati, oltre i tetti.</td></tr>
+  <tr><td>aspettare</td><td>Aspetti. Le lancette della torre non si muovono. Le ombre, invece, sì.</td></tr>
+</table>
+<p>E due dettagli: «torre, lancette, orologio della torre» → «Il quadrante della torre non ha numeri ma figure dipinte. Le lancette sono ferme sulla
+luna, in cima.»; «finestra, locanda» → «Una luce gialla e calda, l'unica del paese.» Il dettaglio della torre è la <b>vista anticipata</b>
+(6.4) e un mezzo indizio: luna = mezzanotte.</p>
+<p>Le reazioni del pozzo le scriviamo al passo 6, quando esisteranno la corda e il gancio. Ogni reazione può usare solo cose che esistono già:
+per questo conviene creare prima le cose e poi gli enigmi.</p>
+
+<h3>Passo 5 — La stalla e la fucina: gli attrezzi</h3>
+<p>Nella <b>Stalla</b>:</p>
+<table class="campi" style="break-inside: auto">
+  <tr><th style="width:22%">Strumento</th><th>Come compilarlo</th></tr>
+  <tr><td>Oggetto</td><td>«corda» (femminile), sinonimi «fune», descrizione «Una corda di canapa, lunga e robusta.», come appare «Da un chiodo pende una corda arrotolata.»</td></tr>
+  <tr><td>Indumento</td><td>«mantello da cocchiere», sinonimi «mantello», «Un mantello di lana grezza, pesante e un po' bucato.». Una reazione: <i>indossare</i>, testo «Il mantello
+      ti pesa sulle spalle, ma il freddo della notte infinita fa un po' meno paura.», 1 punto, e spunta <b>Poi la libreria continua</b>: dopo il testo il giocatore
+      lo indossa davvero.</td></tr>
+  <tr><td>Elemento di scena</td><td>«fieno», sinonimi «mucchio paglia», «Fieno secco, ammucchiato contro la parete. Da una parte è schiacciato, come se qualcuno ci fosse
+      passato attraverso.». Una reazione <i>cercare</i> (ripetibile): «Frughi nel fieno: dietro c'è uno sportello di legno, chiuso dall'altra parte. Da lì si va
+      nella bottega di Iride, ma solo dalla bottega.»</td></tr>
+</table>
+<p>Il mantello non serve a vincere: è un piccolo premio per chi esplora (6.3). Il fieno conferma ciò che ha detto Marta sull'orologio a cassa:
+due indizi per lo stesso segreto.</p>
+<p>Nella <b>Fucina</b>:</p>
+<table class="campi" style="break-inside: auto">
+  <tr><th style="width:22%">Strumento</th><th>Come compilarlo</th></tr>
+  <tr><td>Oggetto</td><td>«gancio di ferro», sinonimi «gancio uncino», «Un gancio a tre punte, di quelli che si usano per ripescare i secchi caduti nei pozzi.»; spunta
+      <b>Nascosta</b>: non compare nell'elenco della stanza, ma la descrizione della fucina lo nomina («...martelli e un gancio di ferro»), quindi chi legge con
+      attenzione lo trova.</td></tr>
+  <tr><td>Oggetto</td><td>«oliera» (femminile), sinonimi «olio oliatore», «Un'oliera di latta con il beccuccio lungo, ancora mezza piena.», come appare «Su una mensola c'è
+      un'oliera di latta.»</td></tr>
+  <tr><td>Mobile fisso</td><td>«incudine» (femminile), «Un'incudine nera, consumata al centro da anni di martellate.», risposta se la si prende «Pesa quanto un mulo.»</td></tr>
+</table>
+<p>Dettagli: «mantice» → «Il cuoio è squarciato: non soffierà più.»; «rastrelliera, attrezzi, tenaglie, lime, martelli» → «Attrezzi da fabbro,
+ordinati per grandezza. In fondo alla fila, un gancio di ferro a tre punte.» Chi esamina gli attrezzi trova il gancio anche senza averlo notato.</p>
+
+<h3>Passo 6 — Il primo enigma: il rampino e il pozzo</h3>
+<p>È un enigma di <b>combinazione</b> seguito da uno <b>strumento giusto</b> (6.6): legare il gancio alla corda, poi calare il rampino nel pozzo.
+Prima crea le due cose che il pozzo restituirà. Nella Piazza aggiungi due oggetti con <b>All'inizio non c'è</b> spuntato:</p>
+<ul>
+  <li>«bilanciere», sinonimi «pendolo», «Il bilanciere dell'orologio della torre: una barra d'ottone lunga un braccio, con un disco pesante in fondo.»,
+      <b>5 punti quando la prende</b>.</li>
+  <li>«medaglione», sinonimi «ciondolo», «Un medaglione d'argento annerito. Sul coperchio è incisa un'allodola, e sotto c'è scritto: «L'alba scioglie ogni
+      promessa della notte.»», <b>2 punti</b>. È il secondo indizio, e servirà anche con Iride.</li>
+</ul>
+<p>Ora le reazioni. Sulla <b>corda</b>: <i>legare (a)</i>, <i>Con</i> «gancio di ferro», testo «Leghi il gancio in fondo alla corda con un nodo stretto.
+Ora hai un rampino.», <i>Fa sparire</i> «gancio di ferro» (ora è parte della corda). Sul <b>gancio</b> la stessa reazione al contrario: <i>legare
+(a)</i>, <i>Con</i> «corda», stesso testo, fa sparire il gancio. Così funzionano sia <span class="cmd">lega il gancio alla corda</span> sia
+<span class="cmd">lega la corda al gancio</span>.</p>
+<p>Sul <b>pozzo</b> due reazioni <i>usarci sopra (con)</i>, <i>Con</i> «corda», una con <i>è già successo</i> la legatura della corda e l'altra
+con la legatura del gancio:</p>
+<table class="campi" style="break-inside: auto">
+  <tr><th style="width:30%">Campo</th><th>Che cosa scegliere o scrivere</th></tr>
+  <tr><td>Il gioco risponde</td><td>Cali il rampino nel pozzo e lo muovi piano, finché non fa presa. Tiri su: appeso alle punte c'è il bilanciere dell'orologio della torre!
+      Qualcuno l'ha gettato laggiù. Mentre lo sganci, dal gancio cade sul selciato anche un medaglione.</td></tr>
+  <tr><td>Dà al giocatore · Fa comparire qui</td><td>bilanciere · medaglione</td></tr>
+  <tr><td>Altrimenti il gioco risponde</td><td>solo nella seconda (l'ultima): «Cali la corda nel pozzo, ma risale vuota: in fondo serve qualcosa che faccia presa.»</td></tr>
+</table>
+<p>Il testo «Altrimenti» va solo nell'ultima: il gioco prova le reazioni nell'ordine dell'elenco, salta quelle le cui condizioni non valgono
+e si ferma alla prima che ha un «Altrimenti». Se l'avesse la prima, chi ha legato la corda al gancio (e non il gancio alla corda) leggerebbe
+«risale vuota» invece di ripescare il bilanciere. Così il giocatore che cala la corda senza gancio riceve un <b>fallimento che racconta</b> (6.6) e capisce che cosa manca.
+Una terza reazione, <i>entrare</i>, ripetibile: «È troppo stretto, e troppo profondo.»</p>
+<div class="nota"><b>Non serve una reazione per ogni verbo.</b> Una reazione «usarci sopra» vale anche per <span class="cmd">metti la corda nel
+pozzo</span> e <span class="cmd">usa la corda sul pozzo</span>; con la corda in mano, anche <span class="cmd">usa la corda</span> da solo la
+trova. I punti stanno sul bilanciere e non sulle reazioni: in qualunque modo il giocatore lo ottenga, li riceve una volta sola.</div>
+
+<h3>Passo 7 — La bottega: lettera, teca, diario e un passaggio segreto</h3>
+<p>Nella <b>Bottega di Iride</b>:</p>
+<table class="campi" style="break-inside: auto">
+  <tr><th style="width:22%">Strumento</th><th>Come compilarlo</th></tr>
+  <tr><td>Ripiano</td><td>«banco da lavoro», sinonimi «banco tavolo», «Il banco è coperto di attrezzi minuscoli: pinzette, lenti, molle sottili come capelli. C'è anche
+      una tazza.», come appare «Al centro della bottega c'è un banco da lavoro.», <b>Fissa</b> («È imbullonato al pavimento.»).</td></tr>
+  <tr><td>↳ Contenitore (sopra il banco)</td><td>«orologio da tasca», sinonimi «orologio tasca cipolla», «Un orologio da tasca d'argento. Non ticchetta, e il coperchio è chiuso.»,
+      <b>Si apre e si chiude</b> ✔. Dentro (<b>✚ Metti dentro una cosa…</b>) una <b>Chiave</b>: «chiavetta» (femminile), sinonimi «chiave piccola», «Una chiavetta d'ottone, lunga come un dito.»</td></tr>
+  <tr><td>Contenitore</td><td>«teca di vetro» (femminile), sinonimi «teca vetrina», «Una teca di vetro con una serratura minuscola, della misura di una chiavetta.»,
+      come appare «Su una mensola c'è una teca di vetro.», <b>Fissa</b> («È avvitata alla mensola.»), <b>Si apre e si chiude</b>, <b>Chiusa a chiave</b> con chiave «chiavetta»,
+      <b>Trasparente</b> ✔: il giocatore vede il diario attraverso il vetro, e capisce subito che cosa deve fare.</td></tr>
+  <tr><td>↳ Scritto (dentro la teca)</td><td>«diario», sinonimi «quaderno libro», 3 punti. Descrizione: «Le ultime pagine del diario di Iride: «Ho firmato. Bruno vivrà. Il Signore
+      delle Ore verrà a prendermi al primo rintocco della mezzanotte. Ma ho letto bene il patto: vale finché dura la notte. Se l'alba arrivasse prima del rintocco,
+      sarei libera. Ho fermato l'orologio e ho gettato via il bilanciere. Gli ingranaggi gemono di ruggine: chi volesse rimetterli in moto dovrebbe prima oliarli.»»</td></tr>
+  <tr><td>Mobile fisso</td><td>«orologio a cassa», sinonimi «cassa sportello pendolo», «Un orologio a cassa di noce, alto come un uomo. Lo sportello di vetro è socchiuso e il pendolo
+      è fermo. Il fondo della cassa è sporco di fieno.», risposta se lo si prende «Pesa troppo. Però lo sportello è aperto, e dentro c'è spazio per una persona.»</td></tr>
+  <tr><td>Scritto</td><td>«lettera» (femminile), sinonimi «busta», 2 punti, <b>All'inizio non c'è</b>, «Una busta sigillata con la ceralacca. Sopra, una calligrafia minuta:
+      «A Bruno. Da aprire se non torno.»»</td></tr>
+</table>
+<p>Il diario è il cuore della <b>svolta</b> (6.2): rivela il patto, dà il <b>terzo indizio</b> (l'alba) e <b>suggerisce un verbo</b> che useremo
+al passo 9 («oliarli»). Aggiungigli una reazione <i>esaminare</i> con <b>Poi la libreria continua</b> ✔: «Rileggi due volte la stessa riga: se l'alba
+arrivasse prima del rintocco...». Con «esaminare» il gioco scrive prima la descrizione e poi il testo della reazione: è un modo per sottolineare la
+frase importante.</p>
+<p>Le reazioni della bottega:</p>
+<ul>
+  <li>Sul <b>banco</b>: <i>guardare sotto</i>, testo «Sotto il banco, fissata al legno con una puntina, c'è una lettera. La stacchi e la posi a terra.»,
+      <i>Fa comparire qui</i> «lettera», 3 punti. La descrizione del banco non dice che sotto c'è qualcosa, ma la tazza mai bevuta e la lettera
+      «da aprire se non torno» sono la ricompensa di chi guarda ovunque.</li>
+  <li>Sull'<b>orologio a cassa</b>: <i>entrare</i>, ripetibile, testo «Ti infili nella cassa, dietro il pendolo fermo, e spingi il fondo: cede. Un cunicolo che
+      odora di fieno ti porta, carponi, fino alla stalla.», <i>Porta il giocatore in</i> «Stalla», 2 punti. È l'<b>anello</b> della mappa (6.4), costruito
+      con una reazione invece che con un'uscita: si percorre in un solo verso, come dice il fieno della stalla.</li>
+</ul>
+<p>Dettagli: «tazza, tè» → «Il tè è freddo, ma qualcuno l'ha zuccherato e non l'ha mai bevuto.»; «orologi, pendoli, cucù» → «Decine di orologi,
+tutti fermi sulla mezzanotte. Il silenzio è più forte di qualunque ticchettio.»</p>
+
+<h3>Passo 8 — Il forno: Bruno e la chiave della torre</h3>
+<p>Nel <b>Forno di Bruno</b> crea prima la <b>Chiave</b> «chiave della torre» (femminile, sinonimi «chiave ferro», «Una chiave di ferro lunga una spanna,
+con l'impugnatura a forma di clessidra.», <b>All'inizio non c'è</b>). Torna all'uscita Piazza-Torre e scegli questa chiave in <b>Chiave che la
+apre</b>. Nota la clessidra: la stessa del portone, così il giocatore capisce a che cosa serve.</p>
+<p>Poi il personaggio <b>Bruno</b> (maschile, nome proprio, sinonimi «fornaio fratello omone»), costruito con la scheda in sei righe del capitolo 6:</p>
+<table class="campi" style="break-inside: auto">
+  <tr><th style="width:30%">Campo</th><th>Che cosa scrivere</th></tr>
+  <tr><td>Descrizione</td><td>Un omone con le braccia bianche di farina fino ai gomiti. Impasta anche quando non c'è pane da fare.</td></tr>
+  <tr><td>Come appare nella stanza</td><td>Bruno, il fornaio, impasta un pane che nessuno mangerà.</td></tr>
+  <tr><td>Quando il giocatore gli parla</td><td>Bruno non smette di impastare. «Se cerchi la chiave della torre, ragazzo, non ce l'ho. E se ce l'avessi non te la darei.
+      Le torri crollano. Stanne lontano.»</td></tr>
+  <tr><td>Risposta generica</td><td>«Mh.» Bruno affonda le mani nella pasta.</td></tr>
+</table>
+<p>Argomenti: «patto, signore delle ore, debito, diario» (2 punti) → «Bruno impallidisce. «Chi te l'ha detto?» Poi abbassa la voce. «Ero malato, stavo
+morendo. Lei ha fatto una cosa per me. Una cosa brutta. Se vuoi aiutarla, portami notizie sue, non chiacchiere.»»; «iride, sorella» → «Mia sorella
+è partita. Così ha detto. Così dico io.» Le mani gli tremano nella pasta.»; «torre, chiave, orologio» → ««Te l'ho detto: le torri crollano. E certi
+orologi è meglio che restino fermi.»»</p>
+<p>Ascolta il <b>sottotesto</b>: Bruno non dice mai «ho paura per mia sorella», ma ogni risposta lo lascia capire, e l'argomento del patto dice
+chiaramente che cosa vuole (notizie <i>sue</i>, cioè la lettera). Le reazioni di Bruno:</p>
+<ul>
+  <li><i>dargli</i>, <i>Con</i> «lettera», 5 punti, <i>Dà al giocatore</i> «chiave della torre»: «Bruno riconosce la calligrafia. Rompe il sigillo, legge, e per
+      la prima volta smette di impastare. «Ha fermato il tempo per non farsi portare via. Per colpa mia.» Si pulisce le mani e ti mette in mano una chiave
+      di ferro. «La chiave della torre. Se riesci a salvarla, salvala. Se non puoi... fai ripartire l'orologio. Il paese non può restare al buio per sempre.»»
+      È uno <b>scambio</b> (6.6) e una chiave di tipo <b>permesso</b> (6.5). Nota come anticipa la scelta finale.</li>
+  <li><i>mostrargli</i>, <i>Con</i> «diario», ripetibile: «Bruno distoglie lo sguardo dal diario. «Lo so che cosa c'è scritto. Se hai qualcosa di suo per me,
+      dammelo.»» Un'idea ragionevole del giocatore riceve una risposta che lo indirizza (6.6).</li>
+</ul>
+<p>Infine un <b>Cibo</b>, «pagnotta» (sinonimi «pane», «Una pagnotta rotonda, con la crosta che scrocchia.», come appare «Su una madia è rimasta una pagnotta.», quando
+si mangia «È ancora calda. Per un momento ti dimentichi del buio.»), una reazione della stanza <i>annusare (nella stanza)</i>: «Farina, lievito e
+bruciato: in un angolo c'è una teglia di dolci dimenticata, decorati con fiorellini minuscoli.» e i dettagli «dolci, teglia, fiorellini» → «Fiorellini
+di zucchero, uno per uno, fatti da mani enormi. I preferiti di Iride, scommetti.» e «pale, madie, madia» → «Le pale sono appese al muro; le madie
+sono quasi vuote.» I fiorellini sono la <b>contraddizione</b> di Bruno: l'omone burbero che decora i dolci della sorella.</p>
+
+<h3>Passo 9 — La torre: un comando nuovo e un'uscita che si apre</h3>
+<p>Nella <b>Sala degli ingranaggi</b> (buia) aggiungi due elementi di scena:</p>
+<ul>
+  <li>«ingranaggi», <b>plurale</b>, sinonimi «ruote ruota dentate catene meccanismo ruggine», descrizione «Ruote di ferro rosse di ruggine. Anche con il bilanciere al suo
+      posto, così non girerebbero: andrebbero oliate.»</li>
+  <li>«perno», sinonimi «perno vuoto centro», «Un perno d'acciaio, al centro degli ingranaggi, fatto per reggere un bilanciere.»</li>
+</ul>
+<p>Sugli <b>ingranaggi</b> una reazione con <b>un comando nuovo…</b>: parole «olia, oliare, lubrifica, ungi», <i>il giocatore ha con sé</i> «oliera»,
+3 punti, testo «Versi l'olio goccia a goccia nei perni e lungo le catene. Il ferro beve, la ruggine si scioglie: spingendo una ruota con la mano, ora
+gira senza un lamento.», altrimenti «Servirebbe dell'olio.» Il verbo <i>olia</i> non esiste nella libreria: per questo il diario e la descrizione
+degli ingranaggi lo suggeriscono. Se nessun testo lo nominasse, il controllo ti avviserebbe che il giocatore non può indovinarlo.</p>
+<p>Sul <b>perno</b> una reazione <i>usarci sopra (con)</i>, <i>Con</i> «bilanciere», <i>è già successo</i> «olia» (la reazione degli ingranaggi),
+5 punti, <i>Fa sparire</i> «bilanciere», <i>Apre l'uscita</i> la botola. Testo: «Agganci il bilanciere al perno e gli dai una spinta. Tic. Tac. Le ruote si
+mettono in moto, le catene scorrono, e la ruota che bloccava la botola si sposta con un cigolio. Ma lassù il quadrante resta fermo: senza lancetta,
+l'orologio non sa che ora è.» Altrimenti: «Agganci il bilanciere al perno, ma gli ingranaggi sono così arrugginiti che non oscilla nemmeno. Lo
+stacchi: prima bisognerebbe oliarli.»</p>
+<p>Ecco una catena di condizioni: la botola si apre solo dopo il bilanciere, che funziona solo dopo l'olio. Ogni anello che manca ha il suo
+«Altrimenti» che spiega perché. Per chi esagera, una reazione della stanza <i>saltare</i> con <b>E poi: il giocatore muore</b>: «Salti tra le ruote
+dentate. Il piede scivola sulla ruggine, e il buio sotto la scala è molto più profondo di quanto sembrava.» È una morte <b>cortese</b> (6.6):
+il pericolo è evidente, e <span class="cmd">annulla</span> rimedia.</p>
+<p>Nella <b>Base della torre</b> basta un dettaglio: «scala, pareti, pietra» → «La scala sale a spirale, gradino dopo gradino, nel buio.»</p>
+
+<h3>Passo 10 — Dietro il quadrante: Iride e i due finali</h3>
+<p>Crea la cosa che Iride consegnerà: un oggetto «lancetta delle ore» (femminile, sinonimi «lancetta», 3 punti, <b>All'inizio non c'è</b>, «La lancetta
+delle ore, lunga come un braccio, d'ottone traforato.»). Poi il personaggio <b>Iride</b> (femminile, nome proprio, sinonimi «orologiaia ragazza donna»):</p>
+<table class="campi" style="break-inside: auto">
+  <tr><th style="width:30%">Campo</th><th>Che cosa scrivere</th></tr>
+  <tr><td>Descrizione</td><td>Una giovane donna con gli occhiali sulla fronte e le dita macchiate d'olio. Stringe al petto qualcosa di lungo e sottile.</td></tr>
+  <tr><td>Come appare nella stanza</td><td>Rannicchiata tra le ruote, Iride stringe qualcosa al petto.</td></tr>
+  <tr><td>Quando il giocatore gli parla</td><td>«Non farlo ripartire.» La voce è un filo. «Se l'orologio batte la mezzanotte, lui viene a prendermi.»</td></tr>
+  <tr><td>Risposta generica</td><td>Iride scuote la testa. «Non c'è tempo. Cioè: c'è solo tempo. È questo il guaio.»</td></tr>
+</table>
+<p>Argomenti: «patto, signore delle ore, lui, debito» (1 punto) → ««Il Signore delle Ore. Ho barattato il mio ultimo rintocco con la vita di Bruno. Al primo
+colpo della mezzanotte sono sua.»»; «alba, allodola, sole» → ««Il patto vale finché dura la notte, lo so. Ma l'orologio può ripartire solo da dove l'ho
+fermato: dalla mezzanotte. A meno che qualcuno non sposti la lancetta.» Stringe più forte quello che ha in mano.»; «lancetta, lancette» → ««L'ho tolta io.
+Senza lancetta l'orologio non sa che ora è.» Non te la dà.»; «bruno, fratello» → ««Gli hai dato la lettera? Allora sa.» Si asciuga gli occhi con il dorso
+della mano.»</p>
+<p>Due reazioni di Iride, <i>mostrargli</i> e <i>dargli</i>, entrambe <i>Con</i> «medaglione» e <i>Dà al giocatore</i> «lancetta delle ore», con lo stesso
+testo: «Iride guarda il medaglione e scoppia a piangere. «L'avevo gettato nel pozzo per non pensarci più. Era di nostra madre: guarda l'allodola. L'alba
+scioglie ogni promessa della notte, diceva sempre.» Ti porge la lancetta delle ore. «Fai tu. Io non ho più il coraggio.»» Il medaglione <b>paga
+due volte</b> (6.6): convince Iride ed è un indizio. Anche qui i punti stanno sulla lancetta, non sulle reazioni.</p>
+<p>Ora il quadrante. Tre elementi di scena, <b>in quest'ordine</b>:</p>
+<table class="campi" style="break-inside: auto">
+  <tr><th style="width:18%">Elemento</th><th>Descrizione e reazione</th></tr>
+  <tr><td>quadrante</td><td>Sinonimi «vetro ruota figure perno delle lancette». «Le dodici figure delle ore, dipinte sul vetro: la luna in cima, l'allodola in fondo, e in mezzo
+      il gallo, il fornaio, la tessitrice e gli altri mestieri del paese. La lancetta si fissa puntandola su una figura.» Reazione <i>usarci sopra</i>, <i>Con</i>
+      «lancetta delle ore», ripetibile: «Su quale figura vuoi puntarla? (Per esempio: METTI LA LANCETTA SULLA LUNA.)»</td></tr>
+  <tr><td>luna</td><td>Femminile, sinonimi «mezzanotte figura», «La luna, in cima al quadrante: la mezzanotte.» Reazione <i>usarci sopra</i>, <i>Con</i> «lancetta delle ore»,
+      <i>è già successo</i> il bilanciere sul perno, <i>Fa sparire</i> la lancetta, 0 punti, <b>E poi: il giocatore vince</b>. Testo: «Punti la lancetta sulla
+      luna e la fissi al perno. Gli ingranaggi riprendono a girare e la torre batte la mezzanotte: un colpo, due... Al primo rintocco Iride sospira. Al dodicesimo
+      non c'è più. Domattina Valdombra rivedrà il sole, ma la bottega dell'orologiaia resterà chiusa per sempre.»</td></tr>
+  <tr><td>allodola</td><td>Femminile, sinonimi «alba uccello», «Un'allodola con le ali aperte, in fondo al quadrante: l'alba.» Stessa reazione, ma <b>10 punti</b> e il testo:
+      «Punti la lancetta sull'allodola e la fissi al perno. Sotto i tuoi piedi il bilanciere oscilla: tic, tac. La mezzanotte non suona: per l'orologio è già
+      passata. Dalla finestra del quadrante sale una luce grigia, poi rosa, da dietro il bosco. Gli ululati tacciono. Iride si alza, incredula, e ride: il debito
+      è scaduto all'alba.»</td></tr>
+</table>
+<p>Per la luna e l'allodola scrivi anche l'Altrimenti: «Fissi la lancetta, ma il quadrante resta immobile: sotto, l'orologio non ha ancora il suo bilanciere.
+La riprendi.» E un dettaglio della stanza, «gallo, fornaio, tessitrice, mestieri» → «Figure dipinte a colori vivaci, una per ogni ora del giorno.»</p>
+<div class="nota"><b>Perché il quadrante viene prima.</b> Se il giocatore scrive soltanto <span class="cmd">usa la lancetta</span>, il gioco cerca la
+prima reazione che la vuole: in questo ordine è quella del quadrante, che chiede <i>su quale figura</i>. Se la luna fosse prima, il gioco sceglierebbe
+il finale al posto del giocatore. Le cose si provano nell'ordine in cui compaiono nell'albero, cioè l'ordine in cui le hai create. Se hai
+creato il quadrante per ultimo, con il tasto destro → <b>Sposta in</b> porta la luna e l'allodola in un'altra stanza e poi riportale qui: tornano in
+fondo all'elenco.</div>
+<p>Questo è il <b>dilemma</b> del catalogo (6.6): entrambe le scelte chiudono l'avventura, ma solo una vale tutti i punti. Il giocatore che ha
+seguito i tre indizi (Marta, il medaglione, il diario) sa che cosa fare. Gli altri vincono lo stesso, e capiscono dal testo che c'era un'altra strada.</p>
+
+<h3>Passo 11 — Controlla, gioca e usa gli strumenti dell'editor</h3>
+<ol class="passi">
+  <li><b>Controlla</b> (<kbd>F7</kbd>, o un clic sull'indicatore in basso). Non deve restare niente. Gli errori più comuni a questo punto: una reazione
+      che punta a una cosa cancellata, una chiave non scelta nel portone, una cosa «All'inizio non c'è» che nessuna reazione fa comparire.
+      Un doppio clic su un problema seleziona l'elemento.</li>
+  <li><b>Usato da.</b> Seleziona il bilanciere: in fondo alle proprietà vedi chi lo usa (il pozzo, il perno). Prima di eliminare o rinominare una cosa
+      guarda sempre questa sezione. Se elimini una cosa ancora usata, Forgia ti mostra l'elenco e chiede conferma.</li>
+  <li><b>Cerca nell'albero.</b> Con nove stanze l'albero è lungo: scrivi «lan» nella casella <b>Cerca</b> sopra l'albero e restano solo la lanterna e la
+      lancetta.</li>
+  <li><b>Gioca da questa stanza.</b> Per provare il finale senza rifare tutto: tasto destro su «Dietro il quadrante» → <b>Gioca da questa stanza</b>.
+      Attenzione: in una prova così il giocatore non ha gli oggetti raccolti prima, e le reazioni con «è già successo» non sono ancora avvenute.</li>
+  <li><b>Cerca e sostituisci</b> (<kbd>Ctrl+H</kbd>). Vuoi chiamare l'ostessa «Agata»? Cerca «Marta», controlla i campi trovati e sostituisci in un colpo
+      solo: nomi, saluti, argomenti, reazioni. Un solo <kbd>Ctrl+Z</kbd> annulla tutto.</li>
+  <li><b>Gioca dall'inizio</b> (<kbd>F5</kbd>) con la soluzione qui sotto, poi senza: esamina ogni cosa nominata, prova verbi strani, sbaglia apposta.
+      Ogni «Non capisco» è un'occasione per aggiungere un dettaglio o una reazione (6.11).</li>
+</ol>
+<div class="nota"><b>Soluzione di Valdombra.</b> Nella locanda <span class="cmd">parla con marta</span>, chiedile dell'orologio e della cassa, prendi e accendi la
+lanterna. In piazza vai a nordovest (stalla): prendi la corda. A sud della piazza (fucina) prendi il gancio e l'oliera, <span class="cmd">lega il gancio alla
+corda</span>. In piazza <span class="cmd">metti la corda nel pozzo</span> e prendi il medaglione. Nella bottega <span class="cmd">guarda sotto il banco</span> e
+prendi la lettera; apri l'orologio da tasca, prendi la chiavetta, <span class="cmd">apri la teca con la chiavetta</span>, prendi e leggi il diario.
+<span class="cmd">entra nell'orologio a cassa</span> (sei nella stalla). Al forno <span class="cmd">dai la lettera a bruno</span> e chiedigli del patto. Apri il
+portone con la chiave della torre, sali: <span class="cmd">olia gli ingranaggi</span>, <span class="cmd">metti il bilanciere sul perno</span>, sali ancora.
+Chiedi a Iride del patto, <span class="cmd">mostra il medaglione a iride</span>, <span class="cmd">metti la lancetta sull'allodola</span>.
+Indossa il mantello ed entra nell'orologio a cassa: sono i punti che mancano per arrivare a 54.</div>
+
+<h3>Passo 12 — Condividi</h3>
+<p>Come per ogni avventura (<a href="#compilare">capitolo 16</a>): <b>File → Esporta il gioco con interprete (.html)</b> crea una pagina che si gioca
+in qualunque browser, anche sul telefono; <b>Esporta il gioco come app (Lectrote)</b> crea un programma per Windows o per Mac. Prima di farlo, fai
+giocare almeno due persone e leggi le loro trascrizioni (<span class="cmd">trascrizione</span> all'inizio della partita).</p>
+<div class="nota"><b>Che cosa hai usato.</b> Stanze, una stanza buia, punti alla prima visita, testo del primo ingresso, uscite bloccate, una porta a chiave e
+un'uscita che si apre con una reazione; ripiani, contenitori (uno trasparente e chiuso a chiave), chiavi, luce, indumento, cibo, bevanda, scritti, mobili ed
+elementi di scena; cose nascoste e cose che compaiono; dettagli della scena; tre personaggi con saluto, risposta generica e argomenti a punti; reazioni
+di stanza, di cosa e di personaggio (guardare sotto, cercare, legare, usarci sopra, entrare, indossare, esaminare, dare, mostrare, ascoltare, annusare,
+aspettare, saltare), con un comando nuovo, condizioni «ha con sé» e «è già successo», testi «Altrimenti», reazioni ripetibili, la libreria che continua,
+spostamenti, morte e due vittorie. È tutto l'editor classico: ora tocca alla tua storia.</div>
+
+
+<h2 id="compilare">16. Controllare, compilare e giocare</h2>
 <table>
   <tr><th style="width:24%">Comando</th><th>Cosa fa</th></tr>
   <tr><td><b>Controlla</b> <kbd>F7</kbd></td><td>Cerca i problemi senza compilare. <b>✖ Errori</b> (impediscono la compilazione): manca la stanza iniziale o la vittoria,
@@ -1867,7 +2293,7 @@ cerca Gargoyle nelle cartelle di installazione standard. I giochi compilati rest
 (<b>File → Apri la cartella di compilazione</b>).</p>
 
 <!-- ================================================================= -->
-<h2 id="mappe">16. Mappe da tavolo</h2>
+<h2 id="mappe">17. Mappe da tavolo</h2>
 <p>Per ogni stanza Forgia disegna una mappa vista dall'alto, da stampare e usare al tavolo con le miniature: griglia da 1,5 m (5 piedi),
 muri, porte nel lato giusto, scale per su e giù, arredi e, nella copia del master, i segnalini.</p>
 <figure>
@@ -1912,9 +2338,9 @@ cambia mentre scrivi e il PDF usa sempre lo stato attuale. Non c'è nessun pulsa
 lungo i segni e accosta i fogli seguendo i numeri.</div>
 
 <!-- ================================================================= -->
-<h2 id="giocatori">17. Come si gioca (per i giocatori)</h2>
+<h2 id="giocatori">18. Come si gioca (per i giocatori)</h2>
 <p>All'inizio il gioco guida la creazione del personaggio: classe (barbaro, chierico, guerriero, ladro, mago, paladino, artefice), specie,
-background e abilità. Poi si scrivono comandi in italiano; <span class="cmd">aiuto</span> li elenca tutti; l'elenco completo è nel <a href="#glossario-dnd">glossario</a> (capitolo 18).</p>
+background e abilità. Poi si scrivono comandi in italiano; <span class="cmd">aiuto</span> li elenca tutti; l'elenco completo è nel <a href="#glossario-dnd">glossario</a> (capitolo 19).</p>
 <table>
   <tr><th style="width:26%">Situazione</th><th>Comandi</th></tr>
   <tr><td>Esplorare</td><td><span class="cmd">guarda</span>, <span class="cmd">esamina altare</span>, <span class="cmd">prendi chiave</span>, <span class="cmd">inventario</span>,
@@ -2017,11 +2443,11 @@ a sud la taverna, giù la Fossa, a nord-est la Città dei Morti, a sud-est gli I
 </table>
 
 <!-- ================================================================= -->
-<h2 id="glossario">18. Glossario dei comandi di gioco</h2>
+<h2 id="glossario">19. Glossario dei comandi di gioco</h2>
 <p>Questo è l'elenco dei comandi che il giocatore può scrivere, diviso tra le <a href="#glossario-dnd">avventure della quinta edizione</a> e le
 <a href="#glossario-classiche">avventure classiche</a>. Dentro il gioco <span class="cmd">aiuto</span> ne mostra un riassunto in ogni momento.</p>
 <p><b>Come si scrive un comando.</b> Si comincia con un verbo e poi si scrive la cosa o la persona: <span class="cmd">prendi la chiave</span>,
-<span class="cmd">apri il portone con la chiave</span>. Valgono le regole già viste nel <a href="#giocatori">capitolo 17</a>:</p>
+<span class="cmd">apri il portone con la chiave</span>. Valgono le regole già viste nel <a href="#giocatori">capitolo 18</a>:</p>
 <ul>
   <li>Il verbo si può scrivere all'imperativo, all'infinito o alla prima persona (<span class="cmd">prendi</span>, <span class="cmd">prendere</span>, <span class="cmd">prendo</span>).</li>
   <li>Gli articoli si possono omettere (<span class="cmd">prendi chiave</span>).</li>
@@ -2032,7 +2458,7 @@ a sud la taverna, giù la Fossa, a nord-est la Città dei Morti, a sud-est gli I
 <p>Le maiuscole non contano, e gli accenti si possono omettere (<span class="cmd">giu</span> vale <span class="cmd">giù</span>). Nelle tabelle,
 le parole tra parentesi sono sinonimi o abbreviazioni dello stesso comando.</p>
 
-<h3 id="glossario-dnd">18.1 Avventure della quinta edizione</h3>
+<h3 id="glossario-dnd">19.1 Avventure della quinta edizione</h3>
 
 <h4>Muoversi</h4>
 <table>
@@ -2151,7 +2577,7 @@ le parole tra parentesi sono sinonimi o abbreviazioni dello stesso comando.</p>
   <tr><td><span class="cmd">trascrizione</span>, <span class="cmd">versione</span></td><td>Registra la partita in un file di testo, oppure mostra la versione e i crediti.</td></tr>
 </table>
 
-<h3 id="glossario-classiche">18.2 Avventure classiche</h3>
+<h3 id="glossario-classiche">19.2 Avventure classiche</h3>
 <p>Nelle avventure classiche non ci sono dadi, combattimenti, incantesimi né scheda del personaggio: si esplora, si raccolgono cose e si
 risolvono enigmi. I comandi per muoversi, per gli oggetti e per la partita sono gli stessi delle avventure della quinta edizione.</p>
 
@@ -2203,7 +2629,7 @@ risolvono enigmi. I comandi per muoversi, per gli oggetti e per la partita sono 
 </table>
 
 <!-- ================================================================= -->
-<h2 id="tasti">19. Scorciatoie da tastiera</h2>
+<h2 id="tasti">20. Scorciatoie da tastiera</h2>
 <table>
   <tr><th>Tasti</th><th>Azione</th><th>Tasti</th><th>Azione</th></tr>
   <tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>Nuova avventura</td><td><kbd>F7</kbd></td><td>Controlla</td></tr>
@@ -2218,7 +2644,7 @@ risolvono enigmi. I comandi per muoversi, per gli oggetti e per la partita sono 
 Su Mac si usa <kbd>Cmd</kbd> al posto di <kbd>Ctrl</kbd>; Ripeti è anche <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>.</p>
 
 <!-- ================================================================= -->
-<h2 id="problemi">20. Problemi frequenti</h2>
+<h2 id="problemi">21. Problemi frequenti</h2>
 <table>
   <tr><th style="width:36%">Problema</th><th>Soluzione</th></tr>
   <tr><td>«Non trovo il compilatore Inform 6»</td><td>La cartella <code>strumenti</code> deve stare accanto a <code>Forgia.exe</code>. Scompatta di nuovo lo zip completo.</td></tr>
@@ -2237,7 +2663,7 @@ Su Mac si usa <kbd>Cmd</kbd> al posto di <kbd>Ctrl</kbd>; Ripeti è anche <kbd>C
 
 <!--SVILUPPATORI-->
 <!-- ================================================================= -->
-<h2 id="sviluppatori" style="break-before: page">21. Per gli sviluppatori: architettura e diagrammi</h2>
+<h2 id="sviluppatori" style="break-before: page">22. Per gli sviluppatori: architettura e diagrammi</h2>
 <p>Questo capitolo è per chi lavora al codice di Forgia o del motore. I sorgenti dei diagrammi sono in
 <code>docs/sviluppo/diagrammi/*.mmd</code> (formato Mermaid, che GitHub mostra direttamente); le immagini del manuale si rigenerano con
 <code>scripts/diagrammi.sh</code>. La guida completa, con le convenzioni e i comandi di verifica, è <code>docs/sviluppo/ARCHITETTURA.md</code>.</p>
@@ -2410,7 +2836,7 @@ con un piccolo interprete Glulx (<code>InterpreteGlulx.cs</code>): decine di fra
 
 <!-- ================================================================= -->
 <!--/SVILUPPATORI-->
-<h2 id="crediti">22. Crediti e licenze</h2>
+<h2 id="crediti">23. Crediti e licenze</h2>
 <ul>
   <li>Forgia e il motore D&amp;D: Nemo (Davide). Sorgenti: <a href="https://github.com/Razor089/forgia-avventure">github.com/Razor089/forgia-avventure</a>.</li>
   <li>Compilatore Inform 6 di Graham Nelson e David Kinder (Artistic License 2.0); Inform Library 6.12.8 di Graham Nelson, David Griffith e altri (Artistic License 2.0);

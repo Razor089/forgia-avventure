@@ -800,6 +800,105 @@ Console.WriteLine("Avventure classiche");
             Verifica(salto.Contains("il mare ti accoglie") && salto.Contains("Sei mort"), "classica: una reazione può far morire");
         }
     }
+
+    // L'orologio di Valdombra: l'avventura classica del tutorial, giocata fino ai due finali
+    var valdombra = Esempi.OrologioDiValdombra();
+    var probV = Validatore.Controlla(valdombra);
+    foreach (var p in probV) Console.WriteLine("   valdombra: " + p.Icona + " " + p.Messaggio);
+    Verifica(!probV.Any(), "L'orologio di Valdombra: nessun errore né avviso");
+    if (args.Length >= 3)
+    {
+        File.WriteAllText(Path.Combine(args[2], "orologio_di_valdombra.forgia"), FileAvventura.Serializza(valdombra));
+        var rv = await new CompilatoreInform(args[0], args[1]).CompilaAsync(valdombra, args[2]);
+        foreach (var m in rv.Messaggi) Console.WriteLine($"       {m.Gravita} {m.File}:{m.Riga} {m.Testo} [{m.ElementoNome}]");
+        Verifica(rv.Riuscita && !rv.Messaggi.Any(), "L'orologio di Valdombra compila senza errori né avvisi");
+        if (rv.PercorsoGioco != null)
+        {
+            int max = Forgia.Core.Generazione.GeneratoreClassico.PunteggioMassimo(valdombra);
+            var percorso = new (string, string)[]
+            {
+                ("parla con marta", "sempre mezzanotte"),
+                ("chiedi a marta dell'orologio", "l'allodola è l'alba"),
+                ("chiedi a marta della cassa", "strada più corta"),
+                ("prendi la lanterna", "Presa"),
+                ("accendi la lanterna", "Accendi"),
+                ("siediti sulla panca", "panca"),
+                ("ovest", "Dal bosco, oltre i tetti"),
+                ("ascolta", "Nessun ticchettio"),
+                ("esamina il pozzo", "qualcosa luccica"),
+                ("sudovest", "Senza il sole"),
+                ("nord", "chiuso a chiave"),
+                ("nordovest", "Stalla"),
+                ("prendi la corda", "Presa"),
+                ("prendi il mantello", "Preso"),
+                ("indossa il mantello", "fa un po' meno paura"),
+                ("cerca nel fieno", "sportello di legno"),
+                ("sudest", "Piazza"),
+                ("usa la corda sul pozzo", "risale vuota"),
+                ("sud", "Fucina"),
+                ("esamina gli attrezzi", "gancio di ferro"),
+                ("prendi il gancio", "Preso"),
+                ("prendi l'oliera", "Presa"),
+                ("prendi l'incudine", "Pesa quanto un mulo"),
+                ("lega il gancio alla corda", "rampino"),
+                ("nord", "Piazza"),
+                ("metti la corda nel pozzo", "il bilanciere"),
+                ("prendi il medaglione", "Preso"),
+                ("ovest", "Bottega di Iride"),
+                ("esamina la tazza", "non l'ha mai bevuto"),
+                ("guarda sotto il banco", "c'è una lettera"),
+                ("prendi la lettera", "Presa"),
+                ("apri la teca", "chiusa a chiave"),
+                ("apri l'orologio da tasca", "chiavetta"),
+                ("prendi la chiavetta", "Presa"),
+                ("apri la teca con la chiavetta", "Apri"),
+                ("guarda nella teca", "diario"),
+                ("prendi il diario", "Preso"),
+                ("leggi il diario", "se l'alba arrivasse prima del rintocco..."),
+                ("entra nell'orologio a cassa", "fino alla stalla"),
+                ("sudest", "Piazza"),
+                ("sudest", "Forno di Bruno"),
+                ("annusa", "fiorellini"),
+                ("parla con bruno", "Le torri crollano"),
+                ("chiedi a bruno del patto", "Ero malato"),
+                ("mostra il diario a bruno", "Lo so che cosa c'è scritto"),
+                ("dai la lettera a bruno", "La chiave della torre"),
+                ("nordovest", "Piazza"),
+                ("apri il portone con la chiave della torre", "Apri"),
+                ("nord", "Base della torre"),
+                ("su", "Sala degli ingranaggi"),
+                ("su", "Una ruota dentata ferma"),
+                ("metti il bilanciere sul perno", "prima bisognerebbe oliarli"),
+                ("olia gli ingranaggi", "gira senza un lamento"),
+                ("usa il bilanciere sul perno", "Tic. Tac."),
+                ("su", "Dietro il quadrante"),
+                ("parla con iride", "Non farlo ripartire"),
+                ("chiedi a iride del patto", "Signore delle Ore"),
+                ("chiedi a iride dell'alba", "sposti la lancetta"),
+                ("mostra il medaglione a iride", "Ti porge la lancetta"),
+                ("usa la lancetta", "Su quale figura"),
+            };
+            InterpreteGlulx Gioca(string nome)
+            {
+                var g = new InterpreteGlulx(File.ReadAllBytes(rv.PercorsoGioco), 1);
+                Verifica(g.Comando().Contains("Locanda del Pendolo"), $"valdombra ({nome}): si parte dalla locanda");
+                foreach (var (cmd, atteso) in percorso)
+                {
+                    var risp = g.Comando(cmd).Replace("\r", "");
+                    if (!risp.Contains(atteso))
+                        Verifica(false, $"valdombra ({nome}): «{cmd}» → {atteso}  (ho avuto: {risp.Trim().Replace("\n", " / ")})");
+                }
+                return g;
+            }
+            var migliore = Gioca("alba").Comando("metti la lancetta sull'allodola");
+            Verifica(migliore.Contains("scaduto all'alba") && migliore.Contains("ricominciato a contare") && migliore.Contains("Hai vinto")
+                     && migliore.Contains($"{max} punti su {max}"),
+                $"valdombra: il finale migliore vale tutti i {max} punti" + (migliore.Contains("Hai vinto") ? "" : "  (ho avuto: " + migliore.Trim().Replace("\n", " / ") + ")"));
+            var amaro = Gioca("luna").Comando("metti la lancetta sulla luna");
+            Verifica(amaro.Contains("Al dodicesimo non c'è più") && amaro.Contains("Hai vinto") && !amaro.Contains($"{max} punti su {max}"),
+                "valdombra: il finale amaro chiude il gioco senza tutti i punti");
+        }
+    }
 }
 
 Console.WriteLine("App Lectrote (modelli di prova)");

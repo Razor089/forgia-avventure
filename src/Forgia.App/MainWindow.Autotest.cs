@@ -84,7 +84,7 @@ public partial class MainWindow
         var avventure = new (string, Func<Avventura>)[]
         {
             ("vuota", Esempi.NuovaVuota), ("Cripta", Esempi.CriptaDelBosco), ("Rocca", Esempi.RoccaCorvina), ("Sesta Lama", Esempi.SestaLama),
-            ("Faro (classica)", Esempi.FaroDiCapoNebbia), ("classica vuota", Esempi.NuovaClassica),
+            ("Faro (classica)", Esempi.FaroDiCapoNebbia), ("Valdombra (classica)", Esempi.OrologioDiValdombra), ("classica vuota", Esempi.NuovaClassica),
         };
         try
         {
