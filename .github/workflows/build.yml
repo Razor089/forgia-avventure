@@ -223,6 +223,7 @@ jobs:
           test -f pub/Forgia/esempi/rocca_corvina.forgia
           test -f pub/Forgia/esempi/mulino_dei_lupi.forgia
           test -f pub/Forgia/esempi/la_sesta_lama.forgia
+          test -f pub/Forgia/esempi/orologio_di_valdombra.forgia
 
       # Installer, pacchetti di aggiornamento e versione portatile (Velopack; vedi MainWindow.Aggiornamenti.cs).
       # L'id ForgiaEditor non deve diventare "Forgia": Velopack installa in %LocalAppData%\<id> e lì ci sono già i dati dell'utente.

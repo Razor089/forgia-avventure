@@ -1048,11 +1048,16 @@ classDiagram
 ## Manuale per il pubblico e completo
 
 `scripts/manuale.sh` produce di serie il manuale **per il pubblico**: toglie le parti racchiuse tra `<!--SVILUPPATORI-->` e
-`<!--/SVILUPPATORI-->` (il capitolo 20 e la sua voce nell'indice) e rinumera i crediti, togliendo 1 al loro numero qualunque sia. È quello incluso nei pacchetti e allegato
+`<!--/SVILUPPATORI-->` (il capitolo 22 e la sua voce nell'indice) e rinumera i crediti, togliendo 1 al loro numero qualunque sia. È quello incluso nei pacchetti e allegato
 alle release. Con il terzo argomento `completo` include anche il capitolo per gli sviluppatori: la CI lo salva solo come artefatto
 della build (`manuale-completo`, 90 giorni). Per aggiungere altro materiale tecnico al manuale basta racchiuderlo tra gli stessi marcatori.
-Il capitolo 17 è il glossario dei comandi di gioco (quinta edizione e classiche): va aggiornato quando si aggiungono verbi a
+Il capitolo 19 è il glossario dei comandi di gioco (quinta edizione e classiche): va aggiornato quando si aggiungono verbi a
 `dnd_grammar.h`, `forgia_classicag.h` o alla grammatica di Forgia Lingua.
+Il capitolo 6 («L'arte di scrivere un'avventura») è una guida di scrittura per gli autori, comune ai due tipi di avventura; i riquadri
+`.lab` (verdi) seguono un esempio unico, *L'orologio di Valdombra*, e le etichette `.tag.d20` / `.tag.cla` segnano ciò che vale per un solo tipo.
+Il capitolo 15 è il tutorial classico che costruisce quell'esempio nell'editor: il risultato è `Esempi.OrologioDiValdombra()`
+(`Catalogo/EsempioValdombra.cs`), apribile da «Nuova dall'esempio» e dalla finestra Nuovo progetto (`NuovoProgetto.Esempi`). Se si cambia
+l'esempio vanno aggiornati i testi del capitolo 15 (campi e testi coincidono con il codice) e la sua soluzione.
 
 ## 5. Verifiche e CI
 
@@ -1066,7 +1071,7 @@ comunque il gioco. `CompilatoreInform` li riconosce e li attribuisce al sorgente
 Nel motore, la sconfitta contro un mostro con `mcr` ≥ 2 stampa la sua `testo_sconfitta` (proprietà individuale di `dnd_core.h`), o una frase
 generica se manca; l'effetto `EFF_OSTILE` dei dialoghi rende ostile chi parla, e lo scontro comincia a fine turno.
 
-Le verifiche giocano l'esempio, il prologo della Sesta Lama e tutto il Faro di Capo Nebbia (avventura classica) con `InterpreteGlulx.cs`, un interprete Glulx minimo e deterministico. Si può usare anche a mano:
+Le verifiche giocano l'esempio, il prologo della Sesta Lama, tutto il Faro di Capo Nebbia e L'orologio di Valdombra fino ai due finali (avventure classiche) con `InterpreteGlulx.cs`, un interprete Glulx minimo e deterministico. Si può usare anche a mano:
 `dotnet run --project tests/Forgia.Verifiche -c Release -- gioca <file.ulx> <seme>` (comandi da tastiera, uno per riga).
 Le verifiche compilano e giocano anche `tests/lingua/prova_lingua.inf` (articoli, preposizioni, pronomi, numeri di Forgia Lingua):
 la compilazione non deve dare né errori né avvisi.
