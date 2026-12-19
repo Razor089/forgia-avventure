@@ -901,6 +901,78 @@ Console.WriteLine("Avventure classiche");
     }
 }
 
+// Avventure classiche: le parole d'ordine (reazione «dire una parola»), nella stanza, a un personaggio e da digitare
+{
+    Avventura ParoleDOrdine()
+    {
+        var a = new Avventura { Tipo = TipoAvventura.Classica, Titolo = "Parole d'ordine", MostraUscite = true };
+        a.Vittoria.Tipo = TipoVittoria.DaUnaReazione;
+        var grotta = new Stanza { Nome = "Davanti alla grotta", Descrizione = "Una parete di roccia liscia. Sopra è inciso: «Chi conosce la parola entri: apriti sesamo.» A est c'è il posto di guardia." };
+        var tesoro = new Stanza { Nome = "Sala del tesoro", Descrizione = "Monete ovunque. Su una porta d'acciaio c'è un tastierino." };
+        var guardia = new Stanza { Nome = "Posto di guardia", Descrizione = "Un casotto di legno. La strada prosegue a est." };
+        var strada = new Stanza { Nome = "Strada", Descrizione = "La strada verso casa." };
+        var caveau = new Stanza { Nome = "Caveau", Descrizione = "Il caveau." };
+        foreach (var x in new[] { grotta, tesoro, guardia, strada, caveau }) a.Stanze.Add(x);
+        a.StanzaInizialeId = grotta.Id;
+        var c1 = new Collegamento { DaStanzaId = grotta.Id, AStanzaId = tesoro.Id, Direzione = Direzione.Nord, Bloccata = true, TestoBloccata = "La roccia è liscia e chiusa." };
+        var c2 = new Collegamento { DaStanzaId = grotta.Id, AStanzaId = guardia.Id, Direzione = Direzione.Est };
+        var c3 = new Collegamento { DaStanzaId = guardia.Id, AStanzaId = strada.Id, Direzione = Direzione.Est, Bloccata = true, TestoBloccata = "La guardia ti sbarra il passo." };
+        var c4 = new Collegamento { DaStanzaId = tesoro.Id, AStanzaId = caveau.Id, Direzione = Direzione.Nord, Bloccata = true, TestoBloccata = "La porta d'acciaio è chiusa." };
+        foreach (var c in new[] { c1, c2, c3, c4 }) a.Collegamenti.Add(c);
+        grotta.Reazioni.Add(new Reazione { Azione = AzioneReazione.Dire, Verbo = "apriti sesamo, sesamo", ApreUscitaId = c1.Id, Punti = 2, Testo = "La roccia si spalanca con un boato." });
+        tesoro.Contenuto.Add(new Cosa { Tipo = TipoCosa.Scritto, Nome = "biglietto", Descrizione = "C'è scritto: 4721." });
+        tesoro.Reazioni.Add(new Reazione { Azione = AzioneReazione.Dire, Verbo = "4721", ApreUscitaId = c4.Id, Testo = "Il tastierino trilla: la porta d'acciaio si apre." });
+        var g = new Persona { Nome = "guardia", Descrizione = "Una guardia annoiata.", Saluto = "«Parola d'ordine?»", RispostaGenerica = "«Non è la parola giusta.»" };
+        g.Argomenti.Add(new Argomento { Parole = "parola, ordine", Risposta = "«La parola cambia ogni giorno. Oggi è corvo nero, ma non te lo dico.»" });
+        g.Reazioni.Add(new Reazione { Azione = AzioneReazione.Dire, Verbo = "corvo nero", ApreUscitaId = c3.Id, Punti = 3, Testo = "«Passa pure.» La guardia si fa da parte." });
+        guardia.Contenuto.Add(g);
+        strada.Reazioni.Add(new Reazione { Azione = AzioneReazione.Aspettare, Fine = FineReazione.Vittoria, Testo = "Torni a casa." });
+        caveau.Punti = 1;
+        return a;
+    }
+    var pa = ParoleDOrdine();
+    var probP = Validatore.Controlla(pa);
+    foreach (var p in probP) Console.WriteLine("   parole: " + p.Icona + " " + p.Messaggio);
+    Verifica(!probP.Any(p => p.Gravita == Gravita.Errore), "parole d'ordine: nessun errore");
+    Verifica(Forgia.Core.Generazione.GeneratoreClassico.FrasiDire("«Apriti Sesamo!», sesamo; apriti il sesamo").Count == 2
+             && Forgia.Core.Generazione.GeneratoreClassico.FrasiDire("Apriti il Sesamo")[0].SequenceEqual(new[] { "apriti", "sesamo" }), "parole d'ordine: frasi senza articoli né punteggiatura");
+    pa.Stanze[1].Contenuto.Clear();
+    Verifica(Validatore.Controlla(pa).Any(p => p.Messaggio.Contains("«4721»") && p.Messaggio.Contains("non compare in nessun testo")), "parole d'ordine: avviso se la parola non è scritta da nessuna parte");
+    pa = ParoleDOrdine();
+    if (args.Length >= 3)
+    {
+        var rp = await new CompilatoreInform(args[0], args[1]).CompilaAsync(pa, args[2]);
+        foreach (var m in rp.Messaggi) Console.WriteLine($"       {m.Gravita} {m.File}:{m.Riga} {m.Testo} [{m.ElementoNome}]");
+        Verifica(rp.Riuscita && !rp.Messaggi.Any(), "parole d'ordine: il gioco compila senza errori né avvisi");
+        if (rp.PercorsoGioco != null)
+        {
+            void Prova(string nome, params (string Cmd, string Atteso)[] passi)
+            {
+                var gi = new InterpreteGlulx(File.ReadAllBytes(rp.PercorsoGioco), 1);
+                gi.Comando();
+                foreach (var (cmd, atteso) in passi)
+                {
+                    var risp = gi.Comando(cmd).Replace("\r", "");
+                    Verifica(risp.Contains(atteso), $"parole d'ordine ({nome}): «{cmd}» → {atteso}" + (risp.Contains(atteso) ? "" : $"  (ho avuto: {risp.Trim().Replace("\n", " / ")})"));
+                }
+            }
+            Prova("da sola", ("nord", "liscia e chiusa"), ("apriti pippo", "Non succede niente"), ("apriti sesamo", "si spalanca"), ("nord", "Sala del tesoro"));
+            Prova("con di'", ("di' «Apriti, Sesamo!»", "si spalanca"), ("nord", "Sala del tesoro"));
+            Prova("una parola", ("sesamo", "si spalanca"));
+            Prova("dici", ("dici apriti il sesamo", "si spalanca"));
+            Prova("sbagliata", ("di' abracadabra", "Non succede niente"), ("nord", "liscia e chiusa"));
+            Prova("guardia", ("est", "Posto di guardia"), ("est", "sbarra il passo"), ("parla con la guardia", "Parola d'ordine?"),
+                  ("di' gatto bianco alla guardia", "Non è la parola giusta"), ("chiedi alla guardia della parola", "corvo nero"),
+                  ("di' corvo nero alla guardia", "Passa pure"), ("est", "Strada"), ("aspetta", "Hai vinto"));
+            Prova("guardia senza nome", ("est", "Posto di guardia"), ("rispondi corvo nero", "Passa pure"));
+            Prova("guardia da sola", ("est", "Posto di guardia"), ("corvo nero", "Passa pure"));
+            Prova("tastierino", ("sesamo", "si spalanca"), ("nord", "tastierino"), ("digita 1234", "Non succede niente"), ("digita 4721", "trilla"),
+                  ("nord", "Caveau"));
+            Prova("tastierino da solo", ("sesamo", "si spalanca"), ("nord", "tastierino"), ("4721", "trilla"));
+        }
+    }
+}
+
 Console.WriteLine("App Lectrote (modelli di prova)");
 {
     var dirProva = Path.Combine(Path.GetTempPath(), "forgia-lectrote-" + Environment.ProcessId);

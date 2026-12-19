@@ -21,3 +21,11 @@ Verb 'segui' 'insegui'
 ! BEVI DALLA BORRACCIA
 Extend 'bevi'
     * 'da'/'dal'/'dallo'/'dall^'/'dalla'/'dai'/'dagli'/'dalle' noun -> Drink;
+
+! DI' APRITI SESAMO, DIGITA 4721: le parole d'ordine (reazione «dire una parola»).
+! A un personaggio (DI' SESAMO AL GUARDIANO) resta Answer.
+Extend 'rispondi' first
+    * FraseLibera                               -> Parola;
+Verb 'digita' 'componi' 'pronuncia' 'sussurra' 'recita'
+    * FraseLibera                               -> Parola
+    * topic                                     -> Parola;

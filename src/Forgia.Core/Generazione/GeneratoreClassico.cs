@@ -21,6 +21,8 @@ public sealed class GeneratoreClassico
     private readonly Dictionary<string, int> _uscite = new();
     /// <summary>Parola del comando nuovo → nome dell'azione Inform.</summary>
     private readonly Dictionary<string, string> _verbi = new();
+    /// <summary>Reazione «dire una parola» → array Inform delle sue frasi.</summary>
+    private readonly Dictionary<string, List<string>> _frasi = new();
     private int _righe = 1;
 
     private GeneratoreClassico(Avventura a) => _a = a;
@@ -66,6 +68,27 @@ public sealed class GeneratoreClassico
     public static List<string> ParoleVerbo(string? testo) =>
         (testo ?? "").Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(p => p.ToLowerInvariant()).Where(p => p.All(char.IsLetter)).Distinct().ToList();
+
+    /// <summary>
+    /// Le frasi di una reazione «dire una parola»: separate da virgole, in minuscolo, senza articoli, preposizioni e
+    /// punteggiatura («Apriti, Sesamo!» = apriti sesamo). Le frasi rimaste vuote si scartano.
+    /// </summary>
+    public static List<List<string>> FrasiDire(string? testo)
+    {
+        var frasi = new List<List<string>>();
+        foreach (var f in (testo ?? "").Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var parole = new List<string>();
+            var sb = new StringBuilder();
+            foreach (var c in f.ToLowerInvariant() + " ")
+            {
+                if (char.IsLetterOrDigit(c)) { sb.Append(c); continue; }
+                if (sb.Length > 0) { var w = sb.ToString(); sb.Clear(); if (!Vuota(w)) parole.Add(w); }
+            }
+            if (parole.Count > 0 && !frasi.Any(x => x.SequenceEqual(parole))) frasi.Add(parole);
+        }
+        return frasi;
+    }
 
     private CodiceGenerato Esegui()
     {
@@ -191,6 +214,17 @@ public sealed class GeneratoreClassico
         R();
         R($"Array f_reaz -> {_flag.Count + 1};");
         R($"Array f_uscita -> {_uscite.Count + 1};");
+        foreach (var (_, r) in TutteLeReazioni(_a).Where(x => x.R.Azione == AzioneReazione.Dire))
+        {
+            var nomi = new List<string>();
+            foreach (var (frase, i) in FrasiDire(r.Verbo).Select((f, i) => (f, i)))
+            {
+                var nome = $"fr_{_flag[r.Id]}_{i + 1}";
+                R($"Array {nome} --> {frase.Count} {string.Join(' ', frase.Select(ParolaInform))};");
+                nomi.Add(nome);
+            }
+            _frasi[r.Id] = nomi;
+        }
         R("Include \"forgia_classica.h\";");
         R();
     }
@@ -367,8 +401,12 @@ public sealed class GeneratoreClassico
                 var parole = ParoleDizionario(x.Parole.Replace(',', ' ')).Take(7).Select(ParolaInform);
                 corpo.Add($"if (ParlaDi({string.Join(", ", parole)})) {{ print {Virgolettata(x.Risposta)}; new_line; ReazFatta({_flag[x.Id]}, {x.Punti}); rtrue; }}");
             }
+            // le parole d'ordine prima degli argomenti: un caso solo per Answer
+            var dire = vita.FindIndex(g => g.Etichetta == "Answer");
+            if (dire >= 0) { corpo.InsertRange(1, vita[dire].Corpo); vita.RemoveAt(dire); }
             vita.Insert(0, ("Ask, Tell, Answer", corpo));
         }
+        if (p.Reazioni.Any(r => r.Azione == AzioneReazione.Dire)) parti.Add("parole_dette 1");
         if (vita.Count > 0) parti.Add(Routine("life", vita));
         var before = CasiReazioni(p.Reazioni, p, persona: true, vita: false);
         if (before.Count > 0) parti.Add(Routine("before", before));
@@ -415,7 +453,7 @@ public sealed class GeneratoreClassico
             var uso = r.Azione.Uso();
             // per i personaggi DAI, MOSTRA, BACIA, SVEGLIA e ATTACCA passano dalla proprietà life
             bool diVita = persona && r.Azione is AzioneReazione.Dare or AzioneReazione.Mostrare or AzioneReazione.Baciare
-                or AzioneReazione.Svegliare or AzioneReazione.Attaccare;
+                or AzioneReazione.Svegliare or AzioneReazione.Attaccare or AzioneReazione.Dire;
             if (diVita != vita) continue;
 
             string etichetta;
@@ -425,6 +463,13 @@ public sealed class GeneratoreClassico
                 var parole = ParoleVerbo(r.Verbo);
                 if (parole.Count == 0) continue;
                 etichetta = _verbi[parole[0]];
+            }
+            else if (r.Azione == AzioneReazione.Dire)
+            {
+                // DI' … A personaggio è Answer (nella life, insieme agli argomenti); nella stanza è Parola
+                if (!_frasi.TryGetValue(r.Id, out var frasi) || frasi.Count == 0) continue;
+                etichetta = persona ? "Answer" : "Parola";
+                condizione = (persona ? "action == ##Answer && " : "") + "(" + string.Join(" || ", frasi.Select(f => $"FraseDetta({f})")) + ")";
             }
             else
             {
@@ -443,7 +488,7 @@ public sealed class GeneratoreClassico
                 case UsoAzione.ConStrumento when altra != null: condizione = Unisci(condizione, $"second == {altra}"); break;
                 case UsoAzione.Ricevere when altra != null:
                 case UsoAzione.APersonaggio when altra != null: condizione = Unisci(condizione, $"noun == {altra}"); break;
-                case UsoAzione.Stanza: condizione = r.Azione is AzioneReazione.AscoltareIntorno or AzioneReazione.AnnusareIntorno ? "noun == 0 or location" : null; break;
+                case UsoAzione.Stanza when r.Azione != AzioneReazione.Dire: condizione = r.Azione is AzioneReazione.AscoltareIntorno or AzioneReazione.AnnusareIntorno ? "noun == 0 or location" : null; break;
             }
             if (proprietario is Stanza && r.Azione == AzioneReazione.Personalizzata) condizione = "noun == 0";
 
@@ -517,6 +562,19 @@ public sealed class GeneratoreClassico
         R();
         R("Include \"forgialinguag\";");
         R("Include \"forgia_classicag.h\";");
+
+        // le parole d'ordine si possono scrivere anche da sole (APRITI SESAMO): la prima parola diventa un verbo
+        var primeParole = TutteLeReazioni(_a).Where(x => x.R.Azione == AzioneReazione.Dire)
+            .SelectMany(x => FrasiDire(x.R.Verbo)).Select(f => f[0])
+            .Where(w => !Validazione.VerbiLibreria.Parole.Contains(w) && !_verbi.ContainsKey(w)).Distinct().ToList();
+        if (primeParole.Count > 0)
+        {
+            R();
+            R("! Parole d'ordine scritte da sole");
+            R($"Verb {string.Join(' ', primeParole.Select(ParolaInform))}");
+            R("    *                                           -> Parola");
+            R("    * topic                                     -> Parola;");
+        }
 
         var azioni = _verbi.GroupBy(v => v.Value).ToList();
         if (azioni.Count > 0)

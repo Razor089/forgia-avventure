@@ -232,6 +232,13 @@ public sealed partial class EditorProprieta
                 Testo("Parole del comando nuovo, separate da virgole: «suona, rintocca»", r, nameof(r.Verbo));
                 Nota("Il giocatore potrà scriverle da sole o seguite dal nome: SUONA, SUONA LA CAMPANA.");
             }
+            if (r.Azione == AzioneReazione.Dire)
+            {
+                Testo("Le parole da dire (più frasi giuste? separale con una virgola): «apriti sesamo, sesamo»", r, nameof(r.Verbo));
+                Nota(proprietario is Persona
+                    ? "Il giocatore le dice al personaggio: DI' APRITI SESAMO AL GUARDIANO, oppure DI' APRITI SESAMO davanti a lui. Maiuscole, virgolette, articoli e punteggiatura non contano."
+                    : "Il giocatore può scriverle da sole (APRITI SESAMO) o con DI', DIGITA, PRONUNCIA (DI' APRITI SESAMO, DIGITA 4721). Maiuscole, virgolette, articoli e punteggiatura non contano.");
+            }
             if (ModuloClassico.EtichettaCon(r.Azione) is { } et)
                 Riferimento(et, r, nameof(r.ConId), V(ModuloClassico.Cose(a)), nessuna: "(una qualsiasi)");
 
