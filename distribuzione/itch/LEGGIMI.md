@@ -10,4 +10,5 @@
 | `carica-su-itch.ps1` | scarica una release da GitHub e la carica su itch.io con butler |
 | `devlog-0.15.md` | il primo post del devlog |
 | `devlog-0.23.md` | il post per la 0.23 (avventure classiche) |
+| `devlog-0.26.md` | il post per la 0.24–0.26 (editor, parole d'ordine, capitolo sulla scrittura) |
 | `sorgenti/` | HTML e SVG da cui sono generate copertina e banner |
