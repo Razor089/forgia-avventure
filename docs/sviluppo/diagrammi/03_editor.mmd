@@ -58,6 +58,16 @@ classDiagram
         +string Testo
         +ElementoAllaRiga(riga)
     }
+    class SfidaStanza {
+        +Mostro[] Creature
+        +int Pe
+        +double GsTotale
+        +Di(Stanza)$ SfidaStanza
+        +DifficoltaPer(livello) DifficoltaScontro
+        +string Distintivo
+        +Dettaglio(livelloIniziale) string
+        +PeDiGs(gs)$ / GsPerPe(pe)$ / BudgetPer(livello)$
+    }
     class Validatore {
         <<static>>
         +Controlla(Avventura)$ List~Problema~
@@ -144,6 +154,8 @@ classDiagram
     MainWindow --> EditorProprieta
     MainWindow --> CompilatoreInform
     MappaEditor --> Operazioni
+    MappaEditor ..> SfidaStanza
+    SfidaStanza ..> Catalogo
     EditorProprieta --> Documento
     FinestraPrincipale --> Documento
     FinestraPrincipale --> PannelloProprieta

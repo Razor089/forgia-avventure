@@ -510,6 +510,33 @@ Console.WriteLine("Operazioni dell'editor (sposta, collega, gioca da una stanza,
              && !Forgia.Core.Editor.Operazioni.Corrisponde("Spada lunga", "ascia"), "ricerca: maiuscole, accenti e più parole");
 }
 
+Console.WriteLine("Grado sfida della stanza (Guida del DM 2024)");
+{
+    var sS = new Stanza { Nome = "Covo" };
+    Verifica(Forgia.Core.Editor.SfidaStanza.Di(sS) == null, "sfida: stanza senza creature, nessun distintivo");
+    sS.Contenuto.Add(Catalogo.CreaPersonaggio());
+    var pacifico = Catalogo.CreaMostro("goblin_warrior"); pacifico.Comportamento = Comportamento.Pacifico; sS.Contenuto.Add(pacifico);
+    Verifica(Forgia.Core.Editor.SfidaStanza.Di(sS) == null, "sfida: personaggi e creature pacifiche non contano");
+    sS.Contenuto.Add(Catalogo.CreaMostro("goblin_warrior")); sS.Contenuto.Add(Catalogo.CreaMostro("goblin_warrior"));
+    var sf = Forgia.Core.Editor.SfidaStanza.Di(sS)!;
+    Verifica(sf.Creature.Count == 2 && sf.Pe == 100 && sf.Distintivo == "⚔ GS 1/2", "sfida: due goblin guerrieri (GS 1/4) valgono 100 PE, GS 1/2");
+    Verifica(sf.DifficoltaPer(1) == Forgia.Core.Editor.DifficoltaScontro.Difficile && sf.DifficoltaPer(2) == Forgia.Core.Editor.DifficoltaScontro.Facile,
+             "sfida: 100 PE sono difficili al 1° livello, facili al 2°");
+    var sB = new Stanza { Nome = "Tana" }; sB.Contenuto.Add(Catalogo.CreaMostro("bugbear_warrior"));
+    var sfB = Forgia.Core.Editor.SfidaStanza.Di(sB)!;
+    Verifica(sfB.Pe == 200 && sfB.DifficoltaPer(1) == Forgia.Core.Editor.DifficoltaScontro.OltreDifficile
+             && sfB.DifficoltaPer(2) == Forgia.Core.Editor.DifficoltaScontro.Difficile && sfB.DifficoltaPer(3) == Forgia.Core.Editor.DifficoltaScontro.Media,
+             "sfida: bugbear guerriero (esempio 1 della Guida del DM, 200 PE)");
+    var sK = new Stanza { Nome = "Ossario" };
+    for (int i = 0; i < 6; i++) sK.Contenuto.Add(Catalogo.CreaMostro("skeleton"));
+    var evocato = Catalogo.CreaMostro("ogre"); evocato.InRiserva = true; sK.Contenuto.Add(evocato);
+    var sfK = Forgia.Core.Editor.SfidaStanza.Di(sK)!;
+    Verifica(sfK.Pe == 6 * 50 + 450 && sfK.Distintivo == "⚔ GS 3" && sfK.Dettaglio(1).Contains("6 × scheletro") && sfK.Dettaglio(1).Contains("(evocato)")
+             && sfK.Dettaglio(1).Contains("Più di due creature"), "sfida: sei scheletri e un ogre evocato, 750 PE, GS 3, con gli avvisi");
+    var mio = new Mostro { Nome = "bestia", GradoSfida = 3 }; var sM = new Stanza(); sM.Contenuto.Add(mio);
+    Verifica(Forgia.Core.Editor.SfidaStanza.Di(sM)!.Pe == 700, "sfida: creatura senza modello, GS dal campo (3 = 700 PE)");
+}
+
 Console.WriteLine("Usato da, cerca e sostituisci, copia di recupero, recenti");
 {
     // «Usato da»: la chiave della porta e l'obiettivo della vittoria

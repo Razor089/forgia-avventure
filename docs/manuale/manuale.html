@@ -259,7 +259,41 @@ l'avventura (se ci sono modifiche non salvate, prima propone di salvarle). La sc
   <tr><td>★</td><td>Stanza da cui parte l'avventura</td><td>⊕</td><td>Maniglia per creare un'uscita</td></tr>
   <tr><td>⛺</td><td>Luogo sicuro (riposo lungo)</td><td>☾</td><td>Stanza buia</td></tr>
   <tr><td>♛</td><td>Obiettivo della vittoria</td><td>🔒 / 🚪</td><td>Porta chiusa a chiave / porta</td></tr>
+  <tr><td>⚔ GS</td><td colspan="3">Grado sfida complessivo delle creature della stanza (solo nelle avventure per la quinta edizione): vedi sotto</td></tr>
 </table>
+<h3 id="gsstanza">Il grado sfida della stanza</h3>
+<p>Quando in una stanza ci sono creature con cui si può combattere, l'intestazione mostra il loro <b>grado sfida complessivo</b>, per esempio
+<b>⚔ GS 1/2</b>. È un'anteprima della difficoltà mentre scrivi: se il numero è troppo alto per l'eroe che arriverà lì, togli una creatura o
+abbassane le statistiche. Il conto segue le regole 2024:</p>
+<ol>
+  <li>ogni creatura vale i <b>punti esperienza</b> del suo grado sfida (tabella del <i>Manuale dei Mostri</i>: GS 1/8 = 25 PE, 1/4 = 50,
+      1/2 = 100, 1 = 200, 2 = 450, 3 = 700, 4 = 1.100, 5 = 1.800, 6 = 2.300…);</li>
+  <li>si sommano i PE di tutte le creature della stanza: ostili, guardinghe, dormienti e anche quelle <b>in riserva</b>, che arrivano evocate.
+      I personaggi non giocanti e le creature pacifiche non contano;</li>
+  <li>il <b>GS totale</b> è il grado sfida più alto che non supera la somma: due goblin guerrieri (GS 1/4) fanno 100 PE, cioè GS 1/2;
+      sei scheletri e un ogre fanno 750 PE, cioè GS 3;</li>
+  <li>la somma si confronta con il <b>budget di PE per personaggio</b> della <i>Guida del Dungeon Master</i> (capitolo 4, «Difficoltà dei combattimenti»).
+      L'eroe è uno solo, quindi il budget non si moltiplica per il numero dei personaggi.</li>
+</ol>
+<table>
+  <tr><th>Livello dell'eroe</th><th>Facile</th><th>Media</th><th>Difficile</th></tr>
+  <tr><td>1°</td><td>fino a 50 PE</td><td>75</td><td>100</td></tr>
+  <tr><td>2°</td><td>100</td><td>150</td><td>200</td></tr>
+  <tr><td>3°</td><td>150</td><td>225</td><td>400</td></tr>
+  <tr><td>4°</td><td>250</td><td>375</td><td>500</td></tr>
+  <tr><td>5°</td><td>500</td><td>750</td><td>1.100</td></tr>
+  <tr><td>6°</td><td>600</td><td>1.000</td><td>1.400</td></tr>
+</table>
+<p>Fermando il mouse sul distintivo (o sulla stanza) vedi il dettaglio: le creature con il loro GS e i loro PE, il totale, e la difficoltà
+per ogni livello dell'eroe, dal 1° al 6° («facile», «media», «difficile» o «oltre il difficile»). Compaiono anche i due avvisi della Guida del DM:</p>
+<ul>
+  <li>una creatura con GS <b>più alto del livello</b> dell'eroe può abbatterlo con pochi colpi (un ogre, GS 2, uccide un mago di 1° livello con un colpo solo);</li>
+  <li>con <b>più di due creature</b> per personaggio un colpo fortunato fa molto male: meglio creature deboli, che cadono presto.</li>
+</ul>
+<div class="nota">Il grado sfida viene dal bestiario: per le creature prese dal catalogo il conto conosce le frazioni (1/8, 1/4, 1/2).
+Una creatura scritta da zero ha solo il campo <b>GS</b> delle statistiche, che è un numero intero: 0 vale come GS 0 (10 PE). Se cambi molto le statistiche
+di un mostro (PF, attacchi), aggiorna anche il suo grado sfida, altrimenti l'anteprima resta quella del mostro originale.
+Il livello che conta è quello che l'eroe avrà <i>arrivando</i> nella stanza: con l'avanzamento a traguardi o a tappe cresce lungo l'avventura.</div>
 <p>Nei blocchi aperti i contenuti sono colorati: rosso i mostri ostili, arancione i guardinghi, viola i dormienti e le trappole,
 verde i pacifici, grigio armi e armature, oro chiavi e monete, marrone gli altri oggetti.</p>
 
@@ -641,8 +675,9 @@ con un tiro salvezza su Destrezza.</p>
 </ol>
 <figure><img src="img/tut_capitano.png" style="width:92%"><figcaption>Il capitano: grido, testo della morte, statistiche ridotte e la chiave delle catene nel bottino</figcaption></figure>
 <div class="nota"><b>Come si regola la difficoltà.</b> Un mostro è troppo forte? Abbassa i <b>PF</b>, la <b>CA</b>, gli <b>Attacchi</b> o il bonus. Troppo debole?
-Alzali, o aggiungi un secondo mostro (diventano «(1)» e «(2)»). Il numero <b>GS</b> (grado di sfida) ti dà un'idea: per un eroe da solo,
-un mostro di GS pari a metà del suo livello è uno scontro giusto; GS pari al livello è uno scontro da capo.</div>
+Alzali, o aggiungi un secondo mostro (diventano «(1)» e «(2)»). Il distintivo <b>⚔ GS</b> nell'intestazione della stanza ti dà un'idea
+(vedi <a href="#gsstanza">Il grado sfida della stanza</a>): fermaci sopra il mouse e leggi se lo scontro è facile, medio o difficile per l'eroe al livello che avrà lì.
+Il capitano ridotto vale ancora GS 2 sulla carta: dopo averlo indebolito abbassa anche il suo <b>GS</b> (nelle Statistiche) a 1, così l'anteprima è fedele.</div>
 
 <h3>Passo 9 — Berto, il prigioniero, e il dialogo che chiude l'avventura</h3>
 <ol class="passi">
@@ -3904,6 +3939,11 @@ e, se l'interfaccia ha impostato <code>Operazioni.Conferma</code>, chiede prima 
 non è più modificato e alla chiusura. All'avvio <code>Recupero.Rimaste</code> restituisce le copie dei processi non più in esecuzione e la finestra propone
 di caricarle con <code>Documento.Carica(…, modificata: true)</code>. <code>Recenti</code> tiene l'elenco nelle impostazioni (<code>Impostazioni.Recenti</code>).
 Il controllo continuo è un timer di 800 ms riavviato da <code>StrutturaCambiata</code> e <code>ContenutoCambiato</code> che chiama <code>Validatore.Controlla</code>.</p>
+<p><code>SfidaStanza</code> (in <code>Editor/SfidaStanza.cs</code>) calcola il distintivo <b>⚔ GS</b> della mappa: somma i PE delle creature della stanza
+(<code>Mostro</code> non pacifici e non <code>Personaggio</code>, comprese quelle in riserva) con la tabella del Manuale dei Mostri 2024 (<code>PeDiGs</code>),
+ne ricava il GS totale (<code>GsPerPe</code>, il più alto che non supera la somma) e la difficoltà per livello con il budget della Guida del DM 2024
+(<code>BudgetPer</code>, <code>DifficoltaPer</code>). <code>GsDi</code> prende le frazioni dal modello del bestiario, perché <code>Mostro.GradoSfida</code> è intero.
+Le due mappe (WPF e Avalonia) aggiungono <code>Distintivo</code> alle icone della stanza e <code>Dettaglio</code> al suggerimento; nelle avventure classiche non compare.</p>
 <figure><img src="img/diag_03_editor.svg" alt="Diagramma delle classi dell'editor" style="width:100%"><figcaption>Classi dell'editor (Core e interfacce)</figcaption></figure>
 <figure><img src="img/diag_05_compilazione.svg" alt="Sequenza di compilazione" style="width:88%"><figcaption>Sequenza: dal pulsante Gioca all'interprete</figcaption></figure>
 
