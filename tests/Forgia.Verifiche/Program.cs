@@ -746,12 +746,15 @@ Console.WriteLine("Avventure classiche");
             g.Comando();
             foreach (var (cmd, atteso) in new[]
             {
-                ("prendi la chiave", "Hai vinto"),
+                ("prendi la chiave", "ESCI per uscire"),
+                ("uscire", "parole in maiuscolo"),
             })
             {
                 var risp = g.Comando(cmd).Replace("\r", "");
                 Verifica(risp.Contains(atteso), $"classica: «{cmd}» → {atteso}" + (risp.Contains(atteso) ? "" : $"  (ho avuto: {risp.Trim().Replace("\n", " / ")})"));
             }
+            var ricomincia = g.Comando("ricomincia");
+            Verifica(!ricomincia.Contains("parole in maiuscolo"), "fine partita: RICOMINCIA, la parola indicata, è riconosciuta");
             var g3 = new InterpreteGlulx(File.ReadAllBytes(rt.PercorsoGioco), 1);
             g3.Comando();
             var lettura = g3.Comando("leggi il biglietto");
