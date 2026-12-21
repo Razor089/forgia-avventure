@@ -1138,6 +1138,13 @@ Dalla 0.25 (Core in `Editor/Ricerca.cs` e `Editor/Recupero.cs`, interfacce in en
 - **Recenti** (`Recenti`, `Impostazioni.Recenti`): menu File e finestra Nuovo progetto.
 - **Controllo continuo**: timer di 800 ms → `Validatore.Controlla` → spia nella barra di stato; aggiorna anche l'elenco errori se mostra un Controlla.
 
+Dalla 0.28, **grado sfida della stanza** (`Core/Editor/SfidaStanza.cs`): `SfidaStanza.Di(stanza)` somma i PE delle creature che possono combattere
+(`Mostro` non `Personaggio` e non `Pacifico`, anche `InRiserva`) con la tabella «PE per grado di sfida» del Manuale dei Mostri 2024; `GsTotale` è il GS più alto
+che non supera la somma; `DifficoltaPer(livello)` usa il «Budget di PE per personaggio» della Guida del DM 2024 (cap. 4), per un solo personaggio.
+`GsDi` legge le frazioni dal modello del bestiario (`Mostro.GradoSfida` è intero: senza modello 0 = GS 0, 10 PE). Le mappe (WPF `CreaBlocco`, Avalonia
+`DisegnaStanza` e `Suggerimento`) mostrano `Distintivo` («⚔ GS 1/2») tra le icone e `Dettaglio(LivelloIniziale)` nel suggerimento (creature, totale,
+difficoltà per i livelli 1-6, avvisi su GS oltre il livello e più di due creature); non nelle avventure classiche. Verifiche: «Grado sfida della stanza».
+
 Note comuni: la stanza selezionata (o sotto il mouse, in WPF) sulla mappa si disegna davanti alle altre; il pannello Proprietà torna in cima
 quando cambia la selezione; in WPF `App.RotellaProporzionale` (gestore di classe, chiamato prima di quello di WPF) scorre di uno scatto ogni 120 di ampiezza
 quando un evento ne porta più d'uno (WPF ne conterebbe uno solo).

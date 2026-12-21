@@ -146,10 +146,13 @@ public sealed class MappaEditor : Grid
         if (s.Sicura) distintivi.Add("⛺");
         if (s.Buia) distintivi.Add("☾");
         if (a.Vittoria.Tipo == TipoVittoria.RaggiungereStanza && a.Vittoria.BersaglioId == s.Id) distintivi.Add("♛");
+        var legenda = "★ stanza iniziale  ⛺ luogo sicuro  ☾ buia  ♛ obiettivo  ⚔ grado sfida delle creature";
+        var sfida = a.Classica ? null : SfidaStanza.Di(s);
+        if (sfida != null) { distintivi.Add(sfida.Distintivo); legenda = sfida.Dettaglio(a.LivelloIniziale) + "\n\n" + legenda; }
         var icone = new TextBlock
         {
             Text = string.Join(" ", distintivi), Foreground = (Brush)FindResource("StanzaSimboli"), FontSize = 13, VerticalAlignment = VerticalAlignment.Center,
-            ToolTip = "★ stanza iniziale  ⛺ luogo sicuro  ☾ buia  ♛ obiettivo",
+            ToolTip = legenda,
         };
 
         var intestazione = new DockPanel { LastChildFill = true };
@@ -194,7 +197,8 @@ public sealed class MappaEditor : Grid
         {
             Width = LarghezzaStanza, Background = (Brush)FindResource("StanzaFondo"), BorderBrush = (Brush)FindResource("StanzaBordo"),
             BorderThickness = new Thickness(2), CornerRadius = (CornerRadius)FindResource("StanzaRaggio"), Child = corpo, AllowDrop = true, Tag = s,
-            ToolTip = string.IsNullOrWhiteSpace(s.Descrizione) ? s.Nome : $"{s.Nome}\n\n{s.Descrizione}",
+            ToolTip = (string.IsNullOrWhiteSpace(s.Descrizione) ? s.Nome : $"{s.Nome}\n\n{s.Descrizione}")
+                      + (sfida != null ? "\n\n" + sfida.Dettaglio(a.LivelloIniziale) : ""),
         };
         ToolTipService.SetInitialShowDelay(blocco, 900);
         blocco.MouseLeftButtonDown += (_, e) => BloccoGiu(s, e);
