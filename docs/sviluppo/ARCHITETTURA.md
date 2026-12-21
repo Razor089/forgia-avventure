@@ -856,7 +856,11 @@ dizionario `ARMI`. Solo le creature senza attacchi nell'SRD (mosca gigante, ippo
 ## Avventure classiche
 
 Dalla 0.23 Forgia crea due tipi di progetto, scelti all'avvio nella finestra **Nuovo progetto** (`FinestraNuovoProgetto` in WPF e Avalonia;
-modelli ed esempi in `Core/Editor/NuovoProgetto.cs`; si spegne con `Impostazioni.MostraNuovoProgetto`):
+modelli ed esempi in `Core/Editor/NuovoProgetto.cs`; si spegne con `Impostazioni.MostraNuovoProgetto`). Dalla 0.28.2 la finestra, nel suo
+`Closing`, riattiva il proprietario (e l'editor chiama `Activate()` dopo `ShowDialog`): chiudendo un dialogo modale Windows può dare il
+primo piano a un'altra applicazione, e l'editor finiva dietro.
+
+I due tipi:
 
 - **quinta edizione** (`TipoAvventura.Dnd`, il valore di serie, quindi i vecchi `.forgia` restano così): il motore `dnd_*.h`;
 - **classica** (`TipoAvventura.Classica`): avventura testuale tradizionale senza regole di gioco di ruolo.

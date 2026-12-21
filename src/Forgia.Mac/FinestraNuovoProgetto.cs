@@ -27,6 +27,8 @@ public sealed class FinestraNuovoProgetto : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         Background = Tema.TexCuoio;
         FontFamily = Tema.Testo;
+        // Prima di chiudersi riattiva l'editor, che altrimenti può finire dietro le altre applicazioni
+        Closing += (_, _) => (Owner as Window)?.Activate();
 
         var sinistra = new StackPanel { Margin = new Thickness(10), Spacing = 8 };
         sinistra.Children.Add(Nota("Che avventura vuoi creare?"));

@@ -786,6 +786,7 @@ public sealed class FinestraPrincipale : Window
         if (!avvio && !await ConfermaAbbandono()) return;
         var w = new FinestraNuovoProgetto(_imp, avvio);
         await w.ShowDialog(this);
+        Activate();
         if (w.FileRecente != null) { ApriFile(w.FileRecente); return; }
         if (w.ApriFile)
         {
