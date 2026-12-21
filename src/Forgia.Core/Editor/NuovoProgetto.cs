@@ -23,6 +23,7 @@ public static class NuovoProgetto
     {
         ("Il Faro di Capo Nebbia", "classica · breve", Catalogo.Esempi.FaroDiCapoNebbia),
         ("L'orologio di Valdombra (il tutorial classico)", "classica · breve", Catalogo.Esempi.OrologioDiValdombra),
+        ("La campana dei sette venti", "classica · grande", Catalogo.Esempi.CampanaDeiSetteVenti),
         ("La Cripta del Bosco", "quinta edizione · breve", Catalogo.Esempi.CriptaDelBosco),
         ("Il Mulino dei Lupi (il tutorial)", "quinta edizione · breve", Catalogo.Esempi.MulinoDeiLupi),
         ("Le Segrete di Rocca Corvina", "quinta edizione · media", Catalogo.Esempi.RoccaCorvina),
