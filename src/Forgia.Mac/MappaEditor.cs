@@ -257,7 +257,7 @@ public sealed class MappaEditor : Control
         if (s.Sicura) distintivi.Add("⛺");
         if (s.Buia) distintivi.Add("☾");
         if (a.Vittoria.Tipo == TipoVittoria.RaggiungereStanza && a.Vittoria.BersaglioId == s.Id) distintivi.Add("♛");
-        var sfida = a.Classica ? null : SfidaStanza.Di(s);
+        var sfida = a.Classica ? null : SfidaStanza.Di(s, a);
         if (sfida != null) distintivi.Add(sfida.Distintivo);
         var dist = Testo(string.Join(" ", distintivi), 13, Tema.StanzaSimboli, font: Tema.Simboli);
         double xDist = b.Maniglia.X - dist.Width - 2;
@@ -337,7 +337,7 @@ public sealed class MappaEditor : Control
             var s = blocco.Stanza;
             var t = string.IsNullOrWhiteSpace(s.Descrizione) ? s.Nome : $"{s.Nome}\n\n{s.Descrizione}";
             var a = _doc.Avventura;
-            var sfida = a.Classica ? null : SfidaStanza.Di(s);
+            var sfida = a.Classica ? null : SfidaStanza.Di(s, a);
             if (sfida != null) t += "\n\n" + sfida.Dettaglio(a.LivelloIniziale);
             return t + "\n\nTrascina per spostarla · ⊕ per collegarla · doppio clic per espandere";
         }

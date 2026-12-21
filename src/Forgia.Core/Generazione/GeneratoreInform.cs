@@ -509,11 +509,22 @@ public sealed class GeneratoreInform
             p.Add("ab_sfida 0");
             turno.Add($"if (self.ab_sfida == 0 && self.mdist > 5) {{ self.ab_sfida = 1; print {Virgolettata(m.Sfida)}; new_line; rtrue; }}");
         }
-        if (m.EvocaId != null && _ident.ContainsKey(m.EvocaId))
+        var evocati = m.EvocaIds.Where(_ident.ContainsKey).Distinct().ToList();
+        if (evocati.Count > 0)
         {
             p.Add("ab_evoca 0");
             var fulcro = m.EvocaFulcroId != null && _ident.ContainsKey(m.EvocaFulcroId) ? Id(m.EvocaFulcroId) : "0";
-            turno.Add($"if (self.ab_evoca == 0 && {Id(m.EvocaId)} notin location && FulcroIntegro({fulcro})) {{ self.ab_evoca = 1; AbEvoca(self, {Id(m.EvocaId)}, {StringaOZero(m.EvocaTesto)}); rtrue; }}");
+            if (evocati.Count == 1)
+                turno.Add($"if (self.ab_evoca == 0 && {Id(evocati[0])} notin location && FulcroIntegro({fulcro})) {{ self.ab_evoca = 1; AbEvoca(self, {Id(evocati[0])}, {StringaOZero(m.EvocaTesto)}); rtrue; }}");
+            else
+            {
+                // più mostri, tutti nello stesso turno: un testo solo, poi ognuno entra nel combattimento come in AbEvoca
+                var fuori = string.Join(" || ", evocati.Select(e => $"{Id(e)} notin location"));
+                var testo = string.IsNullOrWhiteSpace(m.EvocaTesto) ? $"evoca i suoi servitori: ne compaiono {evocati.Count}!" : m.EvocaTesto;
+                var entrano = string.Concat(evocati.Select(e =>
+                    $" if ({Id(e)} notin location) {{ move {Id(e)} to location; give {Id(e)} ostile ~ignaro ~dormiente; {Id(e)}.mdist = 20; AddToInitiative({Id(e)}); }}"));
+                turno.Add($"if (self.ab_evoca == 0 && ({fuori}) && FulcroIntegro({fulcro})) {{ self.ab_evoca = 1; print {Virgolettata(testo)}; new_line;{entrano} rtrue; }}");
+            }
         }
         if (m.RitirataUsi > 0)
         {

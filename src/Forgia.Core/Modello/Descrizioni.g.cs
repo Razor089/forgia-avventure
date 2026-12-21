@@ -52,7 +52,7 @@ public static class Descrizioni
         ["Mostro.Dialogo"] = "Conversazione a scelta multipla (PARLA CON): la prima battuta apre il dialogo. Vuota: valgono i testi sociali semplici (Saluto, Parla, Informazioni…).",
         ["Mostro.Distanza"] = "Distanza iniziale dal personaggio, in piedi.",
         ["Mostro.EvocaFulcroId"] = "Evoca solo finché questo fulcro è intatto.",
-        ["Mostro.EvocaId"] = "Mostro in riserva che evoca una volta.",
+        ["Mostro.EvocaIds"] = "Mostri in riserva che evoca, tutti insieme, una volta sola (un negromante che rialza cinque scheletri).",
         ["Mostro.FugaAgile"] = "Fuga agile: si disimpegna con un'azione bonus (goblin).",
         ["Mostro.GradoSfida"] = "Grado sfida (0 per GS inferiore a 1). Da 2 in su il mostro è un \"boss\".",
         ["Mostro.Grido"] = "Cosa grida quando ti vede (mostri ostili).",

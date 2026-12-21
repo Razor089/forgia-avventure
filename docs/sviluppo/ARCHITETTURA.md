@@ -1143,11 +1143,17 @@ Dalla 0.25 (Core in `Editor/Ricerca.cs` e `Editor/Recupero.cs`, interfacce in en
 - **Controllo continuo**: timer di 800 ms → `Validatore.Controlla` → spia nella barra di stato; aggiorna anche l'elenco errori se mostra un Controlla.
 
 Dalla 0.28, **grado sfida della stanza** (`Core/Editor/SfidaStanza.cs`): `SfidaStanza.Di(stanza)` somma i PE delle creature che possono combattere
-(`Mostro` non `Personaggio` e non `Pacifico`, anche `InRiserva`) con la tabella «PE per grado di sfida» del Manuale dei Mostri 2024; `GsTotale` è il GS più alto
+(`Mostro` non `Personaggio`, non `Pacifico` e non `InRiserva`, più gli evocati in `EvocaIds`, ovunque siano) con la tabella «PE per grado di sfida» del Manuale dei Mostri 2024; `GsTotale` è il GS più alto
 che non supera la somma; `DifficoltaPer(livello)` usa il «Budget di PE per personaggio» della Guida del DM 2024 (cap. 4), per un solo personaggio.
 `GsDi` legge le frazioni dal modello del bestiario (`Mostro.GradoSfida` è intero: senza modello 0 = GS 0, 10 PE). Le mappe (WPF `CreaBlocco`, Avalonia
 `DisegnaStanza` e `Suggerimento`) mostrano `Distintivo` («⚔ GS 1/2») tra le icone e `Dettaglio(LivelloIniziale)` nel suggerimento (creature, totale,
 difficoltà per i livelli 1-6, avvisi su GS oltre il livello e più di due creature); non nelle avventure classiche. Verifiche: «Grado sfida della stanza».
+
+Dalla 0.28.2 l'**evocazione** è un elenco: `Mostro.EvocaIds` (`List<string>`, sempre riassegnata per passare dal setter). `EvocaId`
+resta solo in lettura dei file vecchi (getter `null`, `JsonIgnore` se nullo; il setter aggiunge all'elenco). Con un solo evocato il generatore
+usa ancora `AbEvoca` del motore; con più evocati scrive nel `mturn` un testo unico e, per ciascuno che non è già lì, gli stessi passi di `AbEvoca`
+(`move`, `ostile`, `mdist = 20`, `AddToInitiative`): il motore condiviso con Rocca Corvina non cambia. `Riferimenti` legge anche le proprietà
+`List<string>` che finiscono in `Ids`. Il pannello Proprietà mostra una casella per ogni mostro in riserva (`Evocati`, WPF e Avalonia).
 
 Note comuni: la stanza selezionata (o sotto il mouse, in WPF) sulla mappa si disegna davanti alle altre; il pannello Proprietà torna in cima
 quando cambia la selezione; in WPF `App.RotellaProporzionale` (gestore di classe, chiamato prima di quello di WPF) scorre di uno scatto ogni 120 di ampiezza
