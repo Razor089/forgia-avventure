@@ -128,10 +128,12 @@ Global inizio_partita = 1;
     objectloop (k in player) if (k ofclass Chiave) { cnt++; last = k; }
     ! Se tra le chiavi c'è quella giusta, la usa da sola
     if (door provides with_key && door.with_key && door.with_key in player) { cnt = 1; last = door.with_key; }
-    else if (door provides with_key && cnt > 0) {
+    ! Altrimenti nessuna chiave entra, anche quando la porta non ha proprio una chiave (si scassina o si sfonda)
+    else if (cnt > 0) {
         print (The) door, " è chiusa a chiave e nessuna delle tue chiavi entra nella serratura.";
         if (strumenti_scasso in player) print " Puoi provare a SCASSINARLA con gli strumenti da scasso";
-        else print " Cerca la chiave giusta";
+        else if (door provides with_key && door.with_key) print " Cerca la chiave giusta";
+        else " Puoi tentare di SFONDARLA.";
         " o tenta di SFONDARLA.";
     }
     if (cnt == 1) {
@@ -140,10 +142,10 @@ Global inizio_partita = 1;
         if (door has open && moving) rfalse;
         rtrue;
     }
-    if (cnt > 1) "", (The) door, " è chiusa a chiave. Quale chiave vuoi usare? (APRI ", (the) door, " CON ...)";
     print (The) door, " è chiusa a chiave e non hai la chiave.";
     if (strumenti_scasso in player) print " Puoi provare a SCASSINARLA con gli strumenti da scasso";
-    else print " Puoi cercare la chiave";
+    else if (door provides with_key && door.with_key) print " Puoi cercare la chiave";
+    else " Puoi tentare di SFONDARLA.";
     " o tentare di SFONDARLA.";
 ];
 
