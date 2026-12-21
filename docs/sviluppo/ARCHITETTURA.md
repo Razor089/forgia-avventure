@@ -325,6 +325,10 @@ classDiagram
         +MulinoDeiLupi()
         +RoccaCorvina()
         +SestaLama()
+        +NuovaClassica()
+        +FaroDiCapoNebbia()
+        +OrologioDiValdombra()
+        +CampanaDeiSetteVenti()
     }
     class MainWindow {
         <<WPF>>
@@ -1073,6 +1077,11 @@ Il capitolo 15 è il tutorial classico che costruisce quell'esempio nell'editor:
 (`Catalogo/EsempioValdombra.cs`), apribile da «Nuova dall'esempio» e dalla finestra Nuovo progetto (`NuovoProgetto.Esempi`). Se si cambia
 l'esempio vanno aggiornati i testi del capitolo 15 (campi e testi coincidono con il codice) e la sua soluzione.
 
+«La campana dei sette venti» (`Esempi.CampanaDeiSetteVenti()`, `Catalogo/EsempioSetteVenti.cs`, dalla 0.27) è l'avventura classica grande:
+32 stanze, 7 personaggi, 117 punti. Il file ha piccoli aiuti locali (`Scena`, `Ogg`, `Dett`, `Arg`, `Su`, `In`) per scrivere stanze, cose e
+reazioni in poche righe. Il manuale racconta come è stata pensata (capitolo 6, sezione 6.18 `#scrivere-quinte`, con il diagramma delle
+dipendenze) e ne dà la soluzione (capitolo 18, `#soluzione-campana`): cambiando l'esempio vanno aggiornati entrambi e il percorso nelle verifiche.
+
 ## 5. Verifiche e CI
 
 «La Sesta Lama» (`Catalogo/EsempioSestaLama.cs`, parte di `Esempi`) è l'avventura d'esempio più grande: usa insieme dialoghi, negozio,
@@ -1085,7 +1094,7 @@ comunque il gioco. `CompilatoreInform` li riconosce e li attribuisce al sorgente
 Nel motore, la sconfitta contro un mostro con `mcr` ≥ 2 stampa la sua `testo_sconfitta` (proprietà individuale di `dnd_core.h`), o una frase
 generica se manca; l'effetto `EFF_OSTILE` dei dialoghi rende ostile chi parla, e lo scontro comincia a fine turno.
 
-Le verifiche giocano l'esempio, il prologo della Sesta Lama, tutto il Faro di Capo Nebbia e L'orologio di Valdombra fino ai due finali (avventure classiche) con `InterpreteGlulx.cs`, un interprete Glulx minimo e deterministico. Si può usare anche a mano:
+Le verifiche giocano l'esempio, il prologo della Sesta Lama, tutto il Faro di Capo Nebbia, L'orologio di Valdombra fino ai due finali e La campana dei sette venti (177 comandi, con una morte e un `annulla`, fino alla vittoria a pieno punteggio) (avventure classiche) con `InterpreteGlulx.cs`, un interprete Glulx minimo e deterministico. Si può usare anche a mano:
 `dotnet run --project tests/Forgia.Verifiche -c Release -- gioca <file.ulx> <seme>` (comandi da tastiera, uno per riga).
 Le verifiche compilano e giocano anche `tests/lingua/prova_lingua.inf` (articoli, preposizioni, pronomi, numeri di Forgia Lingua):
 la compilazione non deve dare né errori né avvisi.

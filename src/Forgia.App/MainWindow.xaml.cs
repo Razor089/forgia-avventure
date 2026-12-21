@@ -579,6 +579,14 @@ public partial class MainWindow : Window
         Stato("Caricato l'esempio classico «L'orologio di Valdombra», il tutorial del capitolo 15. Premi F5 per giocarlo.");
     }
 
+    private void NuovoEsempioCampana_Click(object sender, RoutedEventArgs e)
+    {
+        if (!ConfermaAbbandono()) return;
+        _doc.Carica(Esempi.CampanaDeiSetteVenti(), null);
+        _mappa.Centra();
+        Stato("Caricato l'esempio classico «La campana dei sette venti». Premi F5 per giocarlo; la soluzione è nel manuale.");
+    }
+
     private bool? _classicaMostrata;
 
     /// <summary>Casella strumenti e menu cambiano con il tipo di avventura (quinta edizione o classica).</summary>
