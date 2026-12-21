@@ -162,6 +162,30 @@ if (args.Length >= 3)
     Verifica(r2.Riuscita, "il catalogo compila");
     File.WriteAllText(Path.Combine(args[2], "cripta_del_bosco.forgia"), json);
 
+    // Porta chiusa a chiave senza chiave, con due chiavi in tasca: niente «quale chiave vuoi usare?», si sfonda
+    var aPorta = Esempi.NuovaVuota();
+    aPorta.Titolo = "Prova porta";
+    var sPorta1 = aPorta.Stanze[0];
+    var sPorta2 = new Stanza { Nome = "Ripostiglio" };
+    aPorta.Stanze.Add(sPorta2);
+    foreach (var nomeChiave in new[] { "chiave rossa", "chiave verde" })
+    { var ch = Catalogo.CreaOggetto(TipoOggetto.Chiave); ch.Nome = nomeChiave; ch.Sinonimi = nomeChiave; sPorta1.Contenuto.Add(ch); }
+    aPorta.Collegamenti.Add(new Collegamento { DaStanzaId = sPorta1.Id, AStanzaId = sPorta2.Id, Direzione = Direzione.Est,
+        Porta = new Porta { Nome = "grata", Genere = Genere.Femminile, ChiusaAChiave = true, CdScasso = 15, CdSfondare = 12 } });
+    aPorta.Vittoria.BersaglioId = sPorta2.Id;
+    var rPorta = await comp.CompilaAsync(aPorta, args[2]);
+    Verifica(rPorta.Riuscita, "la prova della porta senza chiave compila");
+    if (rPorta.Riuscita)
+    {
+        var gPorta = new InterpreteGlulx(File.ReadAllBytes(rPorta.PercorsoGioco!), 1);
+        gPorta.Comando();
+        foreach (var scelta in new[] { "Aldo", "1", "1", "1" }) gPorta.Comando(scelta);
+        gPorta.Comando("prendi chiave rossa"); gPorta.Comando("prendi chiave verde");
+        var risPorta = gPorta.Comando("est");
+        Verifica(risPorta.Contains("nessuna delle tue chiavi") && risPorta.Contains("SFONDARLA") && !risPorta.Contains("Quale chiave") && !risPorta.Contains("Cerca la chiave"),
+                 "porta senza chiave: con due chiavi in tasca si propone di sfondarla");
+    }
+
     // Il parser: si gioca l'esempio. "~" separa i testi da trovare, nell'ordine, nella risposta
     Console.WriteLine("Comandi in italiano");
     var gioco = new InterpreteGlulx(File.ReadAllBytes(r.PercorsoGioco!), 1);
