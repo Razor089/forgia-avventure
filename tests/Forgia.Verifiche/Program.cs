@@ -510,6 +510,58 @@ Console.WriteLine("Operazioni dell'editor (sposta, collega, gioca da una stanza,
              && !Forgia.Core.Editor.Operazioni.Corrisponde("Spada lunga", "ascia"), "ricerca: maiuscole, accenti e più parole");
 }
 
+Console.WriteLine("Evocazione di più mostri");
+{
+    // il formato vecchio (un solo EvocaId) si legge ancora
+    var vecchia = Esempi.RoccaCorvina();
+    var malvo = vecchia.TutteLeEntita().OfType<Mostro>().First(m => m.EvocaIds.Count > 0);
+    var jsonV = FileAvventura.Serializza(vecchia);
+    Verifica(jsonV.Contains("\"EvocaIds\"") && !jsonV.Contains("\"EvocaId\""), "evocazione: si salva come elenco");
+    var jsonVecchio = System.Text.RegularExpressions.Regex.Replace(jsonV, "\"EvocaIds\": \\[\\s*\"" + malvo.EvocaIds[0] + "\"\\s*\\]", "\"EvocaId\": \"" + malvo.EvocaIds[0] + "\"");
+    var riletta = FileAvventura.Deserializza(jsonVecchio);
+    Verifica(jsonVecchio.Contains("\"EvocaId\"") && riletta.TutteLeEntita().OfType<Mostro>().Single(m => m.Id == malvo.Id).EvocaIds.SequenceEqual(malvo.EvocaIds),
+             "evocazione: un file con «EvocaId» (fino alla 0.28.1) si carica");
+
+    // un negromante che rialza tre scheletri, tutti insieme
+    var aN = Esempi.NuovaVuota(); aN.Titolo = "Prova evocazione";
+    var cripta = aN.Stanze[0];
+    var negro = new Mostro { Nome = "negromante", Sinonimi = "negromante", PuntiFerita = 80, ClasseArmatura = 10, BonusAttacco = 0, DanniN = 1, DanniD = 2, BonusDanni = 0,
+                             GradoSfida = 2, Distanza = 5, EvocaTesto = "alza il bastone: dalle tombe si rialzano tre scheletri!" };
+    cripta.Contenuto.Add(negro);
+    var scheletri = Enumerable.Range(0, 3).Select(_ => { var x = Catalogo.CreaMostro("skeleton"); x.InRiserva = true; return x; }).ToList();
+    var altrove = new Stanza { Nome = "Ossario" }; aN.Stanze.Add(altrove);
+    cripta.Contenuto.Add(scheletri[0]); cripta.Contenuto.Add(scheletri[1]); altrove.Contenuto.Add(scheletri[2]);
+    aN.Collegamenti.Add(new Collegamento { DaStanzaId = cripta.Id, AStanzaId = altrove.Id, Direzione = Direzione.Nord });
+    aN.Vittoria.BersaglioId = altrove.Id;
+    Verifica(Validatore.Controlla(aN).Count(p => p.Messaggio.Contains("nessun mostro lo evoca")) == 3, "evocazione: avviso per i mostri in riserva che nessuno evoca");
+    negro.EvocaIds = scheletri.Select(x => x.Id).ToList();
+    Verifica(!Validatore.Controlla(aN).Any(p => p.Messaggio.Contains("evoca")), "evocazione: tre scheletri in riserva, nessun avviso");
+    Verifica(Forgia.Core.Editor.Riferimenti.Di(aN, scheletri[2]).Any(r => r.Elemento == negro && r.Descrizione.Contains("evoca")), "evocazione: «Usato da» trova chi evoca");
+    var sfN = Forgia.Core.Editor.SfidaStanza.Di(cripta, aN)!;
+    Verifica(sfN.Creature.Count == 4 && sfN.Pe == 450 + 3 * 50 && Forgia.Core.Editor.SfidaStanza.Di(altrove, aN) == null,
+             "evocazione: il GS conta gli evocati nella stanza di chi li evoca, ovunque siano");
+    var codN = GeneratoreInform.Genera(aN).Testo;
+    Verifica(System.Text.RegularExpressions.Regex.Matches(codN, "AddToInitiative\\(mo_scheletro").Count == 3, "evocazione: il codice fa entrare i tre scheletri");
+    var rN = await new CompilatoreInform(args[0], args[1]).CompilaAsync(aN, args[2]);
+    if (!rN.Riuscita)
+    {
+        foreach (var m in rN.Messaggi) Console.WriteLine($"       {m.Gravita} {m.File}:{m.Riga} {m.Testo} [{m.ElementoNome}]");
+        foreach (var pr in rN.Problemi.Where(pr => pr.Gravita == Gravita.Errore)) Console.WriteLine($"       {pr.Messaggio}");
+    }
+    Verifica(rN.Riuscita, "evocazione di tre scheletri: compila");
+    if (rN.Riuscita)
+    {
+        var gN = new InterpreteGlulx(File.ReadAllBytes(rN.PercorsoGioco!), 1);
+        gN.Comando();
+        var tuttoN = "";
+        foreach (var scelta in new[] { "Aldo", "1", "1", "1" }) tuttoN += gN.Comando(scelta);
+        for (int i = 0; i < 4 && !tuttoN.Contains("tre scheletri"); i++) { tuttoN += gN.Comando("attacca negromante"); tuttoN += gN.Comando("passa"); }
+        var dopo = gN.Comando("guarda");
+        Verifica(tuttoN.Contains("dalle tombe si rialzano tre scheletri") && System.Text.RegularExpressions.Regex.Matches(dopo, "scheletro.{0,5} è qui").Count == 3,
+                 "evocazione: il negromante rialza gli scheletri in partita" + (tuttoN.Contains("tre scheletri") ? "" : "  (ho avuto: " + tuttoN[^Math.Min(400, tuttoN.Length)..].Replace("\n", " / ") + ")"));
+    }
+}
+
 Console.WriteLine("Grado sfida della stanza (Guida del DM 2024)");
 {
     var sS = new Stanza { Nome = "Covo" };

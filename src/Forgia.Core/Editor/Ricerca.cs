@@ -120,7 +120,7 @@ public static class Riferimenti
         ["FulcroLegatoId"] = "fulcro legato",
         ["ProvaPremioId"] = "premio della prova",
         ["CustoditoDaId"] = "custodito da",
-        ["EvocaId"] = "evoca",
+        ["EvocaIds"] = "evoca",
         ["EvocaFulcroId"] = "fulcro dell'evocazione",
         ["EnigmaUscitaId"] = "uscita dell'enigma",
     };
@@ -142,6 +142,13 @@ public static class Riferimenti
             if (ReferenceEquals(n.Elemento, bersaglio)) continue;
             foreach (var p in VisitaModello.Proprieta(n.Oggetto.GetType()))
             {
+                // elenchi di id («EvocaIds»)
+                if (p.PropertyType == typeof(List<string>) && p.Name.EndsWith("Ids"))
+                {
+                    if (p.GetValue(n.Oggetto) is List<string> l && l.Any(ids.Contains))
+                        voci.Add(new Voce(n.Elemento, n.Percorso + (Campi.TryGetValue(p.Name, out var cl) ? cl : VisitaModello.Umano(p.Name))));
+                    continue;
+                }
                 if (p.PropertyType != typeof(string) || p.Name == "Id" || !p.Name.EndsWith("Id")) continue;
                 // le uscite collegano le stanze: non è un «uso»
                 if (p.Name is "DaStanzaId" or "AStanzaId") continue;

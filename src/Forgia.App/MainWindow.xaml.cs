@@ -554,7 +554,9 @@ public partial class MainWindow : Window
     {
         if (!avvio && !ConfermaAbbandono()) return;
         var w = new FinestraNuovoProgetto(_impostazioni, avvio) { Owner = this };
-        if (w.ShowDialog() != true) return;
+        var scelta = w.ShowDialog();
+        Activate();
+        if (scelta != true) return;
         if (w.ApriFile) { Apri(); return; }
         if (w.FileRecente != null) { ApriFile(w.FileRecente); return; }
         if (w.Avventura == null) return;

@@ -28,11 +28,18 @@ public sealed class SfidaStanza
         GsMassimo = creature.Max(GsDi);
     }
 
-    /// <summary>Null se nella stanza non c'è nessuna creatura con cui combattere.</summary>
-    public static SfidaStanza? Di(Stanza s)
+    /// <summary>Null se nella stanza non c'è nessuna creatura con cui combattere. Con l'avventura, i mostri in riserva contano
+    /// nella stanza di chi li evoca (ovunque siano stati messi), e quelli che nessuno evoca non contano.</summary>
+    public static SfidaStanza? Di(Stanza s, Avventura? a = null)
     {
         var creature = s.Contenuto.SelectMany(e => e.ConDiscendenti()).OfType<Mostro>()
             .Where(m => m is not Personaggio && m.Comportamento != Comportamento.Pacifico).ToList();
+        if (a != null)
+        {
+            creature.RemoveAll(m => m.InRiserva);
+            foreach (var id in creature.SelectMany(m => m.EvocaIds).Distinct().ToList())
+                if (a.TrovaEntita(id) is Mostro ev && !creature.Contains(ev)) creature.Add(ev);
+        }
         return creature.Count == 0 ? null : new SfidaStanza(creature);
     }
 

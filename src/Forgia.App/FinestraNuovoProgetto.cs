@@ -30,6 +30,9 @@ public sealed class FinestraNuovoProgetto : Window
         Background = (Brush)FindResource("TexCuoio");
         FontFamily = (FontFamily)FindResource("FontTesto");
         ResizeMode = ResizeMode.CanResize;
+        // Prima di chiudersi riattiva l'editor: finché questa finestra è in primo piano Windows lo permette,
+        // dopo passerebbe il primo piano a un'altra applicazione e l'editor finirebbe dietro
+        Closing += (_, _) => Owner?.Activate();
 
         var sinistra = new StackPanel { Margin = new Thickness(10) };
         sinistra.Children.Add(Nota("Che avventura vuoi creare?"));

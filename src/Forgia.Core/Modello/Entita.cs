@@ -246,9 +246,17 @@ public class Mostro : Entita
     private string _sfida = "";
     /// <summary>Primo turno, se è lontano: questo testo e perde il turno (per esempio si pavoneggia).</summary>
     public string Sfida { get => _sfida; set => Set(ref _sfida, value); }
-    private string? _evocaId;
-    /// <summary>Mostro in riserva che evoca una volta.</summary>
-    public string? EvocaId { get => _evocaId; set => Set(ref _evocaId, value); }
+    private List<string> _evocaIds = new();
+    // si assegna sempre una lista nuova, così la modifica passa dal setter (annulla, salvataggio, mappa)
+    /// <summary>Mostri in riserva che evoca, tutti insieme, una volta sola (un negromante che rialza cinque scheletri).</summary>
+    public List<string> EvocaIds { get => _evocaIds; set => Set(ref _evocaIds, value ?? new()); }
+    /// <summary>Il formato fino alla 0.28.1, con un solo mostro evocato: si legge ancora dai file vecchi e si aggiunge a <see cref="EvocaIds"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? EvocaId
+    {
+        get => null;
+        set { if (!string.IsNullOrEmpty(value) && !_evocaIds.Contains(value)) EvocaIds = new List<string>(_evocaIds) { value }; }
+    }
     private string _evocaTesto = "";
     public string EvocaTesto { get => _evocaTesto; set => Set(ref _evocaTesto, value); }
     private string? _evocaFulcroId;

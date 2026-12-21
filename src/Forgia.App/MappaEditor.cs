@@ -147,7 +147,7 @@ public sealed class MappaEditor : Grid
         if (s.Buia) distintivi.Add("☾");
         if (a.Vittoria.Tipo == TipoVittoria.RaggiungereStanza && a.Vittoria.BersaglioId == s.Id) distintivi.Add("♛");
         var legenda = "★ stanza iniziale  ⛺ luogo sicuro  ☾ buia  ♛ obiettivo  ⚔ grado sfida delle creature";
-        var sfida = a.Classica ? null : SfidaStanza.Di(s);
+        var sfida = a.Classica ? null : SfidaStanza.Di(s, a);
         if (sfida != null) { distintivi.Add(sfida.Distintivo); legenda = sfida.Dettaglio(a.LivelloIniziale) + "\n\n" + legenda; }
         var icone = new TextBlock
         {

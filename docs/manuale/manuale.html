@@ -268,8 +268,8 @@ abbassane le statistiche. Il conto segue le regole 2024:</p>
 <ol>
   <li>ogni creatura vale i <b>punti esperienza</b> del suo grado sfida (tabella del <i>Manuale dei Mostri</i>: GS 1/8 = 25 PE, 1/4 = 50,
       1/2 = 100, 1 = 200, 2 = 450, 3 = 700, 4 = 1.100, 5 = 1.800, 6 = 2.300…);</li>
-  <li>si sommano i PE di tutte le creature della stanza: ostili, guardinghe, dormienti e anche quelle <b>in riserva</b>, che arrivano evocate.
-      I personaggi non giocanti e le creature pacifiche non contano;</li>
+  <li>si sommano i PE di tutte le creature della stanza: ostili, guardinghe, dormienti e anche quelle <b>evocate</b> da loro, ovunque tu
+      abbia messo i mostri in riserva. I personaggi non giocanti, le creature pacifiche e i mostri in riserva che nessuno evoca non contano;</li>
   <li>il <b>GS totale</b> è il grado sfida più alto che non supera la somma: due goblin guerrieri (GS 1/4) fanno 100 PE, cioè GS 1/2;
       sei scheletri e un ogre fanno 750 PE, cioè GS 3;</li>
   <li>la somma si confronta con il <b>budget di PE per personaggio</b> della <i>Guida del Dungeon Master</i> (capitolo 4, «Difficoltà dei combattimenti»).
@@ -2806,13 +2806,19 @@ oppure anche se fallisce. Con l'opzione «Mano magica» l'incantesimo lo recuper
   <tr><th style="width:26%">Abilità</th><th>Come funziona</th></tr>
   <tr><td>Grido</td><td>Testo che il mostro grida quando ti vede (non se entri furtivamente senza farti notare).</td></tr>
   <tr><td>Sfida</td><td>Al primo turno, se è lontano, fa qualcosa di teatrale e perde il turno (Grisk si pavoneggia).</td></tr>
-  <tr><td>Evocazione</td><td>Una volta per combattimento fa comparire un mostro <b>in riserva</b>: un mostro della stanza con la spunta
-      «In riserva», che non c'è finché non viene evocato. Può dipendere da un fulcro intatto.</td></tr>
+  <tr><td>Evocazione</td><td>Una volta per combattimento fa comparire, <b>tutti insieme</b>, i mostri <b>in riserva</b> che hai spuntato:
+      mostri con la spunta «In riserva», che non ci sono finché non vengono evocati. Possono essere uno o tanti, anche diversi
+      (un mago con due elementali, un negromante con cinque scheletri). Un solo testo racconta l'evocazione; può dipendere da un fulcro intatto.</td></tr>
   <tr><td>Incantesimo con tiro salvezza</td><td>Lo lancia il numero di volte indicato: TS, CD, dadi e tipo di danno, e se avvelena.
       Chi supera il TS subisce metà danni.</td></tr>
   <tr><td>Ritirata magica</td><td>Quando è in mischia, una volta su tre si allontana con la magia e attacca a distanza.</td></tr>
 </table>
 <p>Ogni turno il mostro prova le abilità in quest'ordine: sfida, evocazione, ritirata, incantesimo; altrimenti attacca normalmente.</p>
+<div class="nota"><b>Un negromante con cinque scheletri.</b> Trascina uno scheletro nella stanza (o in qualunque altra: comparirà accanto a chi lo evoca),
+spunta <b>In riserva</b> e <b>duplicalo</b> quattro volte: diventano «scheletro (1)»… «scheletro (5)». Seleziona il negromante e, in
+<b>Abilità speciali</b>, spunta i cinque scheletri sotto <i>Evoca una volta, tutti insieme, i mostri in riserva</i>; poi scrivi il
+<i>Testo dell'evocazione</i>, per esempio «batte il bastone a terra: dalle tombe si rialzano cinque scheletri!». Il distintivo
+⚔ GS della stanza conta già anche gli scheletri. Un mostro in riserva che nessuno evoca non compare mai: <b>Controlla</b> te lo segnala.</div>
 
 <h3>Opzioni delle stanze</h3>
 <ul>
@@ -3943,7 +3949,7 @@ non è più modificato e alla chiusura. All'avvio <code>Recupero.Rimaste</code> 
 di caricarle con <code>Documento.Carica(…, modificata: true)</code>. <code>Recenti</code> tiene l'elenco nelle impostazioni (<code>Impostazioni.Recenti</code>).
 Il controllo continuo è un timer di 800 ms riavviato da <code>StrutturaCambiata</code> e <code>ContenutoCambiato</code> che chiama <code>Validatore.Controlla</code>.</p>
 <p><code>SfidaStanza</code> (in <code>Editor/SfidaStanza.cs</code>) calcola il distintivo <b>⚔ GS</b> della mappa: somma i PE delle creature della stanza
-(<code>Mostro</code> non pacifici e non <code>Personaggio</code>, comprese quelle in riserva) con la tabella del Manuale dei Mostri 2024 (<code>PeDiGs</code>),
+(<code>Mostro</code> non pacifici, non <code>Personaggio</code> e non in riserva, più i mostri che questi evocano, letti da <code>EvocaIds</code>) con la tabella del Manuale dei Mostri 2024 (<code>PeDiGs</code>),
 ne ricava il GS totale (<code>GsPerPe</code>, il più alto che non supera la somma) e la difficoltà per livello con il budget della Guida del DM 2024
 (<code>BudgetPer</code>, <code>DifficoltaPer</code>). <code>GsDi</code> prende le frazioni dal modello del bestiario, perché <code>Mostro.GradoSfida</code> è intero.
 Le due mappe (WPF e Avalonia) aggiungono <code>Distintivo</code> alle icone della stanza e <code>Dettaglio</code> al suggerimento; nelle avventure classiche non compare.</p>

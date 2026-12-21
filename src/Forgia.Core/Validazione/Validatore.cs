@@ -97,9 +97,10 @@ public static class Validatore
         }
         foreach (var m in mostri)
         {
-            if (m.EvocaId != null && a.TrovaEntita(m.EvocaId) is not Mostro { InRiserva: true })
-                Err($"«{m.Nome}» evoca un mostro che non è «in riserva».", m.Id);
-            if (m.InRiserva && !mostri.Any(x => x.EvocaId == m.Id))
+            foreach (var id in m.EvocaIds)
+                if (a.TrovaEntita(id) is not Mostro { InRiserva: true })
+                    Err(a.TrovaEntita(id) is Mostro ev ? $"«{m.Nome}» evoca «{ev.Nome}», che non è «in riserva»." : $"«{m.Nome}» evoca un mostro che non esiste più.", m.Id);
+            if (m.InRiserva && !mostri.Any(x => x.EvocaIds.Contains(m.Id)))
                 Avv($"«{m.Nome}» è in riserva ma nessun mostro lo evoca: non comparirà mai.", m.Id);
             if (m.EvocaFulcroId != null && a.TrovaEntita(m.EvocaFulcroId) is not Oggetto { Tipo: TipoOggetto.Fulcro })
                 Err($"Il fulcro da cui dipende l'evocazione di «{m.Nome}» non esiste più.", m.Id);

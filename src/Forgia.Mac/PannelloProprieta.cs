@@ -114,7 +114,7 @@ public sealed partial class PannelloProprieta : ScrollViewer
     {
         if (sender != null) _doc.ValoreCambiato(sender, e);
         if (e.PropertyName is nameof(Mostro.Comportamento) or nameof(CondizioneVittoria.Tipo) or nameof(Avventura.Avanzamento) or nameof(Oggetto.ProvaAzione)
-            or nameof(Oggetto.DaIspirazione) or nameof(Oggetto.CustoditoDaId) or nameof(Mostro.EvocaId) or nameof(Mostro.IncantesimoUsi) or nameof(Mostro.RitirataUsi) or nameof(Stanza.EnigmaUscitaId)
+            or nameof(Oggetto.DaIspirazione) or nameof(Oggetto.CustoditoDaId) or nameof(Mostro.EvocaIds) or nameof(Mostro.IncantesimoUsi) or nameof(Mostro.RitirataUsi) or nameof(Stanza.EnigmaUscitaId)
             or nameof(Oggetto.Distruttibile) or nameof(Oggetto.Fragile)
             or nameof(Reazione.Azione) or nameof(Reazione.RichiedeId) or nameof(Reazione.DopoId) or nameof(Collegamento.Bloccata)
             or nameof(Cosa.Fissa) or nameof(Cosa.Apribile) or nameof(Cosa.ChiusaAChiave) or nameof(Cosa.Contenitore) or nameof(Cosa.Ripiano)
@@ -514,8 +514,8 @@ public sealed partial class PannelloProprieta : ScrollViewer
         Testo("Grido quando ti vede (facoltativo)", m, nameof(m.Grido), 2);
         Spunta("In riserva: compare solo quando un altro mostro lo evoca", m, nameof(m.InRiserva));
         Testo("Sfida: al primo turno, se è lontano, fa questo e perde il turno", m, nameof(m.Sfida), 2);
-        Scelta("Evoca una volta il mostro in riserva", m, nameof(m.EvocaId), _doc.Avventura.TutteLeEntita().OfType<Mostro>().Where(x => x.InRiserva && x != m).Select(x => new Voce(x.Id, x.Nome)), "(nessuno)");
-        if (m.EvocaId != null)
+        Evocati(m);
+        if (m.EvocaIds.Count > 0)
         {
             Testo("Testo dell'evocazione", m, nameof(m.EvocaTesto), 2);
             Scelta("…solo finché è intatto il fulcro", m, nameof(m.EvocaFulcroId), _doc.Avventura.TutteLeEntita().OfType<Oggetto>().Where(x => x.Tipo == TipoOggetto.Fulcro).Select(x => new Voce(x.Id, x.Nome)), "(sempre)");
@@ -705,6 +705,32 @@ public sealed partial class PannelloProprieta : ScrollViewer
         cb.IsCheckedChanged += (_, _) => { _doc.Istantanea(); pi.SetValue(fonte, cb.IsChecked == true); };
         ToolTip.SetTip(cb, Suggerimento(testo, fonte, prop));
         _dove.Children.Add(cb);
+    }
+
+    /// <summary>I mostri in riserva che il mostro evoca, tutti insieme: una casella per ciascuno.</summary>
+    private void Evocati(Mostro m)
+    {
+        Etichetta("Evoca una volta, tutti insieme, i mostri in riserva");
+        var riserva = _doc.Avventura.TutteLeEntita().OfType<Mostro>().Where(x => x.InRiserva && x != m).ToList();
+        if (riserva.Count == 0)
+        {
+            Nota("Nessun mostro in riserva. Aggiungi il mostro da evocare e spunta «In riserva»; per evocarne più d'uno (un negromante con cinque scheletri) duplicalo.");
+            return;
+        }
+        var sp = new StackPanel();
+        foreach (var x in riserva)
+        {
+            var cb = new CheckBox { Content = Gemelli.NomeMostrato(_doc.Avventura, x), IsChecked = m.EvocaIds.Contains(x.Id), Margin = new Thickness(0, 2, 0, 0) };
+            cb.IsCheckedChanged += (_, _) =>
+            {
+                _doc.Istantanea();
+                var l = new List<string>(m.EvocaIds);
+                if (cb.IsChecked == true) { if (!l.Contains(x.Id)) l.Add(x.Id); } else l.Remove(x.Id);
+                m.EvocaIds = l;
+            };
+            sp.Children.Add(cb);
+        }
+        _dove.Children.Add(sp);
     }
 
     private CheckBox Bit(string testo, Func<int> get, Action<int> set, int bit)
