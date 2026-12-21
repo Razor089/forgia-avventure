@@ -118,7 +118,7 @@ Global inizio_partita = 1;
 [ AfterLife;
     if (deadflag == 1) {
         print "^Il tuo eroe è caduto.^";
-        print "Puoi RICOMINCIARE, CARICARE una partita salvata o ANNULLARE l'ultima mossa.^";
+        print "Scrivi ANNULLA per tornare indietro di una mossa, oppure scegli qui sotto.^";
     }
 ];
 

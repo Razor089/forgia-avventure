@@ -1324,21 +1324,22 @@ Constant LIBRARYV__TX   = " Libreria v";
         2:  "Non c'è niente da fare.";
         3:  print " Sei mort", (genderandnumber) player, " ";
         4:  print " Hai vinto ";
-        5:  print "^Vuoi RICOMINCIARE, CARICARE una partita salvata";
+        ! Le parole in maiuscolo sono quelle che AfterGameOver riconosce (RESTART__WD, RESTORE__WD...)
+        5:  print "^Scrivi RICOMINCIA per una nuova partita, CARICA per riprendere una partita salvata";
             #Ifdef DEATH_MENTION_UNDO;
-            if (undo_flag ~= 0) print ", ANNULLARE l'ultima mossa";
+            if (undo_flag ~= 0) print ", ANNULLA per tornare indietro di una mossa";
             #Endif;
-            if (TASKS_PROVIDED == 0) print ", vedere il punteggio COMPLETO";
+            if (TASKS_PROVIDED == 0) print ", COMPLETO per il punteggio completo";
             if (deadflag == 2 && AMUSING_PROVIDED == 0)
-                print ", leggere qualche CURIOSITÀ";
-            print " o USCIRE?";
+                print ", CURIOSITÀ per qualche curiosità";
+            print " o ESCI per uscire.";
         6:  "[Il tuo interprete non permette di annullare le mosse. Mi dispiace!]";
             #Ifdef TARGET_ZCODE;
         7:  "[Annullamento non riuscito: non tutti gli interpreti lo permettono.]";
             #Ifnot;
         7:  "[Non puoi annullare altre mosse.]";
             #Endif;
-        8:  "Scegli una delle risposte qui sopra.";
+        8:  "Scrivi una delle parole in maiuscolo qui sopra.";
         9:  "^Ora è buio pesto.";
         10: "Prego?";
         11: "[Non c'è ancora niente da annullare.]";
