@@ -618,7 +618,9 @@ sequenceDiagram
 Il generatore scrive ogni `NodoDialogo` del modello come oggetto `NodoDialogo` (`dl_<id mostro>_<n>`) con le risposte
 come oggetti `Battuta` figli; `verso`/`verso_ko` puntano ad altri nodi, `0` significa «torna alle domande della prima battuta».
 La proprietà `dialogo` del mostro punta al primo nodo. Gli effetti che danno un oggetto lo spostano al giocatore e chiamano
-`alla_presa` dell'oggetto, così la vittoria «prendi l'oggetto» scatta anche se l'oggetto arriva da una conversazione.
+`alla_presa` dell'oggetto, così la vittoria «prendi l'oggetto» scatta anche se l'oggetto arriva da una conversazione. Dalla 0.29 la chiama
+anche `LootCorpse` (PERQUISISCI), dopo aver consegnato tutto il bottino; e una creatura guardinga che consegna un oggetto diventa pacifica con
+il suo gruppo, invece di attaccare allo scadere dell'attesa.
 
 ### Parole citate nelle descrizioni
 
@@ -1098,6 +1100,10 @@ dipendenze) e ne dà la soluzione (capitolo 18, `#soluzione-campana`): cambiando
 «La Sesta Lama» (`Catalogo/EsempioSestaLama.cs`, parte di `Esempi`) è l'avventura d'esempio più grande: usa insieme dialoghi, negozio,
 enigmi, trappole, fulcro, evocazione e codice Inform dell'autore. Attenzione: il suo codice cita gli identificatori generati
 (`og_armadio_dei_sequestr`, `mo_lady_ilyana`...), che `TestoInform.Identificatore` tronca a 20 caratteri: cambiando un nome va cambiato anche lì.
+Dalla 0.29 ha 37 stanze e non è lineare. Gli aiuti privati `Tarata` (al primo ingresso adatta il boss a `p_level`) e `Salvo` (condizione «è stato
+risparmiato»: vivo e fuori da ogni stanza) generano il codice Inform delle stanze; i livelli arrivano dalle spille nel bottino
+(`SaleDiLivello`), i tre finali da un oggetto consegnato in dialogo e da due nodi con effetto Vittoria. Le verifiche la giocano per intero con
+`BotAvventura` su tre strade (`tests/Forgia.Verifiche/percorsi/sesta_lama_*.txt`): se si cambia una risposta o un nome va aggiornato il percorso.
 
 Inform scopre alcuni errori solo alla fine (per esempio un nome inesistente): li scrive come `line N: Error`, senza il file, e produce
 comunque il gioco. `CompilatoreInform` li riconosce e li attribuisce al sorgente generato.

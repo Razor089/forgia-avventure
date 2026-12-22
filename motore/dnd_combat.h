@@ -289,7 +289,8 @@ Class Mostro
     if (conc_spell && conc_target == m) EndConcentration(1);
 ];
 
-[ LootCorpse m  o nxt n;
+Array bottino_presa --> 8;
+[ LootCorpse m  o nxt n presi i;
     if (child(m) == 0) "Perquisisci ", (the) m, ", ma non trovi niente di utile.";
     print "Perquisisci ", (the) m, ":^";
     o = child(m);
@@ -297,11 +298,16 @@ Class Mostro
         nxt = sibling(o);
         if (o ofclass Monete) { p_gold = p_gold + o.valore; print "  ", o.valore, " monete d'oro";
             new_line; remove o; }
-        else { move o to player; print "  ", (a) o, "^"; }
+        else {
+            move o to player; print "  ", (a) o, "^";
+            if (o provides alla_presa && presi < 8) bottino_presa-->(presi++) = o;
+        }
         n++;
         o = nxt;
     }
     print "Hai preso tutto. Oro: ", p_gold, " mo.^";
+    ! oggetti che fanno salire di livello o vincere: vale anche se li si trova addosso a un corpo
+    for (i = 0 : i < presi && deadflag == 0 : i++) { o = bottino_presa-->i; o.alla_presa(); }
     rtrue;
 ];
 
@@ -792,23 +798,23 @@ Class Mostro
         return;
     }
     if (m.mcond & MC_INCAPACITATO) {
-        print "barcolla, intorpidito dal sonno magico... ";
+        print "barcolla, intorpidit", (genderandnumber) m, " dal sonno magico... ";
         if (MonsterSave(m, SAG, m.sleep_dc, 0)) {
             m.mcond = m.mcond & (~MC_INCAPACITATO);
             print "e si scuote di dosso il torpore!^";
         } else {
             m.mcond = (m.mcond & (~MC_INCAPACITATO)) | MC_PRIVOSENSI | MC_PRONO;
-            print "e crolla addormentato!^";
+            print "e crolla addormentat", (genderandnumber) m, "!^";
         }
         return;
     }
     if (m.mcond & MC_SCACCIATO) {
-        print "fugge terrorizzato dalla tua presenza divina.^";
+        print "fugge terrorizzat", (genderandnumber) m, " dalla tua presenza divina.^";
         if (m.mdist < 30) m.mdist = 30;
         return;
     }
     if (p_hp == 0) {
-        print "ti osserva mentre giaci a terra, convinto di averti finito.^";
+        print "ti osserva mentre giaci a terra, convint", (genderandnumber) m, " di averti finito.^";
         return;
     }
     if (m.mcond & MC_PRONO) {

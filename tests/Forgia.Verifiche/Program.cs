@@ -405,6 +405,21 @@ if (args.Length >= 3)
         Verifica(partita.Comando("apri armadio").Contains("(con la chiave dei sequestri)"), "forziere: si apre da solo con la chiave giusta");
         Verifica(partita.Comando("prendi tutto dall'armadio").Contains("Intaschi"), "forziere: PRENDI TUTTO intasca le monete");
     }
+    Verifica(sesta.Stanze.Count == 37, "La Sesta Lama: trentasette stanze");
+    if (rSesta.PercorsoGioco != null)
+    {
+        // Le tre strade principali, dall'inizio alla fine: basta che una partita su nove vinca trovando tutti i testi attesi
+        var giocoSesta = File.ReadAllBytes(rSesta.PercorsoGioco);
+        foreach (var strada in new[] { "perdono", "vendetta", "treno" })
+        {
+            var passi = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "percorsi", $"sesta_lama_{strada}.txt")).Select(x => x.Trim()).Where(x => x != "" && !x.StartsWith('#')).ToArray();
+            var esiti = (from c in new[] { 1, 3, 6 } from sm in new[] { 1, 2, 3 } select (c, seme: sm)).AsParallel().WithDegreeOfParallelism(4)
+                .Select(x => new BotAvventura(giocoSesta, x.seme, x.c).Gioca(passi)).ToList();
+            var vinta = esiti.Any(e => e.StartsWith("FINE") && !e.Contains("MANCA"));
+            if (!vinta) foreach (var e in esiti) Console.WriteLine("       " + e);
+            Verifica(vinta, $"La Sesta Lama: la strada «{strada}» si gioca fino alla fine");
+        }
+    }
     File.WriteAllText(Path.Combine(args[2], "la_sesta_lama.forgia"), FileAvventura.Serializza(sesta));
     // Il Mulino dei Lupi: l'avventura del tutorial del manuale
     var mulino = Esempi.MulinoDeiLupi();

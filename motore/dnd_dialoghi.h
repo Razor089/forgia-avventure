@@ -14,7 +14,6 @@
 ! ==========================================================================
 
 Property individual dialogo;      ! mostro/PNG: primo NodoDialogo
-Property individual alla_presa;   ! oggetto: cosa succede quando il giocatore lo ottiene (vittoria, livello)
 
 Constant EFF_NESSUNO    0;
 Constant EFF_FINE       1;   ! la conversazione finisce dopo questa battuta
@@ -62,6 +61,12 @@ Array battute_vis --> 21;
         if (o && o notin player) {
             move o to player; give o ~concealed; print "^(Ricevi ", (a) o, ".)^";
             if (o provides alla_presa) o.alla_presa();
+            ! chi consegna qualcosa di sua volontà non attacca più per la troppa attesa (gli altri effetti restano possibili)
+            if (m has guardingo) {
+                objectloop (o ofclass Mostro)
+                    if (o in location && o has guardingo && o.mhp > 0) give o ~guardingo ~ostile ~ignaro pacifico;
+                SocialResolved();
+            }
         }
       EFF_PRENDE:
         o = nodo.effetto_ogg;

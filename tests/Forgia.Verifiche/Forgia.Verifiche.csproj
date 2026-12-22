@@ -11,4 +11,8 @@
     <ProjectReference Include="..\..\src\Forgia.Core\Forgia.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="percorsi\*.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
