@@ -281,7 +281,8 @@ classDiagram
         +UsiEsterni(sel) List~Voce~
         +Conferma(domanda) sì o no
         +Aggiungi(contenitore, Entita)
-        +Elimina(sel) / Duplica(sel)
+        +Elimina(sel) / Duplica(sel, copie)
+        +AggiungiEvocati(evocatore, modello, copie)
         +CreaDaCodice(codice)$ Entita
         +CercaMostri(testo)$
         +CreaPersonaggio()$ Personaggio
@@ -297,7 +298,12 @@ classDiagram
     }
     class Validatore {
         <<static>>
+        +int MassimoCombattenti$
         +Controlla(Avventura)$ List~Problema~
+    }
+    class Serrature {
+        <<static>>
+        +Controlla(Avventura, inizio)$ messaggi
     }
     class CompilatoreInform {
         +CompilaAsync(Avventura, cartella) RisultatoCompilazione
@@ -369,6 +375,7 @@ classDiagram
     Documento --> FileAvventura
     GeneratoreInform --> CodiceGenerato
     CompilatoreInform --> Validatore
+    Validatore ..> Serrature
     CompilatoreInform --> GeneratoreInform
     CompilatoreInform --> RisultatoCompilazione
     MainWindow --> Documento
@@ -611,7 +618,9 @@ sequenceDiagram
 Il generatore scrive ogni `NodoDialogo` del modello come oggetto `NodoDialogo` (`dl_<id mostro>_<n>`) con le risposte
 come oggetti `Battuta` figli; `verso`/`verso_ko` puntano ad altri nodi, `0` significa «torna alle domande della prima battuta».
 La proprietà `dialogo` del mostro punta al primo nodo. Gli effetti che danno un oggetto lo spostano al giocatore e chiamano
-`alla_presa` dell'oggetto, così la vittoria «prendi l'oggetto» scatta anche se l'oggetto arriva da una conversazione.
+`alla_presa` dell'oggetto, così la vittoria «prendi l'oggetto» scatta anche se l'oggetto arriva da una conversazione. Dalla 0.29 la chiama
+anche `LootCorpse` (PERQUISISCI), dopo aver consegnato tutto il bottino; e una creatura guardinga che consegna un oggetto diventa pacifica con
+il suo gruppo, invece di attaccare allo scadere dell'attesa.
 
 ### Parole citate nelle descrizioni
 
@@ -1091,6 +1100,10 @@ dipendenze) e ne dà la soluzione (capitolo 18, `#soluzione-campana`): cambiando
 «La Sesta Lama» (`Catalogo/EsempioSestaLama.cs`, parte di `Esempi`) è l'avventura d'esempio più grande: usa insieme dialoghi, negozio,
 enigmi, trappole, fulcro, evocazione e codice Inform dell'autore. Attenzione: il suo codice cita gli identificatori generati
 (`og_armadio_dei_sequestr`, `mo_lady_ilyana`...), che `TestoInform.Identificatore` tronca a 20 caratteri: cambiando un nome va cambiato anche lì.
+Dalla 0.29 ha 37 stanze e non è lineare. Gli aiuti privati `Tarata` (al primo ingresso adatta il boss a `p_level`) e `Salvo` (condizione «è stato
+risparmiato»: vivo e fuori da ogni stanza) generano il codice Inform delle stanze; i livelli arrivano dalle spille nel bottino
+(`SaleDiLivello`), i tre finali da un oggetto consegnato in dialogo e da due nodi con effetto Vittoria. Le verifiche la giocano per intero con
+`BotAvventura` su tre strade (`tests/Forgia.Verifiche/percorsi/sesta_lama_*.txt`): se si cambia una risposta o un nome va aggiornato il percorso.
 
 Inform scopre alcuni errori solo alla fine (per esempio un nome inesistente): li scrive come `line N: Error`, senza il file, e produce
 comunque il gioco. `CompilatoreInform` li riconosce e li attribuisce al sorgente generato.
@@ -1111,7 +1124,8 @@ scripts/manuale.sh Manuale.pdf <chrome>                 # manuale PDF
 ```
 
 La CI (`.github/workflows/build.yml`) parte sulle pull request, sulle release e a mano (*Run workflow*, che aggiorna anche i rami con
-le schermate); su `main` parte da sola solo se cambiano Lectrote o `build.yml`, per rifare la cache dei modelli. Su Windows compila Inform 6.44, esegue le verifiche, pubblica l'editor ed
+le schermate); su `main` parte da sola solo se cambiano Lectrote o `build.yml`, per rifare la cache dei modelli. Il lavoro `motore-condiviso`
+confronta `motore/dnd_*.h` e `motore/forgialingua` con la copia su `main` di Rocca Corvina: una modifica al motore va quindi unita **prima** là. Su Windows compila Inform 6.44, esegue le verifiche, pubblica l'editor ed
 esegue il **collaudo dell'interfaccia** (`Forgia.exe --autotest registro.txt`: carica gli esempi, seleziona ogni elemento,
 ridimensiona la finestra da 900 a 3840 px) con schermate nel ramo `anteprime-win`; su macOS compila l'app Avalonia e salva
 schermate senza schermo (`tests/Forgia.Mac.Anteprima`) nel ramo `anteprime-ci`. Le release si pubblicano creando un tag
@@ -1154,6 +1168,15 @@ resta solo in lettura dei file vecchi (getter `null`, `JsonIgnore` se nullo; il 
 usa ancora `AbEvoca` del motore; con più evocati scrive nel `mturn` un testo unico e, per ciascuno che non è già lì, gli stessi passi di `AbEvoca`
 (`move`, `ostile`, `mdist = 20`, `AddToInitiative`): il motore condiviso con Rocca Corvina non cambia. `Riferimenti` legge anche le proprietà
 `List<string>` che finiscono in `Ids`. Il pannello Proprietà mostra una casella per ogni mostro in riserva (`Evocati`, WPF e Avalonia).
+
+Dalla 0.29:
+- **Copie multiple**: `Operazioni.Duplica(sel, copie)` (menu «Duplica più volte») e `Operazioni.AggiungiEvocati(evocatore, modello, copie)`
+  (pannello Proprietà, sotto i mostri evocati) creano fino a `MassimoCopie` copie in un solo `Modifica`, quindi con un solo annulla.
+- **Chiavi irraggiungibili** (`Core/Validazione/Serrature.cs`): esplorazione a punto fisso di stanze, cose e reazioni, ottimista su enigmi, prove
+  e scontri. Classica: tutte le serrature insieme, comprese le uscite bloccate aperte da una reazione; quinta edizione: una serratura alla volta.
+- **Posti in iniziativa**: `INIT_MAX` (32) in `dnd_combat.h`, controllato da `StartCombat` e `AddToInitiative` (prima gli elenchi avevano 12 posti
+  e nessun controllo); `Validatore.MassimoCombattenti` è `INIT_MAX` meno l'eroe.
+- Avalonia 11.3.
 
 Note comuni: la stanza selezionata (o sotto il mouse, in WPF) sulla mappa si disegna davanti alle altre; il pannello Proprietà torna in cima
 quando cambia la selezione; in WPF `App.RotellaProporzionale` (gestore di classe, chiamato prima di quello di WPF) scorre di uno scatto ogni 120 di ampiezza

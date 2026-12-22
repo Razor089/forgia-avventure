@@ -44,7 +44,8 @@ classDiagram
         +UsiEsterni(sel) List~Voce~
         +Conferma(domanda) sì o no
         +Aggiungi(contenitore, Entita)
-        +Elimina(sel) / Duplica(sel)
+        +Elimina(sel) / Duplica(sel, copie)
+        +AggiungiEvocati(evocatore, modello, copie)
         +CreaDaCodice(codice)$ Entita
         +CercaMostri(testo)$
         +CreaPersonaggio()$ Personaggio
@@ -70,7 +71,12 @@ classDiagram
     }
     class Validatore {
         <<static>>
+        +int MassimoCombattenti$
         +Controlla(Avventura)$ List~Problema~
+    }
+    class Serrature {
+        <<static>>
+        +Controlla(Avventura, inizio)$ messaggi
     }
     class CompilatoreInform {
         +CompilaAsync(Avventura, cartella) RisultatoCompilazione
@@ -147,6 +153,7 @@ classDiagram
     Documento --> FileAvventura
     GeneratoreInform --> CodiceGenerato
     CompilatoreInform --> Validatore
+    Validatore ..> Serrature
     CompilatoreInform --> GeneratoreInform
     CompilatoreInform --> RisultatoCompilazione
     MainWindow --> Documento

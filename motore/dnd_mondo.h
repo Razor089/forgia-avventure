@@ -455,7 +455,7 @@ Array rottami --> 16;
 ];
 
 [ AddToInitiative m  i;
-    if (init_count >= 12) return;
+    if (init_count >= INIT_MAX) return;
     for (i = init_count : i > cur_turn + 1 : i--) { init_list-->i = init_list-->(i-1); init_vals-->i = init_vals-->(i-1); }
     init_list-->(cur_turn + 1) = m; init_vals-->(cur_turn + 1) = 0;
     init_count++;

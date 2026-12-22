@@ -394,7 +394,7 @@ public sealed class FinestraPrincipale : Window
         ["Tema: Neumorfico (chiaro, morbido)"] = "Superfici chiare e morbide con rilievi d'ombra, accento azzurro (si applica riavviando Forgia)",
         ["Nuova dall'esempio (Il Mulino dei Lupi, il tutorial)"] = "Apre l'avventura costruita passo per passo nel tutorial del manuale (capitolo 5)",
         ["Nuova dall'esempio (Le Segrete di Rocca Corvina)"] = "Apre una copia dell'avventura completa Rocca Corvina: enigma, Sigillo Nero, magie di Malvo",
-        ["Nuova dall'esempio (La Sesta Lama, vendetta a Sharn)"] = "Apre una copia dell'avventura grande: ventisei stanze, cinque boss, enigmi, dialoghi e un negozio, dal 1° al 6° livello",
+        ["Nuova dall'esempio (La Sesta Lama, vendetta a Sharn)"] = "Apre una copia dell'avventura grande: trentasette stanze, cinque boss da sconfiggere o risparmiare, più strade e tre finali, dal 1° al 6° livello",
         ["Nuova stanza"] = "Aggiunge una stanza al centro della mappa",
         ["Proprietà dell'avventura"] = "Titolo, introduzione, livello iniziale, avanzamento e condizione di vittoria",
         ["Ripeti"] = "Ripete la modifica annullata",

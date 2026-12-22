@@ -1,0 +1,209 @@
+# La Sesta Lama: tutti i traditori risparmiati, fuga con la divisa, finale al campo dei profughi.
+# «?» sceglie la risposta che contiene quel testo, «~» davanti la rende facoltativa, «!» controlla che il testo sia comparso; EQUIP e RIPOSA sono del bot.
+tira la pietra
+est
+parla con Tam
+~? Non mi piace l'acqua
+~? Vieni con me
+~? Come si esce
+parla con Hobb
+~? Quella tosse
+~? Domani impiccherete
+~? Trasferimento
+~? Cinque testimoni
+~? Grazie, Hobb
+~? Da' qua
+perquisisci hobb
+est
+apri armadio
+prendi tutto dall'armadio
+EQUIP
+nord
+prendi divisa
+leggi registro
+prendi registro
+est
+parla con Rusk
+~? (Ti sistemi la divisa.)
+apri portone
+sud-est
+!Mercato dei Topi
+!SALI AL 2
+nord
+parla con Maelin
+~? Hai qualcosa per le mie ferite
+~? E se li risparmiassi
+~? Nel registro delle visite
+riposo lungo
+sud
+sud
+prendi gatto
+parla con Zugga
+~? Voglio entrare
+~? segreto
+~? Racconta
+~? Di chi è quel gatto
+~? Ti racconto come si evade
+prendi gatto
+nord
+sud-ovest
+parla con Rocco
+~? Posa la scatola
+~? Non toccare niente
+~? Compro io
+~? No, tienila
+prendi cassetta
+parla con Pim
+~? Con chi parli
+~? Conosci qualche
+parla con Velda
+~? Che cos'è il Cuore
+~? Conoscevi una cangiante
+~? Questa è vostra
+~? Fammi vedere
+nord-est
+giu
+parla con Skarn
+~? Ho il gettone
+~? monete
+ovest
+parla con Generalissimo
+~? (Batti i tacchi
+~? (Reciti
+~? Riposo, Generalissimo
+prendi fischietto
+est
+su
+nord
+riposo lungo
+sud
+giu
+sud
+parla con Varg
+~? Perché mi hai venduto
+~? Guarda questo schizzo
+~? Braccio di ferro
+~? Hai creduto
+~? Sparisci
+prendi tutto
+ovest
+leggi patto
+apri baule
+prendi tutto dal baule
+est
+nord
+su
+nord
+riposo lungo
+sud
+nord-est
+parla con Edda
+~? E se non volessi
+~? C'è un altro modo
+~? Devo uccidere
+est
+esamina altare
+apri reliquiario
+prendi tutto dal reliquiario
+esamina targa
+accendi candela grigia
+accendi candela rossa
+accendi candela bianca
+accendi fiaccola
+giu
+RIPOSA
+attacca confessionale
+prendi fiammella
+nord-ovest
+parla con Osric
+~? Che cosa ti hanno promesso
+~? (Alzi la fiammella
+~? Allora riportala
+prendi tutto
+sud-est
+su
+ovest
+sud-ovest
+nord
+riposo lungo
+sud
+sud-est
+parla con Dodici
+~? Conosci Bastione
+~? Come si libera
+~? C'è un'altra strada
+~? Ti ho portato un amico
+~? Si chiama Capitano
+nord-ovest
+est
+parla con Nona
+~? Ti porto i saluti
+~? L'anello
+~? Tuo padre dice
+~? Mi serve un foglio
+!sigillo lo faccio col coperchio
+ovest
+sud-est
+est
+RIPOSA
+apri grata
+sud
+parla con Sbuffo
+~? Pago il pedaggio
+sud-ovest
+parla con Bastione
+~? Ho qui il tuo congedo
+~? Sei libero
+~? Avevi giurato
+~? Con gli amici
+prendi tutto
+nord-est
+nord
+ovest
+nord-ovest
+nord
+riposo lungo
+sud
+su
+parla con Zim
+~? Questo può andare
+~? Ti riporto una sfera
+est
+nord-est
+parla con Bertoldo
+~? Il cameriere nuovo
+~? (Assaggi
+RIPOSA
+prendi chiave del montavivande
+apri sportello
+nord-ovest
+parla con Ilyana
+~? Quanto valevo
+~? Leggi questo registro
+~? Dimmi dove trovo
+prendi tutto
+est
+leggi lettera
+apri scrigno
+prendi tutto dallo scrigno
+ovest
+sud-est
+sud-ovest
+RIPOSA
+apri grata
+sud
+RIPOSA
+est
+parla con Kessa
+~? Perché proprio io
+~? Non tutti e quattro
+~? Questa era tua
+~? Velda
+~? Una che resta
+prendi tutto
+est
+parla con Lysse
+~? Che cosa faresti
+~? Dura Inferiore
+!glielo suggerisce
+!Le Sei Lame non esistono

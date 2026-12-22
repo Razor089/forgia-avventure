@@ -26,6 +26,7 @@ Property individual rompi_premio;  ! premio nascosto di una prova, che cade a te
 Property individual frantumi;      ! oggetto fragile: frase quando va in pezzi insieme al contenitore (0 = non fragile)
 Property individual importante;    ! 1: non si rompe mai, nemmeno se è fragile
 Property individual testo_esame;    ! trappola: descrizione scritta dall'autore, mostrata quando la si esamina dopo averla trovata
+Property individual alla_presa;     ! oggetto: cosa succede quando il giocatore lo ottiene (vittoria, livello)
 Property individual testo_sconfitta; ! mostro (GS 2 o più): la frase stampata quando sconfigge il PG e lo uccide
 Property livello_su;   ! stanza: 1 all'arrivo, 2 quando è superata; mostro/oggetto: 1 = fa salire di livello
 Property lancio_speciale; ! effetto quando l'oggetto viene lanciato contro un mostro

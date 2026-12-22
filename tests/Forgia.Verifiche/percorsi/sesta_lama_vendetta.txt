@@ -1,0 +1,181 @@
+# La Sesta Lama: tutti sconfitti: cisterna, mausoleo, macchina, simboli; finale dai Cannith.
+# «?» sceglie la risposta che contiene quel testo, «~» davanti la rende facoltativa, «!» controlla che il testo sia comparso; EQUIP e RIPOSA sono del bot.
+tira la pietra
+est
+parla con Tam
+~? Non mi piace l'acqua
+~? Vieni con me
+~? Come si esce
+parla con Hobb
+~? Quella tosse
+~? Domani impiccherete
+~? Trasferimento
+~? Cinque testimoni
+~? Grazie, Hobb
+~? Da' qua
+perquisisci hobb
+est
+apri armadio
+prendi tutto dall'armadio
+EQUIP
+accendi fiaccola
+giu
+gira ruota di Siberys
+gira ruota di Eberron
+gira ruota di Khyber
+est
+!SALI AL 2
+nord
+parla con Maelin
+~? Hai qualcosa
+~? tisana
+riposo lungo
+sud
+est
+parla con Nona
+~? Ti porto i saluti
+~? L'anello
+~? Mostrami pozioni
+ovest
+sud
+parla con Zugga
+~? Voglio entrare
+nord
+sud-ovest
+parla con Rocco
+~? C'è anche una tassa
+nord-est
+nord
+riposo lungo
+sud
+giu
+parla con Skarn
+~? Ho il gettone
+ovest
+parla con Generalissimo
+~? Bella gallina
+est
+su
+nord
+riposo lungo
+sud
+giu
+sud
+parla con Varg
+~? Basta chiacchiere
+prendi tutto
+ovest
+leggi patto
+apri baule
+prendi tutto dal baule
+indossa mezza armatura
+est
+nord
+su
+nord
+!SALI AL 3
+riposo lungo
+sud
+nord-est
+parla con Edda
+~? Devo uccidere
+est
+apri reliquiario
+prendi tutto dal reliquiario
+ovest
+cerca trappole
+disinnesca lapide
+apri porta
+nord
+accendi fiaccola
+nord
+spezza cristallo
+spezza cristallo
+spezza cristallo
+parla con Osric
+~? Hai finito di confessarti
+prendi tutto
+sud
+sud
+sud-ovest
+nord
+!SALI AL 4
+riposo lungo
+sud
+sud-est
+parla con Dodici
+~? Ho io l'occhio
+sud
+spingi mantice
+accendi caldaia
+gira valvola
+tira maglio
+prendi chiave a martello
+cerca trappole
+disinnesca getto
+nord
+est
+apri cassa
+prendi tutto dalla cassa
+indossa armatura completa
+ovest
+nord-ovest
+nord
+riposo lungo
+sud
+sud-est
+sud
+sud
+attacca bastione
+prendi tutto
+nord
+nord
+nord-ovest
+nord
+!SALI AL 5
+riposo lungo
+sud
+su
+parla con Zim
+~? Questo può andare
+est
+nord
+tocca maschera
+tocca stella
+tocca martello d'argento
+tocca zanna d'argento
+tocca fiamma d'argento
+nord
+parla con Ilyana
+~? Un posto a tavola
+prendi tutto
+!SALI AL 6
+cerca trappole
+disinnesca glifo
+est
+apri scrigno
+prendi tutto dallo scrigno
+ovest
+sud
+sud
+ovest
+giu
+nord
+riposo lungo
+sud
+su
+est
+apri grata
+sud
+RIPOSA
+est
+spezza specchio
+parla con Kessa
+~? Varg. Osric. Bastione
+prendi tutto
+est
+parla con Lysse
+~? Dai Cannith
+!Era questo, che voleva insegnarti
+!Cinque nomi, cinque croci
+!Le Sei Lame non esistono

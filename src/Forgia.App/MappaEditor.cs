@@ -625,6 +625,9 @@ public sealed class MappaEditor : Grid
             menu.Items.Add(dentro);
         }
         menu.Items.Add(Azioni.Voce("⧉  Duplica", () => _azioni.Duplica(e)));
+        var copie = Azioni.Voce("⧉  Duplica più volte", null);
+        foreach (var n in new[] { 2, 3, 4, 5, 10 }) copie.Items.Add(Azioni.Voce($"{n} copie", () => _azioni.Duplica(e, n)));
+        menu.Items.Add(copie);
         var sposta = Azioni.Voce("➜  Sposta in", null);
         var qui = _doc.Avventura.Contenitore(e);
         foreach (var st in _doc.Avventura.Stanze.Where(x => !ReferenceEquals(x, qui)).OrderBy(x => x.Nome))

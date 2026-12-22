@@ -174,8 +174,8 @@ in un ospizio di montagna, con enigmi a più indizi; come è nata è raccontato 
 <i>La Cripta del Bosco</i> (sei stanze: banditi con cui trattare, scheletri dormienti, una trappola, una porta chiusa a chiave e un ghoul),
 <i>Le Segrete di Rocca Corvina</i> (undici stanze: goblin, un capo con la chiave, porte e botole chiuse a chiave, una sacrestia sicura,
 scheletri, una trappola avvelenata, un enigma, un sigillo magico da spezzare e un necromante come boss)
-e <i>La Sesta Lama</i> (ventisei stanze, dal 1° al 6° livello: una vendetta a Sharn, la Città delle Torri, con cinque boss, quattro enigmi, un negozio,
-nove personaggi con cui parlare e oggetti da conquistare per raggiungere il nemico successivo). Il capitolo 5 guida passo per passo la costruzione di un'avventura nuova.</div>
+e <i>La Sesta Lama</i> (trentasette stanze, dal 1° al 6° livello: una vendetta a Sharn, la Città delle Torri, con cinque boss da affrontare nell'ordine che si preferisce,
+ciascuno da sconfiggere, ingannare o risparmiare, almeno due strade per ogni ostacolo e tre finali). Il capitolo 5 guida passo per passo la costruzione di un'avventura nuova.</div>
 
 <!-- ================================================================= -->
 <h2 id="interfaccia">3. L'interfaccia</h2>
@@ -2137,7 +2137,9 @@ caduto dalla tasca dello stesso servitore. Se sbaglia, la guardia lo caccia, ma 
 <b>apre l'uscita bloccata</b> del cancello. Il giocatore scrive <span class="cmd">di' corvo nero alla guardia</span>, oppure, davanti a lei,
 <span class="cmd">di' corvo nero</span> o solo <span class="cmd">corvo nero</span>. Le parole sbagliate ricevono la <b>risposta alle domande che
 non conosce</b> del personaggio: scrivila pensando anche a questo («La guardia ti squadra. «Sbagliato. Sparisci.»»). Un argomento «parola,
-ordine» risponde «Se non la sai, non sei dei nostri.»<br>
+ordine» risponde «Se non la sai, non sei dei nostri.»
+Allo stesso modo un personaggio può fare una domanda nel suo saluto e riconoscere le risposte, anche un semplice <code>sì</code> o
+<code>no</code> (<span class="cmd">di' no alla guardia</span>): lascia ripetibili le risposte sbagliate.<br>
 <span class="tag d20">5ª ed.</span> Un dialogo con la guardia: la risposta «Corvo nero» <i>richiede</i> il biglietto (compare solo a chi lo
 ha), le altre («Aquila d'oro», «Sono un amico del re») portano a «Sbagliato. Sparisci.». Aggiungi una risposta con <b>Inganno</b> CD 15
 («Sono il nuovo cuoco, nessuno mi ha detto la parola»): chi non ha trovato il biglietto ha comunque una possibilità.</div>
@@ -2689,6 +2691,8 @@ personaggio equivalgono alla risposta che richiede quell'oggetto.</p>
 (il Controllo lo segnala). I mostri senza conversazione continuano a usare le <i>reazioni semplici</i> (saluto, informazioni, ira) del
 comportamento guardingo. Il Controllo trova anche risposte che portano a battute inesistenti, battute irraggiungibili, oggetti da dare che
 il personaggio non possiede e passaggi da aprire senza uscita a enigma.</p>
+<p>Un personaggio guardingo che <b>consegna un oggetto</b> si calma, e con lui tutto il suo gruppo: da quel momento non attacca più per la
+troppa attesa. Può ancora attaccare se scegli una risposta con l'effetto <i>attacca</i>.</p>
 
 <h3>Morte e bottino</h3>
 <p>Puoi scrivere cosa succede quando muore e come appare il corpo. Gli oggetti dati al mostro (<b>tasto destro → Dagli un oggetto</b>)
@@ -2716,7 +2720,8 @@ si trovano perquisendo il corpo (<span class="cmd">perquisisci goblin</span>): m
 <b>nome proprio</b> (niente articolo, per «Excalibur»), <b>sinonimi</b> (altre parole con cui il giocatore può indicarlo) e descrizione.</p>
 <div class="nota"><b>Sinonimi.</b> Il gioco riconosce l'oggetto da tutte le parole del nome e dei sinonimi. Per una «coppa d'oro» aggiungi
 per esempio <i>calice tesoro</i>, così funzionano anche <span class="cmd">prendi calice</span> e <span class="cmd">esamina tesoro</span>.</div>
-<p><b>Duplica</b> (<kbd>Ctrl</kbd>+<kbd>D</kbd>) crea una copia dell'elemento selezionato nello stesso posto: comodo per tre goblin uguali.</p>
+<p><b>Duplica</b> (<kbd>Ctrl</kbd>+<kbd>D</kbd>) crea una copia dell'elemento selezionato nello stesso posto: comodo per tre goblin uguali.
+Per farne di più in un colpo solo: tasto destro, <b>Duplica più volte</b>, e scegli quante (da 2 a 10). Un solo <kbd>Ctrl</kbd>+<kbd>Z</kbd> le toglie tutte.</p>
 <h3>Usato da: chi richiama un elemento</h3>
 <p>In fondo alle proprietà di ogni stanza, uscita ed elemento c'è la sezione <b>Usato da</b>: elenca chi lo richiama, per esempio la porta che una chiave apre,
 la reazione che fa apparire un oggetto, la risposta di un dialogo che lo consegna, la condizione di vittoria o la stanza iniziale. Un clic sul nome porta lì.
@@ -2815,10 +2820,11 @@ oppure anche se fallisce. Con l'opzione «Mano magica» l'incantesimo lo recuper
 </table>
 <p>Ogni turno il mostro prova le abilità in quest'ordine: sfida, evocazione, ritirata, incantesimo; altrimenti attacca normalmente.</p>
 <div class="nota"><b>Un negromante con cinque scheletri.</b> Trascina uno scheletro nella stanza (o in qualunque altra: comparirà accanto a chi lo evoca),
-spunta <b>In riserva</b> e <b>duplicalo</b> quattro volte: diventano «scheletro (1)»… «scheletro (5)». Seleziona il negromante e, in
-<b>Abilità speciali</b>, spunta i cinque scheletri sotto <i>Evoca una volta, tutti insieme, i mostri in riserva</i>; poi scrivi il
+e spunta <b>In riserva</b>. Seleziona il negromante e, in <b>Abilità speciali</b>, sotto <i>Aggiungi altre copie in riserva</i>, scegli 4 e premi
+<b>✚ scheletro</b>: Forgia crea le quattro copie («scheletro (1)»… «scheletro (5)») e le spunta tutte tra i mostri evocati. Poi scrivi il
 <i>Testo dell'evocazione</i>, per esempio «batte il bastone a terra: dalle tombe si rialzano cinque scheletri!». Il distintivo
-⚔ GS della stanza conta già anche gli scheletri. Un mostro in riserva che nessuno evoca non compare mai: <b>Controlla</b> te lo segnala.</div>
+⚔ GS della stanza conta già anche gli scheletri. Un mostro in riserva che nessuno evoca non compare mai: <b>Controlla</b> te lo segnala.
+In uno scontro possono agire al massimo <b>31 creature</b>, evocate comprese: oltre, <b>Controlla</b> avvisa.</div>
 
 <h3>Opzioni delle stanze</h3>
 <ul>
@@ -2839,6 +2845,10 @@ in fondo al gioco. Forgia lo copia così com'è: se contiene errori, li segnala 
   <li><code>importante 1 has infusa</code> in un'arma: diventa magica (+1 per colpire e ai danni) e non si rompe mai.</li>
   <li><code>before [; Attack, Fight: "Meglio di no."; ]</code> in un personaggio: nessuno può fargli del male.</li>
   <li><code>arrival [; long_rest_done = 0; ArrivalStealth(); ]</code> in una stanza sicura: ci si può fare un riposo lungo a ogni visita.</li>
+  <li><code>initial [; if (self.tarata) return; self.tarata = 1; mo_orco.mhp = mo_orco.mhp + (p_level - 3) * 8; mo_orco.mmaxhp = mo_orco.mhp; ]</code>
+      (con <code>tarata 0,</code> prima) nella stanza di un boss: i suoi punti ferita seguono il livello dell'eroe, così i boss si affrontano in qualunque ordine.</li>
+  <li><code>if (mo_orco.mhp &gt; 0 &amp;&amp; parent(mo_orco) == nothing)</code>: vero se l'orco è stato <b>risparmiato</b>, cioè se n'è andato vivo
+      con l'effetto <i>fugge</i> di un dialogo. Nel finale può tornare ad aiutare.</li>
   <li><code>usa [; remove self; p_hp = p_maxhp; "Ti senti rinascere."; ]</code> in un oggetto: che cosa succede con <span class="cmd">usa</span>.</li>
 </ul>
 
@@ -2871,7 +2881,9 @@ in fondo al gioco. Forgia lo copia così com'è: se contiene errori, li segnala 
   <li><b>Stanza → Avanzamento → Fa salire di livello</b>: <i>appena l'eroe entra</i> (per esempio arrivando in città dopo il viaggio) oppure <i>quando è superata</i>.
       Nella stessa sezione, <b>Traguardi quando è superata</b> dice quanti traguardi vale la stanza (0 = nessuno, 2 per uno scontro duro…).</li>
   <li><b>Mostro → Sconfiggerlo fa salire di livello</b>: tipico per un boss intermedio.</li>
-  <li><b>Oggetto → Prenderlo fa salire di livello</b>: per un manufatto o una reliquia che cambia l'eroe.</li>
+  <li><b>Oggetto → Prenderlo fa salire di livello</b>: per un manufatto o una reliquia che cambia l'eroe. Vale anche quando l'oggetto si
+      trova <b>addosso a un nemico sconfitto</b> o lo consegna un personaggio: mettendolo nel bottino di un boss, l'eroe sale di livello sia se
+      lo sconfigge sia se lo lascia andare (come le spille della <i>Sesta Lama</i>).</li>
 </ul>
 <p>Se la salita arriva durante un combattimento, il gioco la applica appena lo scontro finisce. <b>Controlla</b> avvisa se con i traguardi disponibili
 l'eroe non può arrivare al 2° livello, o se hai scelto le tappe senza impostarne nessuna. Nella Cripta del Bosco d'esempio ogni stanza vale 1 traguardo,
@@ -3420,7 +3432,10 @@ spostamenti, morte e due vittorie. È tutto l'editor classico: ora tocca alla tu
 <table>
   <tr><th style="width:24%">Comando</th><th>Cosa fa</th></tr>
   <tr><td><b>Controlla</b> <kbd>F7</kbd></td><td>Cerca i problemi senza compilare. <b>✖ Errori</b> (impediscono la compilazione): manca la stanza iniziale o la vittoria,
-      due uscite nella stessa direzione, una chiave eliminata… <b>⚠ Avvisi</b>: stanze senza descrizione o irraggiungibili, guardinghi senza saluto…</td></tr>
+      due uscite nella stessa direzione, una chiave eliminata… <b>⚠ Avvisi</b>: stanze senza descrizione o irraggiungibili, guardinghi senza saluto, <b>chiavi irraggiungibili</b>…
+      Una chiave è irraggiungibile quando sta dietro la porta che apre, o dentro il forziere che apre. Nelle avventure classiche Forgia considera
+      tutte le serrature insieme (due chiavi chiuse ciascuna dietro la porta dell'altra) e anche le uscite bloccate che una reazione aprirebbe
+      con un oggetto che sta dall'altra parte: lì il giocatore resterebbe bloccato. Nella quinta edizione potrebbe ancora scassinare o sfondare.</td></tr>
   <tr><td><b>Compila</b> <kbd>F6</kbd></td><td>Genera il codice Inform e lo compila nel gioco <code>.ulx</code>.</td></tr>
   <tr><td><b>Gioca</b> <kbd>F5</kbd></td><td>Compila e apre il gioco nell'interprete.</td></tr>
   <tr><td>File → Esporta il gioco (.ulx)</td><td>Salva il solo file <code>.ulx</code>: si gioca con qualsiasi interprete Glulx (Gargoyle, Lectrote, Spatterlight…).</td></tr>
@@ -3563,66 +3578,86 @@ eccezioni (<span class="cmd">posa tutto tranne la spada</span>). Si possono unir
 
 <h3 id="soluzione">Soluzione della <i>Sesta Lama</i></h3>
 <div class="nota"><b>Attenzione: questa sezione rivela tutta la trama.</b> Leggila solo se sei bloccato, magari un atto alla volta.
-I dadi cambiano da una partita all'altra: se una prova fallisce, di solito c'è un'altra strada (un'altra risposta, una pozione, un riposo).
+I dadi cambiano da una partita all'altra: se una prova fallisce, di solito c'è un'altra strada (un'altra risposta, un'altra porta, un riposo).
 Le frasi tra virgolette sono le risposte da scegliere nei dialoghi.</div>
-<p><b>Il filo della storia.</b> Ogni traditore custodisce ciò che apre la strada al successivo: la chiave del sepolcro di Varg apre il mausoleo
-di Osric; l'occhio di Khyber di Osric apre la porta degli Ingranaggi di Bastione; il nucleo di Bastione fa volare la carrozza verso Ilyana;
-il lasciapassare di Ilyana apre la torre dove aspetta Kessa. Si sale di livello uscendo dalla prigione e a ogni traditore sconfitto (dal 2° al 6°).
-Il Mercato dei Topi è il crocevia: a nord la casa di guarigione (luogo sicuro: <span class="cmd">riposo lungo</span>), a est la bottega di Nona,
-a sud la taverna, giù la Fossa, a nord-est la Città dei Morti, a sud-est gli Ingranaggi, su la stazione delle carrozze.</p>
+<p><b>Il filo della storia.</b> Kessa, la cangiante, ha ingannato gli altri quattro usando il tuo volto e la tua voce; poi, travestita da
+guaritrice, ti ha fatto evadere perché tu li uccida al posto suo. Puoi darle retta oppure no: ogni traditore si può <b>sconfiggere</b>,
+<b>ingannare</b> o <b>convincere</b>, e chi risparmi mantiene la parola nel finale.</p>
+<p><b>Non c'è un ordine obbligato.</b> Varg, Osric e Bastione si affrontano come preferisci (i boss si adattano al tuo livello);
+a Ilyana si arriva con una carrozza volante, che ha bisogno di un nucleo. Sali di livello uscendo dalla prigione e a ogni
+<b>spilla</b> che raccogli (dal 2° al 6°): la lasciano sia gli sconfitti sia i risparmiati, quindi ricordati di <span class="cmd">prendi tutto</span> o di
+<span class="cmd">perquisisci</span>. Il Mercato dei Topi è il crocevia: a nord la casa di guarigione (luogo sicuro: <span class="cmd">riposo lungo</span>), a est la bottega
+di Nona, a sud la taverna, a sud-ovest il campo dei profughi, giù la Fossa, a nord-est la Città dei Morti, a sud-est gli Ingranaggi, su la stazione.</p>
+<table>
+  <tr><th style="width:18%">Ostacolo</th><th>Le strade possibili</th></tr>
+  <tr><td>Uscire dalla prigione</td><td>Le ruote della cisterna, oppure la divisa e il cortile.</td></tr>
+  <tr><td>Varg</td><td>Combattere, vincere a braccio di ferro, mostrargli lo schizzo di Zugga.</td></tr>
+  <tr><td>Entrare da Osric</td><td>La chiave di Varg per il mausoleo, oppure le candele della cappella e l'ossario.</td></tr>
+  <tr><td>Osric</td><td>Combattere (prima spezza il cristallo), pregare con lui, mostrargli la fiammella d'argento.</td></tr>
+  <tr><td>Entrare da Bastione</td><td>L'occhio di Khyber o il gatto a Dodici e poi la macchina, oppure il condotto del vapore.</td></tr>
+  <tr><td>Bastione</td><td>Combattere, ragionare sul giuramento, consegnargli il foglio di congedo.</td></tr>
+  <tr><td>La carrozza di Zim</td><td>Il nucleo di Bastione, oppure la sfera di scorta sul treno folgore.</td></tr>
+  <tr><td>Entrare da Ilyana</td><td>I simboli del giardino, oppure le cucine e il montavivande.</td></tr>
+  <tr><td>Ilyana</td><td>Combattere, fingersi Kessa, mostrarle il registro delle visite.</td></tr>
+  <tr><td>Kessa</td><td>Combattere (prima spezza lo specchio), darle la bambola senza volto.</td></tr>
+</table>
 <table>
   <tr><th style="width:18%">Dove</th><th>Che cosa fare</th></tr>
   <tr><td><b>Atto I</b><br>La prigione</td><td>
-    <span class="cmd">esamina la branda</span>, <span class="cmd">tira la pietra</span>: sotto c'è la chiave della cella. <span class="cmd">prendi la scheggia</span>,
-    <span class="cmd">impugnala</span>, <span class="cmd">apri la porta</span>, <span class="cmd">est</span>.
-    Parla con <b>Tam</b>: «Come si esce di qui?» spiega l'enigma delle ruote; «Vieni con me» ti dà l'anello per sua figlia Nona.
-    Con <b>Hobb</b> intimidiscilo, persuadilo o ingannalo per avere la chiave dei sequestri (se la prova fallisce, sconfiggilo e
-    <span class="cmd">perquisisci Hobb</span>). A est il sergente dorme ma ha il sonno leggero: fai in fretta.
-    <span class="cmd">apri l'armadio</span>, <span class="cmd">prendi tutto dall'armadio</span> (le tue armi, l'armatura, la fiaccola, l'oro),
-    indossa l'armatura, <span class="cmd">imbraccia lo scudo</span>, impugna l'arma; se il sergente si sveglia, sconfiggilo.
-    <span class="cmd">accendi la fiaccola</span> e scendi (<span class="cmd">giù</span>): la cisterna è buia e c'è un ratto.
-    <span class="cmd">scendi nel pozzetto</span> per una pozione. L'ordine delle ruote è quello della creazione: <span class="cmd">gira la ruota di Siberys</span>,
-    poi <i>di Eberron</i>, poi <i>di Khyber</i>. La saracinesca si alza: <span class="cmd">est</span>.</td></tr>
+    <span class="cmd">esamina la branda</span>, <span class="cmd">tira la pietra</span>: sotto c'è la chiave della cella. <span class="cmd">prendi la scheggia</span>, <span class="cmd">impugnala</span>, <span class="cmd">est</span>.
+    Parla con <b>Tam</b>: «Come si esce di qui?» spiega le ruote, «Non mi piace l'acqua» l'altra strada; «Vieni con me» ti dà l'anello per sua
+    figlia Nona. Con <b>Hobb</b> intimidiscilo, persuadilo, ingannalo o curagli la tosse per avere la chiave dei sequestri (altrimenti
+    sconfiggilo e <span class="cmd">perquisisci Hobb</span>). A est il sergente ha il sonno leggero: <span class="cmd">apri l'armadio</span>, <span class="cmd">prendi tutto dall'armadio</span>, poi
+    indossa l'armatura e impugna l'arma.<br>
+    <b>Per la cisterna</b> (<span class="cmd">accendi la fiaccola</span>, <span class="cmd">giù</span>): <span class="cmd">gira la ruota di Siberys</span>, poi <i>di Eberron</i>, poi <i>di Khyber</i>;
+    <span class="cmd">scendi nel pozzetto</span> per una pozione; <span class="cmd">est</span>.<br>
+    <b>Per il cortile</b> (<span class="cmd">nord</span>): prendi la <b>divisa</b> e il <b>registro delle visite</b>, che serve più avanti: vale la pena passare di qui
+    anche se poi esci dalla cisterna. A est, al caporale <b>Rusk</b> di' «(Ti sistemi la divisa.)»; poi <span class="cmd">sud-est</span>.</td></tr>
   <tr><td><b>Atto II</b><br>Dura Inferiore</td><td>
-    Nella casa di guarigione <b>Maelin</b> ti dice dove trovare i cinque e, con «Hai qualcosa per le mie ferite?», ti regala una pozione.
-    Da <b>Nona Vite</b> scegli «Ti porto i saluti di tuo padre, Tam»: ti dà un frammento di Siberys (<span class="cmd">usa il frammento</span>: +6 PF
-    massimi); poi «L'anello è per te». Nella bottega si comprano pozioni, armature e armi magiche.
-    Alla taverna <b>Zugga</b> ti dà il gettone della Fossa («Voglio entrare nella Fossa»); per 3 mo racconta un segreto utile.
-    Giù, all'anticamera della Fossa, mostra il gettone a <b>Skarn</b> («Ho il gettone di Zugga»); vanno bene anche i versi, l'intimidazione o 8 mo.
-    A sud c'è <b>Varg</b>: è forte ma vanitoso e a volte perde il turno a mettersi in posa. Perquisiscilo: chiave del sepolcro e zanna di ferro.
-    Nella sua tana, a ovest, <span class="cmd">leggi il patto</span> (l'ordine dei nomi serve più avanti, e dà l'Ispirazione eroica) e apri il baule
-    con la zanna di ferro: mezza armatura, accetta magica, pozione, monete.</td></tr>
+    <b>Maelin</b>, alla casa di guarigione, ti dice dove trovare i cinque e ti regala una pozione. Con il registro in mano puoi smascherarla
+    («Guardami negli occhi», Intuizione). <b>Nona</b>: «Ti porto i saluti di tuo padre, Tam» vale un frammento di Siberys
+    (<span class="cmd">usa il frammento</span>: +6 PF massimi). <b>Zugga</b>, alla taverna, ti dà il gettone della Fossa e, per 3 mo, lo
+    <b>schizzo</b> con l'ombra. <span class="cmd">prendi il gatto</span>: il Capitano avrà un futuro.<br>
+    Al <b>campo dei profughi</b> manda via Rocco e i suoi esattori (con le minacce, una bugia, 12 mo o le mani), prendi la <b>cassetta</b> e
+    dalla a <b>Velda</b>: avrai la <b>bambola senza volto</b>. Chiedile anche di Kessa e offriti di vedere i malati. Pim conosce la filastrocca
+    con l'ordine dei simboli.<br>
+    Alla Fossa mostra il gettone a <b>Skarn</b>. Nel <b>serraglio</b>, a ovest, fai il saluto militare al Generalissimo (o recita una
+    disfatta): il <b>fischietto d'osso</b> tiene a cuccia i lupi di Varg. Mai dirgli che è una gallina. Poi <b>Varg</b>, a sud.
+    La sua spilla e la chiave del sepolcro sono tue in ogni caso; con la zanna di ferro si apre il baule della tana, a ovest, dove c'è anche
+    il patto (<span class="cmd">leggi il patto</span>).</td></tr>
   <tr><td><b>Atto III</b><br>La Città dei Morti</td><td>
-    Dal mercato <span class="cmd">nord-est</span>. <b>Edda</b> («Devo uccidere un amico») ti dà l'acqua santa e spiega come fermare Osric.
-    Nella cappella a est: <span class="cmd">esamina l'altare</span> (un indizio) e <span class="cmd">apri il reliquiario</span> (acqua santa, pozione, monete).
-    Davanti al mausoleo c'è una lapide-trappola: <span class="cmd">cerca trappole</span> e <span class="cmd">disinnesca la lapide</span>.
-    <span class="cmd">apri la porta</span> (la chiave del sepolcro entra da sola), <span class="cmd">nord</span>. Nella galleria due antenati scheletrici
-    si svegliano se provi a passare: sono vulnerabili ai danni contundenti e all'acqua santa (<span class="cmd">lancia l'acqua santa contro l'antenato</span>).
-    Nella cripta, <b>prima di tutto</b> <span class="cmd">spezza il cristallo</span> (o attaccalo): i servitori crollano e <b>Osric</b> si indebolisce.
-    Sconfitto, lascia l'occhio di Khyber; ora puoi prendere la mazza della Fiamma.</td></tr>
+    <b>Edda</b> ti dà l'acqua santa («Devo uccidere un amico») e i consigli per entrare e per non uccidere. Nella cappella a est
+    <span class="cmd">apri il reliquiario</span>, poi accendi le candele nell'ordine della targa: <span class="cmd">accendi la candela grigia</span>, <i>la rossa</i>, <i>la bianca</i>. Si apre
+    la scala per l'<b>ossario</b> (è buio). Il confessionale è un mimic: <span class="cmd">attacca il confessionale</span> prima che lo faccia lui, poi
+    prendi la <b>fiammella d'argento</b>. A nord-ovest si sbuca nella cripta.<br>
+    <b>Dal mausoleo</b>, invece: <span class="cmd">cerca trappole</span>, <span class="cmd">disinnesca la lapide</span>, <span class="cmd">nord</span> due volte. Gli antenati scheletrici temono i danni
+    contundenti e l'acqua santa.<br>
+    Se vuoi combattere <b>Osric</b>, prima <span class="cmd">spezza il cristallo</span>: i suoi servitori crollano. Se vuoi salvarlo, «(Alzi la fiammella d'argento.)».</td></tr>
   <tr><td><b>Atto IV</b><br>Gli Ingranaggi</td><td>
-    Riposa da Maelin, poi dal mercato <span class="cmd">sud-est</span>. Al forgiato <b>Dodici</b> di' «Ho io l'occhio di Khyber»: la porta a sud si apre.
-    Nella fonderia <span class="cmd">leggi la targa</span>: respiro, fuoco, fiato, pugno, cioè <span class="cmd">spingi il mantice</span>,
-    <span class="cmd">accendi la caldaia</span>, <span class="cmd">gira la valvola</span>, <span class="cmd">tira il maglio</span>
-    (se sbagli si ricomincia da capo). <span class="cmd">prendi la chiave a martello</span>. Davanti al portone sud c'è un getto di vapore:
-    <span class="cmd">cerca trappole</span>, <span class="cmd">disinnesca il getto</span>.
-    Prima di proseguire, a est della gola c'è il deposito buio: un forgiato si sveglia e combatte; la <span class="cmd">cassa Cannith</span> si apre
-    con la chiave a martello (armatura completa, balestra magica, una scheggia di Siberys da usare, pozione superiore, monete).
-    A sud della fonderia c'è <b>Bastione</b>: puoi parlargli prima di combattere. È resistente e colpisce forte, ma il fulmine gli fa male.
-    Sconfitto, lascia il nucleo di Bastione.</td></tr>
+    Il forgiato <b>Dodici</b> apre la porta a chi ha l'occhio di Khyber, o a chi gli presenta il Capitano. «Come si libera un forgiato dai suoi
+    ordini?» ti procura la <b>matricola</b>: portala da Nona con 25 mo e avrai il <b>foglio di congedo</b>. «C'è un'altra strada?» ti dà la chiave della grata.<br>
+    <b>La macchina</b> della fonderia, a sud: <span class="cmd">spingi il mantice</span>, <span class="cmd">accendi la caldaia</span>, <span class="cmd">gira la valvola</span>, <span class="cmd">tira il maglio</span>; prendi la
+    <b>chiave a martello</b> e, davanti al portone, <span class="cmd">disinnesca il getto</span>.<br>
+    <b>Il condotto</b>: nel deposito, a est della gola, un forgiato si sveglia e combatte (la cassa Cannith si apre con la chiave a martello);
+    a sud, oltre la grata, tre mephit giocano a carte: paga 8 mo, vinci, o bara meglio di loro.<br>
+    A <b>Bastione</b> di' «Ho qui il tuo congedo», oppure preparati: è resistente, ma il fulmine gli fa male.</td></tr>
+  <tr><td><b>Il treno folgore</b></td><td>
+    Dalla stazione, <span class="cmd">nord</span>. <b>Orlo</b> ti fa salire con un biglietto (8 mo), una bugia o una bella rincorsa. Nel vagone un facchino d'acciaio
+    si sveglia; nella valigetta c'è un ordine d'acquisto istruttivo. Sul tetto la <b>Comandante Skree</b> ha la sfera: è cugina di Zim, e basta
+    dirglielo. In alternativa 25 mo, un finto ponte, o uno scontro con due pteranodonti.</td></tr>
   <tr><td><b>Atto V</b><br>Volta del Cielo</td><td>
-    Dal mercato <span class="cmd">su</span>: a <b>Zim</b> di' «Questo può andare?» e la carrozza ti porta a est. Al Giardino dei Simboli (nord)
-    tocca i simboli nell'ordine del patto: <span class="cmd">tocca la maschera</span> (Kessa), <i>la stella</i> (Ilyana), <i>il martello d'argento</i>
-    (Bastione), <i>la zanna d'argento</i> (Varg), <i>la fiamma d'argento</i> (Osric). Nel salone, <b>Ilyana</b> combatte con una spada volante:
-    è una maga, lancia fuoco e fulmini e sparisce per riapparire lontano, quindi stalle addosso. Ti lascia il lasciapassare Lyrandar.
-    Sullo stipite dello studio, a est, c'è un glifo di fuoco (<span class="cmd">cerca trappole</span>, <span class="cmd">disinnesca il glifo</span>).
-    Nello studio <span class="cmd">leggi la lettera</span> (la verità su Maelin) e svuota lo scrigno: lo <b>stocco della Sesta Lama</b>
-    (fulmine, +1), lo scettro di Siberys, due pozioni superiori, una lacrima di Siberys da usare.</td></tr>
+    Dai a <b>Zim</b> il nucleo o la sfera, poi <span class="cmd">est</span>. <b>Dal giardino</b> (nord): <span class="cmd">tocca la maschera</span>, <i>la stella</i>, <i>il martello d'argento</i>, <i>la zanna d'argento</i>, <i>la fiamma d'argento</i>.
+    <b>Dalle cucine</b> (nord-est): Monsù Bertoldo ti dà la chiave del montavivande se ti credi un cameriere o se gli salvi la salsa; poi <span class="cmd">nord-ovest</span>.<br>
+    A <b>Ilyana</b> mostra il registro, oppure fingi di essere Kessa. Se combatti stalle addosso: ha due spade volanti, il fuoco e un fulmine.
+    Ti resta il lasciapassare Lyrandar. Verso lo studio, a est, c'è un glifo (<span class="cmd">disinnesca il glifo</span>); dentro, la lettera con la verità e lo
+    scrigno: lo <b>stocco della Sesta Lama</b>, lo scettro, le pozioni, una lacrima di Siberys da usare.</td></tr>
   <tr><td><b>Finale</b></td><td>
-    Fai un riposo lungo (alla casa di guarigione Maelin non c'è più: solo un biglietto). Torna al Viale delle Nubi, <span class="cmd">apri la grata</span>
-    con il lasciapassare e vai a <span class="cmd">sud</span>: una mercenaria sbarra la passerella. A est, sul ponte della <i>Promessa</i>, c'è
-    <b>Kessa</b>: la cangiante ha la tua faccia, due pugnali, una polvere velenosa, e si allontana per lanciare lame. Puoi parlarle prima.
-    Sconfiggerla chiude l'avventura.</td></tr>
+    Riposa, poi dal Viale delle Nubi <span class="cmd">sud</span>. Sulla torre aspettano la capitana Voss e due mercenarie: <b>Bastione</b>, se è libero, ha già
+    sistemato le mercenarie, e <b>Varg</b> la capitana. Sul ponte, <b>Osric</b> ti ha guarito e <b>Ilyana</b> ha indebolito Kessa.<br>
+    <b>Kessa</b> evoca due riflessi dallo specchio di fumo: <span class="cmd">spezza lo specchio</span> prima di tutto. Oppure «Questa era tua» e, se la prova riesce,
+    parlale di Velda.<br>
+    Raccogli il Cuore e l'anello del timone e vai a est, in <b>plancia</b>. A Lysse puoi indicare tre rotte, e sono tre finali: Dura Inferiore,
+    la Landa Gemente, i Cannith.</td></tr>
 </table>
 
 <h3 id="soluzione-campana">Soluzione della <i>Campana dei sette venti</i></h3>
@@ -3953,6 +3988,11 @@ Il controllo continuo è un timer di 800 ms riavviato da <code>StrutturaCambiata
 ne ricava il GS totale (<code>GsPerPe</code>, il più alto che non supera la somma) e la difficoltà per livello con il budget della Guida del DM 2024
 (<code>BudgetPer</code>, <code>DifficoltaPer</code>). <code>GsDi</code> prende le frazioni dal modello del bestiario, perché <code>Mostro.GradoSfida</code> è intero.
 Le due mappe (WPF e Avalonia) aggiungono <code>Distintivo</code> alle icone della stanza e <code>Dettaglio</code> al suggerimento; nelle avventure classiche non compare.</p>
+<p><code>Serrature</code> (in <code>Validazione/Serrature.cs</code>) cerca le chiavi irraggiungibili. <code>Esplorazione</code> parte dalla stanza iniziale e ripete
+finché qualcosa cambia: aggiunge le cose delle stanze raggiunte, le stanze oltre le uscite aperte, le reazioni che hanno tutto ciò che chiedono.
+Dà per superati enigmi, prove e scontri, così segnala solo i blocchi certi. Nelle classiche tutte le serrature valgono insieme; nella quinta edizione
+si prova una serratura alla volta. <code>Validatore.MassimoCombattenti</code> (31) corrisponde a <code>INIT_MAX</code> (32, con l'eroe) di <code>dnd_combat.h</code>:
+vanno cambiati insieme. <code>Operazioni.Duplica(sel, copie)</code> e <code>Operazioni.AggiungiEvocati</code> fanno tutte le copie in un solo <code>Modifica</code>.</p>
 <figure><img src="img/diag_03_editor.svg" alt="Diagramma delle classi dell'editor" style="width:100%"><figcaption>Classi dell'editor (Core e interfacce)</figcaption></figure>
 <figure><img src="img/diag_05_compilazione.svg" alt="Sequenza di compilazione" style="width:88%"><figcaption>Sequenza: dal pulsante Gioca all'interprete</figcaption></figure>
 
