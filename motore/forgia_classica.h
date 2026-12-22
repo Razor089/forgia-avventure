@@ -341,12 +341,14 @@ Array fr_vuote table
     rfalse;
 ];
 
-[ FraseUguale arr da n  i j;
+[ FraseUguale arr da n  i j w;
     for (i = da : i < da + n : i++) {
         if (FraseSalta(i)) continue;
         j++;
         if (j > arr-->0) rfalse;
-        if (WordValue(i) ~= arr-->j) rfalse;
+        w = WordValue(i);
+        if (w == 'nov') w = 'no';     ! il parser legge NO come «nordovest»: qui è la risposta
+        if (w ~= arr-->j) rfalse;
     }
     return j == arr-->0;
 ];

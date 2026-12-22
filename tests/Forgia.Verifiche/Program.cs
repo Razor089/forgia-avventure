@@ -1320,6 +1320,7 @@ Console.WriteLine("Avventure classiche");
         var g = new Persona { Nome = "guardia", Descrizione = "Una guardia annoiata.", Saluto = "«Parola d'ordine?»", RispostaGenerica = "«Non è la parola giusta.»" };
         g.Argomenti.Add(new Argomento { Parole = "parola, ordine", Risposta = "«La parola cambia ogni giorno. Oggi è corvo nero, ma non te lo dico.»" });
         g.Reazioni.Add(new Reazione { Azione = AzioneReazione.Dire, Verbo = "corvo nero", ApreUscitaId = c3.Id, Punti = 3, Testo = "«Passa pure.» La guardia si fa da parte." });
+        g.Reazioni.Add(new Reazione { Azione = AzioneReazione.Dire, Verbo = "no, sì", UnaVolta = false, Testo = "«Una risposta sincera», dice la guardia." });
         guardia.Contenuto.Add(g);
         strada.Reazioni.Add(new Reazione { Azione = AzioneReazione.Aspettare, Fine = FineReazione.Vittoria, Testo = "Torni a casa." });
         caveau.Punti = 1;
@@ -1359,6 +1360,7 @@ Console.WriteLine("Avventure classiche");
             Prova("guardia", ("est", "Posto di guardia"), ("est", "sbarra il passo"), ("parla con la guardia", "Parola d'ordine?"),
                   ("di' gatto bianco alla guardia", "Non è la parola giusta"), ("chiedi alla guardia della parola", "corvo nero"),
                   ("di' corvo nero alla guardia", "Passa pure"), ("est", "Strada"), ("aspetta", "Hai vinto"));
+            Prova("no non è nordovest", ("est", "Posto di guardia"), ("di' no alla guardia", "risposta sincera"), ("di' sì alla guardia", "risposta sincera"), ("di' no", "risposta sincera"));
             Prova("guardia senza nome", ("est", "Posto di guardia"), ("rispondi corvo nero", "Passa pure"));
             Prova("guardia da sola", ("est", "Posto di guardia"), ("corvo nero", "Passa pure"));
             Prova("tastierino", ("sesamo", "si spalanca"), ("nord", "tastierino"), ("digita 1234", "Non succede niente"), ("digita 4721", "trilla"),
