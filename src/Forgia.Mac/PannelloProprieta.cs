@@ -731,6 +731,20 @@ public sealed partial class PannelloProprieta : ScrollViewer
             sp.Children.Add(cb);
         }
         _dove.Children.Add(sp);
+
+        // altre copie in un colpo: un pulsante per ogni tipo di mostro in riserva
+        Etichetta("Aggiungi altre copie in riserva");
+        var quante = new ComboBox { ItemsSource = Enumerable.Range(1, 10).ToList(), SelectedIndex = 0, Width = 70, Margin = new Thickness(0, 0, 8, 4) };
+        var riga = new WrapPanel();
+        riga.Children.Add(quante);
+        foreach (var modello in riserva.DistinctBy(x => x.Nome))
+        {
+            var b = new Button { Content = $"✚  {modello.Nome}", Margin = new Thickness(0, 0, 6, 4) };
+            ToolTip.SetTip(b, $"Aggiunge le copie di «{modello.Nome}», già in riserva ed evocate da «{m.Nome}»");
+            b.Click += (_, _) => _azioni.AggiungiEvocati(m, modello, quante.SelectedIndex + 1);
+            riga.Children.Add(b);
+        }
+        _dove.Children.Add(riga);
     }
 
     private CheckBox Bit(string testo, Func<int> get, Action<int> set, int bit)

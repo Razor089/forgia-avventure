@@ -8,16 +8,16 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Forgia.Mac</RootNamespace>
     <AssemblyName>Forgia</AssemblyName>
-    <Version>0.28.2</Version>
+    <Version>0.29.0</Version>
     <LangVersion>latest</LangVersion>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Avalonia" Version="11.2.3" />
-    <PackageReference Include="Avalonia.Desktop" Version="11.2.3" />
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.3" />
+    <PackageReference Include="Avalonia" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.24" />
   </ItemGroup>
 
   <!-- Temi: le stesse texture, icone e font (Cinzel, Inter e Sora, SIL OFL) dell'editor Windows -->

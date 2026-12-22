@@ -281,7 +281,8 @@ classDiagram
         +UsiEsterni(sel) List~Voce~
         +Conferma(domanda) sì o no
         +Aggiungi(contenitore, Entita)
-        +Elimina(sel) / Duplica(sel)
+        +Elimina(sel) / Duplica(sel, copie)
+        +AggiungiEvocati(evocatore, modello, copie)
         +CreaDaCodice(codice)$ Entita
         +CercaMostri(testo)$
         +CreaPersonaggio()$ Personaggio
@@ -297,7 +298,12 @@ classDiagram
     }
     class Validatore {
         <<static>>
+        +int MassimoCombattenti$
         +Controlla(Avventura)$ List~Problema~
+    }
+    class Serrature {
+        <<static>>
+        +Controlla(Avventura, inizio)$ messaggi
     }
     class CompilatoreInform {
         +CompilaAsync(Avventura, cartella) RisultatoCompilazione
@@ -369,6 +375,7 @@ classDiagram
     Documento --> FileAvventura
     GeneratoreInform --> CodiceGenerato
     CompilatoreInform --> Validatore
+    Validatore ..> Serrature
     CompilatoreInform --> GeneratoreInform
     CompilatoreInform --> RisultatoCompilazione
     MainWindow --> Documento
@@ -1111,7 +1118,8 @@ scripts/manuale.sh Manuale.pdf <chrome>                 # manuale PDF
 ```
 
 La CI (`.github/workflows/build.yml`) parte sulle pull request, sulle release e a mano (*Run workflow*, che aggiorna anche i rami con
-le schermate); su `main` parte da sola solo se cambiano Lectrote o `build.yml`, per rifare la cache dei modelli. Su Windows compila Inform 6.44, esegue le verifiche, pubblica l'editor ed
+le schermate); su `main` parte da sola solo se cambiano Lectrote o `build.yml`, per rifare la cache dei modelli. Il lavoro `motore-condiviso`
+confronta `motore/dnd_*.h` e `motore/forgialingua` con la copia su `main` di Rocca Corvina: una modifica al motore va quindi unita **prima** là. Su Windows compila Inform 6.44, esegue le verifiche, pubblica l'editor ed
 esegue il **collaudo dell'interfaccia** (`Forgia.exe --autotest registro.txt`: carica gli esempi, seleziona ogni elemento,
 ridimensiona la finestra da 900 a 3840 px) con schermate nel ramo `anteprime-win`; su macOS compila l'app Avalonia e salva
 schermate senza schermo (`tests/Forgia.Mac.Anteprima`) nel ramo `anteprime-ci`. Le release si pubblicano creando un tag
@@ -1154,6 +1162,15 @@ resta solo in lettura dei file vecchi (getter `null`, `JsonIgnore` se nullo; il 
 usa ancora `AbEvoca` del motore; con più evocati scrive nel `mturn` un testo unico e, per ciascuno che non è già lì, gli stessi passi di `AbEvoca`
 (`move`, `ostile`, `mdist = 20`, `AddToInitiative`): il motore condiviso con Rocca Corvina non cambia. `Riferimenti` legge anche le proprietà
 `List<string>` che finiscono in `Ids`. Il pannello Proprietà mostra una casella per ogni mostro in riserva (`Evocati`, WPF e Avalonia).
+
+Dalla 0.29:
+- **Copie multiple**: `Operazioni.Duplica(sel, copie)` (menu «Duplica più volte») e `Operazioni.AggiungiEvocati(evocatore, modello, copie)`
+  (pannello Proprietà, sotto i mostri evocati) creano fino a `MassimoCopie` copie in un solo `Modifica`, quindi con un solo annulla.
+- **Chiavi irraggiungibili** (`Core/Validazione/Serrature.cs`): esplorazione a punto fisso di stanze, cose e reazioni, ottimista su enigmi, prove
+  e scontri. Classica: tutte le serrature insieme, comprese le uscite bloccate aperte da una reazione; quinta edizione: una serratura alla volta.
+- **Posti in iniziativa**: `INIT_MAX` (32) in `dnd_combat.h`, controllato da `StartCombat` e `AddToInitiative` (prima gli elenchi avevano 12 posti
+  e nessun controllo); `Validatore.MassimoCombattenti` è `INIT_MAX` meno l'eroe.
+- Avalonia 11.3.
 
 Note comuni: la stanza selezionata (o sotto il mouse, in WPF) sulla mappa si disegna davanti alle altre; il pannello Proprietà torna in cima
 quando cambia la selezione; in WPF `App.RotellaProporzionale` (gestore di classe, chiamato prima di quello di WPF) scorre di uno scatto ogni 120 di ampiezza

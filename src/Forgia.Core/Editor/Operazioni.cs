@@ -189,11 +189,34 @@ public class Operazioni
         _doc.Selezione = null;
     }
 
-    public void Duplica(object? sel)
+    /// <summary>Quante copie si fanno al massimo in un colpo solo.</summary>
+    public const int MassimoCopie = 20;
+
+    /// <summary>Duplica l'elemento, anche più volte: le copie finiscono accanto all'originale e si annullano tutte insieme.</summary>
+    public IReadOnlyList<Entita> Duplica(object? sel, int copie = 1)
     {
-        if (sel is not Entita e) return;
-        var contenitore = A.Contenitore(e);
-        if (contenitore == null) return;
+        if (sel is not Entita e || A.Contenitore(e) is not { } contenitore) return Array.Empty<Entita>();
+        var nuove = Enumerable.Range(0, Math.Clamp(copie, 1, MassimoCopie)).Select(_ => Copia(e)).ToList();
+        _doc.Modifica(() => { foreach (var x in nuove) Inserisci(contenitore, x); });
+        _doc.Selezione = nuove[^1];
+        return nuove;
+    }
+
+    /// <summary>Aggiunge altre copie di un mostro in riserva e le fa evocare a <paramref name="evocatore"/> (un negromante con cinque scheletri).</summary>
+    public void AggiungiEvocati(Mostro evocatore, Mostro modello, int copie)
+    {
+        if (A.Contenitore(modello) is not { } contenitore) return;
+        var nuove = Enumerable.Range(0, Math.Clamp(copie, 1, MassimoCopie)).Select(_ => (Mostro)Copia(modello)).ToList();
+        _doc.Modifica(() =>
+        {
+            foreach (var x in nuove) { x.InRiserva = true; Inserisci(contenitore, x); }
+            evocatore.EvocaIds = evocatore.EvocaIds.Append(modello.Id).Concat(nuove.Select(x => x.Id)).Distinct().ToList();
+        });
+        _doc.Selezione = evocatore;
+    }
+
+    private static Entita Copia(Entita e)
+    {
         var json = System.Text.Json.JsonSerializer.Serialize<Entita>(e, OpzioniCopia);
         var copia = System.Text.Json.JsonSerializer.Deserialize<Entita>(json, OpzioniCopia)!;
         foreach (var x in copia.ConDiscendenti())
@@ -207,7 +230,7 @@ public class Operazioni
                 foreach (var g in p.Argomenti) g.Id = NuovoId.Genera("ar");
             }
         }
-        Aggiungi(contenitore, copia);
+        return copia;
     }
 
     private static readonly System.Text.Json.JsonSerializerOptions OpzioniCopia = new()

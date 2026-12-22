@@ -21,6 +21,27 @@ env:
   LECTROTE_COMMIT: a7ce3015ee1a250d62690baae1e4ca23453aae05
 
 jobs:
+  # Il motore D&D e Forgia Lingua sono condivisi con Rocca Corvina: qui devono essere identici alla sua copia su main.
+  # Lavoro a sé: se fallisce si vede, ma non ferma gli altri
+  motore-condiviso:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: forgia
+      - uses: actions/checkout@v4
+        with:
+          repository: Razor089/rocca-corvina
+          path: rocca
+      - name: Confronta il motore con quello di Rocca Corvina
+        run: |
+          esito=0
+          for f in forgia/motore/dnd_*.h; do
+            diff -u --strip-trailing-cr "rocca/src/$(basename "$f")" "$f" || { echo "::error::$(basename "$f") è diverso da quello di Rocca Corvina"; esito=1; }
+          done
+          diff -ru --strip-trailing-cr rocca/lib/forgialingua forgia/motore/forgialingua || { echo "::error::Forgia Lingua è diversa da quella di Rocca Corvina"; esito=1; }
+          exit $esito
+
   # Modelli dell'app Lectrote per "Esporta l'app": si ricostruiscono solo se cambia la cartella lectrote/
   modello-windows:
     runs-on: windows-latest

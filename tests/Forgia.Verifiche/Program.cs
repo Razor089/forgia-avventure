@@ -562,6 +562,69 @@ Console.WriteLine("Evocazione di più mostri");
     }
 }
 
+Console.WriteLine("Copie multiple, serrature, posti in iniziativa");
+{
+    var aC = Esempi.NuovaVuota(); aC.Titolo = "Prova copie";
+    var sala = aC.Stanze[0];
+    var capo = Catalogo.CreaMostro("bugbear_warrior"); var ossa = Catalogo.CreaMostro("skeleton"); ossa.InRiserva = true;
+    sala.Contenuto.Add(capo); sala.Contenuto.Add(ossa);
+    var docC = new Forgia.Core.Editor.Documento(aC); var opC = new Forgia.Core.Editor.Operazioni(docC);
+    var copie = opC.Duplica(capo, 3);
+    Verifica(copie.Count == 3 && sala.Contenuto.Count == 5 && copie.Select(x => x.Id).Append(capo.Id).Distinct().Count() == 4, "copie: tre copie con identificatori propri");
+    docC.Annulla();
+    Verifica(docC.Avventura.Stanze[0].Contenuto.Count == 2, "copie: si annullano in un colpo solo");
+    aC = docC.Avventura; sala = aC.Stanze[0]; capo = (Mostro)sala.Contenuto[0]; ossa = (Mostro)sala.Contenuto[1];
+    opC.AggiungiEvocati(capo, ossa, 4);
+    Verifica(capo.EvocaIds.Count == 5 && sala.Contenuto.OfType<Mostro>().Count(x => x.InRiserva) == 5 && docC.Selezione == capo, "copie: quattro scheletri in più, in riserva ed evocati");
+
+    // iniziativa: 14 ostili nella stessa stanza (prima ne entravano 11 e si scriveva fuori dall'elenco)
+    aC.Titolo = "Prova iniziativa"; capo.EvocaIds = new(); sala.Contenuto.Clear();
+    for (int i = 0; i < 14; i++) sala.Contenuto.Add(new Mostro { Nome = "ratto", Sinonimi = "ratto", PuntiFerita = 30, BonusAttacco = -20, DanniN = 1, DanniD = 1, BonusDanni = 0, Distanza = 1 });
+    var fuori = new Stanza { Nome = "Fuori", Descrizione = "Fuori." }; aC.Stanze.Add(fuori);
+    aC.Collegamenti.Add(new Collegamento { DaStanzaId = sala.Id, AStanzaId = fuori.Id, Direzione = Direzione.Nord });
+    aC.Vittoria.Tipo = TipoVittoria.RaggiungereStanza; aC.Vittoria.BersaglioId = fuori.Id;
+    Verifica(!Validatore.Controlla(aC).Any(p => p.Messaggio.Contains("ordine di iniziativa")), "iniziativa: 14 creature ci stanno");
+    var rC = await new CompilatoreInform(args[0], args[1]).CompilaAsync(aC, args[2]);
+    Verifica(rC.Riuscita, "iniziativa: compila");
+    if (rC.Riuscita)
+    {
+        var gC = new InterpreteGlulx(File.ReadAllBytes(rC.PercorsoGioco!), 1);
+        var tC = gC.Comando(); foreach (var x in new[] { "Aldo", "1", "1", "1" }) tC += gC.Comando(x);
+        tC = gC.Comando("passa");   // il combattimento comincia alla fine del primo turno
+        var ordine = System.Text.RegularExpressions.Regex.Match(tC, "Ordine: ([^\\r\\n]*)").Value;
+        Verifica(ordine.Split(',').Length == 15 && ordine.Contains("TU"), $"iniziativa: tutti e 15 nell'ordine ({ordine.Split(',').Length})");
+        Verifica(Enumerable.Range(1, 14).All(n => tC.Contains($"ratto ({n})")), "iniziativa: agiscono tutti e 14");
+    }
+    for (int i = 0; i < 20; i++) sala.Contenuto.Add(Catalogo.CreaMostro("skeleton"));
+    Verifica(Validatore.Controlla(aC).Any(p => p.Messaggio.Contains("ordine di iniziativa")), "iniziativa: avviso oltre i 31 posti");
+
+    // serrature: la chiave dietro la sua porta
+    bool Chiave(Avventura a) => Validatore.Controlla(a).Any(p => p.Gravita == Gravita.Avviso && p.Messaggio.Contains("non si può raggiungere senza"));
+    var aS = Esempi.NuovaVuota(); var sg1 = aS.Stanze[0]; var sg2 = new Stanza { Nome = "Cella" }; var sg3 = new Stanza { Nome = "Torre" }; aS.Stanze.Add(sg2); aS.Stanze.Add(sg3);
+    var ch = Catalogo.CreaOggetto(TipoOggetto.Chiave); sg2.Contenuto.Add(ch);
+    aS.Collegamenti.Add(new Collegamento { DaStanzaId = sg1.Id, AStanzaId = sg2.Id, Direzione = Direzione.Nord, Porta = new Porta { ChiusaAChiave = true, ChiaveId = ch.Id } });
+    Verifica(Chiave(aS), "serrature: chiave dietro la sua porta (quinta edizione), avviso");
+    aS.Collegamenti.Add(new Collegamento { DaStanzaId = sg1.Id, AStanzaId = sg3.Id, Direzione = Direzione.Est });
+    aS.Collegamenti.Add(new Collegamento { DaStanzaId = sg3.Id, AStanzaId = sg2.Id, Direzione = Direzione.NordOvest });
+    Verifica(!Chiave(aS), "serrature: c'è un'altra strada, nessun avviso");
+
+    // classica: due chiavi che si bloccano a vicenda, poi una reazione che ne fa comparire una
+    var aK = new Avventura { Tipo = TipoAvventura.Classica, Titolo = "Prova serrature" };
+    var k0 = new Stanza { Nome = "Atrio" }; var kA = new Stanza { Nome = "Ala A" }; var kB = new Stanza { Nome = "Ala B" };
+    aK.Stanze.Add(k0); aK.Stanze.Add(kA); aK.Stanze.Add(kB); aK.StanzaInizialeId = k0.Id;
+    var chA = new Cosa { Nome = "chiave rossa" }; var chB = new Cosa { Nome = "chiave blu" }; kB.Contenuto.Add(chA); kA.Contenuto.Add(chB);
+    aK.Collegamenti.Add(new Collegamento { DaStanzaId = k0.Id, AStanzaId = kA.Id, Direzione = Direzione.Est, Porta = new Porta { Nome = "porta rossa", ChiusaAChiave = true, ChiaveId = chA.Id } });
+    aK.Collegamenti.Add(new Collegamento { DaStanzaId = k0.Id, AStanzaId = kB.Id, Direzione = Direzione.Ovest, Porta = new Porta { Nome = "porta blu", ChiusaAChiave = true, ChiaveId = chB.Id } });
+    Verifica(Validatore.Controlla(aK).Count(p => p.Messaggio.Contains("resterebbe bloccato")) == 2, "serrature: due chiavi che si bloccano a vicenda (classica)");
+    chA.Assente = true;
+    k0.Reazioni.Add(new Reazione { Azione = AzioneReazione.Pregare, Testo = "Cade una chiave.", FaApparireId = chA.Id });
+    Verifica(!Chiave(aK), "serrature: una reazione dà la chiave, nessun avviso");
+    var passaggio = new Collegamento { DaStanzaId = k0.Id, AStanzaId = kA.Id, Direzione = Direzione.Nord, Bloccata = true };
+    var sK2 = new Stanza { Nome = "Cripta" }; aK.Stanze.Add(sK2); passaggio.AStanzaId = sK2.Id; aK.Collegamenti.Add(passaggio);
+    var leva = new Cosa { Nome = "leva" }; sK2.Contenuto.Add(leva); leva.Reazioni.Add(new Reazione { Azione = AzioneReazione.Tirare, Testo = "Clac.", ApreUscitaId = passaggio.Id });
+    Verifica(Validatore.Controlla(aK).Any(p => p.Messaggio.Contains("la apre una reazione a cui manca qualcosa")), "serrature: la leva sta oltre il passaggio che apre");
+}
+
 Console.WriteLine("Grado sfida della stanza (Guida del DM 2024)");
 {
     var sS = new Stanza { Nome = "Covo" };

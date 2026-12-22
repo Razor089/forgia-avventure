@@ -20,7 +20,8 @@ Attribute guardingo;  ! non ancora ostile: si può parlare
 Attribute inorganico; ! pietra, metallo, cristallo: svantaggio al TS contro Frantumare
 Attribute morto;      ! sconfitto: resta come cadavere perquisibile
 
-Array init_list --> 12;
+Constant INIT_MAX 32;       ! posti nell'ordine di iniziativa, eroe compreso
+Array init_list --> INIT_MAX;
 
 ! --------------------------------------------------------------------------
 !  Mostri con lo stesso nome ("gemelli"): ognuno ha un numero (mnum) stabile,
@@ -70,7 +71,7 @@ Global gemello_numerato = 0;   ! l'ultimo NomeGemello ha riconosciuto il numero
     gemello_numerato = numero;
     return n;
 ];
-Array init_vals --> 12;
+Array init_vals --> INIT_MAX;
 
 Class Mostro
   with name 'corpo' 'cadavere' 'resti',
@@ -467,7 +468,7 @@ Class Mostro
     print " ", (PrintSigned) InitBonus(), " = ", t, "^";
     init_list-->0 = player; init_vals-->0 = t * 2 + 1; init_count = 1;
     objectloop (o ofclass Mostro)
-        if (o in location && o has ostile && o.mhp > 0) {
+        if (o in location && o has ostile && o.mhp > 0 && init_count < INIT_MAX) {
             if (o has ignaro) r = D20Mon(-1); else r = D20Mon(0);
             t = r + o.minit;
             print (The) o, ": ", t;

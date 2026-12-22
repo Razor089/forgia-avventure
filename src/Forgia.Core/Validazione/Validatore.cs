@@ -13,6 +13,9 @@ public sealed record Problema(Gravita Gravita, string Messaggio, string? Element
 /// <summary>Controlla l'avventura prima di generare il codice: gli errori impediscono la compilazione.</summary>
 public static class Validatore
 {
+    /// <summary>I posti nell'ordine di iniziativa del motore (<c>INIT_MAX</c> in dnd_combat.h), tolto quello dell'eroe.</summary>
+    public const int MassimoCombattenti = 31;
+
     /// <summary>Stanze, mostri e oggetti che fanno salire di livello.</summary>
     public static IEnumerable<string> TappeDiLivello(Avventura a) =>
         a.Stanze.Where(s => s.SaleDiLivello != LivelloStanza.Mai).Select(s => s.Id)
@@ -95,6 +98,9 @@ public static class Validatore
             if (o.CustoditoDaId != null && a.TrovaEntita(o.CustoditoDaId) is not Mostro)
                 Err($"Il mostro che custodisce «{o.Nome}» non esiste più.", o.Id);
         }
+        foreach (var s in a.Stanze)
+            if (Editor.SfidaStanza.Di(s, a) is { } sfida && sfida.Creature.Count > MassimoCombattenti)
+                Avv($"In «{s.Nome}» possono combattere {sfida.Creature.Count} creature: nell'ordine di iniziativa ce ne stanno {MassimoCombattenti}, le altre non agiranno.", s.Id);
         foreach (var m in mostri)
         {
             foreach (var id in m.EvocaIds)
@@ -233,6 +239,7 @@ public static class Validatore
             }
             foreach (var s in a.Stanze.Where(s => !visti.Contains(s.Id)))
                 Avv($"La stanza «{s.Nome}» non è raggiungibile da quella iniziale.", s.Id);
+            foreach (var (messaggio, id) in Serrature.Controlla(a, inizio)) Avv(messaggio, id);
         }
         return p;
     }

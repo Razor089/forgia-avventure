@@ -2716,7 +2716,8 @@ si trovano perquisendo il corpo (<span class="cmd">perquisisci goblin</span>): m
 <b>nome proprio</b> (niente articolo, per «Excalibur»), <b>sinonimi</b> (altre parole con cui il giocatore può indicarlo) e descrizione.</p>
 <div class="nota"><b>Sinonimi.</b> Il gioco riconosce l'oggetto da tutte le parole del nome e dei sinonimi. Per una «coppa d'oro» aggiungi
 per esempio <i>calice tesoro</i>, così funzionano anche <span class="cmd">prendi calice</span> e <span class="cmd">esamina tesoro</span>.</div>
-<p><b>Duplica</b> (<kbd>Ctrl</kbd>+<kbd>D</kbd>) crea una copia dell'elemento selezionato nello stesso posto: comodo per tre goblin uguali.</p>
+<p><b>Duplica</b> (<kbd>Ctrl</kbd>+<kbd>D</kbd>) crea una copia dell'elemento selezionato nello stesso posto: comodo per tre goblin uguali.
+Per farne di più in un colpo solo: tasto destro, <b>Duplica più volte</b>, e scegli quante (da 2 a 10). Un solo <kbd>Ctrl</kbd>+<kbd>Z</kbd> le toglie tutte.</p>
 <h3>Usato da: chi richiama un elemento</h3>
 <p>In fondo alle proprietà di ogni stanza, uscita ed elemento c'è la sezione <b>Usato da</b>: elenca chi lo richiama, per esempio la porta che una chiave apre,
 la reazione che fa apparire un oggetto, la risposta di un dialogo che lo consegna, la condizione di vittoria o la stanza iniziale. Un clic sul nome porta lì.
@@ -2815,10 +2816,11 @@ oppure anche se fallisce. Con l'opzione «Mano magica» l'incantesimo lo recuper
 </table>
 <p>Ogni turno il mostro prova le abilità in quest'ordine: sfida, evocazione, ritirata, incantesimo; altrimenti attacca normalmente.</p>
 <div class="nota"><b>Un negromante con cinque scheletri.</b> Trascina uno scheletro nella stanza (o in qualunque altra: comparirà accanto a chi lo evoca),
-spunta <b>In riserva</b> e <b>duplicalo</b> quattro volte: diventano «scheletro (1)»… «scheletro (5)». Seleziona il negromante e, in
-<b>Abilità speciali</b>, spunta i cinque scheletri sotto <i>Evoca una volta, tutti insieme, i mostri in riserva</i>; poi scrivi il
+e spunta <b>In riserva</b>. Seleziona il negromante e, in <b>Abilità speciali</b>, sotto <i>Aggiungi altre copie in riserva</i>, scegli 4 e premi
+<b>✚ scheletro</b>: Forgia crea le quattro copie («scheletro (1)»… «scheletro (5)») e le spunta tutte tra i mostri evocati. Poi scrivi il
 <i>Testo dell'evocazione</i>, per esempio «batte il bastone a terra: dalle tombe si rialzano cinque scheletri!». Il distintivo
-⚔ GS della stanza conta già anche gli scheletri. Un mostro in riserva che nessuno evoca non compare mai: <b>Controlla</b> te lo segnala.</div>
+⚔ GS della stanza conta già anche gli scheletri. Un mostro in riserva che nessuno evoca non compare mai: <b>Controlla</b> te lo segnala.
+In uno scontro possono agire al massimo <b>31 creature</b>, evocate comprese: oltre, <b>Controlla</b> avvisa.</div>
 
 <h3>Opzioni delle stanze</h3>
 <ul>
@@ -3420,7 +3422,10 @@ spostamenti, morte e due vittorie. È tutto l'editor classico: ora tocca alla tu
 <table>
   <tr><th style="width:24%">Comando</th><th>Cosa fa</th></tr>
   <tr><td><b>Controlla</b> <kbd>F7</kbd></td><td>Cerca i problemi senza compilare. <b>✖ Errori</b> (impediscono la compilazione): manca la stanza iniziale o la vittoria,
-      due uscite nella stessa direzione, una chiave eliminata… <b>⚠ Avvisi</b>: stanze senza descrizione o irraggiungibili, guardinghi senza saluto…</td></tr>
+      due uscite nella stessa direzione, una chiave eliminata… <b>⚠ Avvisi</b>: stanze senza descrizione o irraggiungibili, guardinghi senza saluto, <b>chiavi irraggiungibili</b>…
+      Una chiave è irraggiungibile quando sta dietro la porta che apre, o dentro il forziere che apre. Nelle avventure classiche Forgia considera
+      tutte le serrature insieme (due chiavi chiuse ciascuna dietro la porta dell'altra) e anche le uscite bloccate che una reazione aprirebbe
+      con un oggetto che sta dall'altra parte: lì il giocatore resterebbe bloccato. Nella quinta edizione potrebbe ancora scassinare o sfondare.</td></tr>
   <tr><td><b>Compila</b> <kbd>F6</kbd></td><td>Genera il codice Inform e lo compila nel gioco <code>.ulx</code>.</td></tr>
   <tr><td><b>Gioca</b> <kbd>F5</kbd></td><td>Compila e apre il gioco nell'interprete.</td></tr>
   <tr><td>File → Esporta il gioco (.ulx)</td><td>Salva il solo file <code>.ulx</code>: si gioca con qualsiasi interprete Glulx (Gargoyle, Lectrote, Spatterlight…).</td></tr>
@@ -3953,6 +3958,11 @@ Il controllo continuo è un timer di 800 ms riavviato da <code>StrutturaCambiata
 ne ricava il GS totale (<code>GsPerPe</code>, il più alto che non supera la somma) e la difficoltà per livello con il budget della Guida del DM 2024
 (<code>BudgetPer</code>, <code>DifficoltaPer</code>). <code>GsDi</code> prende le frazioni dal modello del bestiario, perché <code>Mostro.GradoSfida</code> è intero.
 Le due mappe (WPF e Avalonia) aggiungono <code>Distintivo</code> alle icone della stanza e <code>Dettaglio</code> al suggerimento; nelle avventure classiche non compare.</p>
+<p><code>Serrature</code> (in <code>Validazione/Serrature.cs</code>) cerca le chiavi irraggiungibili. <code>Esplorazione</code> parte dalla stanza iniziale e ripete
+finché qualcosa cambia: aggiunge le cose delle stanze raggiunte, le stanze oltre le uscite aperte, le reazioni che hanno tutto ciò che chiedono.
+Dà per superati enigmi, prove e scontri, così segnala solo i blocchi certi. Nelle classiche tutte le serrature valgono insieme; nella quinta edizione
+si prova una serratura alla volta. <code>Validatore.MassimoCombattenti</code> (31) corrisponde a <code>INIT_MAX</code> (32, con l'eroe) di <code>dnd_combat.h</code>:
+vanno cambiati insieme. <code>Operazioni.Duplica(sel, copie)</code> e <code>Operazioni.AggiungiEvocati</code> fanno tutte le copie in un solo <code>Modifica</code>.</p>
 <figure><img src="img/diag_03_editor.svg" alt="Diagramma delle classi dell'editor" style="width:100%"><figcaption>Classi dell'editor (Core e interfacce)</figcaption></figure>
 <figure><img src="img/diag_05_compilazione.svg" alt="Sequenza di compilazione" style="width:88%"><figcaption>Sequenza: dal pulsante Gioca all'interprete</figcaption></figure>
 

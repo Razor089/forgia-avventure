@@ -296,7 +296,7 @@ public sealed class MappaEditor : Control
     private static readonly IBrush BordoCuoio = new SolidColorBrush(Color.FromUInt32(0xFF2A1A0E));
     private static readonly IBrush Vignetta = new RadialGradientBrush
     {
-        Radius = 0.8,
+        RadiusX = new RelativeScalar(0.8, RelativeUnit.Relative), RadiusY = new RelativeScalar(0.8, RelativeUnit.Relative),
         GradientStops = { new GradientStop(Color.FromArgb(0, 0, 0, 0), 0.5), new GradientStop(Color.FromArgb(0x90, 0, 0, 0), 1) },
     };
 
@@ -312,12 +312,12 @@ public sealed class MappaEditor : Control
     private static readonly IBrush StanzaChiara = Gradiente(1, 1, (0xFFEEF2F7, 0), (0xFFE1E6ED, 1));
     private static readonly IBrush VignettaStudio = new RadialGradientBrush
     {
-        Radius = 0.8, GradientOrigin = new RelativePoint(0.5, 0.35, RelativeUnit.Relative), Center = new RelativePoint(0.5, 0.35, RelativeUnit.Relative),
+        RadiusX = new RelativeScalar(0.8, RelativeUnit.Relative), RadiusY = new RelativeScalar(0.8, RelativeUnit.Relative), GradientOrigin = new RelativePoint(0.5, 0.35, RelativeUnit.Relative), Center = new RelativePoint(0.5, 0.35, RelativeUnit.Relative),
         GradientStops = { new GradientStop(Color.FromArgb(0x10, 0x6A, 0x59, 0xF2), 0), new GradientStop(Color.FromArgb(0, 0, 0, 0), 0.55), new GradientStop(Color.FromArgb(0x80, 0, 0, 0), 1) },
     };
     private static readonly IBrush VignettaChiara = new RadialGradientBrush
     {
-        Radius = 0.8,
+        RadiusX = new RelativeScalar(0.8, RelativeUnit.Relative), RadiusY = new RelativeScalar(0.8, RelativeUnit.Relative),
         GradientStops = { new GradientStop(Color.FromArgb(0, 0xA3, 0xB1, 0xC6), 0.55), new GradientStop(Color.FromArgb(0x30, 0xA3, 0xB1, 0xC6), 1) },
     };
 
@@ -633,6 +633,9 @@ public sealed class MappaEditor : Control
             menu.Items.Add(dentro);
         }
         menu.Items.Add(Voce("⧉  Duplica", () => _azioni.Duplica(e)));
+        var copie = Voce("⧉  Duplica più volte");
+        foreach (var n in new[] { 2, 3, 4, 5, 10 }) copie.Items.Add(Voce($"{n} copie", () => _azioni.Duplica(e, n)));
+        menu.Items.Add(copie);
         var sposta = Voce("➜  Sposta in");
         var qui = _doc.Avventura.Contenitore(e);
         foreach (var st in _doc.Avventura.Stanze.Where(x => !ReferenceEquals(x, qui)).OrderBy(x => x.Nome))
