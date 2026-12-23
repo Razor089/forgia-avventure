@@ -16,6 +16,9 @@ internal static class TestiDiPartenza
             yield return ($"La stanza «{s.Nome}» ha ancora il nome di partenza.", s.Id);
         foreach (var e in a.TutteLeEntita())
         {
+            // la scheda del bestiario è per l'autore: il giocatore che esamina il mostro leggerebbe il grado sfida
+            if (e is Mostro && Regex.IsMatch(e.Descrizione ?? "", @"grado sfida [\d/]+\.\s*$"))
+                yield return ($"«{e.Nome}» ha ancora la descrizione del bestiario («{e.Descrizione}»): il giocatore la legge quando lo esamina.", e.Id);
             Entita? inizio = e switch
             {
                 Cosa c => Cat.CreaCosa(c.Tipo),
@@ -31,6 +34,8 @@ internal static class TestiDiPartenza
                 yield return ($"«{e.Nome}» è ancora l'esempio della casella strumenti: scrivi il nome e la descrizione giusti.", e.Id);
             else if (!stessoNome && stessaDescrizione)
                 yield return ($"«{e.Nome}» ha ancora la descrizione di partenza («{inizio.Descrizione}»).", e.Id);
+            if (!stessoNome && e is Persona p && inizio is Persona q && Uguali(p.Saluto, q.Saluto))
+                yield return ($"«{e.Nome}» saluta ancora con la frase di partenza ({q.Saluto}).", e.Id);
             if (!stessoNome && e is Cosa x && inizio is Cosa y)
             {
                 if (x.Scenario && Uguali(x.TestoFissa, y.TestoFissa) && x.Tipo == TipoCosa.Scenario)

@@ -564,10 +564,12 @@ public sealed class MappaEditor : Control
     {
         var menu = new ContextMenu();
         var nuova = Voce("▢  Nuova stanza collegata");
-        foreach (var d in DirezioniUtil.Tutte.Where(d => !_doc.Avventura.UsciteDi(s).Any(c => Avventura.DirezioneDa(c, s) == d)))
+        foreach (var (dir, libera) in _azioni.DirezioniPerNuova(s))
         {
-            var dir = d;
-            nuova.Items.Add(Voce("a " + dir.Nome(), () => _azioni.NuovaStanzaVerso(s, dir)));
+            var d = dir;
+            var voce = Voce("a " + d.Nome() + (libera ? "" : "  (già usata)"), () => _azioni.NuovaStanzaVerso(s, d));
+            voce.IsEnabled = libera;
+            nuova.Items.Add(voce);
         }
         menu.Items.Add(nuova);
         var aggiungi = Voce("✚  Aggiungi");

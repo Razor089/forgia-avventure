@@ -349,7 +349,7 @@ public sealed partial class EditorProprieta
         }
         Pulsante("✚  Aggiungi un testo che cambia", () =>
         {
-            var t = new TestoDopo();
+            var t = ModuloClassico.NuovoTestoDopo(proprietario);
             _vociAperte.Add(t);
             _doc.Modifica(() => testi.Add(t));
             Mostra();

@@ -453,18 +453,21 @@ public sealed class GeneratoreInform
             if (ImportanteEffettivo(o)) parti.Add("importante 1");
         }
         else if (Oggetto.FragileDiSerie(o.Tipo)) parti.Add("frantumi 0");
+        // chi porta un oggetto importante e se ne va (l'eroe è sconfitto ma vivo) lo lascia cadere: le chiavi il motore le conosce già
+        if (!o.Fragile && o.Tipo != TipoOggetto.Chiave && ImportanteEffettivo(o)) parti.Add("importante 1");
         if (!string.IsNullOrWhiteSpace(o.CodiceAggiuntivo)) parti.Add(o.CodiceAggiuntivo.Trim().TrimEnd(','));
         Scrivi(classe, o, genitore, parti, attr);
     }
 
     /// <summary>
     /// Importante per scelta dell'autore o perché senza di lui l'avventura si blocca: l'oggetto della vittoria,
-    /// una chiave usata da porte o forzieri, un oggetto che fa salire di livello.
+    /// una chiave usata da porte o forzieri, un oggetto chiesto in un dialogo o che fa salire di livello.
     /// </summary>
     private bool ImportanteEffettivo(Oggetto o) =>
         o.Importante || o.Tipo == TipoOggetto.Chiave || o.SaleDiLivello
         || (_a.Vittoria.Tipo == TipoVittoria.PrendereOggetto && _a.Vittoria.BersaglioId == o.Id)
         || _a.Collegamenti.Any(c => c.Porta?.ChiaveId == o.Id)
+        || _a.TutteLeEntita().OfType<Mostro>().Any(m => m.Dialogo.Any(n => n.Risposte.Any(r => r.RichiedeId == o.Id)))
         || _a.TutteLeEntita().OfType<Oggetto>().Any(x => x.ChiaveId == o.Id);
 
     private void ScriviMostro(Mostro m, string genitore)
@@ -494,6 +497,7 @@ public sealed class GeneratoreInform
         }
 
         bool vittoria = _a.Vittoria.Tipo == TipoVittoria.SconfiggereMostro && _a.Vittoria.BersaglioId == m.Id;
+        if (vittoria) p.Add("finale 1");
         if (!string.IsNullOrWhiteSpace(m.TestoMorte) || vittoria)
         {
             var corpo = string.IsNullOrWhiteSpace(m.TestoMorte) ? "" : $"print \"^{Stringa(m.TestoMorte)}\"; ";
@@ -609,6 +613,14 @@ public sealed class GeneratoreInform
         }
         var g = Genere1(nome, parole);
         return (nome, g.Femminile, g.Plurale);
+    }
+
+    /// <summary>Genere e numero di una parola, solo quando la desinenza o gli elenchi li rendono sicuri; altrimenti null.</summary>
+    internal static (bool Femminile, bool Plurale)? GenereSicuro(string parola)
+    {
+        var w = parola.ToLowerInvariant();
+        bool nota = w[^1] is 'a' or 'o' or 'i' || FemminiliInE.Contains(w) || MaschiliInE.Contains(w) || w.EndsWith("zione") || w.EndsWith("sione");
+        return nota ? Genere1(w, Array.Empty<string>()) : null;
     }
 
     private static (bool Femminile, bool Plurale) Genere1(string nome, string[] parole)

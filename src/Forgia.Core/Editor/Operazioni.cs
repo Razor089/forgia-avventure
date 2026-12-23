@@ -112,6 +112,13 @@ public class Operazioni
         return DirezioniUtil.Tutte.Select(d => (d, !usate.Contains(d), d == suggerita && !usate.Contains(d))).ToList();
     }
 
+    /// <summary>Tutte le direzioni per una stanza nuova collegata a <paramref name="da"/>, sempre nello stesso ordine: quali sono libere.</summary>
+    public IReadOnlyList<(Direzione Direzione, bool Libera)> DirezioniPerNuova(Stanza da)
+    {
+        var usate = A.UsciteDi(da).Select(c => Avventura.DirezioneDa(c, da)).ToHashSet();
+        return DirezioniUtil.Tutte.Select(d => (d, !usate.Contains(d))).ToList();
+    }
+
     /// <summary>Già collegate (in un verso o nell'altro)?</summary>
     public bool Collegate(Stanza a, Stanza b) =>
         A.Collegamenti.Any(c => (c.DaStanzaId == a.Id && c.AStanzaId == b.Id) || (c.DaStanzaId == b.Id && c.AStanzaId == a.Id));

@@ -26,6 +26,13 @@ public static class ModuloClassico
     };
 
     /// <summary>Una reazione nuova con un'azione adatta al proprietario.</summary>
+    /// <summary>Un testo che cambia, già legato alla reazione dell'elemento se ne ha una sola.</summary>
+    public static TestoDopo NuovoTestoDopo(object proprietario)
+    {
+        IList<Reazione> reazioni = proprietario switch { Stanza s => s.Reazioni, Cosa c => c.Reazioni, Persona p => p.Reazioni, _ => new List<Reazione>() };
+        return new() { DopoId = reazioni.Count == 1 ? reazioni[0].Id : null };
+    }
+
     public static Reazione NuovaReazione(object proprietario) => new()
     {
         Azione = proprietario switch

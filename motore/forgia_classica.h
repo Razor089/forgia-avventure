@@ -252,7 +252,7 @@ Class Persona
            Ask, Answer:
                if (self.risposta) { PrintOrRun(self, risposta); rtrue; }
        ]
-  has  animate;
+  has  animate transparent;   ! le cose che porta si vedono (prenderle: «Dubito che sarebbe d'accordo»)
 
 ! --- USA e SEGUI ------------------------------------------------------------
 

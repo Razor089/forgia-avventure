@@ -38,8 +38,9 @@ classDiagram
         +NuovaStanza(x, y) Stanza
         +Collega(da, verso, direzione?) Collegamento
         +DirezioniPerCollegare(da, verso) Direzione[]
+        +DirezioniPerNuova(da) Direzione[]
         +Sposta(Entita, Stanza)
-        +CopiaDaStanza(Avventura, Stanza)$ Avventura
+        +CopiaDaStanza(Avventura, Stanza, OpzioniProva?)$ Avventura
         +Corrisponde(testo, cercato)$ bool
         +UsiEsterni(sel) List~Voce~
         +Conferma(domanda) sì o no
@@ -51,6 +52,25 @@ classDiagram
         +CreaPersonaggio()$ Personaggio
         +NuovaBattuta(m) / EliminaBattuta(m, n)
     }
+    class OpzioniProva {
+        +int Livello
+        +List~string~ Cose
+        +CoseDisponibili(Avventura)$
+    }
+    class NomeNuovo {
+        <<static>>
+        +Indovina(Entita)$
+    }
+    class ModuloClassico {
+        <<static>>
+        +Campi / Modelli(proprietario)
+        +NuovoTestoDopo(proprietario)$ TestoDopo
+    }
+    class ModuloMostro {
+        <<static>>
+        +Statistiche(m) / Mischia(m) / Distanza(m) / Speciali(m)
+    }
+    Operazioni ..> OpzioniProva
     class GeneratoreInform {
         +Genera(Avventura)$ CodiceGenerato
         -ScriviStanza() / ScriviMostro() / ScriviOggetto()

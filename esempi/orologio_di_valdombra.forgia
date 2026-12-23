@@ -7,7 +7,7 @@
   "Introduzione": "Sei arrivato a Valdombra a piedi, al tramonto, in cerca di un letto per la notte. Ma la notte non è più finita: tutti gli orologi del paese si sono fermati a mezzanotte, e il sole non è sorto. Dal bosco, a ogni ora che non passa, gli ululati si fanno più vicini.",
   "TestoInizio": "",
   "Epilogo": "Valdombra ha ricominciato a contare le ore.",
-  "StanzaInizialeId": "st-a1efda5df5",
+  "StanzaInizialeId": "st-e66af831c1",
   "MostraUscite": true,
   "CodiceAggiuntivo": "",
   "LivelloIniziale": 1,
@@ -22,7 +22,7 @@
   },
   "Stanze": [
     {
-      "Id": "st-a1efda5df5",
+      "Id": "st-e66af831c1",
       "Nome": "Locanda del Pendolo",
       "Descrizione": "Una sala bassa e calda, l'unico posto acceso di Valdombra. Sul camino un orologio a cucù tace con il becco aperto. A ovest la porta dà sulla piazza.",
       "TestoPrimoIngresso": "",
@@ -40,31 +40,31 @@
           "CodiceAggiuntivo": "",
           "Argomenti": [
             {
-              "Id": "ar-6573bfd98c",
+              "Id": "ar-334192300a",
               "Parole": "orologio, torre, quadrante, ore, figure",
               "Risposta": "«Iride l'ha costruito con le sue mani. Non ha numeri, sai? Ha dodici figure: la luna è la mezzanotte, l'allodola è l'alba, poi vengono il gallo, il fornaio, la tessitrice... I bambini imparano le ore guardando lassù.»",
               "Punti": 2
             },
             {
-              "Id": "ar-19bd8bba62",
+              "Id": "ar-f5f9a06f86",
               "Parole": "iride, orologiaia",
               "Risposta": "«È sparita la notte stessa in cui si è fermato tutto. Suo fratello Bruno dice che è partita. Bruno dice tante cose.»",
               "Punti": 0
             },
             {
-              "Id": "ar-d624c7a5ee",
+              "Id": "ar-a319c54879",
               "Parole": "bruno, fornaio, fratello, forno",
               "Risposta": "«Il forno è a sudest della piazza. Era un uomo allegro, una volta. Adesso impasta pane che nessuno mangia.»",
               "Punti": 0
             },
             {
-              "Id": "ar-cafc0dfe08",
+              "Id": "ar-5dfc70c1eb",
               "Parole": "bottega, orologio a cassa, cassa, stalla",
               "Risposta": "«Nella bottega di Iride c'è un orologio a cassa alto come un uomo. Lei ci entrava dentro per andare alla stalla: diceva che era la strada più corta. Matta come un cucù, quella ragazza.»",
               "Punti": 0
             },
             {
-              "Id": "ar-6f66a29daa",
+              "Id": "ar-fe09ddb56a",
               "Parole": "buio, notte, bosco, lupi, ululati",
               "Risposta": "«Li senti? Più dura il buio, più si avvicinano. Se il sole non torna, prima o poi entreranno in paese.»",
               "Punti": 0
@@ -72,7 +72,8 @@
           ],
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-73dd9fb5f3",
+          "TestiDopo": [],
+          "Id": "en-94168f17bf",
           "Nome": "Marta",
           "Genere": "Femminile",
           "Plurale": false,
@@ -132,7 +133,8 @@
               "CodiceAggiuntivo": "",
               "Contenuto": [],
               "Reazioni": [],
-              "Id": "en-d77599ddf2",
+              "TestiDopo": [],
+              "Id": "en-9119601798",
               "Nome": "lanterna",
               "Genere": "Femminile",
               "Plurale": false,
@@ -166,7 +168,8 @@
               "CodiceAggiuntivo": "",
               "Contenuto": [],
               "Reazioni": [],
-              "Id": "en-94a82a6ea5",
+              "TestiDopo": [],
+              "Id": "en-adb23164f7",
               "Nome": "boccale di sidro",
               "Genere": "Maschile",
               "Plurale": false,
@@ -176,7 +179,8 @@
             }
           ],
           "Reazioni": [],
-          "Id": "en-0d2f327b61",
+          "TestiDopo": [],
+          "Id": "en-2cb9f4d115",
           "Nome": "bancone",
           "Genere": "Maschile",
           "Plurale": false,
@@ -211,7 +215,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-932deec230",
+          "TestiDopo": [],
+          "Id": "en-098700f02c",
           "Nome": "panca",
           "Genere": "Femminile",
           "Plurale": false,
@@ -238,21 +243,22 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-048fba6ccd",
+          "Id": "dt-c98d300c5b",
           "Parole": "orologio a cucù, cucù, uccellino, becco",
           "Descrizione": "L'uccellino di legno è rimasto fuori, a becco aperto, come se gli avessero tolto la voce a metà del verso."
         },
         {
-          "Id": "dt-6d09c7baa8",
+          "Id": "dt-f898666c5b",
           "Parole": "camino, fuoco, brace",
           "Descrizione": "Un fuoco basso e testardo: l'unico calore del paese."
         }
       ],
       "Punti": 0,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-f6f9ab0083",
+      "Id": "st-6027cdb9d8",
       "Nome": "Piazza",
       "Descrizione": "Le lancette della torre segnano mezzanotte, come ieri, come domani. Sotto, il pozzo respira un'aria fredda. A est la locanda è l'unica finestra accesa del paese; a ovest la bottega dell'orologiaia ha la porta socchiusa. A nord si alza la torre; a sud c'è la fucina, a sudest il forno, a nordovest la stalla.",
       "TestoPrimoIngresso": "Dal bosco, oltre i tetti, arriva un ululato. Poi un altro, più vicino.",
@@ -290,39 +296,42 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-92f83baa6a",
+              "Id": "re-625e62dc67",
               "Azione": "UsareSu",
               "Verbo": "",
-              "ConId": "en-64ae83f064",
-              "DopoId": "re-aad19e40ed",
+              "ConId": "en-7e23e28be1",
+              "ConsumaCon": false,
+              "DopoId": "re-11fa4051c1",
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Cali il rampino nel pozzo e lo muovi piano, finché non fa presa. Tiri su: appeso alle punte c'è il bilanciere dell'orologio della torre! Qualcuno l'ha gettato laggiù. Mentre lo sganci, dal gancio cade sul selciato anche un medaglione.",
               "Prosegue": false,
               "Punti": 0,
-              "FaApparireId": "en-b245684480",
-              "DaAlGiocatoreId": "en-e3ef2f9ee6",
+              "FaApparireId": "en-28331edaa5",
+              "DaAlGiocatoreId": "en-969412388e",
               "Fine": "Nessuna"
             },
             {
-              "Id": "re-c06f6ba670",
+              "Id": "re-71e63f886b",
               "Azione": "UsareSu",
               "Verbo": "",
-              "ConId": "en-64ae83f064",
-              "DopoId": "re-b080c15df6",
+              "ConId": "en-7e23e28be1",
+              "ConsumaCon": false,
+              "DopoId": "re-61da0c70f5",
               "TestoSeManca": "Cali la corda nel pozzo, ma risale vuota: in fondo serve qualcosa che faccia presa.",
               "UnaVolta": true,
               "Testo": "Cali il rampino nel pozzo e lo muovi piano, finché non fa presa. Tiri su: appeso alle punte c'è il bilanciere dell'orologio della torre! Qualcuno l'ha gettato laggiù. Mentre lo sganci, dal gancio cade sul selciato anche un medaglione.",
               "Prosegue": false,
               "Punti": 0,
-              "FaApparireId": "en-b245684480",
-              "DaAlGiocatoreId": "en-e3ef2f9ee6",
+              "FaApparireId": "en-28331edaa5",
+              "DaAlGiocatoreId": "en-969412388e",
               "Fine": "Nessuna"
             },
             {
-              "Id": "re-ffd120ac1e",
+              "Id": "re-d25c58feb0",
               "Azione": "Entrare",
               "Verbo": "",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": false,
               "Testo": "È troppo stretto, e troppo profondo.",
@@ -331,7 +340,8 @@
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-403c37e6ad",
+          "TestiDopo": [],
+          "Id": "en-59582acd04",
           "Nome": "pozzo",
           "Genere": "Maschile",
           "Plurale": false,
@@ -366,7 +376,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-b245684480",
+          "TestiDopo": [],
+          "Id": "en-28331edaa5",
           "Nome": "medaglione",
           "Genere": "Maschile",
           "Plurale": false,
@@ -401,7 +412,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-e3ef2f9ee6",
+          "TestiDopo": [],
+          "Id": "en-969412388e",
           "Nome": "bilanciere",
           "Genere": "Maschile",
           "Plurale": false,
@@ -428,12 +440,12 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-acfa9db0f2",
+          "Id": "dt-1eeb57a36a",
           "Parole": "torre, lancette, orologio della torre",
           "Descrizione": "Il quadrante della torre non ha numeri ma figure dipinte. Le lancette sono ferme sulla luna, in cima."
         },
         {
-          "Id": "dt-09b53bf6df",
+          "Id": "dt-b1a8428a71",
           "Parole": "finestra, locanda",
           "Descrizione": "Una luce gialla e calda, l'unica del paese."
         }
@@ -441,9 +453,10 @@
       "Punti": 0,
       "Reazioni": [
         {
-          "Id": "re-532b209491",
+          "Id": "re-adf3ff41cc",
           "Azione": "AscoltareIntorno",
           "Verbo": "",
+          "ConsumaCon": false,
           "TestoSeManca": "",
           "UnaVolta": false,
           "Testo": "Nessun ticchettio, da nessuna parte. Solo gli ululati, oltre i tetti.",
@@ -452,9 +465,10 @@
           "Fine": "Nessuna"
         },
         {
-          "Id": "re-8cf8d9f2b5",
+          "Id": "re-7d595891c2",
           "Azione": "Aspettare",
           "Verbo": "",
+          "ConsumaCon": false,
           "TestoSeManca": "",
           "UnaVolta": false,
           "Testo": "Aspetti. Le lancette della torre non si muovono. Le ombre, invece, sì.",
@@ -462,10 +476,11 @@
           "Punti": 0,
           "Fine": "Nessuna"
         }
-      ]
+      ],
+      "TestiDopo": []
     },
     {
-      "Id": "st-82fd721628",
+      "Id": "st-5809adc784",
       "Nome": "Bottega di Iride",
       "Descrizione": "Una bottega stretta, piena di orologi fermi: a pendolo, da tasca, a cucù. Segnano tutti mezzanotte. Contro la parete di fondo c'è un orologio a cassa alto come un uomo. La piazza è a est.",
       "TestoPrimoIngresso": "",
@@ -502,7 +517,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-b6f9b38f0b",
+          "TestiDopo": [],
+          "Id": "en-f46c2be818",
           "Nome": "lettera",
           "Genere": "Femminile",
           "Plurale": false,
@@ -587,7 +603,8 @@
                   "CodiceAggiuntivo": "",
                   "Contenuto": [],
                   "Reazioni": [],
-                  "Id": "en-56b704b54f",
+                  "TestiDopo": [],
+                  "Id": "en-0f5662365f",
                   "Nome": "chiavetta",
                   "Genere": "Femminile",
                   "Plurale": false,
@@ -597,7 +614,8 @@
                 }
               ],
               "Reazioni": [],
-              "Id": "en-7bdb56d49e",
+              "TestiDopo": [],
+              "Id": "en-67df809711",
               "Nome": "orologio da tasca",
               "Genere": "Maschile",
               "Plurale": false,
@@ -608,19 +626,21 @@
           ],
           "Reazioni": [
             {
-              "Id": "re-c322c1216c",
+              "Id": "re-b68cb84049",
               "Azione": "GuardareSotto",
               "Verbo": "",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Sotto il banco, fissata al legno con una puntina, c'è una lettera. La stacchi e la posi a terra.",
               "Prosegue": false,
               "Punti": 3,
-              "FaApparireId": "en-b6f9b38f0b",
+              "FaApparireId": "en-f46c2be818",
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-a88aa3832c",
+          "TestiDopo": [],
+          "Id": "en-8d7659fb1d",
           "Nome": "banco da lavoro",
           "Genere": "Maschile",
           "Plurale": false,
@@ -640,7 +660,7 @@
           "Apribile": true,
           "Aperta": false,
           "ChiusaAChiave": true,
-          "ChiaveId": "en-56b704b54f",
+          "ChiaveId": "en-0f5662365f",
           "Trasparente": true,
           "Entrabile": false,
           "Luce": false,
@@ -682,9 +702,10 @@
               "Contenuto": [],
               "Reazioni": [
                 {
-                  "Id": "re-c872cfdb08",
+                  "Id": "re-225ecc80fa",
                   "Azione": "Esaminare",
                   "Verbo": "",
+                  "ConsumaCon": false,
                   "TestoSeManca": "",
                   "UnaVolta": true,
                   "Testo": "Rileggi due volte la stessa riga: se l'alba arrivasse prima del rintocco...",
@@ -693,7 +714,8 @@
                   "Fine": "Nessuna"
                 }
               ],
-              "Id": "en-6e4a95c80f",
+              "TestiDopo": [],
+              "Id": "en-b2e60b2222",
               "Nome": "diario",
               "Genere": "Maschile",
               "Plurale": false,
@@ -703,7 +725,8 @@
             }
           ],
           "Reazioni": [],
-          "Id": "en-d2ae1d8f2c",
+          "TestiDopo": [],
+          "Id": "en-6286ac1477",
           "Nome": "teca di vetro",
           "Genere": "Femminile",
           "Plurale": false,
@@ -739,19 +762,21 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-89e89b411a",
+              "Id": "re-a2d6eb1b46",
               "Azione": "Entrare",
               "Verbo": "",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": false,
               "Testo": "Ti infili nella cassa, dietro il pendolo fermo, e spingi il fondo: cede. Un cunicolo che odora di fieno ti porta, carponi, fino alla stalla.",
               "Prosegue": false,
               "Punti": 2,
-              "PortaInId": "st-936f24632b",
+              "PortaInId": "st-6bcf711a8d",
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-1e07505b13",
+          "TestiDopo": [],
+          "Id": "en-eafed0890d",
           "Nome": "orologio a cassa",
           "Genere": "Maschile",
           "Plurale": false,
@@ -778,21 +803,22 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-dc7b94d0eb",
+          "Id": "dt-f95052b375",
           "Parole": "tazza, tè",
           "Descrizione": "Il tè è freddo, ma qualcuno l'ha zuccherato e non l'ha mai bevuto."
         },
         {
-          "Id": "dt-9b1686bf16",
+          "Id": "dt-e2562f39b8",
           "Parole": "orologi, pendoli, cucù",
           "Descrizione": "Decine di orologi, tutti fermi sulla mezzanotte. Il silenzio è più forte di qualunque ticchettio."
         }
       ],
       "Punti": 0,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-936f24632b",
+      "Id": "st-6bcf711a8d",
       "Nome": "Stalla",
       "Descrizione": "Una stalla vuota che sa di fieno e di cavallo: le bestie sono scappate quando è sceso il buio. Il fieno è ammucchiato in un angolo. A sudest si torna in piazza.",
       "TestoPrimoIngresso": "",
@@ -830,20 +856,22 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-aad19e40ed",
+              "Id": "re-11fa4051c1",
               "Azione": "LegareA",
               "Verbo": "",
-              "ConId": "en-bfd731de23",
+              "ConId": "en-be3ecfe57a",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Leghi il gancio in fondo alla corda con un nodo stretto. Ora hai un rampino.",
               "Prosegue": false,
               "Punti": 0,
-              "FaSparireId": "en-bfd731de23",
+              "FaSparireId": "en-be3ecfe57a",
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-64ae83f064",
+          "TestiDopo": [],
+          "Id": "en-7e23e28be1",
           "Nome": "corda",
           "Genere": "Femminile",
           "Plurale": false,
@@ -879,9 +907,10 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-2af44ea885",
+              "Id": "re-22796251c0",
               "Azione": "Indossare",
               "Verbo": "",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Il mantello ti pesa sulle spalle, ma il freddo della notte infinita fa un po' meno paura.",
@@ -890,7 +919,8 @@
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-9b4da793e2",
+          "TestiDopo": [],
+          "Id": "en-66669d1fff",
           "Nome": "mantello da cocchiere",
           "Genere": "Maschile",
           "Plurale": false,
@@ -926,9 +956,10 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-3fa19631a6",
+              "Id": "re-a752d27980",
               "Azione": "Cercare",
               "Verbo": "",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": false,
               "Testo": "Frughi nel fieno: dietro c'è uno sportello di legno, chiuso dall'altra parte. Da lì si va nella bottega di Iride, ma solo dalla bottega.",
@@ -937,7 +968,8 @@
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-4424db23be",
+          "TestiDopo": [],
+          "Id": "en-67d93b7717",
           "Nome": "fieno",
           "Genere": "Maschile",
           "Plurale": false,
@@ -964,10 +996,11 @@
       "Arredi": [],
       "Dettagli": [],
       "Punti": 0,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-a8f6eb8206",
+      "Id": "st-bfb86d9ce3",
       "Nome": "Fucina",
       "Descrizione": "La fucina è fredda: il fuoco è spento da quando il fabbro è fuggito con i cavalli. Un mantice sfondato, una rastrelliera di attrezzi: tenaglie, lime, martelli e un gancio di ferro. La piazza è a nord.",
       "TestoPrimoIngresso": "",
@@ -1005,20 +1038,22 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-b080c15df6",
+              "Id": "re-61da0c70f5",
               "Azione": "LegareA",
               "Verbo": "",
-              "ConId": "en-64ae83f064",
+              "ConId": "en-7e23e28be1",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Leghi il gancio in fondo alla corda con un nodo stretto. Ora hai un rampino.",
               "Prosegue": false,
               "Punti": 0,
-              "FaSparireId": "en-bfd731de23",
+              "FaSparireId": "en-be3ecfe57a",
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-bfd731de23",
+          "TestiDopo": [],
+          "Id": "en-be3ecfe57a",
           "Nome": "gancio di ferro",
           "Genere": "Maschile",
           "Plurale": false,
@@ -1053,7 +1088,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-306353fddd",
+          "TestiDopo": [],
+          "Id": "en-87642181b0",
           "Nome": "oliera",
           "Genere": "Femminile",
           "Plurale": false,
@@ -1088,7 +1124,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-4593015d33",
+          "TestiDopo": [],
+          "Id": "en-bf0e34fd35",
           "Nome": "incudine",
           "Genere": "Femminile",
           "Plurale": false,
@@ -1115,21 +1152,22 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-a333a2f47f",
+          "Id": "dt-c386da6657",
           "Parole": "mantice",
           "Descrizione": "Il cuoio è squarciato: non soffierà più."
         },
         {
-          "Id": "dt-65f4d3b90f",
+          "Id": "dt-a2906b9670",
           "Parole": "rastrelliera, attrezzi, tenaglie, lime, martelli",
           "Descrizione": "Attrezzi da fabbro, ordinati per grandezza. In fondo alla fila, un gancio di ferro a tre punte."
         }
       ],
       "Punti": 0,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-40e3395ceb",
+      "Id": "st-afb331d008",
       "Nome": "Forno di Bruno",
       "Descrizione": "Il forno è tiepido, ma le pale sono appese e le madie quasi vuote. Odora di farina e di qualcosa di bruciato. La piazza è a nordovest.",
       "TestoPrimoIngresso": "",
@@ -1166,7 +1204,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-4d57caabc2",
+          "TestiDopo": [],
+          "Id": "en-84b76ff773",
           "Nome": "chiave della torre",
           "Genere": "Femminile",
           "Plurale": false,
@@ -1182,19 +1221,19 @@
           "CodiceAggiuntivo": "",
           "Argomenti": [
             {
-              "Id": "ar-03b839d9ed",
+              "Id": "ar-f38c1ae1f2",
               "Parole": "patto, signore delle ore, debito, diario",
               "Risposta": "Bruno impallidisce. «Chi te l'ha detto?» Poi abbassa la voce. «Ero malato, stavo morendo. Lei ha fatto una cosa per me. Una cosa brutta. Se vuoi aiutarla, portami notizie sue, non chiacchiere.»",
               "Punti": 2
             },
             {
-              "Id": "ar-0370d9c9f7",
+              "Id": "ar-593dabfd49",
               "Parole": "iride, sorella",
               "Risposta": "«Mia sorella è partita. Così ha detto. Così dico io.» Le mani gli tremano nella pasta.",
               "Punti": 0
             },
             {
-              "Id": "ar-d6c3f0f0f5",
+              "Id": "ar-aa5f00b325",
               "Parole": "torre, chiave, orologio",
               "Risposta": "«Te l'ho detto: le torri crollano. E certi orologi è meglio che restino fermi.»",
               "Punti": 0
@@ -1203,23 +1242,25 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-9b7d3eb3ed",
+              "Id": "re-c587414f8d",
               "Azione": "Dare",
               "Verbo": "",
-              "ConId": "en-b6f9b38f0b",
+              "ConId": "en-f46c2be818",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Bruno riconosce la calligrafia. Rompe il sigillo, legge, e per la prima volta smette di impastare. «Ha fermato il tempo per non farsi portare via. Per colpa mia.» Si pulisce le mani e ti mette in mano una chiave di ferro. «La chiave della torre. Se riesci a salvarla, salvala. Se non puoi... fai ripartire l'orologio. Il paese non può restare al buio per sempre.»",
               "Prosegue": false,
               "Punti": 5,
-              "DaAlGiocatoreId": "en-4d57caabc2",
+              "DaAlGiocatoreId": "en-84b76ff773",
               "Fine": "Nessuna"
             },
             {
-              "Id": "re-b94ffd4f60",
+              "Id": "re-e2421b7f28",
               "Azione": "Mostrare",
               "Verbo": "",
-              "ConId": "en-6e4a95c80f",
+              "ConId": "en-b2e60b2222",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": false,
               "Testo": "Bruno distoglie lo sguardo dal diario. «Lo so che cosa c'è scritto. Se hai qualcosa di suo per me, dammelo.»",
@@ -1228,7 +1269,8 @@
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-93eb385d99",
+          "TestiDopo": [],
+          "Id": "en-e1b12580ed",
           "Nome": "Bruno",
           "Genere": "Maschile",
           "Plurale": false,
@@ -1263,7 +1305,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-e750a761de",
+          "TestiDopo": [],
+          "Id": "en-b5f3e45476",
           "Nome": "pagnotta",
           "Genere": "Femminile",
           "Plurale": false,
@@ -1290,12 +1333,12 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-e4d5ef07fe",
+          "Id": "dt-ca94ba406f",
           "Parole": "dolci, teglia, fiorellini",
           "Descrizione": "Fiorellini di zucchero, uno per uno, fatti da mani enormi. I preferiti di Iride, scommetti."
         },
         {
-          "Id": "dt-49fe90c37d",
+          "Id": "dt-eadf8350c2",
           "Parole": "pale, madie, madia",
           "Descrizione": "Le pale sono appese al muro; le madie sono quasi vuote."
         }
@@ -1303,9 +1346,10 @@
       "Punti": 0,
       "Reazioni": [
         {
-          "Id": "re-55085a5b5d",
+          "Id": "re-c7ec7ddd74",
           "Azione": "AnnusareIntorno",
           "Verbo": "",
+          "ConsumaCon": false,
           "TestoSeManca": "",
           "UnaVolta": false,
           "Testo": "Farina, lievito e bruciato: in un angolo c'è una teglia di dolci dimenticata, decorati con fiorellini minuscoli.",
@@ -1313,10 +1357,11 @@
           "Punti": 0,
           "Fine": "Nessuna"
         }
-      ]
+      ],
+      "TestiDopo": []
     },
     {
-      "Id": "st-886f871154",
+      "Id": "st-4495297c36",
       "Nome": "Base della torre",
       "Descrizione": "L'interno della torre è un camino di pietra che sale nel buio. Una scala di legno si arrampica lungo le pareti. La piazza è a sud.",
       "TestoPrimoIngresso": "",
@@ -1344,16 +1389,17 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-07b5d308e3",
+          "Id": "dt-2da3c8579d",
           "Parole": "scala, pareti, pietra",
           "Descrizione": "La scala sale a spirale, gradino dopo gradino, nel buio."
         }
       ],
       "Punti": 0,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-508163337b",
+      "Id": "st-2851727b5c",
       "Nome": "Sala degli ingranaggi",
       "Descrizione": "Ruote dentate grandi come carri, catene, perni: il cuore dell'orologio, immobile e rosso di ruggine. Al centro un perno vuoto aspetta il bilanciere. In alto una botola porta al quadrante. La scala scende alla base.",
       "TestoPrimoIngresso": "",
@@ -1391,10 +1437,11 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-00b3f75abe",
+              "Id": "re-b77403c202",
               "Azione": "Personalizzata",
               "Verbo": "olia, oliare, lubrifica, ungi",
-              "RichiedeId": "en-306353fddd",
+              "ConsumaCon": false,
+              "RichiedeId": "en-87642181b0",
               "TestoSeManca": "Servirebbe dell'olio.",
               "UnaVolta": true,
               "Testo": "Versi l'olio goccia a goccia nei perni e lungo le catene. Il ferro beve, la ruggine si scioglie: spingendo una ruota con la mano, ora gira senza un lamento.",
@@ -1403,7 +1450,8 @@
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-fd51a2fad9",
+          "TestiDopo": [],
+          "Id": "en-9d1af6e9c7",
           "Nome": "ingranaggi",
           "Genere": "Maschile",
           "Plurale": true,
@@ -1439,22 +1487,24 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-912428b607",
+              "Id": "re-ca9d727b65",
               "Azione": "UsareSu",
               "Verbo": "",
-              "ConId": "en-e3ef2f9ee6",
-              "DopoId": "re-00b3f75abe",
+              "ConId": "en-969412388e",
+              "ConsumaCon": false,
+              "DopoId": "re-b77403c202",
               "TestoSeManca": "Agganci il bilanciere al perno, ma gli ingranaggi sono così arrugginiti che non oscilla nemmeno. Lo stacchi: prima bisognerebbe oliarli.",
               "UnaVolta": true,
               "Testo": "Agganci il bilanciere al perno e gli dai una spinta. Tic. Tac. Le ruote si mettono in moto, le catene scorrono, e la ruota che bloccava la botola si sposta con un cigolio. Ma lassù il quadrante resta fermo: senza lancetta, l'orologio non sa che ora è.",
               "Prosegue": false,
               "Punti": 5,
-              "FaSparireId": "en-e3ef2f9ee6",
-              "ApreUscitaId": "co-c3fc601159",
+              "FaSparireId": "en-969412388e",
+              "ApreUscitaId": "co-102fa9fcaa",
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-ff775b1932",
+          "TestiDopo": [],
+          "Id": "en-6e8a025bd1",
           "Nome": "perno",
           "Genere": "Maschile",
           "Plurale": false,
@@ -1483,9 +1533,10 @@
       "Punti": 0,
       "Reazioni": [
         {
-          "Id": "re-0726cc2c9f",
+          "Id": "re-1bf9e7a461",
           "Azione": "Saltare",
           "Verbo": "",
+          "ConsumaCon": false,
           "TestoSeManca": "",
           "UnaVolta": false,
           "Testo": "Salti tra le ruote dentate. Il piede scivola sulla ruggine, e il buio sotto la scala è molto più profondo di quanto sembrava.",
@@ -1493,10 +1544,11 @@
           "Punti": 0,
           "Fine": "Morte"
         }
-      ]
+      ],
+      "TestiDopo": []
     },
     {
-      "Id": "st-d513edafcc",
+      "Id": "st-f13d2dc2ba",
       "Nome": "Dietro il quadrante",
       "Descrizione": "Sei dietro il quadrante, un'enorme ruota di vetro smerigliato. Le dodici figure delle ore si vedono al contrario: in cima la luna, poi il gallo, il fornaio, la tessitrice e le altre, giù fino all'allodola. Al centro sporge il perno delle lancette, ma la lancetta delle ore non c'è. Una botola scende agli ingranaggi.",
       "TestoPrimoIngresso": "Qualcuno, nell'ombra, trattiene il respiro.",
@@ -1514,25 +1566,25 @@
           "CodiceAggiuntivo": "",
           "Argomenti": [
             {
-              "Id": "ar-6470383f39",
+              "Id": "ar-7a2012759d",
               "Parole": "patto, signore delle ore, lui, debito",
               "Risposta": "«Il Signore delle Ore. Ho barattato il mio ultimo rintocco con la vita di Bruno. Al primo colpo della mezzanotte sono sua.»",
               "Punti": 1
             },
             {
-              "Id": "ar-2f7cf83c54",
+              "Id": "ar-624c84a34c",
               "Parole": "alba, allodola, sole",
               "Risposta": "«Il patto vale finché dura la notte, lo so. Ma l'orologio può ripartire solo da dove l'ho fermato: dalla mezzanotte. A meno che qualcuno non sposti la lancetta.» Stringe più forte quello che ha in mano.",
               "Punti": 0
             },
             {
-              "Id": "ar-fd6c8f2253",
+              "Id": "ar-4e3390118a",
               "Parole": "lancetta, lancette",
               "Risposta": "«L'ho tolta io. Senza lancetta l'orologio non sa che ora è.» Non te la dà.",
               "Punti": 0
             },
             {
-              "Id": "ar-f8ee6f5ff5",
+              "Id": "ar-1a02a174bb",
               "Parole": "bruno, fratello",
               "Risposta": "«Gli hai dato la lettera? Allora sa.» Si asciuga gli occhi con il dorso della mano.",
               "Punti": 0
@@ -1541,33 +1593,36 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-6590f7732b",
+              "Id": "re-d27b5695cf",
               "Azione": "Mostrare",
               "Verbo": "",
-              "ConId": "en-b245684480",
+              "ConId": "en-28331edaa5",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Iride guarda il medaglione e scoppia a piangere. «L'avevo gettato nel pozzo per non pensarci più. Era di nostra madre: guarda l'allodola. L'alba scioglie ogni promessa della notte, diceva sempre.» Ti porge la lancetta delle ore. «Fai tu. Io non ho più il coraggio.»",
               "Prosegue": false,
               "Punti": 0,
-              "DaAlGiocatoreId": "en-312455d1c3",
+              "DaAlGiocatoreId": "en-bcf5c1b9cb",
               "Fine": "Nessuna"
             },
             {
-              "Id": "re-c77d599a5a",
+              "Id": "re-622c4e668a",
               "Azione": "Dare",
               "Verbo": "",
-              "ConId": "en-b245684480",
+              "ConId": "en-28331edaa5",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Iride guarda il medaglione e scoppia a piangere. «L'avevo gettato nel pozzo per non pensarci più. Era di nostra madre: guarda l'allodola. L'alba scioglie ogni promessa della notte, diceva sempre.» Ti porge la lancetta delle ore. «Fai tu. Io non ho più il coraggio.»",
               "Prosegue": false,
               "Punti": 0,
-              "DaAlGiocatoreId": "en-312455d1c3",
+              "DaAlGiocatoreId": "en-bcf5c1b9cb",
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-477ce10f35",
+          "TestiDopo": [],
+          "Id": "en-2007477ac6",
           "Nome": "Iride",
           "Genere": "Femminile",
           "Plurale": false,
@@ -1602,7 +1657,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-312455d1c3",
+          "TestiDopo": [],
+          "Id": "en-bcf5c1b9cb",
           "Nome": "lancetta delle ore",
           "Genere": "Femminile",
           "Plurale": false,
@@ -1638,10 +1694,11 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-36d779bd6e",
+              "Id": "re-745b702365",
               "Azione": "UsareSu",
               "Verbo": "",
-              "ConId": "en-312455d1c3",
+              "ConId": "en-bcf5c1b9cb",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": false,
               "Testo": "Su quale figura vuoi puntarla? (Per esempio: METTI LA LANCETTA SULLA LUNA.)",
@@ -1650,7 +1707,8 @@
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-2e7c1538b7",
+          "TestiDopo": [],
+          "Id": "en-74a86b8430",
           "Nome": "quadrante",
           "Genere": "Maschile",
           "Plurale": false,
@@ -1686,21 +1744,23 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-c8fa498b60",
+              "Id": "re-c196eb51bb",
               "Azione": "UsareSu",
               "Verbo": "",
-              "ConId": "en-312455d1c3",
-              "DopoId": "re-912428b607",
+              "ConId": "en-bcf5c1b9cb",
+              "ConsumaCon": false,
+              "DopoId": "re-ca9d727b65",
               "TestoSeManca": "Fissi la lancetta, ma il quadrante resta immobile: sotto, l'orologio non ha ancora il suo bilanciere. La riprendi.",
               "UnaVolta": true,
               "Testo": "Punti la lancetta sulla luna e la fissi al perno. Gli ingranaggi riprendono a girare e la torre batte la mezzanotte: un colpo, due... Al primo rintocco Iride sospira. Al dodicesimo non c'è più. Domattina Valdombra rivedrà il sole, ma la bottega dell'orologiaia resterà chiusa per sempre.",
               "Prosegue": false,
               "Punti": 0,
-              "FaSparireId": "en-312455d1c3",
+              "FaSparireId": "en-bcf5c1b9cb",
               "Fine": "Vittoria"
             }
           ],
-          "Id": "en-612cdf44b5",
+          "TestiDopo": [],
+          "Id": "en-e706659940",
           "Nome": "luna",
           "Genere": "Femminile",
           "Plurale": false,
@@ -1736,21 +1796,23 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-fd4b533514",
+              "Id": "re-82df0cd4d3",
               "Azione": "UsareSu",
               "Verbo": "",
-              "ConId": "en-312455d1c3",
-              "DopoId": "re-912428b607",
+              "ConId": "en-bcf5c1b9cb",
+              "ConsumaCon": false,
+              "DopoId": "re-ca9d727b65",
               "TestoSeManca": "Fissi la lancetta, ma il quadrante resta immobile: sotto, l'orologio non ha ancora il suo bilanciere. La riprendi.",
               "UnaVolta": true,
               "Testo": "Punti la lancetta sull'allodola e la fissi al perno. Sotto i tuoi piedi il bilanciere oscilla: tic, tac. La mezzanotte non suona: per l'orologio è già passata. Dalla finestra del quadrante sale una luce grigia, poi rosa, da dietro il bosco. Gli ululati tacciono. Iride si alza, incredula, e ride: il debito è scaduto all'alba.",
               "Prosegue": false,
               "Punti": 10,
-              "FaSparireId": "en-312455d1c3",
+              "FaSparireId": "en-bcf5c1b9cb",
               "Fine": "Vittoria"
             }
           ],
-          "Id": "en-366d783ad5",
+          "TestiDopo": [],
+          "Id": "en-c23de45f32",
           "Nome": "allodola",
           "Genere": "Femminile",
           "Plurale": false,
@@ -1777,74 +1839,75 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-bc08ab9315",
+          "Id": "dt-b3fbabbe5f",
           "Parole": "gallo, fornaio, tessitrice, mestieri",
           "Descrizione": "Figure dipinte a colori vivaci, una per ogni ora del giorno."
         }
       ],
       "Punti": 5,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     }
   ],
   "Collegamenti": [
     {
-      "Id": "co-cb55240019",
-      "DaStanzaId": "st-f6f9ab0083",
-      "AStanzaId": "st-a1efda5df5",
+      "Id": "co-0a6ba1b063",
+      "DaStanzaId": "st-6027cdb9d8",
+      "AStanzaId": "st-e66af831c1",
       "Direzione": "Est",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-a19f5dbadd",
-      "DaStanzaId": "st-f6f9ab0083",
-      "AStanzaId": "st-82fd721628",
+      "Id": "co-2f865f413f",
+      "DaStanzaId": "st-6027cdb9d8",
+      "AStanzaId": "st-5809adc784",
       "Direzione": "Ovest",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-da98944814",
-      "DaStanzaId": "st-f6f9ab0083",
-      "AStanzaId": "st-a8f6eb8206",
+      "Id": "co-a701a3d984",
+      "DaStanzaId": "st-6027cdb9d8",
+      "AStanzaId": "st-bfb86d9ce3",
       "Direzione": "Sud",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-0b7b058ed9",
-      "DaStanzaId": "st-f6f9ab0083",
-      "AStanzaId": "st-40e3395ceb",
+      "Id": "co-5ced2b23b3",
+      "DaStanzaId": "st-6027cdb9d8",
+      "AStanzaId": "st-afb331d008",
       "Direzione": "SudEst",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-cb193122f6",
-      "DaStanzaId": "st-f6f9ab0083",
-      "AStanzaId": "st-936f24632b",
+      "Id": "co-7eb0e47910",
+      "DaStanzaId": "st-6027cdb9d8",
+      "AStanzaId": "st-6bcf711a8d",
       "Direzione": "NordOvest",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-96b1c9f1d6",
-      "DaStanzaId": "st-f6f9ab0083",
-      "AStanzaId": "st-886f871154",
+      "Id": "co-e282a198a5",
+      "DaStanzaId": "st-6027cdb9d8",
+      "AStanzaId": "st-4495297c36",
       "Direzione": "Nord",
       "SoloAndata": false,
       "Porta": {
-        "Id": "po-446f947e6f",
+        "Id": "po-58e437ab51",
         "Nome": "portone della torre",
         "Genere": "Maschile",
         "Descrizione": "Un portone di quercia rinforzato con borchie di ferro. Sopra l'arco è scolpita una clessidra.",
         "ChiusaAChiave": true,
-        "ChiaveId": "en-4d57caabc2",
+        "ChiaveId": "en-84b76ff773",
         "CdScasso": 15,
         "CdSfondare": 17,
         "Aperta": false
@@ -1853,18 +1916,18 @@
       "TestoBloccata": ""
     },
     {
-      "Id": "co-0ae9738281",
-      "DaStanzaId": "st-886f871154",
-      "AStanzaId": "st-508163337b",
+      "Id": "co-c04df2dbd4",
+      "DaStanzaId": "st-4495297c36",
+      "AStanzaId": "st-2851727b5c",
       "Direzione": "Su",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-c3fc601159",
-      "DaStanzaId": "st-508163337b",
-      "AStanzaId": "st-d513edafcc",
+      "Id": "co-102fa9fcaa",
+      "DaStanzaId": "st-2851727b5c",
+      "AStanzaId": "st-f13d2dc2ba",
       "Direzione": "Su",
       "SoloAndata": false,
       "Bloccata": true,

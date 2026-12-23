@@ -88,13 +88,27 @@ public sealed partial class PannelloProprieta : ScrollViewer
     private void NominaNuovo()
     {
         if (_doc.DaNominare == null || !ReferenceEquals(_doc.DaNominare, _doc.Selezione) || _campoNome is not { IsLoaded: true } campo) return;
+        var nuovo = _doc.DaNominare as Entita;
         _doc.DaNominare = null;
         campo.Focus();
         campo.SelectAll();
+        if (nuovo == null) return;
+        // finché si scrive il nome, genere, plurale e nome proprio lo seguono
+        var partenza = nuovo.Nome;
+        bool scrive = true;
+        campo.LostFocus += (_, _) => scrive = false;
+        campo.TextChanged += (_, _) =>
+        {
+            if (!scrive || nuovo.Nome == partenza) return;
+            NomeNuovo.Indovina(nuovo);
+            _mostraGenere?.Invoke();
+        };
     }
 
     /// <summary>La casella del nome dell'elemento mostrato. Esc la lascia, per tornare alle scorciatoie della mappa.</summary>
     private TextBox? _campoNome;
+    /// <summary>Riporta nelle caselle genere, plurale e nome proprio cambiati dal nome.</summary>
+    private Action? _mostraGenere;
 
     private void Nome(string etichetta, object fonte, string prop)
     {
@@ -159,18 +173,6 @@ public sealed partial class PannelloProprieta : ScrollViewer
         Testo("Inizio (dopo la creazione del personaggio)", a, nameof(a.TestoInizio), 3);
         Testo("Epilogo (quando il giocatore vince)", a, nameof(a.Epilogo), 4);
 
-        Sezione("Avanzamento di livello");
-        Scelta("L'eroe sale di livello…", a, nameof(a.Avanzamento), new[] { new Voce(Avanzamento.Traguardi, "a traguardi (stanze superate, trappole, incontri risolti)"), new Voce(Avanzamento.Tappe, "a tappe (solo nei punti che scegli tu)"), new Voce(Avanzamento.Fisso, "livello fisso (l'eroe non sale mai)") });
-        if (a.Avanzamento == Avanzamento.Traguardi)
-        {
-            Numeri(("2°", a, nameof(a.Traguardi2)), ("3°", a, nameof(a.Traguardi3)), ("4°", a, nameof(a.Traguardi4)), ("5°", a, nameof(a.Traguardi5)), ("6°", a, nameof(a.Traguardi6)));
-            Nota("Traguardi necessari per ogni livello. Ogni stanza superata (combattimento vinto o incontro risolto con le parole) dà i traguardi scritti nella stanza, di solito 1; ogni trappola superata ne dà 1.");
-        }
-        if (a.Avanzamento != Avanzamento.Fisso)
-            Nota("Tappe: una stanza, un mostro o un oggetto possono far salire subito di livello (proprietà «Sale di livello»). Valgono in entrambe le modalità.");
-
-        Sezione("Avanzate");
-        Testo("Codice Inform aggiunto in fondo al gioco (routine, oggetti, grammatica: per esperti)", a, nameof(a.CodiceAggiuntivo), 4);
         Sezione("Vittoria");
         Scelta("Il giocatore vince quando…", a.Vittoria, nameof(CondizioneVittoria.Tipo), new[]
         {
@@ -185,6 +187,19 @@ public sealed partial class PannelloProprieta : ScrollViewer
                     .Select(o => new Voce(o.Id, $"{o.Nome}  ({NomeStanza(o)})")),
         };
         Scelta("Obiettivo", a.Vittoria, nameof(CondizioneVittoria.BersaglioId), bersagli);
+
+        Sezione("Avanzamento di livello");
+        Scelta("L'eroe sale di livello…", a, nameof(a.Avanzamento), new[] { new Voce(Avanzamento.Traguardi, "a traguardi (stanze superate, trappole, incontri risolti)"), new Voce(Avanzamento.Tappe, "a tappe (solo nei punti che scegli tu)"), new Voce(Avanzamento.Fisso, "livello fisso (l'eroe non sale mai)") });
+        if (a.Avanzamento == Avanzamento.Traguardi)
+        {
+            Numeri(("2°", a, nameof(a.Traguardi2)), ("3°", a, nameof(a.Traguardi3)), ("4°", a, nameof(a.Traguardi4)), ("5°", a, nameof(a.Traguardi5)), ("6°", a, nameof(a.Traguardi6)));
+            Nota("Traguardi necessari per ogni livello. Ogni stanza superata (combattimento vinto o incontro risolto con le parole) dà i traguardi scritti nella stanza, di solito 1; ogni trappola superata ne dà 1.");
+        }
+        if (a.Avanzamento != Avanzamento.Fisso)
+            Nota("Tappe: una stanza, un mostro o un oggetto possono far salire subito di livello (proprietà «Sale di livello»). Valgono in entrambe le modalità.");
+
+        Sezione("Avanzate");
+        Testo("Codice Inform aggiunto in fondo al gioco (routine, oggetti, grammatica: per esperti)", a, nameof(a.CodiceAggiuntivo), 4);
         FineSezioni();
         Nota("Suggerimento: clicca un punto vuoto della mappa per tornare a queste impostazioni.");
     }
@@ -339,9 +354,10 @@ public sealed partial class PannelloProprieta : ScrollViewer
         Osserva(e);
         Titolo($"{Simboli.Simbolo(e)}  {e.Categoria}");
         Nome("Nome (senza articolo)", e, nameof(e.Nome));
-        Scelta("Genere", e, nameof(e.Genere), Generi);
-        Spunta("Plurale", e, nameof(e.Plurale));
-        Spunta("Nome proprio", e, nameof(e.NomeProprio));
+        var genere = Scelta("Genere", e, nameof(e.Genere), Generi);
+        var plurale = Spunta("Plurale", e, nameof(e.Plurale));
+        var proprio = Spunta("Nome proprio", e, nameof(e.NomeProprio));
+        _mostraGenere = () => { genere.SelectedIndex = Array.FindIndex(Generi, g => Equals(g.Valore, e.Genere)); plurale.IsChecked = e.Plurale; proprio.IsChecked = e.NomeProprio; };
         Testo("Altre parole per indicarlo (sinonimi)", e, nameof(e.Sinonimi));
         if (e is not Oggetto { Tipo: TipoOggetto.Arma or TipoOggetto.Armatura or TipoOggetto.Monete })
             Testo("Descrizione (quando lo si esamina)", e, nameof(e.Descrizione), 3);
@@ -768,13 +784,14 @@ public sealed partial class PannelloProprieta : ScrollViewer
         tb.Text = f.Testo;
     }
 
-    private void Spunta(string testo, object fonte, string prop)
+    private CheckBox Spunta(string testo, object fonte, string prop)
     {
         var pi = Prop(fonte, prop);
         var cb = new CheckBox { Content = testo, IsChecked = (bool)pi.GetValue(fonte)!, Margin = new Thickness(0, 4, 0, 0) };
-        cb.IsCheckedChanged += (_, _) => { _doc.Istantanea(); pi.SetValue(fonte, cb.IsChecked == true); };
+        cb.IsCheckedChanged += (_, _) => { if (Equals(pi.GetValue(fonte), cb.IsChecked == true)) return; _doc.Istantanea(); pi.SetValue(fonte, cb.IsChecked == true); };
         ToolTip.SetTip(cb, Suggerimento(testo, fonte, prop));
         _dove.Children.Add(cb);
+        return cb;
     }
 
     /// <summary>I mostri in riserva che il mostro evoca, tutti insieme: una casella per ciascuno.</summary>
@@ -824,7 +841,7 @@ public sealed partial class PannelloProprieta : ScrollViewer
         return cb;
     }
 
-    private void Scelta(string etichetta, object fonte, string prop, IEnumerable<Voce> voci, string? nessuna = null)
+    private ComboBox Scelta(string etichetta, object fonte, string prop, IEnumerable<Voce> voci, string? nessuna = null)
     {
         Etichetta(etichetta);
         var pi = Prop(fonte, prop);
@@ -867,6 +884,7 @@ public sealed partial class PannelloProprieta : ScrollViewer
         Tip();
         cb.SelectionChanged += (_, _) => Tip();
         _dove.Children.Add(cb);
+        return cb;
     }
 
     private void Numeri(params (string Etichetta, object Fonte, string Prop)[] campi)

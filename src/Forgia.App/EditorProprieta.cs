@@ -90,9 +90,16 @@ public sealed partial class EditorProprieta : ScrollViewer
     private void NominaNuovo()
     {
         if (_doc.DaNominare == null || !ReferenceEquals(_doc.DaNominare, _doc.Selezione) || _campoNome is not { IsLoaded: true } campo) return;
+        var nuovo = _doc.DaNominare as Entita;
         _doc.DaNominare = null;
         campo.Focus();
         campo.SelectAll();
+        if (nuovo == null) return;
+        // finché si scrive il nome, genere, plurale e nome proprio lo seguono
+        var partenza = nuovo.Nome;
+        bool scrive = true;
+        campo.LostFocus += (_, _) => scrive = false;
+        campo.TextChanged += (_, _) => { if (scrive && nuovo.Nome != partenza) NomeNuovo.Indovina(nuovo); };
     }
 
     /// <summary>La casella del nome dell'elemento mostrato. Esc la lascia, per tornare alle scorciatoie della mappa.</summary>
@@ -210,19 +217,6 @@ public sealed partial class EditorProprieta : ScrollViewer
         Testo("Inizio (dopo la creazione del personaggio)", a, nameof(a.TestoInizio), righe: 3);
         Testo("Epilogo (quando il giocatore vince)", a, nameof(a.Epilogo), righe: 4);
 
-        Sezione("Avanzamento di livello");
-        Scelta("L'eroe sale di livello…", a, nameof(a.Avanzamento), new[] { new Voce(Avanzamento.Traguardi, "a traguardi (stanze superate, trappole, incontri risolti)"), new Voce(Avanzamento.Tappe, "a tappe (solo nei punti che scegli tu)"), new Voce(Avanzamento.Fisso, "livello fisso (l'eroe non sale mai)") });
-        if (a.Avanzamento == Avanzamento.Traguardi)
-        {
-            Numeri(("2°", a, nameof(a.Traguardi2)), ("3°", a, nameof(a.Traguardi3)), ("4°", a, nameof(a.Traguardi4)), ("5°", a, nameof(a.Traguardi5)), ("6°", a, nameof(a.Traguardi6)));
-            Nota("Traguardi necessari per ogni livello. Ogni stanza superata (combattimento vinto o incontro risolto con le parole) dà i traguardi scritti nella stanza, di solito 1; ogni trappola superata ne dà 1.");
-        }
-        if (a.Avanzamento != Avanzamento.Fisso)
-            Nota("Tappe: una stanza, un mostro o un oggetto possono far salire subito di livello (proprietà «Sale di livello»). Valgono in entrambe le modalità.");
-
-        Sezione("Avanzate");
-        Testo("Codice Inform aggiunto in fondo al gioco (routine, oggetti, grammatica: per esperti)", a, nameof(a.CodiceAggiuntivo), righe: 4);
-
         Sezione("Vittoria");
         Scelta("Il giocatore vince quando…", a.Vittoria, nameof(CondizioneVittoria.Tipo), new[]
         {
@@ -238,6 +232,20 @@ public sealed partial class EditorProprieta : ScrollViewer
                     .Select(o => new Voce(o.Id, $"{o.Nome}  ({NomeStanzaDi(a, o)})")),
         };
         Riferimento("Obiettivo", a.Vittoria, nameof(CondizioneVittoria.BersaglioId), bersagli);
+
+        Sezione("Avanzamento di livello");
+        Scelta("L'eroe sale di livello…", a, nameof(a.Avanzamento), new[] { new Voce(Avanzamento.Traguardi, "a traguardi (stanze superate, trappole, incontri risolti)"), new Voce(Avanzamento.Tappe, "a tappe (solo nei punti che scegli tu)"), new Voce(Avanzamento.Fisso, "livello fisso (l'eroe non sale mai)") });
+        if (a.Avanzamento == Avanzamento.Traguardi)
+        {
+            Numeri(("2°", a, nameof(a.Traguardi2)), ("3°", a, nameof(a.Traguardi3)), ("4°", a, nameof(a.Traguardi4)), ("5°", a, nameof(a.Traguardi5)), ("6°", a, nameof(a.Traguardi6)));
+            Nota("Traguardi necessari per ogni livello. Ogni stanza superata (combattimento vinto o incontro risolto con le parole) dà i traguardi scritti nella stanza, di solito 1; ogni trappola superata ne dà 1.");
+        }
+        if (a.Avanzamento != Avanzamento.Fisso)
+            Nota("Tappe: una stanza, un mostro o un oggetto possono far salire subito di livello (proprietà «Sale di livello»). Valgono in entrambe le modalità.");
+
+        Sezione("Avanzate");
+        Testo("Codice Inform aggiunto in fondo al gioco (routine, oggetti, grammatica: per esperti)", a, nameof(a.CodiceAggiuntivo), righe: 4);
+
         FineSezioni();
         Nota("Suggerimento: clicca un punto vuoto della mappa per tornare a queste impostazioni.");
     }
