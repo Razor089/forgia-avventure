@@ -1142,8 +1142,8 @@ schermate senza schermo (`tests/Forgia.Mac.Anteprima`) nel ramo `anteprime-ci`. 
 
 Ergonomia dell'editor (WPF e Avalonia): casella **Cerca** sopra l'albero e sopra la casella degli strumenti (`Operazioni.Corrisponde`:
 minuscole, senza accenti, tutte le parole); il tasto destro nell'albero apre i menu della mappa (`MenuStanza`, `MenuEntita`, `MenuCollegamento`);
-**Sposta in** (`Operazioni.Sposta`); il ⊕ trascinato su un'altra stanza apre il menu delle direzioni libere (`DirezioniPerCollegare`, la suggerita
-per prima) e l'uscita ha il sottomenu **Direzione**; **Gioca da questa stanza** (`MappaEditor.GiocaDa` → `CopiaDaStanza`, compilata in `<nome>-prova`);
+**Sposta in** (`Operazioni.Sposta`); il ⊕ trascinato su un'altra stanza apre il menu delle direzioni (`DirezioniPerCollegare`: ordine fisso, la suggerita
+in grassetto, le già usate disattivate) e l'uscita ha il sottomenu **Direzione**; **Gioca da questa stanza** (`MappaEditor.GiocaDa` → `CopiaDaStanza`, compilata in `<nome>-prova`);
 filtro sugli elenchi con più di 12 voci (`FiltroElenco` in WPF, dentro `Scelta` su Mac); caselle di testo alte al massimo 170 px.
 
 Dalla 0.25 (Core in `Editor/Ricerca.cs` e `Editor/Recupero.cs`, interfacce in entrambe le app):

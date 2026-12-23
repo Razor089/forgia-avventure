@@ -90,13 +90,14 @@ public class Operazioni
         _doc.Selezione = e;
     }
 
-    /// <summary>Le direzioni ancora libere per un'uscita da <paramref name="da"/> a <paramref name="verso"/>: la suggerita per prima.</summary>
-    public IReadOnlyList<Direzione> DirezioniPerCollegare(Stanza da, Stanza verso)
+    /// <summary>Tutte le direzioni per un'uscita da <paramref name="da"/> a <paramref name="verso"/>, sempre nello stesso ordine:
+    /// quali sono libere e quale è suggerita dalla posizione dei blocchi.</summary>
+    public IReadOnlyList<(Direzione Direzione, bool Libera, bool Suggerita)> DirezioniPerCollegare(Stanza da, Stanza verso)
     {
         var usate = A.UsciteDi(da).Select(c => Avventura.DirezioneDa(c, da))
             .Concat(A.UsciteDi(verso).Select(c => Avventura.DirezioneDa(c, verso).Opposta())).ToHashSet();
         var suggerita = DirezioneLibera(da, verso);
-        return DirezioniUtil.Tutte.Where(d => !usate.Contains(d) && d != suggerita).Prepend(suggerita).ToList();
+        return DirezioniUtil.Tutte.Select(d => (d, !usate.Contains(d), d == suggerita && !usate.Contains(d))).ToList();
     }
 
     /// <summary>Già collegate (in un verso o nell'altro)?</summary>

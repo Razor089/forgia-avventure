@@ -596,7 +596,7 @@ public sealed class MappaEditor : Control
     /// <summary>Chiesto dal menu di una stanza: compila una copia che comincia lì e la apre nell'interprete.</summary>
     public event Action<Stanza>? GiocaDa;
 
-    /// <summary>Menu delle direzioni per una nuova uscita: la suggerita (dalla posizione dei blocchi) per prima.</summary>
+    /// <summary>Menu delle direzioni per una nuova uscita: ordine sempre uguale, la suggerita (dalla posizione dei blocchi) in grassetto, le già usate in grigio.</summary>
     private ContextMenu MenuDirezioni(Stanza da, Stanza verso)
     {
         var menu = new ContextMenu();
@@ -608,13 +608,11 @@ public sealed class MappaEditor : Control
 
     private void VociDirezioni(ItemCollection voci, Stanza da, Stanza verso)
     {
-        bool prima = true;
-        foreach (var d in _azioni.DirezioniPerCollegare(da, verso))
+        foreach (var (dir, libera, suggerita) in _azioni.DirezioniPerCollegare(da, verso))
         {
-            var dir = d;
-            var v = Voce((prima ? "➜  " : "     ") + dir.Nome() + (prima ? "  (suggerita)" : ""), () => _azioni.Collega(da, verso, dir));
-            if (prima) v.FontWeight = FontWeight.Bold;
-            prima = false;
+            var v = Voce((suggerita ? "➜  " : "     ") + dir.Nome() + (suggerita ? "  (suggerita)" : libera ? "" : "  (già usata)"), () => _azioni.Collega(da, verso, dir));
+            if (suggerita) v.FontWeight = FontWeight.Bold;
+            v.IsEnabled = libera;
             voci.Add(v);
         }
     }

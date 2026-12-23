@@ -514,10 +514,13 @@ Console.WriteLine("Operazioni dell'editor (sposta, collega, gioca da una stanza,
     Verifica(docE.Avventura.Stanze[0].Contenuto.Count == 1 && docE.Avventura.Stanze[1].Contenuto.Count == 0, "Sposta si annulla");
     aE = docE.Avventura; sA = aE.Stanze[0]; sB = aE.Stanze[1];
     var dirsE = opE.DirezioniPerCollegare(sA, sB);
-    Verifica(dirsE[0] == Direzione.Est && dirsE.Distinct().Count() == dirsE.Count, "direzioni per collegare: est suggerita per prima, senza doppioni");
+    Verifica(dirsE.Select(d => d.Direzione).SequenceEqual(DirezioniUtil.Tutte) && dirsE.All(d => d.Libera) && dirsE.Single(d => d.Suggerita).Direzione == Direzione.Est,
+        "direzioni per collegare: ordine fisso, tutte libere, est suggerita");
     opE.Collega(sA, sB, Direzione.Su);
     Verifica(aE.Collegamenti.Single().Direzione == Direzione.Su && opE.Collegate(sA, sB), "collega con la direzione scelta");
-    Verifica(!opE.DirezioniPerCollegare(sA, sB).Contains(Direzione.Su), "la direzione usata non è più proposta");
+    dirsE = opE.DirezioniPerCollegare(sA, sB);
+    Verifica(dirsE.Select(d => d.Direzione).SequenceEqual(DirezioniUtil.Tutte) && dirsE.Single(d => !d.Libera).Direzione == Direzione.Su,
+        "la direzione usata resta al suo posto ma non è più libera");
     var copiaE = Forgia.Core.Editor.Operazioni.CopiaDaStanza(aE, sB);
     Verifica(copiaE.StanzaInizialeId == sB.Id && aE.StanzaInizialeId == sA.Id, "gioca da una stanza: copia che parte lì, originale intatto");
     Verifica(GeneratoreInform.Genera(copiaE).Testo.Contains("location = " ), "la copia si genera");
