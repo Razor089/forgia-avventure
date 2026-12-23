@@ -7,7 +7,7 @@
   "Introduzione": "Da trecento anni, quando la bufera chiude il Passo del Vento Bianco, i frati dell'ospizio suonano la campana. Non una campana sola: un carillon di sette campane, una per ogni vento, e sopra di loro la campana grande, la Voce. Chi si perde nella tormenta ascolta, riconosce la melodia e cammina verso il suono. Così dicono le guide. Così è sempre stato.\n\nSei salito fin quassù con il tuo mestiere in spalla: sei un cartografo, e la Compagnia dei Valichi ti paga per disegnare il passo prima che arrivi la strada nuova. Ieri sera ha cominciato a nevicare. Stanotte, il vento ha cominciato a urlare.\n\nE stamattina la campana tace.\n\n(Se ti blocchi, nella sala comune scrivi PENSA.)",
   "TestoInizio": "",
   "Epilogo": "All'alba la bufera si arrende. Dal cortile dell'ospizio la vedi arrivare: una fila di sagome nere che risale il pendio, dodici persone e sei muli carichi di sale, con la neve fino alle ginocchia e il viso bruciato dal gelo. La prima è una donna anziana con un bastone; quando ti vede, si toglie il cappuccio e ti stringe le mani senza dire niente.\n\nPiù tardi Ugo e i Salinari scendono nel pozzo con le corde e riportano su Tobia, legato a una barella, che impreca contro il freddo, contro le scale, contro i mercanti e contro i medici, e che pretende di suonare lui il vespro. Brina gli cammina accanto, con la coda alta come una bandiera.\n\nLa sera, nella sala comune, Nerina apre l'ultima botte di vino buono. Fra' Anselmo benedice il pane, Lisetta si addormenta sulla tua carta del passo, e qualcuno chiede a Tobia di raccontare come è andata. Tobia indica te con il mento.\n\nFuori, sopra la neve nuova, il campanile si staglia contro un cielo pieno di stelle. Domani disegnerai il passo. Questa volta, sulla carta, al posto dell'ospizio metterai una piccola campana.",
-  "StanzaInizialeId": "st-2e021a252e",
+  "StanzaInizialeId": "st-769594757c",
   "MostraUscite": true,
   "CodiceAggiuntivo": "",
   "LivelloIniziale": 1,
@@ -22,7 +22,7 @@
   },
   "Stanze": [
     {
-      "Id": "st-2e021a252e",
+      "Id": "st-769594757c",
       "Nome": "La tua cella",
       "Descrizione": "Una cella di frate prestata ai viandanti: un letto stretto sotto tre coperte di lana, un tavolino, un crocifisso di legno e una finestrella così incrostata di brina che la luce entra azzurra. Sul tavolino hai lasciato le tue cose da lavoro. La porta si apre a est, sul corridoio.",
       "TestoPrimoIngresso": "Ti svegli di colpo, senza sapere perché. Poi capisci: è il silenzio. Per tutta la notte, sotto l'ululato del vento, hai sentito la campana battere le sue sette note, ostinata come un cuore. Adesso, niente. Solo il vento, che sembra ridere.",
@@ -84,7 +84,8 @@
               "CodiceAggiuntivo": "",
               "Contenuto": [],
               "Reazioni": [],
-              "Id": "en-ae62399327",
+              "TestiDopo": [],
+              "Id": "en-be3b3314bd",
               "Nome": "carta del passo",
               "Genere": "Femminile",
               "Plurale": false,
@@ -119,9 +120,10 @@
               "Contenuto": [],
               "Reazioni": [
                 {
-                  "Id": "re-71ffb0c0a3",
+                  "Id": "re-c1bc5b93ec",
                   "Azione": "Indossare",
                   "Verbo": "",
+                  "ConsumaCon": false,
                   "TestoSeManca": "",
                   "UnaVolta": true,
                   "Testo": "Ti avvolgi nel mantello. Il gelo arretra di un passo, offeso.",
@@ -130,7 +132,8 @@
                   "Fine": "Nessuna"
                 }
               ],
-              "Id": "en-71ef03f4e6",
+              "TestiDopo": [],
+              "Id": "en-a097807ca4",
               "Nome": "mantello di lana",
               "Genere": "Maschile",
               "Plurale": false,
@@ -140,7 +143,8 @@
             }
           ],
           "Reazioni": [],
-          "Id": "en-dba1adc1f4",
+          "TestiDopo": [],
+          "Id": "en-376694fa67",
           "Nome": "tavolino",
           "Genere": "Maschile",
           "Plurale": false,
@@ -167,17 +171,17 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-0ce346953e",
+          "Id": "dt-ee73f8f02b",
           "Parole": "finestrella, finestra, brina",
           "Descrizione": "Grattando la brina con l'unghia vedi solo bianco. Bianco che si muove."
         },
         {
-          "Id": "dt-9d98c93908",
+          "Id": "dt-e777aca220",
           "Parole": "letto, coperte",
           "Descrizione": "Tre coperte, e hai avuto freddo lo stesso."
         },
         {
-          "Id": "dt-7de800cb47",
+          "Id": "dt-94e9a5c8e2",
           "Parole": "crocifisso",
           "Descrizione": "Un crocifisso intagliato da un campanaro, dicono, in un inverno lunghissimo."
         }
@@ -185,9 +189,10 @@
       "Punti": 0,
       "Reazioni": [
         {
-          "Id": "re-3ec2aab2cf",
+          "Id": "re-1dd80f878b",
           "Azione": "AscoltareIntorno",
           "Verbo": "",
+          "ConsumaCon": false,
           "TestoSeManca": "",
           "UnaVolta": false,
           "Testo": "Il vento. Le imposte. Il tuo cuore. Nessuna campana.",
@@ -195,10 +200,11 @@
           "Punti": 0,
           "Fine": "Nessuna"
         }
-      ]
+      ],
+      "TestiDopo": []
     },
     {
-      "Id": "st-f866fbe1c9",
+      "Id": "st-34552f59d4",
       "Nome": "Corridoio delle celle",
       "Descrizione": "Un corridoio lungo e gelido, con il soffitto a volta e le pareti bianche di calce. Le porte delle celle si allineano come i grani di un rosario: la tua a ovest, quella di Tobia a nord, quella degli ospiti di riguardo a est. Una scala di pietra scende alla sala comune; una scaletta di legno sale alla soffitta.",
       "TestoPrimoIngresso": "",
@@ -226,21 +232,22 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-04fb00b191",
+          "Id": "dt-fff6d3eff9",
           "Parole": "porte, celle, porta",
           "Descrizione": "Porte di larice con i numeri dipinti. Quella degli ospiti di riguardo, a est, ha una serratura nuova e lucida."
         },
         {
-          "Id": "dt-b543213d62",
+          "Id": "dt-b42aa27685",
           "Parole": "scala, scaletta",
           "Descrizione": "La scala di pietra scende nella sala comune; la scaletta di legno sale alla soffitta."
         }
       ],
       "Punti": 0,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-0564205e27",
+      "Id": "st-bb5c458a52",
       "Nome": "Cella di Tobia",
       "Descrizione": "La cella del campanaro sa di sego, di tabacco e di cane. Il letto non è disfatto. Alle pareti, appesi a chiodi, ci sono decine di disegni a carboncino: sempre lo stesso campanile, sotto ogni cielo. Su uno sgabello c'è un quaderno con la copertina consumata. La porta è a sud.",
       "TestoPrimoIngresso": "",
@@ -277,7 +284,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-41a4a8f8c4",
+          "TestiDopo": [],
+          "Id": "en-40f67f4548",
           "Nome": "sciarpa di Tobia",
           "Genere": "Femminile",
           "Plurale": false,
@@ -312,7 +320,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-f02340a08d",
+          "TestiDopo": [],
+          "Id": "en-7618daf1b0",
           "Nome": "quaderno di Tobia",
           "Genere": "Maschile",
           "Plurale": false,
@@ -339,26 +348,27 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-bd2727185c",
+          "Id": "dt-d1c88e1b32",
           "Parole": "disegni, carboncino, campanile",
           "Descrizione": "Il campanile con il sole, con la luna, con la neve, con i fulmini. In un angolo di ogni foglio, piccola, c'è sempre una cagnolona: Brina."
         },
         {
-          "Id": "dt-f288bbb1d1",
+          "Id": "dt-4310f853f6",
           "Parole": "letto",
           "Descrizione": "Non ci ha dormito. Sul cuscino c'è un pelo fulvo e bianco."
         },
         {
-          "Id": "dt-a493f35bbe",
+          "Id": "dt-13a6427482",
           "Parole": "sgabello",
           "Descrizione": "Uno sgabello a tre gambe. La quarta, dice la leggenda, l'ha bruciata Tobia in un inverno di carestia."
         }
       ],
       "Punti": 0,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-35929284dc",
+      "Id": "st-a6053fcea7",
       "Nome": "Cella degli ospiti di riguardo",
       "Descrizione": "La cella migliore dell'ospizio, con un vero letto a baldacchino e un braciere d'ottone ancora tiepido. Profumo di acqua di colonia e di cuoio buono. Ai piedi del letto c'è una valigia da viaggio; accanto, un paio di stivali da città messi ad asciugare. Il corridoio è a ovest.",
       "TestoPrimoIngresso": "",
@@ -420,7 +430,8 @@
               "CodiceAggiuntivo": "",
               "Contenuto": [],
               "Reazioni": [],
-              "Id": "en-1e28780ed2",
+              "TestiDopo": [],
+              "Id": "en-e651192010",
               "Nome": "lettera della Compagnia",
               "Genere": "Femminile",
               "Plurale": false,
@@ -454,7 +465,8 @@
               "CodiceAggiuntivo": "",
               "Contenuto": [],
               "Reazioni": [],
-              "Id": "en-cbee572f09",
+              "TestiDopo": [],
+              "Id": "en-f7547bc4ba",
               "Nome": "pagina strappata",
               "Genere": "Femminile",
               "Plurale": false,
@@ -464,7 +476,8 @@
             }
           ],
           "Reazioni": [],
-          "Id": "en-78f3574204",
+          "TestiDopo": [],
+          "Id": "en-7c1a8ba02c",
           "Nome": "valigia",
           "Genere": "Femminile",
           "Plurale": false,
@@ -499,7 +512,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-0db0c4832c",
+          "TestiDopo": [],
+          "Id": "en-d57b02d193",
           "Nome": "stivali",
           "Genere": "Maschile",
           "Plurale": true,
@@ -526,16 +540,17 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-7b637320dc",
+          "Id": "dt-ae0c4bd9e1",
           "Parole": "letto, baldacchino, braciere",
           "Descrizione": "Il letto è fatto con cura maniacale. Il braciere è tiepido: chi dorme qui stanotte non ha dormito."
         }
       ],
       "Punti": 0,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-3363dc3649",
+      "Id": "st-777d82a569",
       "Nome": "Soffitta",
       "Descrizione": "Sotto le travi del tetto il vento fischia tra le tegole e la neve entra a sbuffi da un abbaino rotto. Ci sono gerle sfondate, slitte senza pattini, assi accatastate, un baule con le cinghie di cuoio e, appesi alle travi, salami e mazzi di erbe a seccare. La scaletta scende al corridoio.",
       "TestoPrimoIngresso": "Qualcosa zampetta via tra le travi: un ghiro, che ti fissa offeso da dietro un salame.",
@@ -597,7 +612,8 @@
               "CodiceAggiuntivo": "",
               "Contenuto": [],
               "Reazioni": [],
-              "Id": "en-f629d1dde8",
+              "TestiDopo": [],
+              "Id": "en-f7c4d5f867",
               "Nome": "bambola di pezza",
               "Genere": "Femminile",
               "Plurale": false,
@@ -607,7 +623,8 @@
             }
           ],
           "Reazioni": [],
-          "Id": "en-be01736683",
+          "TestiDopo": [],
+          "Id": "en-c9502662a1",
           "Nome": "baule",
           "Genere": "Maschile",
           "Plurale": false,
@@ -642,7 +659,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-2ffc542a3a",
+          "TestiDopo": [],
+          "Id": "en-2dd6627b02",
           "Nome": "assi",
           "Genere": "Femminile",
           "Plurale": true,
@@ -677,7 +695,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-1d8b6c07ce",
+          "TestiDopo": [],
+          "Id": "en-c983c5c264",
           "Nome": "asse di larice",
           "Genere": "Femminile",
           "Plurale": false,
@@ -704,26 +723,27 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-2d04bcea9a",
+          "Id": "dt-bdb912ce95",
           "Parole": "gerle, slitte, salami, erbe, travi",
           "Descrizione": "Le provviste di un inverno lungo e il ciarpame di tre secoli."
         },
         {
-          "Id": "dt-7fced6725c",
+          "Id": "dt-e06081e8f3",
           "Parole": "abbaino, tegole",
           "Descrizione": "Dall'abbaino si vede solo il bianco. Il vento ci soffia dentro come in un flauto."
         },
         {
-          "Id": "dt-987b298f85",
+          "Id": "dt-a24ba8aed7",
           "Parole": "ghiro",
           "Descrizione": "Ti fissa. Tu fissi lui. Perde lui: sparisce dietro un prosciutto."
         }
       ],
       "Punti": 0,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-426e877343",
+      "Id": "st-a66d2e527f",
       "Nome": "Sala comune",
       "Descrizione": "Il cuore dell'ospizio: una sala bassa con le travi annerite, un camino in cui si potrebbe arrostire un mulo e una tavolata di larice che porta incisi i nomi di trecento anni di viandanti. Sopra il camino è appesa una campanella d'ottone. Contro la parete c'è il leggio con il registro degli ospiti. Una scala sale alle celle; a est c'è la cucina, a ovest la biblioteca, a sud-ovest la cappella. Il portone a sud dà sul cortile.",
       "TestoPrimoIngresso": "Tutti si voltano quando entri, come se aspettassero qualcun altro. Nessuno parla. Fuori, il vento scuote le imposte.",
@@ -741,73 +761,73 @@
           "CodiceAggiuntivo": "",
           "Argomenti": [
             {
-              "Id": "ar-af9315f91a",
+              "Id": "ar-b309e9a51a",
               "Parole": "tobia, campanaro",
               "Risposta": "«Ieri sera ha suonato il vespro, poi ha detto che sentiva un rumore strano nel campanile. Stamattina il suo letto era intatto e Brina, la sua cagna, piangeva davanti al cancello. Tobia ha settant'anni e il cervello di un mulo: se gli è venuta un'idea, è uscito.»",
               "Punti": 1
             },
             {
-              "Id": "ar-cd3d01ecc7",
+              "Id": "ar-246209f829",
               "Parole": "campana, battaglio, voce, campane, carillon",
               "Risposta": "«La Voce, la campana grande, dà il tono a tutte le altre. Senza il suo battaglio il carillon è un mormorio. E stamattina la porta del campanile era murata dal ghiaccio: nessuno ci è potuto entrare. Ma il battaglio non c'è: si vede dal cortile.»",
               "Punti": 0
             },
             {
-              "Id": "ar-45f3f94ceb",
+              "Id": "ar-34d5915461",
               "Parole": "salinari, carovana, sale",
               "Risposta": "«Portano il sale dalla pianura, tre volte l'anno, da trecento anni. Se la Forcella è chiusa, e oggi lo è, tornano per la via dei laghi. Ma nella bufera la via dei laghi è un labirinto. Seguono la campana: è l'unico modo.»",
               "Punti": 1
             },
             {
-              "Id": "ar-4670660072",
+              "Id": "ar-f5d2b5309c",
               "Parole": "bramante, mercante, ospite",
               "Risposta": "«Un mercante di stoffe, dice lui. Da cinque giorni aspetta che la neve si fermi, e intanto paga bene e fa domande. Su tutto: sul passo, sulla miniera, sulla strada nuova. Ha la cella migliore, quella con la serratura nuova.»",
               "Punti": 0
             },
             {
-              "Id": "ar-48282bb816",
+              "Id": "ar-8007f43d1c",
               "Parole": "ugo, fabbro, mulattiere",
               "Risposta": "«Ugo ferra i muli e aggiusta tutto quello che si rompe. Brav'uomo, se non fosse per la grappa del priore, che sparisce dalla cantina quando c'è lui.»",
               "Punti": 0
             },
             {
-              "Id": "ar-3ea39b301f",
+              "Id": "ar-cc4a126afa",
               "Parole": "anselmo, frate, priore",
               "Risposta": "«Il priore. Un sant'uomo, ma vive tra i libri: se gli chiedi che ore sono, ti racconta la storia delle meridiane.»",
               "Punti": 0
             },
             {
-              "Id": "ar-229a9955ac",
+              "Id": "ar-6eeb9a0398",
               "Parole": "lisetta, figlia, bambina",
               "Risposta": "«Mia figlia. Nove anni e le mani lunghe: tutto quello che luccica, prima o poi, finisce nelle sue tasche. Da ieri è triste perché ha perso la sua bambola. Sarà in soffitta, dove nasconde i suoi tesori.»",
               "Punti": 0
             },
             {
-              "Id": "ar-a70da9dd06",
+              "Id": "ar-7d3b910453",
               "Parole": "brina, cane, cagna, cani",
               "Risposta": "«La cagna di Tobia. Ha ritrovato più gente lei sotto le valanghe che tutti i frati di quest'ospizio messi insieme. Se le fai annusare qualcosa di suo, Tobia lo trova anche in capo al mondo.»",
               "Punti": 1
             },
             {
-              "Id": "ar-5a0bd1edd9",
+              "Id": "ar-8fc8f3294f",
               "Parole": "strada, strada nuova, strada bassa, compagnia, pedaggio",
               "Risposta": "«Una compagnia di banchieri sta facendo una strada a valle, con il pedaggio. Se la gente smette di passare di qui, l'ospizio muore. Ma la gente passa finché il passo è sicuro. E il passo è sicuro finché suona la campana.»",
               "Punti": 0
             },
             {
-              "Id": "ar-4deedd4160",
+              "Id": "ar-b0b378b38c",
               "Parole": "miniera, argento",
               "Risposta": "«La miniera vecchia dei frati, oltre il Ponte del Diavolo. Chiusa da cent'anni. Il ponte ha perso tre assi l'inverno scorso: nessuno ci va più.»",
               "Punti": 0
             },
             {
-              "Id": "ar-9c7cdd57c9",
+              "Id": "ar-39f8ae064a",
               "Parole": "olio, lanterna, luce",
               "Risposta": "«In dispensa c'è l'olio di noci, per le lampade. Prendilo pure.»",
               "Punti": 0
             },
             {
-              "Id": "ar-5bd19a497d",
+              "Id": "ar-9e32c9dd0c",
               "Parole": "porta, ghiaccio, campanile",
               "Risposta": "«Il ghiaccio non si rompe, si scioglie. Mio marito ci buttava sopra il sale, e in un'ora la porta tornava libera.»",
               "Punti": 0
@@ -816,23 +836,25 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-4cbbb3aedd",
+              "Id": "re-fb4f5fc60f",
               "Azione": "Mostrare",
               "Verbo": "",
-              "ConId": "en-1e28780ed2",
+              "ConId": "en-e651192010",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Nerina legge la lettera una volta, poi un'altra. Diventa bianca, poi rossa. Senza una parola attraversa la sala, afferra Bramante per il bavero e lo solleva dalla sedia come un sacco di farina. «Mille scudi» dice. «Dodici persone e un vecchio, per mille scudi.» Ugo, chiamato a gran voce, arriva con le mani nere di forgia. Bramante prova a sorridere, poi a pagare, poi a urlare. Lo chiudono in cantina, tra le botti, a riflettere sul progresso.",
               "Prosegue": false,
               "Punti": 5,
-              "FaSparireId": "en-eb5794f8ca",
+              "FaSparireId": "en-3235f31550",
               "Fine": "Nessuna"
             },
             {
-              "Id": "re-f58a123e12",
+              "Id": "re-4c65037883",
               "Azione": "Mostrare",
               "Verbo": "",
-              "ConId": "en-42f29325b7",
+              "ConId": "en-ace51af2ba",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": false,
               "Testo": "«Il battaglio!» Nerina ti stringe il braccio. «Corri al campanile. Che cosa aspetti?»",
@@ -841,10 +863,11 @@
               "Fine": "Nessuna"
             },
             {
-              "Id": "re-f9967c28f8",
+              "Id": "re-1113597c30",
               "Azione": "Mostrare",
               "Verbo": "",
-              "ConId": "en-423b5399f7",
+              "ConId": "en-53e72b3645",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": false,
               "Testo": "Nerina guarda la bottiglia, poi la porta della fucina, e sospira. «Lo so. Lo so da anni. Non è questo il momento.»",
@@ -853,7 +876,8 @@
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-85e7cd17e9",
+          "TestiDopo": [],
+          "Id": "en-ca94e1b287",
           "Nome": "Nerina",
           "Genere": "Femminile",
           "Plurale": false,
@@ -869,31 +893,31 @@
           "CodiceAggiuntivo": "",
           "Argomenti": [
             {
-              "Id": "ar-a37dca49a8",
+              "Id": "ar-8b00e4644a",
               "Parole": "campana, battaglio",
               "Risposta": "«Una campana muta è una campana muta. Forse il vecchio l'ha tolto per ripararlo e si è perso. Succede, a quell'età.» Sorride. Il sorriso non arriva agli occhi.",
               "Punti": 0
             },
             {
-              "Id": "ar-032ee3e993",
+              "Id": "ar-93276d3b1d",
               "Parole": "stoffe, mercante, affari, commercio",
               "Risposta": "«Velluti, rasi, broccati. Vado in pianura.» Gli chiedi quali colori vanno quest'anno: esita un attimo di troppo.",
               "Punti": 0
             },
             {
-              "Id": "ar-5d92adc832",
+              "Id": "ar-0027c9948f",
               "Parole": "strada, strada nuova, compagnia, pedaggio",
               "Risposta": "«Il progresso. Una strada larga, sicura, con le stazioni di posta. Chi vorrà più arrampicarsi fin quassù, a rischio della vita?» Lo dice con passione, poi si ricorda di essere un mercante di stoffe e tace.",
               "Punti": 0
             },
             {
-              "Id": "ar-a6e7d3cafd",
+              "Id": "ar-4636de6485",
               "Parole": "fango, pantaloni, stivali, argilla",
               "Risposta": "Bramante si guarda gli orli e li copre con il mantello. «La stalla. Sono andato a vedere i muli.»",
               "Punti": 0
             },
             {
-              "Id": "ar-2cc91677bf",
+              "Id": "ar-a04f31728e",
               "Parole": "tobia, campanaro",
               "Risposta": "«Il vecchio? Simpatico. Testardo. Diceva che la campana gli parlava.» Si stringe nelle spalle.",
               "Punti": 0
@@ -902,10 +926,11 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-b7cb2b1f0b",
+              "Id": "re-d4b46842a6",
               "Azione": "Mostrare",
               "Verbo": "",
-              "ConId": "en-1e28780ed2",
+              "ConId": "en-e651192010",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": false,
               "Testo": "Bramante impallidisce, poi si ricompone. «Un falso. Chiunque può scrivere una lettera.» Ma le mani gli tremano sul libretto dei conti.",
@@ -914,10 +939,11 @@
               "Fine": "Nessuna"
             },
             {
-              "Id": "re-655dd4989f",
+              "Id": "re-e83f97a76f",
               "Azione": "Mostrare",
               "Verbo": "",
-              "ConId": "en-42f29325b7",
+              "ConId": "en-ace51af2ba",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": false,
               "Testo": "Bramante guarda il battaglio, poi te. Abbassa la voce. «Siamo persone ragionevoli. Lasciatelo a me, e nella mia borsa ci sono duecento scudi per voi. Nessuno saprà niente. La strada nuova ha bisogno di uomini svegli.» (DARE il battaglio a Bramante è una scelta che non si potrà disfare.)",
@@ -926,10 +952,11 @@
               "Fine": "Nessuna"
             },
             {
-              "Id": "re-ed205e6dec",
+              "Id": "re-9c73cec21b",
               "Azione": "Dare",
               "Verbo": "",
-              "ConId": "en-42f29325b7",
+              "ConId": "en-ace51af2ba",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Bramante prende il battaglio e ti stringe la mano. «Saggio. Molto saggio.» Ti accompagna sul cortile, per mostrarti la borsa, lontano da occhi indiscreti. La bufera ruggisce. Non vedi il bastone animato che sfila dalla manica. Senti solo un colpo alla nuca, e poi la neve, che ti accoglie morbida come un letto. All'alba, dicono, un cartografo uscito di notte si è perso nella tormenta. Succede. Il passo è pericoloso.",
@@ -938,9 +965,10 @@
               "Fine": "Morte"
             },
             {
-              "Id": "re-716a66c511",
+              "Id": "re-0dc5d5fe6d",
               "Azione": "Attaccare",
               "Verbo": "",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": false,
               "Testo": "Stai per mettergli le mani addosso, poi ti fermi: senza prove, sei solo un forestiero che aggredisce un ospite. Trova le prove.",
@@ -949,7 +977,8 @@
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-eb5794f8ca",
+          "TestiDopo": [],
+          "Id": "en-3235f31550",
           "Nome": "Bramante",
           "Genere": "Maschile",
           "Plurale": false,
@@ -984,7 +1013,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-a904ef4b94",
+          "TestiDopo": [],
+          "Id": "en-857e3eecdd",
           "Nome": "registro degli ospiti",
           "Genere": "Maschile",
           "Plurale": false,
@@ -1011,17 +1041,17 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-80fe1ed308",
+          "Id": "dt-e24d1d6da0",
           "Parole": "camino, fuoco",
           "Descrizione": "Un camino enorme, con due panche di pietra dentro la cappa. Brucia mezzo bosco al giorno."
         },
         {
-          "Id": "dt-2eb56992ff",
+          "Id": "dt-25a889d6df",
           "Parole": "tavolata, nomi, tavolo",
           "Descrizione": "Nomi incisi col coltello, dal più vecchio al più recente: pastori, soldati, pellegrini, un vescovo, un brigante pentito."
         },
         {
-          "Id": "dt-78506bc25c",
+          "Id": "dt-1e0f75fd92",
           "Parole": "campanella, campanella d'ottone",
           "Descrizione": "La campanella per chiamare a tavola. Nella bufera, al confronto della Voce, non la sentirebbe nemmeno un gatto."
         }
@@ -1029,9 +1059,10 @@
       "Punti": 1,
       "Reazioni": [
         {
-          "Id": "re-b0a7c853df",
+          "Id": "re-b354465e8d",
           "Azione": "Pensare",
           "Verbo": "",
+          "ConsumaCon": false,
           "TestoSeManca": "",
           "UnaVolta": true,
           "Testo": "Metti in fila quello che sai. La campana è muta perché manca il battaglio; Tobia è sparito nella notte; la carovana aspetta un segnale. Prima di tutto: entrare nel campanile, e trovare Tobia. Nerina ha detto qualcosa sul ghiaccio, e qualcosa sulla cagna. (Se resti bloccato, PENSA ancora.)",
@@ -1040,10 +1071,11 @@
           "Fine": "Nessuna"
         },
         {
-          "Id": "re-cecf600036",
+          "Id": "re-01df03122f",
           "Azione": "Pensare",
           "Verbo": "",
-          "DopoId": "re-b0a7c853df",
+          "ConsumaCon": false,
+          "DopoId": "re-b354465e8d",
           "TestoSeManca": "",
           "UnaVolta": true,
           "Testo": "Il ghiaccio si scioglie col sale, e di sale c'è un sacco nella stalla. Brina trova Tobia se le dai qualcosa di suo: la sciarpa, nella sua cella. Per arrivare alla miniera serve un'asse per il ponte (in soffitta), e là sotto servirà una luce. Nella cripta della cappella ci sono la lanterna e la corda dei soccorsi: la lastra si apre con una parola. (PENSA ancora, se serve.)",
@@ -1052,10 +1084,11 @@
           "Fine": "Nessuna"
         },
         {
-          "Id": "re-ea087ad9ea",
+          "Id": "re-6399445edc",
           "Azione": "Pensare",
           "Verbo": "",
-          "DopoId": "re-cecf600036",
+          "ConsumaCon": false,
+          "DopoId": "re-01df03122f",
           "TestoSeManca": "",
           "UnaVolta": true,
           "Testo": "La parola della cripta è il vento che il campanile non chiama: conta le campane e guarda la rosa sulla tua carta. La melodia per guidare la carovana dipende da dove si trova: guardala dal ballatoio con un cannocchiale e confronta con la carta, poi chiedi a Lisetta la filastrocca dei ritorni (la bambina vuole la sua bambola) e leggi nell'affresco della cappella che cosa fa ogni vento. Poi, sul carillon, COMPONI i tre venti nell'ordine.",
@@ -1064,9 +1097,10 @@
           "Fine": "Nessuna"
         },
         {
-          "Id": "re-af3442ac5e",
+          "Id": "re-3c40631a72",
           "Azione": "Pensare",
           "Verbo": "",
+          "ConsumaCon": false,
           "TestoSeManca": "",
           "UnaVolta": false,
           "Testo": "Hai già pensato a tutto quello che c'era da pensare. Adesso c'è da fare.",
@@ -1074,10 +1108,11 @@
           "Punti": 0,
           "Fine": "Nessuna"
         }
-      ]
+      ],
+      "TestiDopo": []
     },
     {
-      "Id": "st-184ffcf0f6",
+      "Id": "st-d01d83f290",
       "Nome": "Cucina",
       "Descrizione": "Una cucina di pietra annerita, con un paiolo di polenta che borbotta sul fuoco e un tavolaccio infarinato. Da una mensola alta, fuori dalla portata dei bambini, un barattolo di vetro pieno di caramelle d'orzo luccica come un tesoro. A est c'è la dispensa; a ovest la sala comune.",
       "TestoPrimoIngresso": "",
@@ -1095,43 +1130,43 @@
           "CodiceAggiuntivo": "",
           "Argomenti": [
             {
-              "Id": "ar-0e3d221f7f",
+              "Id": "ar-c549503a6d",
               "Parole": "rosina, bambola",
               "Risposta": "«Ha i capelli gialli e due bottoni. La nascondo sempre nel baule in soffitta, ma ieri non mi ricordavo se ce l'avevo messa. Se la trovi, me la porti?»",
               "Punti": 0
             },
             {
-              "Id": "ar-b09985bcd7",
+              "Id": "ar-bd804062f0",
               "Parole": "filastrocca, canzone, canta, cantare, ritorni",
               "Risposta": "«Quella dei ritorni? Me l'ha insegnata Tobia. Te la canto quando mi riporti Rosina. Prima no.»",
               "Punti": 0
             },
             {
-              "Id": "ar-fd90103cdd",
+              "Id": "ar-0ab8614502",
               "Parole": "bramante, mercante, signore",
               "Risposta": "Lisetta abbassa la voce. «Quello lì ha una chiave nuova che luccica, nel taschino del panciotto. Io le chiavi che luccicano le so prendere. Ma ci vuole una caramella d'orzo, che la mamma le tiene lassù, dove io non arrivo.»",
               "Punti": 0
             },
             {
-              "Id": "ar-6b9007ed98",
+              "Id": "ar-ca0de181a2",
               "Parole": "tobia, campanaro",
               "Risposta": "«Tobia mi fa suonare la campanella del vespro. Mi ha insegnato tutte le filastrocche delle campane. Stanotte ho sentito il cancello. Poi Brina che piangeva.»",
               "Punti": 0
             },
             {
-              "Id": "ar-798b44fa5d",
+              "Id": "ar-72dac18b64",
               "Parole": "caramelle, caramella, orzo, barattolo",
               "Risposta": "«Sono sulla mensola alta. Io non ci arrivo. Tu sì.» Ti guarda con un'intensità professionale.",
               "Punti": 0
             },
             {
-              "Id": "ar-4343a241a2",
+              "Id": "ar-8d9afe01a9",
               "Parole": "brina, cane, cagna",
               "Risposta": "«Brina è la più brava. Le fai annusare una cosa e lei la trova. Una volta ha trovato un vescovo.»",
               "Punti": 0
             },
             {
-              "Id": "ar-e4b0a67391",
+              "Id": "ar-966e87f7d4",
               "Parole": "lago nero, strofa, ultima strofa",
               "Risposta": "«Dal Lago Nero torna chi sa: prima chi gela, poi chi scalda, poi chi spazza via. I nomi sono nell'affresco, in cappella. Io lo so a memoria, ma non te lo dico, perché Tobia dice che bisogna capirlo da soli.»",
               "Punti": 0
@@ -1140,23 +1175,25 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-c458e0400b",
+              "Id": "re-959715ad6e",
               "Azione": "Dare",
               "Verbo": "",
-              "ConId": "en-8c0ec972d1",
+              "ConId": "en-fd72e5c87d",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Lisetta scarta la caramella con la reverenza di un sacerdote, se la mette in bocca e sparisce. Torna dopo un minuto, con le guance gonfie e l'aria innocente di un angelo di chiesa, e ti mette in mano una chiave d'ottone lucida. «Era nel panciotto. Lui non se n'è accorto. Quelli di città non si accorgono mai di niente.»",
               "Prosegue": false,
               "Punti": 2,
-              "DaAlGiocatoreId": "en-074a381bbf",
+              "DaAlGiocatoreId": "en-4ad2881cfc",
               "Fine": "Nessuna"
             },
             {
-              "Id": "re-c404f5d20f",
+              "Id": "re-1281979a64",
               "Azione": "Dare",
               "Verbo": "",
-              "ConId": "en-f629d1dde8",
+              "ConId": "en-f7c4d5f867",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "«ROSINA!» Lisetta stringe la bambola così forte che le schizza fuori un bottone. Poi, tutta seria, si mette in piedi e canta, battendo il tempo con il piede:\n\n«Dalla Forcella torna chi sente: Grecale, Levante e poi Ponente.\nDal Lago Bianco torna chi canta: Ponente, Maestrale, poi Libeccio che schianta.\nDal Lago Nero torna chi sa: prima chi gela, poi chi scalda, poi chi spazza via.»\n\nSi inchina. «Tobia dice che l'ultima strofa è la più difficile, perché i nomi non ci sono. Bisogna sapere chi fa cosa.»",
@@ -1165,10 +1202,11 @@
               "Fine": "Nessuna"
             },
             {
-              "Id": "re-655c8cba61",
+              "Id": "re-ba5cc38bd2",
               "Azione": "Mostrare",
               "Verbo": "",
-              "ConId": "en-f629d1dde8",
+              "ConId": "en-f7c4d5f867",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": false,
               "Testo": "Lisetta allunga le mani. «Dammela! È mia!»",
@@ -1177,7 +1215,8 @@
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-40949c7bc5",
+          "TestiDopo": [],
+          "Id": "en-c63fc644c9",
           "Nome": "Lisetta",
           "Genere": "Femminile",
           "Plurale": false,
@@ -1213,9 +1252,10 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-d509f021bb",
+              "Id": "re-07a5bf1957",
               "Azione": "Mangiare",
               "Verbo": "",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": false,
               "Testo": "Stai per scartarla, poi incontri lo sguardo di Lisetta da sotto il tavolo. La rimetti in tasca.",
@@ -1224,7 +1264,8 @@
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-8c0ec972d1",
+          "TestiDopo": [],
+          "Id": "en-fd72e5c87d",
           "Nome": "caramella d'orzo",
           "Genere": "Femminile",
           "Plurale": false,
@@ -1259,7 +1300,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-074a381bbf",
+          "TestiDopo": [],
+          "Id": "en-4ad2881cfc",
           "Nome": "chiave lucida",
           "Genere": "Femminile",
           "Plurale": false,
@@ -1286,26 +1328,27 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-1f05a2be40",
+          "Id": "dt-e20941eaac",
           "Parole": "paiolo, polenta, fuoco",
           "Descrizione": "La polenta borbotta come una vecchia che si lamenta. Profuma di casa."
         },
         {
-          "Id": "dt-222ffe3d5b",
+          "Id": "dt-3d8e3f0bac",
           "Parole": "mensola, mensola alta",
           "Descrizione": "Una mensola altissima, fuori dalla portata dei bambini e, a giudicare dai graffi sul muro, non per mancanza di tentativi."
         },
         {
-          "Id": "dt-38611b0bab",
+          "Id": "dt-4f30284cc1",
           "Parole": "tavolaccio, tavolo",
           "Descrizione": "Un tavolaccio infarinato. Sotto, una bambina."
         }
       ],
       "Punti": 0,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-71d0424e76",
+      "Id": "st-6d2a08cc83",
       "Nome": "Dispensa",
       "Descrizione": "Una stanza fredda e profumata: forme di formaggio sugli scaffali, sacchi di farina di castagne, prosciutti appesi, damigiane. In un angolo, una botola con l'anello di ferro scende in cantina. La cucina è a ovest.",
       "TestoPrimoIngresso": "",
@@ -1342,7 +1385,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-8820aca236",
+          "TestiDopo": [],
+          "Id": "en-d9c0040935",
           "Nome": "bottiglia d'olio",
           "Genere": "Femminile",
           "Plurale": false,
@@ -1369,21 +1413,22 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-d6a92614de",
+          "Id": "dt-40badf3d3b",
           "Parole": "formaggi, formaggio, forme, sacchi, prosciutti, damigiane, scaffali",
           "Descrizione": "Abbastanza per un assedio. Su un'etichetta, la grafia di Nerina: «NON PER I MERCANTI»."
         },
         {
-          "Id": "dt-b157685586",
+          "Id": "dt-1226563390",
           "Parole": "botola, anello",
           "Descrizione": "Una botola aperta, con una scaletta che scende nel buio della cantina."
         }
       ],
       "Punti": 0,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-8238b4e568",
+      "Id": "st-3bb3f92df8",
       "Nome": "Cantina",
       "Descrizione": "Una volta di pietra grezza, bassa, che trasuda umidità. Botti di vino allineate come monaci in preghiera, una catasta di legna, un vecchio torchio. L'aria sa di muffa e, stranamente, di grappa. La scaletta risale alla dispensa.",
       "TestoPrimoIngresso": "",
@@ -1420,7 +1465,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-423b5399f7",
+          "TestiDopo": [],
+          "Id": "en-53e72b3645",
           "Nome": "bottiglia di grappa",
           "Genere": "Femminile",
           "Plurale": false,
@@ -1447,12 +1493,12 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-7d40bf1e82",
+          "Id": "dt-a50f6a49ee",
           "Parole": "botti, botte, vino",
           "Descrizione": "Botti di vino rosso della pianura, portate quassù a dorso di mulo. Una ha il rubinetto consumato più delle altre."
         },
         {
-          "Id": "dt-8a714cf07f",
+          "Id": "dt-1a306a18b8",
           "Parole": "legna, catasta, torchio",
           "Descrizione": "Legna per l'inverno e un torchio che non spreme più niente da trent'anni."
         }
@@ -1460,9 +1506,10 @@
       "Punti": 0,
       "Reazioni": [
         {
-          "Id": "re-641126e6af",
+          "Id": "re-002e7182ca",
           "Azione": "AnnusareIntorno",
           "Verbo": "",
+          "ConsumaCon": false,
           "TestoSeManca": "",
           "UnaVolta": false,
           "Testo": "Muffa, vino, e sopra tutto un odore di grappa di genziana. Qualcuno, qui sotto, beve di nascosto.",
@@ -1470,10 +1517,11 @@
           "Punti": 0,
           "Fine": "Nessuna"
         }
-      ]
+      ],
+      "TestiDopo": []
     },
     {
-      "Id": "st-fefbb49fd4",
+      "Id": "st-8bc9658872",
       "Nome": "Biblioteca del priore",
       "Descrizione": "Libri ovunque: sugli scaffali, sulle sedie, impilati in colonne pericolanti sul pavimento. Atlanti, erbari, registri di trecento inverni. Davanti alla finestra c'è uno scrittoio coperto di carte, con sopra un cannocchiale d'ottone. Una stufa di maiolica verde ronfa in un angolo. La sala comune è a est.",
       "TestoPrimoIngresso": "",
@@ -1491,49 +1539,49 @@
           "CodiceAggiuntivo": "",
           "Argomenti": [
             {
-              "Id": "ar-c8441d67d4",
+              "Id": "ar-813f5ec783",
               "Parole": "cannocchiale, ottone, lente",
               "Risposta": "«Era del mio predecessore, che guardava le comete. Prendetelo pure: dal ballatoio del campanile, quando la tormenta si apre, si vede fino ai laghi.»",
               "Punti": 1
             },
             {
-              "Id": "ar-15dcee7a13",
+              "Id": "ar-56e84b6aed",
               "Parole": "venti, vento, affresco, sette venti",
               "Risposta": "«I sette venti del passo! L'affresco della cappella li mostra tutti, ciascuno con la sua opera: chi gela, chi scalda, chi porta la neve. I primi frati fusero una campana per ciascuno, e una melodia per ogni strada di ritorno.»",
               "Punti": 1
             },
             {
-              "Id": "ar-e44a58db3d",
+              "Id": "ar-3c60e3c834",
               "Parole": "ostro, ottavo vento, ottavo",
               "Risposta": "«Ostro, il vento del sud? I vecchi dicono che non passa le montagne: si ferma sulla pianura, come un cane alla catena. Per questo il carillon ha sette campane e non otto. Ma perché me lo chiedete?»",
               "Punti": 0
             },
             {
-              "Id": "ar-0f3ae9e07d",
+              "Id": "ar-ee8ee44635",
               "Parole": "cripta, lastra, iscrizione",
               "Risposta": "«La cripta dei campanari, sotto la cappella. Lì teniamo la lanterna e la corda dei soccorsi, che non devono mai mancare. La lastra si apre con una parola: i primi frati amavano gli indovinelli.» Ti strizza l'occhio. «Leggete bene l'iscrizione.»",
               "Punti": 0
             },
             {
-              "Id": "ar-93bffe5fa1",
+              "Id": "ar-3e256f622e",
               "Parole": "melodia, melodie, segnale, segnali",
               "Risposta": "«Per ogni strada di ritorno c'è un segnale di tre note. Tobia li sa tutti a memoria. Io, ahimè, ho orecchio solo per il latino. Ma le campane si chiamano come i venti: e i venti, nell'affresco, fanno ciascuno il suo mestiere.»",
               "Punti": 0
             },
             {
-              "Id": "ar-1cd1c4b295",
+              "Id": "ar-722189437b",
               "Parole": "bramante, mercante",
               "Risposta": "«Un uomo colto. Troppo. Mi ha chiesto di vedere le carte della miniera e i registri dei soccorsi. Un mercante di stoffe!»",
               "Punti": 0
             },
             {
-              "Id": "ar-c309119b95",
+              "Id": "ar-87283b819f",
               "Parole": "tobia, campanaro",
               "Risposta": "«Tobia ha imparato a leggere a cinquant'anni, qui, su questi libri. Poi ha scoperto che preferiva le campane. Non gli do torto.»",
               "Punti": 0
             },
             {
-              "Id": "ar-95c13a8df4",
+              "Id": "ar-9fcf1135a4",
               "Parole": "libro, cuscino, nascosto, segreto",
               "Risposta": "Il frate arrossisce fino alla tonsura. Tira fuori da sotto il cuscino un volumetto: «Trattato delle stelle che non girano. È all'Indice. Lo studio per confutarlo!» Pausa. «Per confutarlo bene, lo sto leggendo tre volte. Non ditelo al vescovo.» Ecco il grande segreto del priore.",
               "Punti": 2
@@ -1542,10 +1590,11 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-1b5e37bae0",
+              "Id": "re-e6f31a5b6f",
               "Azione": "Mostrare",
               "Verbo": "",
-              "ConId": "en-1e28780ed2",
+              "ConId": "en-e651192010",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": false,
               "Testo": "Fra' Anselmo legge, si toglie gli occhiali e si stropiccia gli occhi. «Un incidente provvidenziale.» Lo ripete piano. «Portatela a Nerina. Io scriverò al vescovo. E il vescovo scriverà a qualcuno che scrive alla Compagnia. Ci vorrà un anno. Nerina ci metterà un minuto.»",
@@ -1554,7 +1603,8 @@
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-24dad181a6",
+          "TestiDopo": [],
+          "Id": "en-426ed87da1",
           "Nome": "Fra' Anselmo",
           "Genere": "Maschile",
           "Plurale": false,
@@ -1615,10 +1665,11 @@
               "Contenuto": [],
               "Reazioni": [
                 {
-                  "Id": "re-4352d2cb62",
+                  "Id": "re-8f52dca77a",
                   "Azione": "Prendere",
                   "Verbo": "",
-                  "DopoId": "ar-c8441d67d4",
+                  "ConsumaCon": false,
+                  "DopoId": "ar-813f5ec783",
                   "TestoSeManca": "Fra' Anselmo ti guarda da sopra gli occhiali. «Le cose del convento si chiedono, figliolo. Anche quelle che nessuno usa.»",
                   "UnaVolta": true,
                   "Testo": "«Prendetelo, prendetelo» dice il frate senza alzare gli occhi.",
@@ -1627,9 +1678,10 @@
                   "Fine": "Nessuna"
                 },
                 {
-                  "Id": "re-3ddd3ff14c",
+                  "Id": "re-cb7ea1ac16",
                   "Azione": "Usare",
                   "Verbo": "",
+                  "ConsumaCon": false,
                   "TestoSeManca": "",
                   "UnaVolta": false,
                   "Testo": "Guardi nel cannocchiale e vedi la parete a un palmo dal naso, enorme e sfocata. Da quassù non si vede niente: va usato dove c'è da guardare lontano. (Prova a SCRUTARE dal ballatoio del campanile.)",
@@ -1638,7 +1690,8 @@
                   "Fine": "Nessuna"
                 }
               ],
-              "Id": "en-5027a524b1",
+              "TestiDopo": [],
+              "Id": "en-6a4610d534",
               "Nome": "cannocchiale",
               "Genere": "Maschile",
               "Plurale": false,
@@ -1648,7 +1701,8 @@
             }
           ],
           "Reazioni": [],
-          "Id": "en-ad220d021c",
+          "TestiDopo": [],
+          "Id": "en-d60b7cdfdd",
           "Nome": "scrittoio",
           "Genere": "Maschile",
           "Plurale": false,
@@ -1675,21 +1729,22 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-3e07b38c58",
+          "Id": "dt-10ea11513f",
           "Parole": "libri, scaffali, atlanti, erbari, registri",
           "Descrizione": "Trecento inverni rilegati in pelle. Su un dorso leggi: «Registro dei soccorsi, 1612-1700»."
         },
         {
-          "Id": "dt-268c74b35e",
+          "Id": "dt-cfb6d8baae",
           "Parole": "stufa, maiolica",
           "Descrizione": "Una stufa di maiolica verde con le piastrelle dipinte a uccelli. L'unico posto caldo dell'ospizio, oltre alla cucina."
         }
       ],
       "Punti": 0,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-902044e9e2",
+      "Id": "st-308a431701",
       "Nome": "Cappella dei viandanti",
       "Descrizione": "Una cappella piccola e altissima, gelida come una caverna. Sulle pareti, centinaia di ex voto: stampelle, scarponi, ciocche di capelli, piccoli quadri ingenui di uomini salvati dalla neve. Tutta la volta è coperta da un grande affresco. Nel pavimento, davanti all'altare, c'è una lastra di pietra con un'iscrizione e un anello di bronzo. La sala comune è a nord-est.",
       "TestoPrimoIngresso": "",
@@ -1726,7 +1781,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-59b7ac48f7",
+          "TestiDopo": [],
+          "Id": "en-8da270a1e1",
           "Nome": "affresco",
           "Genere": "Maschile",
           "Plurale": false,
@@ -1761,7 +1817,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-14f1157d07",
+          "TestiDopo": [],
+          "Id": "en-41340d3689",
           "Nome": "iscrizione",
           "Genere": "Maschile",
           "Plurale": false,
@@ -1788,12 +1845,12 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-b8211586ed",
+          "Id": "dt-73381ae4ad",
           "Parole": "ex voto, stampelle, scarponi, quadri",
           "Descrizione": "Un quadretto mostra un uomo nella neve, un cane accanto, e in cielo una campana con le ali. «P.G.R. 1788»."
         },
         {
-          "Id": "dt-1d761655c0",
+          "Id": "dt-1926dce370",
           "Parole": "altare",
           "Descrizione": "Un altare semplice di pietra, con una tovaglia ricamata da mani di donna e due candele di sego."
         }
@@ -1801,21 +1858,23 @@
       "Punti": 1,
       "Reazioni": [
         {
-          "Id": "re-bd092fffd6",
+          "Id": "re-f61df42f0c",
           "Azione": "Dire",
           "Verbo": "ostro, vento ostro, l'ostro",
+          "ConsumaCon": false,
           "TestoSeManca": "",
           "UnaVolta": true,
           "Testo": "Pronunci il nome: «Ostro». Sotto i tuoi piedi qualcosa scatta, come una serratura che aspettava da un secolo. L'anello di bronzo gira, e la lastra si solleva su un perno nascosto. Una scala ripida scende nel buio della cripta.",
           "Prosegue": false,
           "Punti": 4,
-          "ApreUscitaId": "co-b4d50ad2cb",
+          "ApreUscitaId": "co-c52a036f56",
           "Fine": "Nessuna"
         },
         {
-          "Id": "re-f69fdcec45",
+          "Id": "re-3ebe64c0ab",
           "Azione": "Pregare",
           "Verbo": "",
+          "ConsumaCon": false,
           "TestoSeManca": "",
           "UnaVolta": false,
           "Testo": "Preghi per i Salinari, per Tobia, e un po' anche per te. Il vento, fuori, non sembra commosso.",
@@ -1823,10 +1882,11 @@
           "Punti": 0,
           "Fine": "Nessuna"
         }
-      ]
+      ],
+      "TestiDopo": []
     },
     {
-      "Id": "st-3d9516261a",
+      "Id": "st-73d1b7ac37",
       "Nome": "Cripta dei campanari",
       "Descrizione": "Una cripta stretta, scavata nella roccia viva, illuminata da tre lumini perenni che nessuno sa chi rabbocchi. Nelle nicchie riposano i campanari dell'ospizio, uno sopra l'altro, ciascuno con il suo nome e la sua campana incisi sulla lastra. In fondo, su una mensola di pietra, sono riposti gli attrezzi dei soccorsi. La scala risale nella cappella.",
       "TestoPrimoIngresso": "Scendendo, ti accorgi di trattenere il respiro. Qui sotto il vento non si sente. Per la prima volta da ieri.",
@@ -1864,23 +1924,25 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-c414c2618e",
+              "Id": "re-1b82d40c18",
               "Azione": "UsareSu",
               "Verbo": "",
-              "ConId": "en-8820aca236",
+              "ConId": "en-d9c0040935",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Riempi il serbatoio della lanterna con l'olio di noci. La bottiglia vuota la lasci in un angolo: non ti serve più.",
               "Prosegue": false,
               "Punti": 2,
-              "FaSparireId": "en-8820aca236",
+              "FaSparireId": "en-d9c0040935",
               "Fine": "Nessuna"
             },
             {
-              "Id": "re-9250068132",
+              "Id": "re-8a60fa5d15",
               "Azione": "Accendere",
               "Verbo": "",
-              "DopoId": "re-c414c2618e",
+              "ConsumaCon": false,
+              "DopoId": "re-1b82d40c18",
               "TestoSeManca": "Lo stoppino è secco: senza olio non fa nemmeno una scintilla.",
               "UnaVolta": true,
               "Testo": "Lo stoppino beve l'olio, sfrigola, e una fiamma gialla e ferma si alza dietro il corno.",
@@ -1889,7 +1951,8 @@
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-cd2dee51f1",
+          "TestiDopo": [],
+          "Id": "en-e4524994f1",
           "Nome": "lanterna dei soccorsi",
           "Genere": "Femminile",
           "Plurale": false,
@@ -1925,21 +1988,23 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-206b893fbc",
+              "Id": "re-d6c44bbdc7",
               "Azione": "LegareA",
               "Verbo": "",
-              "ConId": "en-84c513b9b2",
+              "ConId": "en-271d46e0e1",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Passi la corda nella carrucola e la leghi alla trave con un nodo da campanaro, poi la lasci cadere nel pozzo. Dal fondo arriva un abbaio e una voce rauca: «ERA ORA!»",
               "Prosegue": false,
               "Punti": 0,
-              "FaSparireId": "en-50437d65a5",
-              "ApreUscitaId": "co-373ab37a86",
+              "FaSparireId": "en-8456e7639e",
+              "ApreUscitaId": "co-6d47be2593",
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-50437d65a5",
+          "TestiDopo": [],
+          "Id": "en-8456e7639e",
           "Nome": "corda dei soccorsi",
           "Genere": "Femminile",
           "Plurale": false,
@@ -1966,21 +2031,22 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-e890ff1e73",
+          "Id": "dt-dea9588d94",
           "Parole": "nicchie, lastre, nomi, campanari",
           "Descrizione": "Ventitré campanari in trecento anni. L'ultima lastra è ancora liscia, senza nome. Ti auguri che resti così a lungo."
         },
         {
-          "Id": "dt-f039630d80",
+          "Id": "dt-5798207560",
           "Parole": "lumini, lumi",
           "Descrizione": "Tre lumini a olio che non si spengono mai. Fra' Anselmo dice che è un miracolo; Nerina dice che è Tobia."
         }
       ],
       "Punti": 3,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-cea5166f85",
+      "Id": "st-fff73d9584",
       "Nome": "Cortile dell'ospizio",
       "Descrizione": "Il cortile è un catino di neve chiuso tra l'ospizio, il canile, la stalla e il campanile. Il vento ci entra dall'alto e gira in tondo, sollevando fantasmi bianchi. Al centro, la statua del fondatore regge una lanterna di pietra. A nord c'è il portone della sala comune; a ovest il canile, a est la stalla, a nord-est la fucina. A sud si alza il campanile. A sud-est, il cancello si apre sul sentiero del passo.",
       "TestoPrimoIngresso": "Il freddo ti colpisce come uno schiaffo. Alzi gli occhi al campanile: le sette campane sono ferme nelle loro arcate, e la grande, in alto, pende muta come un frutto marcio. Nella tormenta, da qualche parte, c'è una carovana che ascolta. E non sente niente.",
@@ -2018,22 +2084,24 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-0b2f0e140a",
+              "Id": "re-a5ac9ffa59",
               "Azione": "UsareSu",
               "Verbo": "",
-              "ConId": "en-e56de35c7d",
+              "ConId": "en-be845139a8",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Spargi il sale grosso sulla corazza di ghiaccio, a manciate, fino in alto. Per un po' non succede niente. Poi il ghiaccio comincia a piangere, a fumare, a creparsi; una lastra intera si stacca e si schianta nella neve. La porta del campanile è libera.",
               "Prosegue": false,
               "Punti": 0,
-              "ApreUscitaId": "co-6fb64ffd41",
+              "ApreUscitaId": "co-05f5b5dfb0",
               "Fine": "Nessuna"
             },
             {
-              "Id": "re-0440cd35ed",
+              "Id": "re-73d73a51f2",
               "Azione": "Attaccare",
               "Verbo": "",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": false,
               "Testo": "Prendi il ghiaccio a calci. Il ghiaccio vince.",
@@ -2042,7 +2110,8 @@
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-4e1e5f2d78",
+          "TestiDopo": [],
+          "Id": "en-7955539d83",
           "Nome": "porta del campanile",
           "Genere": "Femminile",
           "Plurale": false,
@@ -2077,7 +2146,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-7008f14212",
+          "TestiDopo": [],
+          "Id": "en-6fcb85486c",
           "Nome": "statua del fondatore",
           "Genere": "Femminile",
           "Plurale": false,
@@ -2104,21 +2174,22 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-416dae7c6e",
+          "Id": "dt-ce0d6b7bf1",
           "Parole": "campanile, campane, arcate",
           "Descrizione": "Sette campane ferme e, sopra, la grande: dal battente non pende niente."
         },
         {
-          "Id": "dt-d1ff9ad0cb",
+          "Id": "dt-6af6019a9d",
           "Parole": "neve, fantasmi",
           "Descrizione": "La neve gira in tondo nel cortile come un cane che si prepara a dormire."
         }
       ],
       "Punti": 0,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-ace309a676",
+      "Id": "st-8076338fdb",
       "Nome": "Canile",
       "Descrizione": "Una stalla bassa e calda, piena di paglia e di cani: grandi cani di montagna con il pelo fulvo e bianco, il petto largo e gli occhi tristi. Dormono ammucchiati, uno sull'altro, per scaldarsi. Uno solo è sveglio, in piedi davanti alla porta. Il cortile è a est.",
       "TestoPrimoIngresso": "",
@@ -2138,23 +2209,25 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-113c7c9a41",
+              "Id": "re-7360232d1c",
               "Azione": "Dare",
               "Verbo": "",
-              "ConId": "en-41a4a8f8c4",
+              "ConId": "en-40f67f4548",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Brina affonda il muso nella sciarpa e respira a lungo, con gli occhi chiusi. Poi si gira, abbaia una volta sola, forte, e parte come una palla di cannone: fuori dal canile, attraverso il cortile, oltre il cancello. Le sue impronte puntano a est, verso il ponte e la miniera.",
               "Prosegue": false,
               "Punti": 4,
-              "FaSparireId": "en-92408c11ed",
+              "FaSparireId": "en-22beba5c27",
               "Fine": "Nessuna"
             },
             {
-              "Id": "re-ab18072547",
+              "Id": "re-73c5f0d36a",
               "Azione": "Mostrare",
               "Verbo": "",
-              "ConId": "en-41a4a8f8c4",
+              "ConId": "en-40f67f4548",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": false,
               "Testo": "Brina scodinzola furiosamente e cerca di afferrare la sciarpa con i denti. Vuole che gliela dai.",
@@ -2163,9 +2236,10 @@
               "Fine": "Nessuna"
             },
             {
-              "Id": "re-e3ef91993b",
+              "Id": "re-796886cd81",
               "Azione": "Toccare",
               "Verbo": "",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": false,
               "Testo": "Le accarezzi la testa enorme. Il pelo è caldo come una coperta. Lei ti lecca la mano, una volta, per educazione.",
@@ -2174,7 +2248,8 @@
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-92408c11ed",
+          "TestiDopo": [],
+          "Id": "en-22beba5c27",
           "Nome": "Brina",
           "Genere": "Femminile",
           "Plurale": false,
@@ -2201,21 +2276,22 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-bb8d041695",
+          "Id": "dt-e8f159f069",
           "Parole": "cani, paglia, cuccioli",
           "Descrizione": "Una montagna di pelo che respira. Ogni tanto qualcuno sogna e muove le zampe."
         },
         {
-          "Id": "dt-6955028bf4",
+          "Id": "dt-c302681ee1",
           "Parole": "barilotto, collare",
           "Descrizione": "Il famoso barilotto. Dentro c'è il vino caldo per chi è sepolto nella neve. Lo dicono i viandanti; i cani non confermano."
         }
       ],
       "Punti": 0,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-03b0ce32da",
+      "Id": "st-445b96e266",
       "Nome": "Stalla",
       "Descrizione": "Una stalla che sa di fieno e di bestia. Due muli masticano con aria filosofica; un terzo ti guarda come se ti dovesse dei soldi. Contro il muro sono ammucchiati i basti e i finimenti dei viandanti, e un sacco di iuta scolorito. Il cortile è a ovest.",
       "TestoPrimoIngresso": "",
@@ -2253,9 +2329,10 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-9b4de5ddfd",
+              "Id": "re-dc25cd5eeb",
               "Azione": "Assaggiare",
               "Verbo": "",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": false,
               "Testo": "Sale. Sorprendentemente salato.",
@@ -2264,7 +2341,8 @@
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-e56de35c7d",
+          "TestiDopo": [],
+          "Id": "en-be845139a8",
           "Nome": "sacco di sale",
           "Genere": "Maschile",
           "Plurale": false,
@@ -2291,16 +2369,17 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-16ae150694",
+          "Id": "dt-50addaf337",
           "Parole": "muli, mulo, basti, finimenti",
           "Descrizione": "Tre muli: Bigio, Testone e un terzo senza nome che nessuno ha il coraggio di chiamare."
         }
       ],
       "Punti": 0,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-0e50a3aa82",
+      "Id": "st-bee29c2c77",
       "Nome": "Fucina",
       "Descrizione": "Una fucina addossata al muro dell'ospizio. La forgia è accesa e il mantice ansima. Attrezzi appesi a una rastrelliera, ferri di mulo, un'incudine consumata. Sul banco c'è una fila di piccoli pezzi di ferro forgiati con cura. Il cortile è a sud-ovest.",
       "TestoPrimoIngresso": "",
@@ -2318,37 +2397,37 @@
           "CodiceAggiuntivo": "",
           "Argomenti": [
             {
-              "Id": "ar-4730456fac",
+              "Id": "ar-fcb9b98fa1",
               "Parole": "notte, stanotte, dormivi, grappa, bottiglia",
               "Risposta": "Ugo smette di battere. Si guarda intorno, poi abbassa la voce. «D'accordo. Stanotte ero in cantina, con la grappa del priore. Verso mezzanotte ho sentito il cancello cigolare due volte. La prima, passi leggeri, da città. La seconda, Tobia e la cagna. Non ho detto niente per via della grappa. Non dirlo a Nerina.»",
               "Punti": 3
             },
             {
-              "Id": "ar-7cf4ac6314",
+              "Id": "ar-3033cdefa4",
               "Parole": "coppiglia, battaglio, campana",
               "Risposta": "«La coppiglia del battaglio della Voce? Quella di scorta me l'ha data Tobia da raddrizzare. È pronta. Ma una coppiglia senza battaglio serve a niente: portami il battaglio e te la do, così vedo anche se è della misura giusta.»",
               "Punti": 0
             },
             {
-              "Id": "ar-760aaee874",
+              "Id": "ar-09c634ddf5",
               "Parole": "bramante, mercante",
               "Risposta": "«Quello lì è venuto a chiedermi quanto pesa il battaglio della Voce e se due uomini lo smontano. Gli ho detto: uno, se sa quello che fa. Mi ha dato una moneta d'argento per la risposta.» Si gratta la testa. «Strano, eh?»",
               "Punti": 0
             },
             {
-              "Id": "ar-699bb45d83",
+              "Id": "ar-089d76a370",
               "Parole": "ponte, ponte del diavolo, assi",
               "Risposta": "«Mancano tre assi. Ci vuole un'asse lunga e sana, di larice. In soffitta ce n'è una buona.»",
               "Punti": 0
             },
             {
-              "Id": "ar-b58b97437d",
+              "Id": "ar-55af340a80",
               "Parole": "martello",
               "Risposta": "«Prendilo, se ti serve. Riportamelo, però.»",
               "Punti": 0
             },
             {
-              "Id": "ar-fc39afc734",
+              "Id": "ar-126c45c66e",
               "Parole": "tobia, campanaro",
               "Risposta": "«Tobia mi ha insegnato a ferrare un mulo senza farmi prendere a calci. È l'unico in questo posto che non mi tratta da bestia.»",
               "Punti": 0
@@ -2357,36 +2436,39 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-b87ae31127",
+              "Id": "re-e99e7dff89",
               "Azione": "Mostrare",
               "Verbo": "",
-              "ConId": "en-42f29325b7",
+              "ConId": "en-ace51af2ba",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Ugo prende il battaglio con tutte e due le mani, come un bambino, e lo rigira alla luce della forgia. «La Voce. L'hai trovato tu?» Prova la coppiglia nel foro, annuisce e te la mette in mano. «È della misura giusta. Infilala e battila fino in fondo, col martello da campanaro. E chi l'ha tolto, fammelo sapere.»",
               "Prosegue": false,
               "Punti": 2,
-              "DaAlGiocatoreId": "en-6718072e7c",
+              "DaAlGiocatoreId": "en-e59d0363b8",
               "Fine": "Nessuna"
             },
             {
-              "Id": "re-41df68328e",
+              "Id": "re-87f6cfdf85",
               "Azione": "Dare",
               "Verbo": "",
-              "ConId": "en-42f29325b7",
+              "ConId": "en-ace51af2ba",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Ugo prova la coppiglia nel foro del battaglio, annuisce e ti rende tutto. «Della misura giusta. Infilala e battila col martello da campanaro. La Voce la monti tu: io soffro di vertigini.»",
               "Prosegue": false,
               "Punti": 0,
-              "DaAlGiocatoreId": "en-6718072e7c",
+              "DaAlGiocatoreId": "en-e59d0363b8",
               "Fine": "Nessuna"
             },
             {
-              "Id": "re-f88d758746",
+              "Id": "re-d50b65f18e",
               "Azione": "Mostrare",
               "Verbo": "",
-              "ConId": "en-423b5399f7",
+              "ConId": "en-53e72b3645",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": false,
               "Testo": "Ugo diventa color mattone. «Quella... quella non è mia.» Poi sospira. «Chiedimi di stanotte, se proprio vuoi sapere.»",
@@ -2395,7 +2477,8 @@
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-9d7e5ad4bb",
+          "TestiDopo": [],
+          "Id": "en-c6421b770e",
           "Nome": "Ugo",
           "Genere": "Maschile",
           "Plurale": false,
@@ -2455,7 +2538,8 @@
               "CodiceAggiuntivo": "",
               "Contenuto": [],
               "Reazioni": [],
-              "Id": "en-ab4711d2e9",
+              "TestiDopo": [],
+              "Id": "en-20a26590d8",
               "Nome": "martello da campanaro",
               "Genere": "Maschile",
               "Plurale": false,
@@ -2465,7 +2549,8 @@
             }
           ],
           "Reazioni": [],
-          "Id": "en-92adb9f037",
+          "TestiDopo": [],
+          "Id": "en-9ea92eba54",
           "Nome": "rastrelliera",
           "Genere": "Femminile",
           "Plurale": false,
@@ -2500,7 +2585,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-6718072e7c",
+          "TestiDopo": [],
+          "Id": "en-e59d0363b8",
           "Nome": "coppiglia",
           "Genere": "Femminile",
           "Plurale": false,
@@ -2527,21 +2613,22 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-db87fc8a72",
+          "Id": "dt-579ed12b54",
           "Parole": "forgia, mantice, fuoco",
           "Descrizione": "Il calore della forgia ti scotta la faccia e ti lascia gelata la schiena. Così è la montagna."
         },
         {
-          "Id": "dt-fcac43d288",
+          "Id": "dt-879d80a87b",
           "Parole": "banco, pezzi, ferri",
           "Descrizione": "Ferri di mulo, chiodi, ganci. In fondo al banco, un posto vuoto della misura di una coppiglia."
         }
       ],
       "Punti": 0,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-9b2eae8394",
+      "Id": "st-f41d46b84a",
       "Nome": "Base del campanile",
       "Descrizione": "L'interno del campanile è un pozzo di pietra che sale nel buio. Le corde delle campane pendono dall'alto, irrigidite dal gelo. Una scala a pioli sale alla cella campanaria. A nord, la porta dà sul cortile.",
       "TestoPrimoIngresso": "",
@@ -2569,21 +2656,22 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-1f3f4c5b51",
+          "Id": "dt-7deee9cccf",
           "Parole": "corde, corda",
           "Descrizione": "Le corde delle sette campane, rigide di gelo. Le campane però non si suonano da qui, ma dalla tastiera, in cima."
         },
         {
-          "Id": "dt-d799970122",
+          "Id": "dt-f420517769",
           "Parole": "scala, pioli",
           "Descrizione": "Una scala a pioli consumata da trecento anni di campanari."
         }
       ],
       "Punti": 2,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-084fc88cac",
+      "Id": "st-27008f2c33",
       "Nome": "Cella campanaria",
       "Descrizione": "La cella delle campane, aperta ai quattro venti da otto arcate. Sette campane di bronzo, ognuna con il nome di un vento fuso sul fianco, sono appese in cerchio; sopra di loro, al centro, pende la campana grande, la Voce, alta come un uomo. Il carillon si suona da una tastiera di legno con sette leve, una per campana. La neve entra da tutte le parti. La scala a pioli scende; un'altra, più stretta, sale al ballatoio.",
       "TestoPrimoIngresso": "Il vento qui dentro suona le campane da solo, sfiorandole: un mormorio di bronzo, senza melodia.",
@@ -2621,25 +2709,27 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-6ffa36d63f",
+              "Id": "re-ffe4fdfeaa",
               "Azione": "UsareSu",
               "Verbo": "",
-              "ConId": "en-42f29325b7",
-              "RichiedeId": "en-6718072e7c",
+              "ConId": "en-ace51af2ba",
+              "ConsumaCon": false,
+              "RichiedeId": "en-e59d0363b8",
               "TestoSeManca": "Il battaglio entra nel gancio, ma senza la coppiglia cadrebbe al primo colpo. Ugo ne ha una di scorta.",
               "UnaVolta": true,
               "Testo": "Ti arrampichi sul castello delle campane, con il battaglio legato alla schiena. Lo agganci dentro la Voce e infili la coppiglia nel foro: entra fino a metà, poi si blocca. Serve un colpo deciso per spingerla fino in fondo.",
               "Prosegue": false,
               "Punti": 4,
-              "FaSparireId": "en-42f29325b7",
+              "FaSparireId": "en-ace51af2ba",
               "Fine": "Nessuna"
             },
             {
-              "Id": "re-384c37b46c",
+              "Id": "re-c05da857f8",
               "Azione": "UsareSu",
               "Verbo": "",
-              "ConId": "en-ab4711d2e9",
-              "DopoId": "re-6ffa36d63f",
+              "ConId": "en-20a26590d8",
+              "ConsumaCon": false,
+              "DopoId": "re-ffe4fdfeaa",
               "TestoSeManca": "Non c'è niente da battere: prima ci vuole il battaglio, al suo posto.",
               "UnaVolta": true,
               "Testo": "Tre colpi di martello, secchi. La coppiglia entra fino in fondo e si piega. Il battaglio oscilla, sfiora il bronzo, e la Voce risponde con un mormorio profondo che ti attraversa le ossa. Il carillon è pronto. Ora serve la melodia giusta.",
@@ -2648,7 +2738,8 @@
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-78bd431993",
+          "TestiDopo": [],
+          "Id": "en-2796b74e7d",
           "Nome": "campana grande",
           "Genere": "Femminile",
           "Plurale": false,
@@ -2683,7 +2774,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-29b34cb74e",
+          "TestiDopo": [],
+          "Id": "en-fca70c353d",
           "Nome": "sette campane",
           "Genere": "Femminile",
           "Plurale": true,
@@ -2718,7 +2810,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-c66a03b68a",
+          "TestiDopo": [],
+          "Id": "en-1b2f308ef4",
           "Nome": "tastiera",
           "Genere": "Femminile",
           "Plurale": false,
@@ -2745,7 +2838,7 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-3f8e7223d4",
+          "Id": "dt-67e0cbcd05",
           "Parole": "arcate, neve",
           "Descrizione": "Da ogni arcata entra un vento diverso. Qui, almeno, si capisce perché i frati gli hanno dato un nome."
         }
@@ -2753,10 +2846,11 @@
       "Punti": 0,
       "Reazioni": [
         {
-          "Id": "re-da9c5a58ef",
+          "Id": "re-a980932c4d",
           "Azione": "Dire",
           "Verbo": "tramontana scirocco maestrale",
-          "DopoId": "re-384c37b46c",
+          "ConsumaCon": false,
+          "DopoId": "re-c05da857f8",
           "TestoSeManca": "Abbassi le leve, ma il carillon senza la Voce è solo un mormorio che il vento si mangia: nessuno, nella tormenta, lo sentirebbe. Prima la campana grande deve tornare a suonare.",
           "UnaVolta": true,
           "Testo": "Abbassi la leva di Tramontana: la nota scende, grave e gelida. Poi Scirocco, calda e rotonda. Poi Maestrale, acuta, che spazza via tutto. E sopra, a ogni nota, la Voce: BOM. BOM. BOM. La melodia rotola giù dal campanile, si allarga nella tormenta, rimbalza sul ghiaccio. Suoni ancora, e ancora, finché le braccia non ti fanno male.\n\nPoi, nel buio, laggiù a sud-ovest, una luce. Un'altra. Una fila di lanterne che oscilla, si ferma, si gira. E comincia a salire.",
@@ -2765,10 +2859,11 @@
           "Fine": "Vittoria"
         },
         {
-          "Id": "re-1d3f9dddab",
+          "Id": "re-826e39e78c",
           "Azione": "Dire",
           "Verbo": "grecale levante ponente",
-          "DopoId": "re-384c37b46c",
+          "ConsumaCon": false,
+          "DopoId": "re-c05da857f8",
           "TestoSeManca": "",
           "UnaVolta": false,
           "Testo": "Grecale, Levante, Ponente: la melodia della Forcella. La suoni bene, ma la Forcella è chiusa e laggiù non c'è nessuno. Nessuna luce risponde. Il vento si porta via le note.",
@@ -2777,10 +2872,11 @@
           "Fine": "Nessuna"
         },
         {
-          "Id": "re-612935ceb9",
+          "Id": "re-ea67f9abb5",
           "Azione": "Dire",
           "Verbo": "ponente maestrale libeccio",
-          "DopoId": "re-384c37b46c",
+          "ConsumaCon": false,
+          "DopoId": "re-c05da857f8",
           "TestoSeManca": "",
           "UnaVolta": false,
           "Testo": "Ponente, Maestrale, Libeccio: la melodia del Lago Bianco. Dal nord-est non risponde nessuno. I Salinari non sono là.",
@@ -2789,9 +2885,10 @@
           "Fine": "Nessuna"
         },
         {
-          "Id": "re-4ccf0ef05e",
+          "Id": "re-ffd63b9e41",
           "Azione": "Saltare",
           "Verbo": "",
+          "ConsumaCon": false,
           "TestoSeManca": "",
           "UnaVolta": false,
           "Testo": "Salti per raggiungere la Voce. Le dita scivolano sul bronzo ghiacciato, e l'arcata è proprio lì dietro.",
@@ -2799,10 +2896,11 @@
           "Punti": 0,
           "Fine": "Morte"
         }
-      ]
+      ],
+      "TestiDopo": []
     },
     {
-      "Id": "st-5019193831",
+      "Id": "st-9b665afc24",
       "Nome": "Ballatoio",
       "Descrizione": "Il punto più alto del passo. Un ballatoio di legno corre attorno alla cuspide del campanile, a strapiombo sul nulla. Da quassù, quando la tormenta si apre per un istante, si vedono il ghiacciaio, i due laghi, le creste. Poi il bianco si richiude. Con un buon cannocchiale, da qui si potrebbe scrutare fino ai laghi. La scala scende alla cella campanaria.",
       "TestoPrimoIngresso": "",
@@ -2839,7 +2937,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-d7c01a257b",
+          "TestiDopo": [],
+          "Id": "en-98da0df67e",
           "Nome": "panorama",
           "Genere": "Maschile",
           "Plurale": false,
@@ -2868,10 +2967,11 @@
       "Punti": 2,
       "Reazioni": [
         {
-          "Id": "re-40ee74e9aa",
+          "Id": "re-848394e846",
           "Azione": "Personalizzata",
           "Verbo": "scruta, avvista",
-          "RichiedeId": "en-5027a524b1",
+          "ConsumaCon": false,
+          "RichiedeId": "en-6a4610d534",
           "TestoSeManca": "Scruti la tormenta a occhio nudo. Bianco. Ti servirebbe un cannocchiale.",
           "UnaVolta": false,
           "Testo": "Punti il cannocchiale e aspetti che la tormenta si apra. Nord: niente, solo il ghiacciaio. Est: la Forcella, sepolta dalla neve. Poi, verso sud-ovest, sulla riva di un lago scuro, una scintilla rossa: un fuoco! Piccolo, ostinato, con delle ombre che ci si muovono attorno. Sono loro. Sono vivi, e sono fermi: non sanno dove andare.",
@@ -2879,10 +2979,11 @@
           "Punti": 0,
           "Fine": "Nessuna"
         }
-      ]
+      ],
+      "TestiDopo": []
     },
     {
-      "Id": "st-a0e293d8c4",
+      "Id": "st-2f74f62404",
       "Nome": "Sentiero del passo",
       "Descrizione": "Fuori dal cancello il mondo finisce. Il sentiero è segnato solo dai pali delle guide, neri, piantati ogni venti passi; oltre il terzo palo non vedi niente. Il vento ti spinge, ti tira, ti riempie la bocca di neve. A nord-ovest c'è il cancello dell'ospizio; il sentiero prosegue a est.",
       "TestoPrimoIngresso": "",
@@ -2910,7 +3011,7 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-69ba246474",
+          "Id": "dt-c0b9006d03",
           "Parole": "pali, palo, guide",
           "Descrizione": "Pali neri, ognuno con un anello di ferro in cima. Nelle bufere peggiori ci si lega una corda, palo per palo."
         }
@@ -2918,9 +3019,10 @@
       "Punti": 0,
       "Reazioni": [
         {
-          "Id": "re-2a0c2d803e",
+          "Id": "re-4547cef515",
           "Azione": "AscoltareIntorno",
           "Verbo": "",
+          "ConsumaCon": false,
           "TestoSeManca": "",
           "UnaVolta": false,
           "Testo": "Il vento. Solo il vento. Da qualche parte, lontano, nella tormenta, ti sembra di sentire un mulo che raglia. O forse no.",
@@ -2928,10 +3030,11 @@
           "Punti": 0,
           "Fine": "Nessuna"
         }
-      ]
+      ],
+      "TestiDopo": []
     },
     {
-      "Id": "st-3a75132453",
+      "Id": "st-5a59397341",
       "Nome": "Croce dei dispersi",
       "Descrizione": "Una croce di ferro, piegata dal vento, su un ometto di pietre. Ogni pietra è stata portata da qualcuno, per qualcuno che non è tornato. A nord, mezzo sepolto dalla neve, c'è un rifugio di sassi; a est il sentiero scende verso il Ponte del Diavolo; a ovest risale all'ospizio.",
       "TestoPrimoIngresso": "",
@@ -2968,7 +3071,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-e3bd076e75",
+          "TestiDopo": [],
+          "Id": "en-71d4300bf3",
           "Nome": "ometto",
           "Genere": "Maschile",
           "Plurale": false,
@@ -2997,9 +3101,10 @@
       "Punti": 0,
       "Reazioni": [
         {
-          "Id": "re-f8d289f2d6",
+          "Id": "re-146445d469",
           "Azione": "Pregare",
           "Verbo": "",
+          "ConsumaCon": false,
           "TestoSeManca": "",
           "UnaVolta": true,
           "Testo": "Raccogli una pietra dalla neve, la posi in cima all'ometto e preghi per i Salinari. Ti sembra di sentire il vento calare, per un attimo.",
@@ -3007,10 +3112,11 @@
           "Punti": 1,
           "Fine": "Nessuna"
         }
-      ]
+      ],
+      "TestiDopo": []
     },
     {
-      "Id": "st-b827c9e548",
+      "Id": "st-d43636a510",
       "Nome": "Rifugio dei Salinari",
       "Descrizione": "Una capanna di sassi a secco, con il tetto di lose e la porta di tavole. Dentro, il gelo è appena meno feroce. Un focolare spento, una panca, segni di carbone sulle pareti: i conti, le preghiere e le bestemmie di generazioni di viandanti. L'uscita è a sud.",
       "TestoPrimoIngresso": "",
@@ -3048,9 +3154,10 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-02acb1224f",
+              "Id": "re-2c9d66bccf",
               "Azione": "Esaminare",
               "Verbo": "",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Lago Nero. Lo rileggi due volte, e ti si scalda il cuore: adesso sai dove cercarli.",
@@ -3059,7 +3166,8 @@
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-8ed3969d86",
+          "TestiDopo": [],
+          "Id": "en-506dd8a4d8",
           "Nome": "foglio di viaggio",
           "Genere": "Maschile",
           "Plurale": false,
@@ -3086,16 +3194,17 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-46da5a2149",
+          "Id": "dt-11573fbb3c",
           "Parole": "focolare, panca, segni, carbone",
           "Descrizione": "Conti di sale, nomi di muli, un cuore trafitto. E sopra tutto, cento volte, la stessa preghiera: «Campana, chiamaci»."
         }
       ],
       "Punti": 0,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-44cd1142ce",
+      "Id": "st-cab819f490",
       "Nome": "Ponte del Diavolo",
       "Descrizione": "Un ponte di tronchi e di corde gettato sopra un crepaccio senza fondo. Il vento lo fa dondolare come un'amaca. A metà, tre assi mancano: al loro posto, il vuoto azzurro del ghiacciaio. Oltre il ponte, a est, la montagna si apre nella bocca nera di una miniera. A ovest risali alla croce.",
       "TestoPrimoIngresso": "",
@@ -3133,21 +3242,23 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-e3b5bd7330",
+              "Id": "re-b500e253c1",
               "Azione": "UsareSu",
               "Verbo": "",
-              "ConId": "en-1d8b6c07ce",
+              "ConId": "en-c983c5c264",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Spingi l'asse di larice sopra il buco, centimetro per centimetro, finché non poggia sui tronchi dall'altra parte. Ci sali sopra a carponi: scricchiola, ma regge. Il passaggio verso la miniera è aperto.",
               "Prosegue": false,
               "Punti": 3,
-              "FaSparireId": "en-1d8b6c07ce",
-              "ApreUscitaId": "co-21ae041839",
+              "FaSparireId": "en-c983c5c264",
+              "ApreUscitaId": "co-ee95f549d6",
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-bf82a6b70b",
+          "TestiDopo": [],
+          "Id": "en-6f679681c2",
           "Nome": "buco nel ponte",
           "Genere": "Maschile",
           "Plurale": false,
@@ -3176,9 +3287,10 @@
       "Punti": 0,
       "Reazioni": [
         {
-          "Id": "re-3047ad5c7c",
+          "Id": "re-4b00734289",
           "Azione": "Saltare",
           "Verbo": "",
+          "ConsumaCon": false,
           "TestoSeManca": "",
           "UnaVolta": false,
           "Testo": "Prendi la rincorsa e salti oltre il buco. Per un attimo voli. Poi il vento, che aspettava proprio questo, ti dà una spinta di lato.",
@@ -3186,10 +3298,11 @@
           "Punti": 0,
           "Fine": "Morte"
         }
-      ]
+      ],
+      "TestiDopo": []
     },
     {
-      "Id": "st-3d5dcb3898",
+      "Id": "st-47c581c1c1",
       "Nome": "Imbocco della miniera",
       "Descrizione": "La vecchia miniera d'argento dei frati: una bocca quadrata nella roccia, con le travi di sostegno incrostate di ghiaccio, simili a denti. Ai lati dell'ingresso i minatori hanno scolpito due santi consumati dal vento. Dentro è buio. A ovest c'è il ponte; la galleria scende a est.",
       "TestoPrimoIngresso": "Sulla neve, davanti all'ingresso, ci sono impronte: grandi, di scarponi, e accanto quelle di un cane. Il vento le sta già cancellando.",
@@ -3217,21 +3330,22 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-53ec47c704",
+          "Id": "dt-184636db17",
           "Parole": "santi, statue",
           "Descrizione": "Due santi senza faccia, consumati dal vento. Uno regge un piccone, l'altro una lanterna."
         },
         {
-          "Id": "dt-b7ee123e5d",
+          "Id": "dt-2677c98ae4",
           "Parole": "impronte, orme, neve",
           "Descrizione": "Scarponi da montagna e le zampe di un cane grande. Più sotto, già quasi sepolte, impronte più piccole: stivali da città."
         }
       ],
       "Punti": 3,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-2c21852f15",
+      "Id": "st-03101f0cdd",
       "Nome": "Galleria dei carrelli",
       "Descrizione": "Una galleria lunga, puntellata da travi nere. Sul pavimento corrono le rotaie dei carrelli, coperte di brina. Un carrello rovesciato giace su un fianco. Dalla roccia gocciola acqua che gela a metà strada, in stalattiti trasparenti. A ovest c'è l'uscita; a est la galleria prosegue.",
       "TestoPrimoIngresso": "",
@@ -3268,7 +3382,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-4fac8e3cea",
+          "TestiDopo": [],
+          "Id": "en-d81fbd63f0",
           "Nome": "carrello",
           "Genere": "Maschile",
           "Plurale": false,
@@ -3295,21 +3410,22 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-b2e96d6fff",
+          "Id": "dt-2f590f2599",
           "Parole": "stalattiti, ghiaccio, acqua",
           "Descrizione": "Stalattiti di ghiaccio trasparenti, con dentro bolle d'aria vecchie di un secolo."
         },
         {
-          "Id": "dt-039b9ab256",
+          "Id": "dt-30a7a8f50c",
           "Parole": "velluto, striscia",
           "Descrizione": "Velluto verde, da città. La giacca di Bramante era di velluto verde."
         }
       ],
       "Punti": 0,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-d36f18a376",
+      "Id": "st-9903e453aa",
       "Nome": "Bivio delle tre gallerie",
       "Descrizione": "La galleria si apre in una caverna rotonda da cui partono tre gallerie, tutte uguali, tutte nere: una a nord, una a est, una a sud-est. Sopra ciascuna, i minatori hanno inciso un segno ormai illeggibile. Da tutte e tre arriva un respiro d'aria gelata. A ovest torni ai carrelli.",
       "TestoPrimoIngresso": "",
@@ -3337,7 +3453,7 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-736a42f54a",
+          "Id": "dt-05975b512d",
           "Parole": "segni, gallerie",
           "Descrizione": "Segni consumati: un piccone, un'onda, una fiamma. Non sai più leggerli."
         }
@@ -3345,22 +3461,24 @@
       "Punti": 0,
       "Reazioni": [
         {
-          "Id": "re-72de9cfbce",
+          "Id": "re-8d1dfdee48",
           "Azione": "AscoltareIntorno",
           "Verbo": "",
-          "DopoId": "re-113c7c9a41",
+          "ConsumaCon": false,
+          "DopoId": "re-7360232d1c",
           "TestoSeManca": "Ascolti. Il respiro della montagna, il gocciolio del ghiaccio, il tuo cuore. Tre gallerie, nessuna risposta.",
           "UnaVolta": true,
           "Testo": "Trattieni il respiro e ascolti. Da una delle gallerie, deformato dall'eco, arriva un abbaio. Poi un altro: Brina! Viene dalla galleria nord, e si ripete ogni volta che il labirinto di cunicoli si divide, come se ti chiamasse. Seguendo la sua voce puoi passare.",
           "Prosegue": false,
           "Punti": 3,
-          "ApreUscitaId": "co-a350fc5ee7",
+          "ApreUscitaId": "co-ea5ecffa75",
           "Fine": "Nessuna"
         },
         {
-          "Id": "re-7717b780ef",
+          "Id": "re-7c2e582872",
           "Azione": "AscoltareIntorno",
           "Verbo": "",
+          "ConsumaCon": false,
           "TestoSeManca": "",
           "UnaVolta": false,
           "Testo": "La voce di Brina arriva dalla galleria nord, insistente.",
@@ -3368,10 +3486,11 @@
           "Punti": 0,
           "Fine": "Nessuna"
         }
-      ]
+      ],
+      "TestiDopo": []
     },
     {
-      "Id": "st-d2c0187868",
+      "Id": "st-b594038394",
       "Nome": "Orlo del pozzo",
       "Descrizione": "La galleria finisce sull'orlo di un pozzo verticale, largo quanto una stanza. Una trave di larice lo attraversa da parte a parte, con una carrucola senza corda. Dal fondo sale una luce debole, gialla. A est, una galleria in discesa porta verso un rumore di ghiaccio che scricchiola. Il bivio è a sud.",
       "TestoPrimoIngresso": "Brina è qui, sull'orlo del pozzo, e abbaia verso il basso con tutto il fiato che ha. Quando ti vede scodinzola e torna ad abbaiare, giù.",
@@ -3409,21 +3528,23 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-a686e1e88c",
+              "Id": "re-64f627f876",
               "Azione": "LegareA",
               "Verbo": "",
-              "ConId": "en-50437d65a5",
+              "ConId": "en-8456e7639e",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Passi la corda nella carrucola e la leghi alla trave con un nodo da campanaro, poi la lasci cadere nel pozzo. Dal fondo arriva un abbaio e una voce rauca: «ERA ORA!»",
               "Prosegue": false,
               "Punti": 0,
-              "FaSparireId": "en-50437d65a5",
-              "ApreUscitaId": "co-373ab37a86",
+              "FaSparireId": "en-8456e7639e",
+              "ApreUscitaId": "co-6d47be2593",
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-84c513b9b2",
+          "TestiDopo": [],
+          "Id": "en-271d46e0e1",
           "Nome": "trave",
           "Genere": "Femminile",
           "Plurale": false,
@@ -3452,9 +3573,10 @@
       "Punti": 0,
       "Reazioni": [
         {
-          "Id": "re-47f73ad7e0",
+          "Id": "re-b019515b64",
           "Azione": "AscoltareIntorno",
           "Verbo": "",
+          "ConsumaCon": false,
           "TestoSeManca": "",
           "UnaVolta": false,
           "Testo": "Dal fondo del pozzo arrivano i guaiti di Brina e, ogni tanto, una voce d'uomo che impreca.",
@@ -3462,10 +3584,11 @@
           "Punti": 0,
           "Fine": "Nessuna"
         }
-      ]
+      ],
+      "TestiDopo": []
     },
     {
-      "Id": "st-302a509011",
+      "Id": "st-80e201918b",
       "Nome": "Fondo del pozzo",
       "Descrizione": "Il fondo del pozzo è un mucchio di detriti e di neve caduta dall'alto, nell'arco di un secolo. In un angolo arde una lanterna quasi spenta. Accanto alla lanterna, raggomitolato sotto un mantello, c'è un uomo. Sopra di te, la corda risale verso l'orlo.",
       "TestoPrimoIngresso": "",
@@ -3483,43 +3606,43 @@
           "CodiceAggiuntivo": "",
           "Argomenti": [
             {
-              "Id": "ar-cc9e30e2dc",
+              "Id": "ar-5566b12158",
               "Parole": "battaglio, campana",
               "Risposta": "«Stanotte ho sentito un rumore nel campanile. Sono salito: il battaglio non c'era più, e qualcuno aveva gettato acqua sulla porta perché gelasse. Ho visto una lanterna andare verso il ponte e l'ho seguita, con Brina. Quel bastardo l'ha portato fin qui. L'ho visto trascinarlo sul ghiaccio del lago, di là dalla galleria a est, fino alla grotta dei cristalli. Poi sono caduto.» Si tocca la gamba.",
               "Punti": 4
             },
             {
-              "Id": "ar-6679990eda",
+              "Id": "ar-60ca80f9bb",
               "Parole": "bramante, mercante, chi, colpevole, ladro",
               "Risposta": "«Il mercante, sì. Velluto verde e scarpe da ballo. Non è un mercante: è uno della Compagnia della Strada Bassa. Se il passo diventa una trappola, la gente paga il pedaggio a valle. Una campana muta, dodici morti, e l'ospizio è finito. Lo sapevo che non era venuto per le stoffe.»",
               "Punti": 2
             },
             {
-              "Id": "ar-be6880223d",
+              "Id": "ar-edbb7a0509",
               "Parole": "ghiaccio, lago, grotta",
               "Risposta": "«Quel ghiaccio è sottile come un'ostia. Lui pesa poco e l'ha passato. Tu non camminarci: sdraiati e striscia, come le lontre, così il peso si spartisce. Lo dicevano anche i minatori: c'è scritto sulla parete della galleria del vento.»",
               "Punti": 1
             },
             {
-              "Id": "ar-b6c85e10aa",
+              "Id": "ar-92cca8fb62",
               "Parole": "segnale, melodia, melodie, salinari, carovana",
               "Risposta": "«Ogni strada di ritorno ha la sua melodia, tre venti. Dipende da dove si sono persi. Me le ricordo tutte con le mani, non con la testa: chiedi a Lisetta, le ho insegnato la filastrocca dei ritorni. E guarda l'affresco: ogni vento fa il suo mestiere.»",
               "Punti": 1
             },
             {
-              "Id": "ar-3f75d10896",
+              "Id": "ar-ed440c2c89",
               "Parole": "coppiglia",
               "Risposta": "«Ce l'ha Ugo, la scorta. Senza coppiglia il battaglio vola via al primo colpo e ammazza qualcuno.»",
               "Punti": 0
             },
             {
-              "Id": "ar-ae0cdbe343",
+              "Id": "ar-62b46b9f62",
               "Parole": "brina, cane, cagna",
               "Risposta": "Tobia affonda le dita nel pelo di Brina. «Lei mi ha trovato. Come sempre. Un giorno le faranno una statua, e io mi arrabbierò perché la faranno più bella di me.»",
               "Punti": 0
             },
             {
-              "Id": "ar-aa27ef133f",
+              "Id": "ar-b6fc008ecf",
               "Parole": "gamba, aiuto, uscire, portare",
               "Risposta": "«Lascia stare la gamba. Ho visto di peggio. Prima la campana, poi il vecchio.»",
               "Punti": 0
@@ -3527,7 +3650,8 @@
           ],
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-02e8d66fc0",
+          "TestiDopo": [],
+          "Id": "en-2f852bc1d5",
           "Nome": "Tobia",
           "Genere": "Maschile",
           "Plurale": false,
@@ -3554,26 +3678,27 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-0a0cacf960",
+          "Id": "dt-64d8bf1021",
           "Parole": "lanterna, lanterna quasi spenta",
           "Descrizione": "La lanterna di Tobia. Resta poco olio: ancora un'ora, forse."
         },
         {
-          "Id": "dt-f29ea2d4e6",
+          "Id": "dt-2720095c76",
           "Parole": "corda",
           "Descrizione": "La tua corda, che risale verso la luce dell'orlo."
         },
         {
-          "Id": "dt-27b0ee6cc9",
+          "Id": "dt-5c825f0c5e",
           "Parole": "detriti, neve",
           "Descrizione": "Neve vecchia di cento inverni, sporca di carbone e di guano di pipistrello."
         }
       ],
       "Punti": 3,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-ca2fb1df68",
+      "Id": "st-cf455858d9",
       "Nome": "Lago di sotto",
       "Descrizione": "Una caverna enorme, nera, occupata da un lago sotterraneo ghiacciato. Il ghiaccio è liscio come vetro e nero come inchiostro: sotto, lontanissimi, si muovono riflessi d'acqua viva. Dall'altra parte, a est, brillano cristalli. Il ghiaccio geme ogni tanto, come qualcuno che dorme male. A ovest risali verso il pozzo.",
       "TestoPrimoIngresso": "",
@@ -3610,7 +3735,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-8140b46e96",
+          "TestiDopo": [],
+          "Id": "en-5df04da231",
           "Nome": "ghiaccio nero",
           "Genere": "Maschile",
           "Plurale": false,
@@ -3639,21 +3765,23 @@
       "Punti": 0,
       "Reazioni": [
         {
-          "Id": "re-6b03d933a9",
+          "Id": "re-d1e9b5aa06",
           "Azione": "Personalizzata",
           "Verbo": "striscia, strisciare, striscio",
+          "ConsumaCon": false,
           "TestoSeManca": "",
           "UnaVolta": false,
           "Testo": "Ti sdraii sul ghiaccio, a pancia in giù, con le braccia larghe, e cominci a strisciare. Il ghiaccio geme, si lamenta, scricchiola, ma regge: il tuo peso si spartisce su tutto il corpo. Un metro. Dieci. Il freddo ti entra nelle ossa. Poi, finalmente, sabbia sotto le dita.",
           "Prosegue": false,
           "Punti": 0,
-          "PortaInId": "st-c4e8a9d4fa",
+          "PortaInId": "st-9e21518686",
           "Fine": "Nessuna"
         },
         {
-          "Id": "re-de13ae6891",
+          "Id": "re-8ee349423f",
           "Azione": "Saltare",
           "Verbo": "",
+          "ConsumaCon": false,
           "TestoSeManca": "",
           "UnaVolta": false,
           "Testo": "Salti sul ghiaccio. Il ghiaccio, molto gentilmente, si apre.",
@@ -3662,9 +3790,10 @@
           "Fine": "Morte"
         },
         {
-          "Id": "re-a03c643abf",
+          "Id": "re-34015843b9",
           "Azione": "Nuotare",
           "Verbo": "",
+          "ConsumaCon": false,
           "TestoSeManca": "",
           "UnaVolta": false,
           "Testo": "Rompi il ghiaccio e ti tuffi. L'acqua del lago di sotto non ha mai visto il sole, e non ha nessuna intenzione di farti tornare a vederlo.",
@@ -3672,10 +3801,11 @@
           "Punti": 0,
           "Fine": "Morte"
         }
-      ]
+      ],
+      "TestiDopo": []
     },
     {
-      "Id": "st-c4e8a9d4fa",
+      "Id": "st-9e21518686",
       "Nome": "Grotta dei cristalli",
       "Descrizione": "Una grotta piccola e meravigliosa: le pareti sono coperte di cristalli di quarzo lunghi come dita, che rimandano la luce in mille arcobaleni. Il pavimento è sabbia nera. Qualcuno è passato di qui poco tempo fa: c'è un solco nella sabbia, come di una cosa pesante trascinata. A ovest, il lago ghiacciato: per tornare indietro basta strisciare sulle tue stesse tracce.",
       "TestoPrimoIngresso": "",
@@ -3713,31 +3843,34 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-f3d8edead8",
+              "Id": "re-8a3085d68d",
               "Azione": "Cercare",
               "Verbo": "",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Scavi nella sabbia con le mani. Sotto mezzo braccio di sabbia, le dita toccano metallo freddo: il battaglio della Voce, avvolto in un pezzo di tela cerata con un sigillo: una strada che attraversa un monte. La Compagnia della Strada Bassa.",
               "Prosegue": false,
               "Punti": 2,
-              "FaApparireId": "en-42f29325b7",
+              "FaApparireId": "en-ace51af2ba",
               "Fine": "Nessuna"
             },
             {
-              "Id": "re-9f2efafa1b",
+              "Id": "re-2b025bd36d",
               "Azione": "ScavareCon",
               "Verbo": "",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Scavi nella sabbia. Sotto mezzo braccio di sabbia, le dita toccano metallo freddo: il battaglio della Voce, avvolto in un pezzo di tela cerata con il sigillo della Compagnia della Strada Bassa.",
               "Prosegue": false,
               "Punti": 0,
-              "FaApparireId": "en-42f29325b7",
+              "FaApparireId": "en-ace51af2ba",
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-69ce5e04af",
+          "TestiDopo": [],
+          "Id": "en-e8b4fe6e1c",
           "Nome": "sabbia nera",
           "Genere": "Femminile",
           "Plurale": false,
@@ -3772,7 +3905,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-42f29325b7",
+          "TestiDopo": [],
+          "Id": "en-ace51af2ba",
           "Nome": "battaglio",
           "Genere": "Maschile",
           "Plurale": false,
@@ -3799,16 +3933,17 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-b0459808d7",
+          "Id": "dt-a9d83827c9",
           "Parole": "cristalli, quarzo, arcobaleni",
           "Descrizione": "I cristalli rimandano la tua lanterna moltiplicata per mille. Se non fosse per il freddo, resteresti qui per sempre."
         }
       ],
       "Punti": 3,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-dedad89209",
+      "Id": "st-fac87d22ac",
       "Nome": "Sala del filone",
       "Descrizione": "Una caverna scavata a colpi di piccone, con le pareti striate di una vena grigia che luccica: argento. I frati l'hanno sfruttata per due secoli e poi l'hanno lasciata, quando il filone si è perso nella roccia. Per terra, il fango è rosso come ruggine. La galleria torna al bivio, a ovest.",
       "TestoPrimoIngresso": "",
@@ -3845,7 +3980,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-903c0300a4",
+          "TestiDopo": [],
+          "Id": "en-a0ded8b431",
           "Nome": "scaglia d'argento",
           "Genere": "Femminile",
           "Plurale": false,
@@ -3872,21 +4008,22 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-d8b86007ea",
+          "Id": "dt-5443944198",
           "Parole": "fango, fango rosso, argilla",
           "Descrizione": "Fango rosso come ruggine: è l'argilla del filone. Ce n'era sugli orli dei pantaloni di Bramante. E qui ci sono le impronte dei suoi stivali da città."
         },
         {
-          "Id": "dt-262195ab20",
+          "Id": "dt-5212876afe",
           "Parole": "vena, filone, argento",
           "Descrizione": "Una vena grigia che si perde nella roccia, come una traccia che nessuno sa più seguire."
         }
       ],
       "Punti": 0,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-b4974615da",
+      "Id": "st-859c4e7167",
       "Nome": "Galleria del vento",
       "Descrizione": "Una galleria stretta in cui soffia una corrente gelida, tanto forte da far piegare la fiamma. Finisce contro una parete di roccia su cui i minatori hanno scolpito, nei secoli, i loro avvertimenti: croci, nomi, date, e una frase più grande delle altre. Il bivio è a nord-ovest.",
       "TestoPrimoIngresso": "",
@@ -3923,7 +4060,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-8abad22b7c",
+          "TestiDopo": [],
+          "Id": "en-05427cd165",
           "Nome": "parete degli avvertimenti",
           "Genere": "Femminile",
           "Plurale": false,
@@ -3952,9 +4090,10 @@
       "Punti": 0,
       "Reazioni": [
         {
-          "Id": "re-2732566dc2",
+          "Id": "re-d2ddd1d99f",
           "Azione": "AscoltareIntorno",
           "Verbo": "",
+          "ConsumaCon": false,
           "TestoSeManca": "",
           "UnaVolta": false,
           "Testo": "Il vento soffia nella galleria come in una canna d'organo: una nota sola, bassissima. La montagna che canta.",
@@ -3962,41 +4101,42 @@
           "Punti": 0,
           "Fine": "Nessuna"
         }
-      ]
+      ],
+      "TestiDopo": []
     }
   ],
   "Collegamenti": [
     {
-      "Id": "co-7a3c40e30d",
-      "DaStanzaId": "st-2e021a252e",
-      "AStanzaId": "st-f866fbe1c9",
+      "Id": "co-f275a32f2a",
+      "DaStanzaId": "st-769594757c",
+      "AStanzaId": "st-34552f59d4",
       "Direzione": "Est",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-9bd6f5dd2d",
-      "DaStanzaId": "st-f866fbe1c9",
-      "AStanzaId": "st-0564205e27",
+      "Id": "co-1737d389f1",
+      "DaStanzaId": "st-34552f59d4",
+      "AStanzaId": "st-bb5c458a52",
       "Direzione": "Nord",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-a88cd97887",
-      "DaStanzaId": "st-f866fbe1c9",
-      "AStanzaId": "st-35929284dc",
+      "Id": "co-9f36151e1b",
+      "DaStanzaId": "st-34552f59d4",
+      "AStanzaId": "st-a6053fcea7",
       "Direzione": "Est",
       "SoloAndata": false,
       "Porta": {
-        "Id": "po-0c97f7db65",
+        "Id": "po-b63e018d8c",
         "Nome": "porta della cella di riguardo",
         "Genere": "Femminile",
         "Descrizione": "Una porta di larice con una serratura nuova, lucida, che stona con tutto il resto dell'ospizio.",
         "ChiusaAChiave": true,
-        "ChiaveId": "en-074a381bbf",
+        "ChiaveId": "en-4ad2881cfc",
         "CdScasso": 15,
         "CdSfondare": 17,
         "Aperta": false
@@ -4005,252 +4145,252 @@
       "TestoBloccata": ""
     },
     {
-      "Id": "co-290db66a04",
-      "DaStanzaId": "st-f866fbe1c9",
-      "AStanzaId": "st-3363dc3649",
+      "Id": "co-13a19c911f",
+      "DaStanzaId": "st-34552f59d4",
+      "AStanzaId": "st-777d82a569",
       "Direzione": "Su",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-cf9f43b038",
-      "DaStanzaId": "st-f866fbe1c9",
-      "AStanzaId": "st-426e877343",
+      "Id": "co-ed45087315",
+      "DaStanzaId": "st-34552f59d4",
+      "AStanzaId": "st-a66d2e527f",
       "Direzione": "Giu",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-6c5aa1875d",
-      "DaStanzaId": "st-426e877343",
-      "AStanzaId": "st-184ffcf0f6",
+      "Id": "co-15e5bc0682",
+      "DaStanzaId": "st-a66d2e527f",
+      "AStanzaId": "st-d01d83f290",
       "Direzione": "Est",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-f9a8ef55bd",
-      "DaStanzaId": "st-184ffcf0f6",
-      "AStanzaId": "st-71d0424e76",
+      "Id": "co-c0bcc74b93",
+      "DaStanzaId": "st-d01d83f290",
+      "AStanzaId": "st-6d2a08cc83",
       "Direzione": "Est",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-a8fb46015a",
-      "DaStanzaId": "st-71d0424e76",
-      "AStanzaId": "st-8238b4e568",
+      "Id": "co-71a9810246",
+      "DaStanzaId": "st-6d2a08cc83",
+      "AStanzaId": "st-3bb3f92df8",
       "Direzione": "Giu",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-f9cd17a8b4",
-      "DaStanzaId": "st-426e877343",
-      "AStanzaId": "st-fefbb49fd4",
+      "Id": "co-f7a7791898",
+      "DaStanzaId": "st-a66d2e527f",
+      "AStanzaId": "st-8bc9658872",
       "Direzione": "Ovest",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-7e3abe19c9",
-      "DaStanzaId": "st-426e877343",
-      "AStanzaId": "st-902044e9e2",
+      "Id": "co-5fd6eadd6b",
+      "DaStanzaId": "st-a66d2e527f",
+      "AStanzaId": "st-308a431701",
       "Direzione": "SudOvest",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-b4d50ad2cb",
-      "DaStanzaId": "st-902044e9e2",
-      "AStanzaId": "st-3d9516261a",
+      "Id": "co-c52a036f56",
+      "DaStanzaId": "st-308a431701",
+      "AStanzaId": "st-73d1b7ac37",
       "Direzione": "Giu",
       "SoloAndata": false,
       "Bloccata": true,
       "TestoBloccata": "La lastra di pietra non si muove: l'anello di bronzo gira a vuoto. Leggi meglio l'iscrizione."
     },
     {
-      "Id": "co-388357f0e6",
-      "DaStanzaId": "st-426e877343",
-      "AStanzaId": "st-cea5166f85",
+      "Id": "co-7b207f56e7",
+      "DaStanzaId": "st-a66d2e527f",
+      "AStanzaId": "st-fff73d9584",
       "Direzione": "Sud",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-4546e69c1e",
-      "DaStanzaId": "st-cea5166f85",
-      "AStanzaId": "st-ace309a676",
+      "Id": "co-d7c16d8ef4",
+      "DaStanzaId": "st-fff73d9584",
+      "AStanzaId": "st-8076338fdb",
       "Direzione": "Ovest",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-f12f97a9c7",
-      "DaStanzaId": "st-cea5166f85",
-      "AStanzaId": "st-03b0ce32da",
+      "Id": "co-a8b14e7272",
+      "DaStanzaId": "st-fff73d9584",
+      "AStanzaId": "st-445b96e266",
       "Direzione": "Est",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-cf92d00766",
-      "DaStanzaId": "st-cea5166f85",
-      "AStanzaId": "st-0e50a3aa82",
+      "Id": "co-da03226d30",
+      "DaStanzaId": "st-fff73d9584",
+      "AStanzaId": "st-bee29c2c77",
       "Direzione": "NordEst",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-6fb64ffd41",
-      "DaStanzaId": "st-cea5166f85",
-      "AStanzaId": "st-9b2eae8394",
+      "Id": "co-05f5b5dfb0",
+      "DaStanzaId": "st-fff73d9584",
+      "AStanzaId": "st-f41d46b84a",
       "Direzione": "Sud",
       "SoloAndata": false,
       "Bloccata": true,
       "TestoBloccata": "La porta del campanile è prigioniera del ghiaccio: la tormenta l'ha murata dentro una corazza bianca. Spingi, tiri, prendi a calci: non si muove di un dito."
     },
     {
-      "Id": "co-36c2e1fbe8",
-      "DaStanzaId": "st-9b2eae8394",
-      "AStanzaId": "st-084fc88cac",
+      "Id": "co-0274d92b34",
+      "DaStanzaId": "st-f41d46b84a",
+      "AStanzaId": "st-27008f2c33",
       "Direzione": "Su",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-dced51c1fa",
-      "DaStanzaId": "st-084fc88cac",
-      "AStanzaId": "st-5019193831",
+      "Id": "co-f986c71fd0",
+      "DaStanzaId": "st-27008f2c33",
+      "AStanzaId": "st-9b665afc24",
       "Direzione": "Su",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-f3163ef65e",
-      "DaStanzaId": "st-cea5166f85",
-      "AStanzaId": "st-a0e293d8c4",
+      "Id": "co-4ad7ec47f5",
+      "DaStanzaId": "st-fff73d9584",
+      "AStanzaId": "st-2f74f62404",
       "Direzione": "SudEst",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-50382c2d00",
-      "DaStanzaId": "st-a0e293d8c4",
-      "AStanzaId": "st-3a75132453",
+      "Id": "co-af8f20fbf1",
+      "DaStanzaId": "st-2f74f62404",
+      "AStanzaId": "st-5a59397341",
       "Direzione": "Est",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-6d01fe3da8",
-      "DaStanzaId": "st-3a75132453",
-      "AStanzaId": "st-b827c9e548",
+      "Id": "co-a90848957b",
+      "DaStanzaId": "st-5a59397341",
+      "AStanzaId": "st-d43636a510",
       "Direzione": "Nord",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-2e36797f08",
-      "DaStanzaId": "st-3a75132453",
-      "AStanzaId": "st-44cd1142ce",
+      "Id": "co-c3723f1601",
+      "DaStanzaId": "st-5a59397341",
+      "AStanzaId": "st-cab819f490",
       "Direzione": "Est",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-21ae041839",
-      "DaStanzaId": "st-44cd1142ce",
-      "AStanzaId": "st-3d5dcb3898",
+      "Id": "co-ee95f549d6",
+      "DaStanzaId": "st-cab819f490",
+      "AStanzaId": "st-47c581c1c1",
       "Direzione": "Est",
       "SoloAndata": false,
       "Bloccata": true,
       "TestoBloccata": "Arrivi fino al buco dove mancano le assi e ti fermi. Sotto, il crepaccio respira. Non si salta: servirebbe qualcosa da metterci sopra."
     },
     {
-      "Id": "co-386d524c31",
-      "DaStanzaId": "st-3d5dcb3898",
-      "AStanzaId": "st-2c21852f15",
+      "Id": "co-723029bf5e",
+      "DaStanzaId": "st-47c581c1c1",
+      "AStanzaId": "st-03101f0cdd",
       "Direzione": "Est",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-e7308bc14b",
-      "DaStanzaId": "st-2c21852f15",
-      "AStanzaId": "st-d36f18a376",
+      "Id": "co-ce643a9f5c",
+      "DaStanzaId": "st-03101f0cdd",
+      "AStanzaId": "st-9903e453aa",
       "Direzione": "Est",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-a350fc5ee7",
-      "DaStanzaId": "st-d36f18a376",
-      "AStanzaId": "st-d2c0187868",
+      "Id": "co-ea5ecffa75",
+      "DaStanzaId": "st-9903e453aa",
+      "AStanzaId": "st-b594038394",
       "Direzione": "Nord",
       "SoloAndata": false,
       "Bloccata": true,
       "TestoBloccata": "Fai qualche passo nella galleria nord, poi ti accorgi che si divide ancora, e ancora: un labirinto di cunicoli tutti uguali. Torni indietro prima di perderti. Senza qualcuno che ti indichi la strada, non è prudente."
     },
     {
-      "Id": "co-c23c3968ce",
-      "DaStanzaId": "st-d36f18a376",
-      "AStanzaId": "st-dedad89209",
+      "Id": "co-ad275dc4a6",
+      "DaStanzaId": "st-9903e453aa",
+      "AStanzaId": "st-fac87d22ac",
       "Direzione": "Est",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-bce48c3600",
-      "DaStanzaId": "st-d36f18a376",
-      "AStanzaId": "st-b4974615da",
+      "Id": "co-e9c103ada3",
+      "DaStanzaId": "st-9903e453aa",
+      "AStanzaId": "st-859c4e7167",
       "Direzione": "SudEst",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-373ab37a86",
-      "DaStanzaId": "st-d2c0187868",
-      "AStanzaId": "st-302a509011",
+      "Id": "co-6d47be2593",
+      "DaStanzaId": "st-b594038394",
+      "AStanzaId": "st-80e201918b",
       "Direzione": "Giu",
       "SoloAndata": false,
       "Bloccata": true,
       "TestoBloccata": "Ti affacci: venti metri di vuoto. Senza una corda, laggiù ci arrivi in un modo solo, e non torni."
     },
     {
-      "Id": "co-a0b40065ac",
-      "DaStanzaId": "st-d2c0187868",
-      "AStanzaId": "st-ca2fb1df68",
+      "Id": "co-9396b3f719",
+      "DaStanzaId": "st-b594038394",
+      "AStanzaId": "st-cf455858d9",
       "Direzione": "Est",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-5105ad90c9",
-      "DaStanzaId": "st-c4e8a9d4fa",
-      "AStanzaId": "st-ca2fb1df68",
+      "Id": "co-5763b44eb4",
+      "DaStanzaId": "st-9e21518686",
+      "AStanzaId": "st-cf455858d9",
       "Direzione": "Ovest",
       "SoloAndata": true,
       "Bloccata": false,

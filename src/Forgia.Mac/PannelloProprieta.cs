@@ -79,6 +79,41 @@ public sealed partial class PannelloProprieta : ScrollViewer
         // un elemento diverso si guarda dall'inizio; la stessa selezione ricostruita resta dov'era
         if (!ReferenceEquals(_doc.Selezione, _ultimaSelezione)) Offset = new Vector(Offset.X, 0);
         _ultimaSelezione = _doc.Selezione;
+        if (_doc.DaNominare != null && ReferenceEquals(_doc.DaNominare, _doc.Selezione))
+            Avalonia.Threading.Dispatcher.UIThread.Post(NominaNuovo, Avalonia.Threading.DispatcherPriority.ContextIdle);
+    }
+
+    /// <summary>L'elemento appena creato: cursore sul nome provvisorio, già selezionato, così basta scrivere quello giusto.
+    /// Si fa a pannello fermo, dopo la ricostruzione che segue la modifica.</summary>
+    private void NominaNuovo()
+    {
+        if (_doc.DaNominare == null || !ReferenceEquals(_doc.DaNominare, _doc.Selezione) || _campoNome is not { IsLoaded: true } campo) return;
+        var nuovo = _doc.DaNominare as Entita;
+        _doc.DaNominare = null;
+        campo.Focus();
+        campo.SelectAll();
+        if (nuovo == null) return;
+        // finché si scrive il nome, genere, plurale e nome proprio lo seguono
+        var partenza = nuovo.Nome;
+        bool scrive = true;
+        campo.LostFocus += (_, _) => scrive = false;
+        campo.TextChanged += (_, _) =>
+        {
+            if (!scrive || nuovo.Nome == partenza) return;
+            NomeNuovo.Indovina(nuovo);
+            _mostraGenere?.Invoke();
+        };
+    }
+
+    /// <summary>La casella del nome dell'elemento mostrato. Esc la lascia, per tornare alle scorciatoie della mappa.</summary>
+    private TextBox? _campoNome;
+    /// <summary>Riporta nelle caselle genere, plurale e nome proprio cambiati dal nome.</summary>
+    private Action? _mostraGenere;
+
+    private void Nome(string etichetta, object fonte, string prop)
+    {
+        var campo = _campoNome = Testo(etichetta, fonte, prop);
+        campo.KeyDown += (_, e) => { if (e.Key == Avalonia.Input.Key.Escape) { Focusable = true; Focus(); e.Handled = true; } };
     }
 
     private object? _ultimaSelezione;
@@ -138,18 +173,6 @@ public sealed partial class PannelloProprieta : ScrollViewer
         Testo("Inizio (dopo la creazione del personaggio)", a, nameof(a.TestoInizio), 3);
         Testo("Epilogo (quando il giocatore vince)", a, nameof(a.Epilogo), 4);
 
-        Sezione("Avanzamento di livello");
-        Scelta("L'eroe sale di livello…", a, nameof(a.Avanzamento), new[] { new Voce(Avanzamento.Traguardi, "a traguardi (stanze superate, trappole, incontri risolti)"), new Voce(Avanzamento.Tappe, "a tappe (solo nei punti che scegli tu)"), new Voce(Avanzamento.Fisso, "livello fisso (l'eroe non sale mai)") });
-        if (a.Avanzamento == Avanzamento.Traguardi)
-        {
-            Numeri(("2°", a, nameof(a.Traguardi2)), ("3°", a, nameof(a.Traguardi3)), ("4°", a, nameof(a.Traguardi4)), ("5°", a, nameof(a.Traguardi5)), ("6°", a, nameof(a.Traguardi6)));
-            Nota("Traguardi necessari per ogni livello. Ogni stanza superata (combattimento vinto o incontro risolto con le parole) dà i traguardi scritti nella stanza, di solito 1; ogni trappola superata ne dà 1.");
-        }
-        if (a.Avanzamento != Avanzamento.Fisso)
-            Nota("Tappe: una stanza, un mostro o un oggetto possono far salire subito di livello (proprietà «Sale di livello»). Valgono in entrambe le modalità.");
-
-        Sezione("Avanzate");
-        Testo("Codice Inform aggiunto in fondo al gioco (routine, oggetti, grammatica: per esperti)", a, nameof(a.CodiceAggiuntivo), 4);
         Sezione("Vittoria");
         Scelta("Il giocatore vince quando…", a.Vittoria, nameof(CondizioneVittoria.Tipo), new[]
         {
@@ -164,6 +187,19 @@ public sealed partial class PannelloProprieta : ScrollViewer
                     .Select(o => new Voce(o.Id, $"{o.Nome}  ({NomeStanza(o)})")),
         };
         Scelta("Obiettivo", a.Vittoria, nameof(CondizioneVittoria.BersaglioId), bersagli);
+
+        Sezione("Avanzamento di livello");
+        Scelta("L'eroe sale di livello…", a, nameof(a.Avanzamento), new[] { new Voce(Avanzamento.Traguardi, "a traguardi (stanze superate, trappole, incontri risolti)"), new Voce(Avanzamento.Tappe, "a tappe (solo nei punti che scegli tu)"), new Voce(Avanzamento.Fisso, "livello fisso (l'eroe non sale mai)") });
+        if (a.Avanzamento == Avanzamento.Traguardi)
+        {
+            Numeri(("2°", a, nameof(a.Traguardi2)), ("3°", a, nameof(a.Traguardi3)), ("4°", a, nameof(a.Traguardi4)), ("5°", a, nameof(a.Traguardi5)), ("6°", a, nameof(a.Traguardi6)));
+            Nota("Traguardi necessari per ogni livello. Ogni stanza superata (combattimento vinto o incontro risolto con le parole) dà i traguardi scritti nella stanza, di solito 1; ogni trappola superata ne dà 1.");
+        }
+        if (a.Avanzamento != Avanzamento.Fisso)
+            Nota("Tappe: una stanza, un mostro o un oggetto possono far salire subito di livello (proprietà «Sale di livello»). Valgono in entrambe le modalità.");
+
+        Sezione("Avanzate");
+        Testo("Codice Inform aggiunto in fondo al gioco (routine, oggetti, grammatica: per esperti)", a, nameof(a.CodiceAggiuntivo), 4);
         FineSezioni();
         Nota("Suggerimento: clicca un punto vuoto della mappa per tornare a queste impostazioni.");
     }
@@ -174,7 +210,7 @@ public sealed partial class PannelloProprieta : ScrollViewer
     {
         Osserva(s);
         Titolo("▢  Stanza");
-        Testo("Nome", s, nameof(s.Nome));
+        Nome("Nome", s, nameof(s.Nome));
         Testo("Descrizione", s, nameof(s.Descrizione), 6);
         Nota("Descrivi ciò che il personaggio vede. Gli elementi di scena vanno citati qui; mostri e oggetti vengono elencati da soli.");
         Testo("Testo del primo ingresso (facoltativo)", s, nameof(s.TestoPrimoIngresso), 3);
@@ -317,10 +353,11 @@ public sealed partial class PannelloProprieta : ScrollViewer
     {
         Osserva(e);
         Titolo($"{Simboli.Simbolo(e)}  {e.Categoria}");
-        Testo("Nome (senza articolo)", e, nameof(e.Nome));
-        Scelta("Genere", e, nameof(e.Genere), Generi);
-        Spunta("Plurale", e, nameof(e.Plurale));
-        Spunta("Nome proprio", e, nameof(e.NomeProprio));
+        Nome("Nome (senza articolo)", e, nameof(e.Nome));
+        var genere = Scelta("Genere", e, nameof(e.Genere), Generi);
+        var plurale = Spunta("Plurale", e, nameof(e.Plurale));
+        var proprio = Spunta("Nome proprio", e, nameof(e.NomeProprio));
+        _mostraGenere = () => { genere.SelectedIndex = Array.FindIndex(Generi, g => Equals(g.Valore, e.Genere)); plurale.IsChecked = e.Plurale; proprio.IsChecked = e.NomeProprio; };
         Testo("Altre parole per indicarlo (sinonimi)", e, nameof(e.Sinonimi));
         if (e is not Oggetto { Tipo: TipoOggetto.Arma or TipoOggetto.Armatura or TipoOggetto.Monete })
             Testo("Descrizione (quando lo si esamina)", e, nameof(e.Descrizione), 3);
@@ -441,6 +478,7 @@ public sealed partial class PannelloProprieta : ScrollViewer
             new Voce(Comportamento.Ostile, "attacca subito (ostile)"), new Voce(Comportamento.Guardingo, "si può trattare (guardingo)"),
             new Voce(Comportamento.Dormiente, "resta immobile finché non lo provochi (dormiente)"), new Voce(Comportamento.Pacifico, "è amichevole (pacifico)"),
         });
+        Testo("Grido quando ti vede (facoltativo)", m, nameof(m.Grido), 2);
         Sezione("Conversazione (PARLA CON)");
         if (m.Dialogo.Count == 0)
         {
@@ -472,22 +510,32 @@ public sealed partial class PannelloProprieta : ScrollViewer
                 Numeri(("CD Intimidire", m, nameof(m.CdIntimidire)), ("CD Persuadere", m, nameof(m.CdPersuadere)),
                        ("CD Ingannare", m, nameof(m.CdIngannare)), ("Prezzo (mo)", m, nameof(m.Prezzo)));
         }
-        Sezione("Statistiche");
+        Sezione("Bottino");
+        foreach (var o in m.Bottino)
+        {
+            var oo = o;
+            Pulsante($"{Simboli.Simbolo(oo)}  {oo.Nome}", () => _doc.Selezione = oo);
+        }
+        var bottino = Pulsante("✚  Dagli un oggetto (si troverà perquisendolo)…", null);
+        bottino.Click += (_, _) => ApriMenu(bottino, _azioni.VociAggiungi(m));
+
+        // Le regole: chiuse all'inizio, il titolo riassume quello che c'è dentro
+        Sezione("Statistiche", m, () => ModuloMostro.Statistiche(m), aperta: false);
         Numeri(("PF", m, nameof(m.PuntiFerita)), ("CA", m, nameof(m.ClasseArmatura)), ("Velocità", m, nameof(m.Velocita)),
                ("Distanza", m, nameof(m.Distanza)), ("Percezione", m, nameof(m.PercezionePassiva)), ("Iniziativa", m, nameof(m.Iniziativa)), ("GS", m, nameof(m.GradoSfida)));
         Etichetta("Modificatori ai tiri salvezza");
         Numeri(("FOR", m, nameof(m.TsForza)), ("DES", m, nameof(m.TsDestrezza)), ("COS", m, nameof(m.TsCostituzione)),
                ("INT", m, nameof(m.TsIntelligenza)), ("SAG", m, nameof(m.TsSaggezza)), ("CAR", m, nameof(m.TsCarisma)));
-        Sezione("Attacco in mischia");
+        Sezione("Mischia", m, () => ModuloMostro.Mischia(m), aperta: false);
         Testo("Con cosa attacca (con l'articolo: «la scimitarra»)", m, nameof(m.NomeAttacco));
         Numeri(("Bonus", m, nameof(m.BonusAttacco)), ("Dadi", m, nameof(m.DanniN)), ("Facce", m, nameof(m.DanniD)),
                ("+ Danni", m, nameof(m.BonusDanni)), ("Attacchi", m, nameof(m.NumeroAttacchi)));
         Scelta("Tipo di danno", m, nameof(m.TipoDanno), TipiDanno);
-        Sezione("Attacco a distanza (facoltativo)");
+        Sezione("Distanza", m, () => ModuloMostro.Distanza(m), aperta: false);
         Testo("Con cosa (vuoto = nessuno)", m, nameof(m.NomeAttaccoDistanza));
         Numeri(("Bonus", m, nameof(m.BonusDistanza)), ("Dadi", m, nameof(m.DanniDistanzaN)), ("Facce", m, nameof(m.DanniDistanzaD)), ("+ Danni", m, nameof(m.BonusDanniDistanza)));
         Scelta("Tipo di danno", m, nameof(m.TipoDannoDistanza), TipiDanno);
-        Sezione("Tratti");
+        Sezione("Tratti, resistenze e immunità", "Tratti", aperta: false);
         Spunta("Non morto", m, nameof(m.NonMorto));
         Spunta("Umanoide", m, nameof(m.Umanoide));
         Spunta("Inorganico", m, nameof(m.Inorganico));
@@ -508,10 +556,10 @@ public sealed partial class PannelloProprieta : ScrollViewer
         }
         Sezione("Morte");
         Testo("Cosa succede quando muore (facoltativo)", m, nameof(m.TestoMorte), 2);
+        Testo("Come appare il corpo («giace a terra, privo di vita»)", m, nameof(m.Resti));
         Spunta("Sconfiggerlo fa salire di livello (tappa)", m, nameof(m.SaleDiLivello));
 
-        Sezione("Abilità speciali");
-        Testo("Grido quando ti vede (facoltativo)", m, nameof(m.Grido), 2);
+        Sezione("Speciali", m, () => ModuloMostro.Speciali(m), aperta: false);
         Spunta("In riserva: compare solo quando un altro mostro lo evoca", m, nameof(m.InRiserva));
         Testo("Sfida: al primo turno, se è lontano, fa questo e perde il turno", m, nameof(m.Sfida), 2);
         Evocati(m);
@@ -532,10 +580,7 @@ public sealed partial class PannelloProprieta : ScrollViewer
         if (m.RitirataUsi > 0) Testo("Testo della ritirata", m, nameof(m.RitirataTesto), 2);
         Nota("Ogni turno il mostro prova, in quest'ordine: sfida, evocazione, ritirata (se è in mischia, una volta su tre), incantesimo; altrimenti attacca normalmente.");
         Testo("Codice Inform aggiuntivo (proprietà del mostro, per esperti)", m, nameof(m.CodiceAggiuntivo), 3);
-        Testo("Come appare il corpo", m, nameof(m.Resti));
         FineSezioni();
-        var bottino = Pulsante("✚  Dagli un oggetto (si troverà perquisendolo)…", null);
-        bottino.Click += (_, _) => ApriMenu(bottino, _azioni.VociAggiungi(m));
         Fondo(m);
     }
 
@@ -574,7 +619,7 @@ public sealed partial class PannelloProprieta : ScrollViewer
     private static readonly Voce[] Generi = { new(Genere.Maschile, "maschile"), new(Genere.Femminile, "femminile") };
     private static readonly Voce[] TipiDanno = Enum.GetValues<TipoDanno>().Select(t => new Voce(t, t.ToString().ToLowerInvariant())).ToArray();
 
-    private void ApriMenu(Control origine, IEnumerable<MenuItem> voci)
+    private static void ApriMenu(Control origine, IEnumerable<Control> voci)
     {
         var menu = new ContextMenu();
         foreach (var v in voci) menu.Items.Add(v);
@@ -630,12 +675,25 @@ public sealed partial class PannelloProprieta : ScrollViewer
 
     private static string TitoloDettaglio(DettaglioScena d) => string.IsNullOrWhiteSpace(d.Parole) ? "(nuovo dettaglio)" : d.Parole;
 
-    private void Sezione(string testo)
+    /// <summary>Una sezione il cui titolo riassume i valori di <paramref name="fonte"/> e li segue mentre cambiano.</summary>
+    private void Sezione(string chiave, INotifyPropertyChanged fonte, Func<string> titolo, bool aperta)
     {
-        var chiave = (_doc.Selezione?.GetType().Name ?? nameof(Avventura)) + "/" + testo;
+        Sezione(titolo(), chiave, aperta);
+        var testa = _testaSezione!;
+        PropertyChangedEventHandler h = (_, _) => testa.Text = titolo();
+        fonte.PropertyChanged += h;
+        _pulizia += () => fonte.PropertyChanged -= h;
+    }
+
+    private TextBlock? _testaSezione;
+
+    private void Sezione(string testo, string? nome = null, bool aperta = true)
+    {
+        var chiave = (_doc.Selezione?.GetType().Name ?? nameof(Avventura)) + "/" + (nome ?? testo);
         FineSezioni();
         _dove.Children.Add(new Border { Child = Fregio(), Margin = new Thickness(0, 8, 0, 0) }); // separatore del tema
-        _dove = Gruppo(new TextBlock { Text = testo, FontFamily = Tema.Titoli, FontSize = Tema.Pergamena ? 13.5 : 12.5, FontWeight = FontWeight.Bold, Foreground = Tema.Pergamena ? Tema.Rosso : Tema.Studio ? Tema.Risorsa("Accento") : Tema.Oro, TextWrapping = TextWrapping.Wrap }, _sezioni.GetValueOrDefault(chiave, true), aperta => _sezioni[chiave] = aperta);
+        _testaSezione = new TextBlock { Text = testo, FontFamily = Tema.Titoli, FontSize = Tema.Pergamena ? 13.5 : 12.5, FontWeight = FontWeight.Bold, Foreground = Tema.Pergamena ? Tema.Rosso : Tema.Studio ? Tema.Risorsa("Accento") : Tema.Oro, TextWrapping = TextWrapping.Wrap };
+        _dove = Gruppo(_testaSezione, _sezioni.GetValueOrDefault(chiave, aperta), ora => _sezioni[chiave] = ora);
     }
 
     /// <summary>Sottosezione di un dettaglio della scena: il titolo segue le parole mentre si scrive.</summary>
@@ -677,8 +735,24 @@ public sealed partial class PannelloProprieta : ScrollViewer
         return g;
     }
 
+    /// <summary>Un'etichetta con un piccolo comando a destra (ingrandire un testo, togliere un effetto).</summary>
+    private void Etichetta(string testo, string simbolo, string suggerimento, Action azione)
+    {
+        var riga = new DockPanel();
+        var b = new TextBlock { Text = simbolo, FontSize = 11.5, Foreground = Tema.Inchiostro, Margin = new Thickness(8, 6, 2, 2), VerticalAlignment = VerticalAlignment.Bottom, Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand) };
+        ToolTip.SetTip(b, suggerimento);
+        b.PointerReleased += (_, _) => azione();
+        DockPanel.SetDock(b, Dock.Right);
+        riga.Children.Add(b);
+        var tb = new TextBlock { Text = testo, FontSize = 12, FontStyle = FontStyle.Italic, Foreground = Tema.Nota, Margin = new Thickness(0, 7, 0, 2), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Bottom };
+        ToolTip.SetTip(tb, testo);
+        riga.Children.Add(tb);
+        _dove.Children.Add(riga);
+    }
+
     private void Etichetta(string t)
     {
+        if (t.Length == 0) return;
         var tb = new TextBlock { Text = t, FontSize = 12, FontStyle = FontStyle.Italic, Foreground = Tema.Nota, Margin = new Thickness(0, 7, 0, 2), TextWrapping = TextWrapping.Wrap };
         ToolTip.SetTip(tb, t);
         _dove.Children.Add(tb);
@@ -686,25 +760,38 @@ public sealed partial class PannelloProprieta : ScrollViewer
 
     private void Nota(string t) => _dove.Children.Add(new TextBlock { Text = t, TextWrapping = TextWrapping.Wrap, FontStyle = FontStyle.Italic, FontSize = 11.5, Foreground = Tema.Nota, Margin = new Thickness(0, 3, 0, 0) });
 
-    private void Testo(string etichetta, object fonte, string prop, int righe = 1)
+    private TextBox Testo(string etichetta, object fonte, string prop, int righe = 1)
     {
-        Etichetta(etichetta);
         var pi = Prop(fonte, prop);
         var tb = new TextBox { Text = pi.GetValue(fonte) as string ?? "" };
+        if (righe > 1) Etichetta(etichetta, "⤢ ingrandisci", "Scrivi in una finestra grande", () => Ingrandisci(etichetta, tb));
+        else Etichetta(etichetta);
         if (righe > 1) { tb.AcceptsReturn = true; tb.TextWrapping = TextWrapping.Wrap; tb.MinHeight = 20 * righe; tb.MaxHeight = 170; }   // i testi lunghi scorrono dentro la casella
         tb.GotFocus += (_, _) => _doc.Istantanea();
         tb.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty && (string?)pi.GetValue(fonte) != tb.Text) pi.SetValue(fonte, tb.Text ?? ""); };
         ToolTip.SetTip(tb, Suggerimento(etichetta, fonte, prop));
         _dove.Children.Add(tb);
+        return tb;
     }
 
-    private void Spunta(string testo, object fonte, string prop)
+    /// <summary>Apre il testo in una finestra grande; con OK torna nella casella (e si annulla con Ctrl+Z).</summary>
+    private async void Ingrandisci(string etichetta, TextBox tb)
+    {
+        var f = new FinestraTesto(etichetta, tb.Text ?? "");
+        await f.ShowDialog(_finestra);
+        if (!f.Confermato || f.Testo == tb.Text) return;
+        _doc.Istantanea();
+        tb.Text = f.Testo;
+    }
+
+    private CheckBox Spunta(string testo, object fonte, string prop)
     {
         var pi = Prop(fonte, prop);
         var cb = new CheckBox { Content = testo, IsChecked = (bool)pi.GetValue(fonte)!, Margin = new Thickness(0, 4, 0, 0) };
-        cb.IsCheckedChanged += (_, _) => { _doc.Istantanea(); pi.SetValue(fonte, cb.IsChecked == true); };
+        cb.IsCheckedChanged += (_, _) => { if (Equals(pi.GetValue(fonte), cb.IsChecked == true)) return; _doc.Istantanea(); pi.SetValue(fonte, cb.IsChecked == true); };
         ToolTip.SetTip(cb, Suggerimento(testo, fonte, prop));
         _dove.Children.Add(cb);
+        return cb;
     }
 
     /// <summary>I mostri in riserva che il mostro evoca, tutti insieme: una casella per ciascuno.</summary>
@@ -754,7 +841,7 @@ public sealed partial class PannelloProprieta : ScrollViewer
         return cb;
     }
 
-    private void Scelta(string etichetta, object fonte, string prop, IEnumerable<Voce> voci, string? nessuna = null)
+    private ComboBox Scelta(string etichetta, object fonte, string prop, IEnumerable<Voce> voci, string? nessuna = null)
     {
         Etichetta(etichetta);
         var pi = Prop(fonte, prop);
@@ -797,6 +884,7 @@ public sealed partial class PannelloProprieta : ScrollViewer
         Tip();
         cb.SelectionChanged += (_, _) => Tip();
         _dove.Children.Add(cb);
+        return cb;
     }
 
     private void Numeri(params (string Etichetta, object Fonte, string Prop)[] campi)
@@ -806,7 +894,7 @@ public sealed partial class PannelloProprieta : ScrollViewer
         {
             var pi = Prop(fonte, prop);
             var sp = new StackPanel { Margin = new Thickness(0, 0, 10, 0) };
-            sp.Children.Add(new TextBlock { Text = et, FontSize = 12, FontStyle = FontStyle.Italic, Foreground = Tema.Nota, Margin = new Thickness(0, 6, 0, 1), TextWrapping = TextWrapping.Wrap, MaxWidth = 150 });
+            if (et.Length > 0) sp.Children.Add(new TextBlock { Text = et, FontSize = 12, FontStyle = FontStyle.Italic, Foreground = Tema.Nota, Margin = new Thickness(0, 6, 0, 1), TextWrapping = TextWrapping.Wrap, MaxWidth = 150 });
             var tb = new TextBox { Width = 78, Text = pi.GetValue(fonte)?.ToString() ?? "0", HorizontalContentAlignment = HorizontalAlignment.Right };
             ToolTip.SetTip(tb, Suggerimento(et, fonte, prop));
             tb.GotFocus += (_, _) => _doc.Istantanea();

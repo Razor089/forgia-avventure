@@ -19,6 +19,8 @@ public sealed class Impostazioni
     public bool CercaAggiornamenti { get; set; } = true;
     /// <summary>All'avvio mostra la finestra «Nuovo progetto» per scegliere che avventura creare.</summary>
     public bool MostraNuovoProgetto { get; set; } = true;
+    /// <summary>Larghezza del pannello Proprietà, com'era alla chiusura (null = quella di serie).</summary>
+    public double? LarghezzaProprieta { get; set; }
     /// <summary>Le ultime avventure aperte o salvate, dalla più recente (File → Avventure recenti).</summary>
     public List<string> Recenti { get; set; } = new();
 

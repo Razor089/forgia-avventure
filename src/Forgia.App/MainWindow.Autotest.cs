@@ -4,6 +4,8 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Forgia.Core.Catalogo;
+using Forgia.Core.Editor;
+using System.Windows.Input;
 using Forgia.Core.Modello;
 
 namespace Forgia.App;
@@ -248,6 +250,38 @@ public partial class MainWindow
                 Fotografa(Path.Combine(cartella, "c4-personaggio.png"));
                 _doc.Selezione = f.Collegamenti.First(c => c.Bloccata); await Attendi();
                 Fotografa(Path.Combine(cartella, "c5-uscita-bloccata.png"));
+
+                // un elemento nuovo: cursore sul nome provvisorio, già selezionato
+                _azioni.Aggiungi(f.Stanze[0], Catalogo.CreaPersona()); await Attendi(); await Attendi();
+                if (FocusManager.GetFocusedElement(this) is not TextBox { SelectedText: "viandante" })
+                { errori++; Log("ERRORE: il nome del personaggio nuovo non è selezionato"); }
+                // la reazione corta: si vedono solo i campi usati, più quelli aperti dal modello
+                var viandante = (Persona)_doc.Selezione!;
+                var scambio = ModuloClassico.Modelli(viandante).First().Crea();
+                viandante.Reazioni.Add(scambio);
+                scambio.DaAlGiocatoreId = f.TutteLeEntita().OfType<Cosa>().First().Id;
+                viandante.TestiDopo.Add(new TestoDopo { DopoId = scambio.Id });
+                _proprieta.ApriVoce(scambio); _proprieta.ApriVoce(viandante.TestiDopo[0]);
+                _doc.Selezione = null; _doc.Selezione = viandante; await Attendi();
+                if (!Contiene("Dà al giocatore") || Contiene("Fa sparire") || Contiene("Porta il giocatore in") || !Contiene("Dopo che è successo"))
+                { errori++; Log("ERRORE: la reazione non mostra solo i campi usati"); }
+                Tutti(_proprieta).OfType<Expander>().First(x => x.Header is TextBlock tb && tb.Text.StartsWith("Reazioni (")).BringIntoView(); await Attendi();
+                Fotografa(Path.Combine(cartella, "c6-scambio.png"));
+                // ⊕ lasciato su un punto vuoto: la voce suggerita crea lì la stanza, collegata
+                var (casa, stanzePrima) = (f.Stanze[0], f.Stanze.Count);
+                var suggerita = _mappa.MenuNuovaIn(casa, (casa.X + 700, casa.Y)).Items.OfType<MenuItem>().Single(v => v.Header?.ToString()?.Contains("suggerita") == true);
+                suggerita.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)); await Attendi();
+                if (f.Stanze.Count != stanzePrima + 1 || f.Stanze[^1].X != casa.X + 700 || !_azioni.Collegate(casa, f.Stanze[^1]))
+                { errori++; Log("ERRORE: ⊕ su un punto vuoto non crea la stanza collegata"); }
+                foreach (var (finestra, nome) in new (Window, string)[] { (new FinestraTesto("Descrizione", f.Stanze[0].Descrizione), "c7-testo.png"), (new FinestraProva(f, f.Stanze[0], null), "c8-prova.png"), (new FinestraProva(m, m.Stanze[^1], new OpzioniProva(3, Array.Empty<string>())), "t10-prova.png") })
+                {
+                    finestra.WindowStartupLocation = WindowStartupLocation.Manual; finestra.Left = finestra.Top = 0;
+                    finestra.Show();
+                    await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ContextIdle);
+                    finestra.UpdateLayout();
+                    FotografaFinestra(finestra, Path.Combine(cartella, nome));
+                    finestra.Close();
+                }
             }
             Log("schermate salvate in " + cartella);
         }

@@ -275,8 +275,9 @@ classDiagram
         +NuovaStanza(x, y) Stanza
         +Collega(da, verso, direzione?) Collegamento
         +DirezioniPerCollegare(da, verso) Direzione[]
+        +DirezioniPerNuova(da, punto?) Direzione[]
         +Sposta(Entita, Stanza)
-        +CopiaDaStanza(Avventura, Stanza)$ Avventura
+        +CopiaDaStanza(Avventura, Stanza, OpzioniProva?)$ Avventura
         +Corrisponde(testo, cercato)$ bool
         +UsiEsterni(sel) List~Voce~
         +Conferma(domanda) sì o no
@@ -288,6 +289,25 @@ classDiagram
         +CreaPersonaggio()$ Personaggio
         +NuovaBattuta(m) / EliminaBattuta(m, n)
     }
+    class OpzioniProva {
+        +int Livello
+        +List~string~ Cose
+        +CoseDisponibili(Avventura)$
+    }
+    class NomeNuovo {
+        <<static>>
+        +Indovina(Entita)$
+    }
+    class ModuloClassico {
+        <<static>>
+        +Campi / Modelli(proprietario)
+        +NuovoTestoDopo(proprietario)$ TestoDopo
+    }
+    class ModuloMostro {
+        <<static>>
+        +Statistiche(m) / Mischia(m) / Distanza(m) / Speciali(m)
+    }
+    Operazioni ..> OpzioniProva
     class GeneratoreInform {
         +Genera(Avventura)$ CodiceGenerato
         -ScriviStanza() / ScriviMostro() / ScriviOggetto()
@@ -551,7 +571,7 @@ classDiagram
 | `dnd_mondo.h` | `Stanza`, `Porta`, `Trappola`, forzieri e consumabili |
 | `dnd_avanzati.h` | `Meccanismo`, `Fulcro`, prove sugli oggetti, abilità speciali dei mostri |
 | `dnd_dialoghi.h` | conversazioni a scelta multipla: `NodoDialogo`, `Battuta`, `AvviaDialogo`, `EffettoNodo`; `LeggiScelta` (un comando al posto del numero chiude la conversazione e torna al parser con `held_back_mode`); `DialogoConOggetto` (DAI/MOSTRA/USA un oggetto = la battuta che lo richiede) |
-| `dnd_scena.h` | `ParserError`: risposta adatta quando il giocatore nomina una cosa citata solo nelle descrizioni |
+| `dnd_scena.h` | `ParserError`: risposta adatta quando il giocatore nomina una cosa citata solo nelle descrizioni; `ScenaAddosso` dice se ce l'ha un mostro |
 | `dnd_parser.h` | `BeforeParsing`: filtro italiano dei comandi (forme verbali, pronomi, azioni concatenate, refusi) |
 | `dnd_info.h` | comando INFO (`VoceInfo`) |
 | `dnd_grammar.h`, `dnd_main.h` | verbi, AIUTO, ciclo dei turni |
@@ -911,6 +931,8 @@ Il validatore segnala frasi vuote, frasi che cominciano con un comando del gioco
 In CHIEDI/DOMANDA/PARLA DI (`action_to_be` Ask, AskTo, Tell) `ParseNoun` si ferma al primo «di»: «chiedi a Kynes di Liet» non legge più
 «Kynes di Liet» come un nome solo (vale anche in `dnd_core.h`, condiviso con Rocca Corvina).
 
+`Reazione.ConsumaCon` fa sparire l'altra cosa (`Sparisce(second)`); i `TestoDopo` diventano routine `description`/`initial` che guardano `f_reaz` partendo dall'ultimo dell'elenco.
+Le `Persona` sono `transparent`: ciò che portano si vede e si esamina, ma non si prende.
 Una reazione diventa un caso nel `before` del suo oggetto (nel `life` per Dare, Mostrare, Baciare, Svegliare e Attaccare sui personaggi):
 
 ```inform
@@ -928,7 +950,7 @@ che serve a `DopoId`); le uscite bloccate leggono `f_uscita`. `PunteggioMassimo`
 
 Il `Validatore` ha un ramo `Classica`: elementi della quinta edizione in un'avventura classica, riferimenti delle reazioni, comandi nuovi che sono già verbi
 della libreria (`Validazione/VerbiLibreria.cs`, generato dalla grammatica: le verifiche controllano che sia aggiornato), uscite bloccate che nessuna reazione apre,
-cose assenti che nessuno fa comparire, vittoria irraggiungibile. Gli editor scelgono pannelli (`EditorProprieta.Classico.cs`, `PannelloProprieta.Classico.cs`),
+cose assenti che nessuno fa comparire, vittoria irraggiungibile, testi di esempio mai cambiati (`Validazione/TestiDiPartenza.cs`, anche per la quinta edizione). Gli editor scelgono pannelli (`EditorProprieta.Classico.cs`, `PannelloProprieta.Classico.cs`),
 casella strumenti (`Operazioni.CasellaStrumentiClassica`, codici `cosa:Tipo` e `persona`) e menu `Aggiungi` dal tipo dell'avventura; gli elenchi comuni
 sono in `Core/Editor/ModuloClassico.cs`. L'esempio è `Esempi.FaroDiCapoNebbia()` (`Catalogo/EsempioFaro.cs`): le verifiche lo giocano fino alla vittoria con 56 punti su 56.
 
@@ -942,6 +964,7 @@ classDiagram
     class Stanza {
         +int Punti
         +ObservableCollection~Reazione~ Reazioni
+        +ObservableCollection~TestoDopo~ TestiDopo
     }
     class Collegamento {
         +bool Bloccata
@@ -955,6 +978,7 @@ classDiagram
         +int Punti
         +ObservableCollection~Cosa~ Contenuto
         +ObservableCollection~Reazione~ Reazioni
+        +ObservableCollection~TestoDopo~ TestiDopo
     }
     class Persona {
         +string Saluto
@@ -962,6 +986,12 @@ classDiagram
         +ObservableCollection~Argomento~ Argomenti
         +ObservableCollection~Cosa~ Contenuto
         +ObservableCollection~Reazione~ Reazioni
+        +ObservableCollection~TestoDopo~ TestiDopo
+    }
+    class TestoDopo {
+        +string DopoId
+        +string Descrizione
+        +string DescrizioneIniziale
     }
     class Argomento {
         +string Parole
@@ -972,6 +1002,7 @@ classDiagram
         +AzioneReazione Azione
         +string Verbo
         +string ConId
+        +bool ConsumaCon
         +string RichiedeId, DopoId
         +bool UnaVolta
         +string Testo
@@ -1003,6 +1034,10 @@ classDiagram
     Cosa "1" *-- "*" Reazione
     Persona "1" *-- "*" Reazione
     Stanza "1" *-- "*" Reazione
+    Cosa "1" *-- "*" TestoDopo
+    Persona "1" *-- "*" TestoDopo
+    Stanza "1" *-- "*" TestoDopo
+    TestoDopo ..> Reazione : dopo
     GeneratoreClassico ..> Avventura : legge
     GeneratoreClassico ..> forgia_classica_h : include
 ```
@@ -1108,6 +1143,9 @@ risparmiato»: vivo e fuori da ogni stanza) generano il codice Inform delle stan
 Inform scopre alcuni errori solo alla fine (per esempio un nome inesistente): li scrive come `line N: Error`, senza il file, e produce
 comunque il gioco. `CompilatoreInform` li riconosce e li attribuisce al sorgente generato.
 
+Se il PG è stabile ma a terra, `StabilizedDefeat` (`dnd_combat.h`) fa andare via i nemici, che lasciano cadere le `Chiave` e gli oggetti con `importante 1`
+(il generatore lo scrive per `ImportanteEffettivo`: vittoria, livelli, dialoghi); un mostro con `mcr` ≥ 2 o `finale 1` (la vittoria chiede di sconfiggerlo) uccide il PG.
+`EndCombat(1)` in questo caso non chiama `cleared`: la stanza resta non superata (niente traguardi né `livello_su`).
 Nel motore, la sconfitta contro un mostro con `mcr` ≥ 2 stampa la sua `testo_sconfitta` (proprietà individuale di `dnd_core.h`), o una frase
 generica se manca; l'effetto `EFF_OSTILE` dei dialoghi rende ostile chi parla, e lo scontro comincia a fine turno.
 
@@ -1143,7 +1181,7 @@ schermate senza schermo (`tests/Forgia.Mac.Anteprima`) nel ramo `anteprime-ci`. 
 Ergonomia dell'editor (WPF e Avalonia): casella **Cerca** sopra l'albero e sopra la casella degli strumenti (`Operazioni.Corrisponde`:
 minuscole, senza accenti, tutte le parole); il tasto destro nell'albero apre i menu della mappa (`MenuStanza`, `MenuEntita`, `MenuCollegamento`);
 **Sposta in** (`Operazioni.Sposta`); il ⊕ trascinato su un'altra stanza apre il menu delle direzioni (`DirezioniPerCollegare`: ordine fisso, la suggerita
-in grassetto, le già usate disattivate) e l'uscita ha il sottomenu **Direzione**; **Gioca da questa stanza** (`MappaEditor.GiocaDa` → `CopiaDaStanza`, compilata in `<nome>-prova`);
+in grassetto, le già usate disattivate) e l'uscita ha il sottomenu **Direzione**; **Gioca da questa stanza** (`MappaEditor.GiocaDa` → `FinestraProva`, livello e cose in tasca → `CopiaDaStanza` con `OpzioniProva`, compilata in `<nome>-prova`);
 filtro sugli elenchi con più di 12 voci (`FiltroElenco` in WPF, dentro `Scelta` su Mac); caselle di testo alte al massimo 170 px.
 
 Dalla 0.25 (Core in `Editor/Ricerca.cs` e `Editor/Recupero.cs`, interfacce in entrambe le app):

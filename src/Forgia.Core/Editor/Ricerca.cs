@@ -71,6 +71,7 @@ public static class VisitaModello
         RispostaDialogo => "Risposta",
         DettaglioScena => "Dettaglio",
         Argomento => "Argomento",
+        TestoDopo => "Testo che cambia",
         Porta => "Porta",
         CondizioneVittoria => "Condizione di vittoria",
         Arredo => "Arredo",

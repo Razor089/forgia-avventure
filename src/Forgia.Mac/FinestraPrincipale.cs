@@ -55,7 +55,7 @@ public sealed class FinestraPrincipale : Window
         _azioni = new AzioniMac(_doc);
         _azioni.Conferma = async domanda => await Dialoghi.Chiedi(this, "Forgia", domanda, "Elimina", "Annulla") == "Elimina";
         _mappa = new MappaEditor(_doc, _azioni);
-        _mappa.GiocaDa += s => _ = Gioca(Operazioni.CopiaDaStanza(_doc.Avventura, s), $"Partita di prova da «{s.Nome}»: ");
+        _mappa.GiocaDa += s => _ = GiocaDaStanza(s);
         _proprieta = new PannelloProprieta(_doc, _azioni, this);
         _proprieta.MappeRichieste += s => _ = EsportaMappe(s);
         _mappa.MostroSalvato += m => { AggiornaRisultatiMostri(); Stato($"«{m.Nome}» salvato nel bestiario personale."); };
@@ -314,7 +314,16 @@ public sealed class FinestraPrincipale : Window
         radice.Children.Add(bordoStato);
 
         // Area di lavoro
-        var griglia = new Grid { ColumnDefinitions = new ColumnDefinitions("250,5,*,5,370"), Margin = new Thickness(4) };
+        var griglia = new Grid { ColumnDefinitions = new ColumnDefinitions("250,5,*,5,400"), Margin = new Thickness(4) };
+        var colonna = griglia.ColumnDefinitions[4];
+        colonna.MinWidth = 240;
+        if (_imp.LarghezzaProprieta is { } larghezza) colonna.Width = new GridLength(Math.Clamp(larghezza, 240, 900));
+        Closed += (_, _) =>
+        {
+            if (colonna.ActualWidth < 1 || Math.Abs(colonna.ActualWidth - (_imp.LarghezzaProprieta ?? 400)) <= 1) return;
+            _imp.LarghezzaProprieta = Math.Round(colonna.ActualWidth);
+            _imp.Salva();
+        };
         var sinistra = new Grid { RowDefinitions = new RowDefinitions("*,5,*") };
         var p1 = Pannello("Esplora avventura", ConRicerca(_cercaAlbero, _albero), suggerimento: "Stanze, contenuti e uscite dell'avventura in forma di elenco");
         var p2 = Pannello("Casella degli strumenti", ConRicerca(_cercaStrumenti, _casella), suggerimento: "Clicca un elemento per aggiungerlo alla stanza selezionata");
@@ -1025,7 +1034,8 @@ public sealed class FinestraPrincipale : Window
             MostraProblemi(r.Problemi, r.Messaggi);
             if (r.Riuscita)
             {
-                Stato($"Compilazione riuscita: {Path.GetFileName(r.PercorsoGioco)}" + (r.Problemi.Count > 0 ? $" ({r.Problemi.Count} avvisi)" : ""));
+                _output.Text = $"Gioco compilato: {r.PercorsoGioco}\n(File → Apri la cartella di compilazione; per darlo ad altri: File → Esporta il gioco)\n\n" + _output.Text;
+                Stato($"Compilazione riuscita: {r.PercorsoGioco}" + (r.Problemi.Count > 0 ? $" ({r.Problemi.Count} avvisi)" : ""));
                 if (r.Problemi.Count == 0) _schede.SelectedItem = _schedaOutput;
                 return r.PercorsoGioco;
             }
@@ -1040,6 +1050,18 @@ public sealed class FinestraPrincipale : Window
             return null;
         }
         finally { _compilazione = false; }
+    }
+
+    /// <summary>Le scelte dell'ultima partita di prova, riproposte alla successiva (finché Forgia è aperta).</summary>
+    private OpzioniProva? _ultimaProva;
+
+    private async Task GiocaDaStanza(Stanza s)
+    {
+        var f = new FinestraProva(_doc.Avventura, s, _ultimaProva);
+        await f.ShowDialog(this);
+        if (!f.Confermato) return;
+        _ultimaProva = f.Opzioni;
+        await Gioca(Operazioni.CopiaDaStanza(_doc.Avventura, s, _ultimaProva), $"Partita di prova da «{s.Nome}»: ");
     }
 
     private async Task Gioca(Avventura? copia = null, string prefisso = "")

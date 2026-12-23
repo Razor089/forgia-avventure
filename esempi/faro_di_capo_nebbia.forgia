@@ -7,7 +7,7 @@
   "Introduzione": "Il postino di Capo Nebbia si è rotto una gamba, e tocca a te portare l'ultima lettera della giornata al guardiano del faro. Il sole è già tramontato, la nebbia sale dal mare e la lanterna del faro, stranamente, è spenta.",
   "TestoInizio": "",
   "Epilogo": "Il fascio di luce spazza la nebbia. Laggiù, oltre gli scogli, una sirena risponde tre volte: il peschereccio ha visto il faro e vira verso il porto. Ettore ti stringe la mano senza dire niente.",
-  "StanzaInizialeId": "st-92bc3dada1",
+  "StanzaInizialeId": "st-dd2da6c0bd",
   "MostraUscite": true,
   "CodiceAggiuntivo": "",
   "LivelloIniziale": 1,
@@ -22,7 +22,7 @@
   },
   "Stanze": [
     {
-      "Id": "st-92bc3dada1",
+      "Id": "st-dd2da6c0bd",
       "Nome": "Scogliera",
       "Descrizione": "Un sentiero di ghiaia finisce sull'orlo della scogliera. Sotto, il mare batte contro gli scogli. A nord si alza la torre bianca del faro.",
       "TestoPrimoIngresso": "In lontananza, nella nebbia, suona la sirena di un peschereccio che cerca la rotta.",
@@ -60,19 +60,21 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-a6aed3898c",
+              "Id": "re-8dd1a73ce6",
               "Azione": "GuardareSotto",
               "Verbo": "",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Sollevi un angolo dello zerbino: sotto c'è una chiave d'ottone!",
               "Prosegue": false,
               "Punti": 2,
-              "FaApparireId": "en-3405610b53",
+              "FaApparireId": "en-133430ddd2",
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-016e73ad62",
+          "TestiDopo": [],
+          "Id": "en-be0dc76cb2",
           "Nome": "zerbino",
           "Genere": "Maschile",
           "Plurale": false,
@@ -132,7 +134,8 @@
               "CodiceAggiuntivo": "",
               "Contenuto": [],
               "Reazioni": [],
-              "Id": "en-498ab886c5",
+              "TestiDopo": [],
+              "Id": "en-dfd162830d",
               "Nome": "lettera",
               "Genere": "Femminile",
               "Plurale": false,
@@ -142,7 +145,8 @@
             }
           ],
           "Reazioni": [],
-          "Id": "en-39a6407669",
+          "TestiDopo": [],
+          "Id": "en-5fb4d2140d",
           "Nome": "cassetta delle lettere",
           "Genere": "Femminile",
           "Plurale": false,
@@ -177,7 +181,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-3405610b53",
+          "TestiDopo": [],
+          "Id": "en-133430ddd2",
           "Nome": "chiave d'ottone",
           "Genere": "Femminile",
           "Plurale": false,
@@ -204,7 +209,7 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-6769def9cf",
+          "Id": "dt-69c31bae04",
           "Parole": "scogli, scoglio, mare",
           "Descrizione": "Onde nere che si rompono in schiuma bianca, molto più in basso."
         }
@@ -212,9 +217,10 @@
       "Punti": 0,
       "Reazioni": [
         {
-          "Id": "re-3ec3621b03",
+          "Id": "re-1a113f14cc",
           "Azione": "Saltare",
           "Verbo": "",
+          "ConsumaCon": false,
           "TestoSeManca": "",
           "UnaVolta": false,
           "Testo": "Ti lanci dalla scogliera. Per un attimo voli nella nebbia; poi il mare ti accoglie, gelido.",
@@ -223,9 +229,10 @@
           "Fine": "Morte"
         },
         {
-          "Id": "re-f7722c62b2",
+          "Id": "re-e74817ecf4",
           "Azione": "AscoltareIntorno",
           "Verbo": "",
+          "ConsumaCon": false,
           "TestoSeManca": "",
           "UnaVolta": false,
           "Testo": "Il mare, i gabbiani e, ogni tanto, la sirena lontana del peschereccio.",
@@ -233,10 +240,11 @@
           "Punti": 0,
           "Fine": "Nessuna"
         }
-      ]
+      ],
+      "TestiDopo": []
     },
     {
-      "Id": "st-d66a9dc143",
+      "Id": "st-02db3ac97c",
       "Nome": "Ingresso del faro",
       "Descrizione": "Una stanza rotonda e bassa, con una stufa di ghisa ancora tiepida, una branda e un tavolo pieno di carte nautiche. Una scala a chiocciola sale verso l'alto; una botola nel pavimento scende in cantina.",
       "TestoPrimoIngresso": "",
@@ -254,19 +262,19 @@
           "CodiceAggiuntivo": "",
           "Argomenti": [
             {
-              "Id": "ar-724bcd00a4",
+              "Id": "ar-2af74aa391",
               "Parole": "faro, lanterna, luce",
               "Risposta": "«La lanterna? Si è spenta all'imbrunire: è finito il petrolio. La tanica di scorta è in cantina, ma con questa gamba le scale non le faccio più.»",
               "Punti": 0
             },
             {
-              "Id": "ar-966a2ee4d9",
+              "Id": "ar-f502c0b67f",
               "Parole": "petrolio, olio, tanica, cantina",
               "Risposta": "«Giù dalla botola. Portati la lampada, che là sotto non si vede niente.»",
               "Punti": 1
             },
             {
-              "Id": "ar-9ba740c186",
+              "Id": "ar-babf80be9c",
               "Parole": "peschereccio, nave, sirena",
               "Risposta": "«È la Stella Maris. Se non vede il faro, va dritta sugli scogli.»",
               "Punti": 0
@@ -275,23 +283,25 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-8790f96f3f",
+              "Id": "re-0a858b0ca8",
               "Azione": "Dare",
               "Verbo": "",
-              "ConId": "en-498ab886c5",
+              "ConId": "en-dfd162830d",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Ettore apre la busta, legge e gli si inumidiscono gli occhi. «Mia figlia... diventerò nonno!» Poi si ricorda della lanterna. «Tieni, ecco i fiammiferi. E la chiave del lucchetto è questa.» Si alza zoppicando e apre il cancelletto della scala.",
               "Prosegue": false,
               "Punti": 10,
-              "DaAlGiocatoreId": "en-dd2bfc0dbe",
-              "ApreUscitaId": "co-c7c2dcffc8",
+              "DaAlGiocatoreId": "en-d5a3bb8668",
+              "ApreUscitaId": "co-3f9ee9e5e6",
               "Fine": "Nessuna"
             },
             {
-              "Id": "re-70015ce8f4",
+              "Id": "re-0ac2104c3d",
               "Azione": "Svegliare",
               "Verbo": "",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": false,
               "Testo": "Ettore apre un occhio. «Sono sveglio, sono sveglio.»",
@@ -300,7 +310,8 @@
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-08648f1f80",
+          "TestiDopo": [],
+          "Id": "en-09b68d0c4d",
           "Nome": "Ettore",
           "Genere": "Maschile",
           "Plurale": false,
@@ -335,7 +346,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-f001503fda",
+          "TestiDopo": [],
+          "Id": "en-5717ec49b7",
           "Nome": "lampada a petrolio",
           "Genere": "Femminile",
           "Plurale": false,
@@ -370,7 +382,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-dd2bfc0dbe",
+          "TestiDopo": [],
+          "Id": "en-d5a3bb8668",
           "Nome": "fiammiferi",
           "Genere": "Maschile",
           "Plurale": true,
@@ -397,16 +410,17 @@
       "Arredi": [],
       "Dettagli": [
         {
-          "Id": "dt-396203feb6",
+          "Id": "dt-453a9235a0",
           "Parole": "carte, carte nautiche, mappe",
           "Descrizione": "Carte della costa, piene di annotazioni a matita: «secca», «relitto», «attenzione!»."
         }
       ],
       "Punti": 0,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-4227e78261",
+      "Id": "st-4c1c4733e0",
       "Nome": "Cantina",
       "Descrizione": "Una cantina umida che odora di salsedine e di petrolio. Scaffali di legno coprono le pareti.",
       "TestoPrimoIngresso": "",
@@ -443,7 +457,8 @@
           "CodiceAggiuntivo": "",
           "Contenuto": [],
           "Reazioni": [],
-          "Id": "en-506fa86d8f",
+          "TestiDopo": [],
+          "Id": "en-44cf28b6d3",
           "Nome": "tanica di petrolio",
           "Genere": "Femminile",
           "Plurale": false,
@@ -470,10 +485,11 @@
       "Arredi": [],
       "Dettagli": [],
       "Punti": 0,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     },
     {
-      "Id": "st-7f06dac886",
+      "Id": "st-4a88b35031",
       "Nome": "Sala della lanterna",
       "Descrizione": "In cima al faro, dietro grandi vetri appannati, c'è la lanterna: un enorme bruciatore di ottone circondato da lenti di cristallo. Dalla finestra si vede soltanto nebbia.",
       "TestoPrimoIngresso": "",
@@ -511,24 +527,26 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-1553f67932",
+              "Id": "re-c48d79ff29",
               "Azione": "MettereDentro",
               "Verbo": "",
-              "ConId": "en-506fa86d8f",
+              "ConId": "en-44cf28b6d3",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "Versi il petrolio nel serbatoio fino all'orlo e lasci la tanica vuota in un angolo.",
               "Prosegue": false,
               "Punti": 10,
-              "FaSparireId": "en-506fa86d8f",
+              "FaSparireId": "en-44cf28b6d3",
               "Fine": "Nessuna"
             },
             {
-              "Id": "re-9e480bdb66",
+              "Id": "re-090d5d93df",
               "Azione": "Accendere",
               "Verbo": "",
-              "RichiedeId": "en-dd2bfc0dbe",
-              "DopoId": "re-1553f67932",
+              "ConsumaCon": false,
+              "RichiedeId": "en-d5a3bb8668",
+              "DopoId": "re-c48d79ff29",
               "TestoSeManca": "Ti serve qualcosa per accenderla, e prima il serbatoio dev'essere pieno.",
               "UnaVolta": true,
               "Testo": "Accendi un fiammifero e lo avvicini allo stoppino. La fiamma prende, cresce, e le lenti la moltiplicano in un fascio bianchissimo.",
@@ -537,11 +555,12 @@
               "Fine": "Vittoria"
             },
             {
-              "Id": "re-e87109bdb5",
+              "Id": "re-b76256e909",
               "Azione": "BruciareCon",
               "Verbo": "",
-              "RichiedeId": "en-dd2bfc0dbe",
-              "DopoId": "re-1553f67932",
+              "ConsumaCon": false,
+              "RichiedeId": "en-d5a3bb8668",
+              "DopoId": "re-c48d79ff29",
               "TestoSeManca": "Ti serve qualcosa per accenderla, e prima il serbatoio dev'essere pieno.",
               "UnaVolta": true,
               "Testo": "La fiamma prende, cresce, e le lenti la moltiplicano in un fascio bianchissimo.",
@@ -550,7 +569,8 @@
               "Fine": "Vittoria"
             }
           ],
-          "Id": "en-240230cf26",
+          "TestiDopo": [],
+          "Id": "en-dd439425e3",
           "Nome": "lanterna",
           "Genere": "Femminile",
           "Plurale": false,
@@ -586,9 +606,10 @@
           "Contenuto": [],
           "Reazioni": [
             {
-              "Id": "re-ec09b5ed1c",
+              "Id": "re-eb2a798bd8",
               "Azione": "Personalizzata",
               "Verbo": "suona, rintocca",
+              "ConsumaCon": false,
               "TestoSeManca": "",
               "UnaVolta": true,
               "Testo": "DONG. DONG. Il suono si perde nella nebbia. Da lontano, debole, la sirena risponde.",
@@ -597,7 +618,8 @@
               "Fine": "Nessuna"
             }
           ],
-          "Id": "en-31672ddd46",
+          "TestiDopo": [],
+          "Id": "en-f8276f29a3",
           "Nome": "campana della nebbia",
           "Genere": "Femminile",
           "Plurale": false,
@@ -624,23 +646,24 @@
       "Arredi": [],
       "Dettagli": [],
       "Punti": 5,
-      "Reazioni": []
+      "Reazioni": [],
+      "TestiDopo": []
     }
   ],
   "Collegamenti": [
     {
-      "Id": "co-055723bc5c",
-      "DaStanzaId": "st-92bc3dada1",
-      "AStanzaId": "st-d66a9dc143",
+      "Id": "co-5ae6c04e83",
+      "DaStanzaId": "st-dd2da6c0bd",
+      "AStanzaId": "st-02db3ac97c",
       "Direzione": "Nord",
       "SoloAndata": false,
       "Porta": {
-        "Id": "po-f8ca63b358",
+        "Id": "po-20b2649292",
         "Nome": "portone del faro",
         "Genere": "Maschile",
         "Descrizione": "Un portone di legno verniciato di bianco, con una grossa serratura d'ottone.",
         "ChiusaAChiave": true,
-        "ChiaveId": "en-3405610b53",
+        "ChiaveId": "en-133430ddd2",
         "CdScasso": 15,
         "CdSfondare": 17,
         "Aperta": false
@@ -649,18 +672,18 @@
       "TestoBloccata": ""
     },
     {
-      "Id": "co-019dbe0fb2",
-      "DaStanzaId": "st-d66a9dc143",
-      "AStanzaId": "st-4227e78261",
+      "Id": "co-68660fe287",
+      "DaStanzaId": "st-02db3ac97c",
+      "AStanzaId": "st-4c1c4733e0",
       "Direzione": "Giu",
       "SoloAndata": false,
       "Bloccata": false,
       "TestoBloccata": ""
     },
     {
-      "Id": "co-c7c2dcffc8",
-      "DaStanzaId": "st-d66a9dc143",
-      "AStanzaId": "st-7f06dac886",
+      "Id": "co-3f9ee9e5e6",
+      "DaStanzaId": "st-02db3ac97c",
+      "AStanzaId": "st-4a88b35031",
       "Direzione": "Su",
       "SoloAndata": false,
       "Bloccata": true,

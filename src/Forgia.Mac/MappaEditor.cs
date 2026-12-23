@@ -485,8 +485,10 @@ public sealed class MappaEditor : Control
         {
             var da = _collegaDa;
             _collegaDa = null;
-            var (b, _, _) = Colpito(Mondo(e.GetPosition(this)));
-            if (b != null && b.Stanza != da) MenuDirezioni(da, b.Stanza).Open(this);
+            var punto = Mondo(e.GetPosition(this));
+            var (b, _, _) = Colpito(punto);
+            if (b == null) MenuNuovaIn(da, (punto.X - Larghezza / 2, punto.Y - 14)).Open(this);
+            else if (b.Stanza != da) MenuDirezioni(da, b.Stanza).Open(this);
             InvalidateVisual();
         }
         else if (_panoramica)
@@ -564,10 +566,12 @@ public sealed class MappaEditor : Control
     {
         var menu = new ContextMenu();
         var nuova = Voce("▢  Nuova stanza collegata");
-        foreach (var d in DirezioniUtil.Tutte.Where(d => !_doc.Avventura.UsciteDi(s).Any(c => Avventura.DirezioneDa(c, s) == d)))
+        foreach (var (dir, libera) in _azioni.DirezioniPerNuova(s))
         {
-            var dir = d;
-            nuova.Items.Add(Voce("a " + dir.Nome(), () => _azioni.NuovaStanzaVerso(s, dir)));
+            var d = dir;
+            var voce = Voce("a " + d.Nome() + (libera ? "" : "  (già usata)"), () => _azioni.NuovaStanzaVerso(s, d));
+            voce.IsEnabled = libera;
+            nuova.Items.Add(voce);
         }
         menu.Items.Add(nuova);
         var aggiungi = Voce("✚  Aggiungi");
@@ -587,7 +591,7 @@ public sealed class MappaEditor : Control
         iniziale.IsEnabled = _doc.Avventura.StanzaInizialeId != s.Id;
         menu.Items.Add(iniziale);
         menu.Items.Add(Voce(s.Espansa ? "▴  Comprimi" : "▾  Espandi", () => { s.Espansa = !s.Espansa; InvalidateVisual(); }));
-        menu.Items.Add(Voce("▶  Gioca da questa stanza", () => GiocaDa?.Invoke(s)));
+        menu.Items.Add(Voce("▶  Gioca da questa stanza…", () => GiocaDa?.Invoke(s)));
         menu.Items.Add(new Separator());
         menu.Items.Add(Voce("✖  Elimina stanza", () => _azioni.Elimina(s)));
         return menu;
@@ -608,9 +612,23 @@ public sealed class MappaEditor : Control
 
     private void VociDirezioni(ItemCollection voci, Stanza da, Stanza verso)
     {
-        foreach (var (dir, libera, suggerita) in _azioni.DirezioniPerCollegare(da, verso))
+        VociDirezioni(voci, _azioni.DirezioniPerCollegare(da, verso), dir => _azioni.Collega(da, verso, dir));
+    }
+
+    /// <summary>⊕ lasciato su un punto vuoto della mappa: una stanza nuova lì, già collegata.</summary>
+    private ContextMenu MenuNuovaIn(Stanza da, (double X, double Y) punto)
+    {
+        var menu = new ContextMenu();
+        menu.Items.Add(new MenuItem { Header = $"Nuova stanza, da «{da.Nome}» verso:", IsEnabled = false });
+        VociDirezioni(menu.Items, _azioni.DirezioniPerNuova(da, punto), dir => _azioni.NuovaStanzaVerso(da, dir, punto));
+        return menu;
+    }
+
+    private static void VociDirezioni(ItemCollection voci, IEnumerable<(Direzione, bool, bool)> direzioni, Action<Direzione> scelta)
+    {
+        foreach (var (dir, libera, suggerita) in direzioni)
         {
-            var v = Voce((suggerita ? "➜  " : "     ") + dir.Nome() + (suggerita ? "  (suggerita)" : libera ? "" : "  (già usata)"), () => _azioni.Collega(da, verso, dir));
+            var v = Voce((suggerita ? "➜  " : "     ") + dir.Nome() + (suggerita ? "  (suggerita)" : libera ? "" : "  (già usata)"), () => scelta(dir));
             if (suggerita) v.FontWeight = FontWeight.Bold;
             v.IsEnabled = libera;
             voci.Add(v);
@@ -682,7 +700,7 @@ public sealed class AzioniMac : Operazioni
 {
     public AzioniMac(Documento doc) : base(doc) { }
 
-    private static MenuItem Voce(string testo, Action? azione = null)
+    public static MenuItem Voce(string testo, Action? azione = null)
     {
         var mi = new MenuItem { Header = testo };
         if (azione != null) mi.Click += (_, _) => azione();

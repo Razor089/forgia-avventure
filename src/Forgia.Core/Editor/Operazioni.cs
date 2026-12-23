@@ -21,12 +21,13 @@ public class Operazioni
             A.Stanze.Add(s);
             A.StanzaInizialeId ??= s.Id;
         });
+        _doc.DaNominare = s;
         _doc.Selezione = s;
         return s;
     }
 
-    /// <summary>Crea una stanza nella direzione indicata e la collega.</summary>
-    public Stanza NuovaStanzaVerso(Stanza da, Direzione d)
+    /// <summary>Crea una stanza nella direzione indicata e la collega; la mette accanto a <paramref name="da"/>, o nel punto indicato della mappa.</summary>
+    public Stanza NuovaStanzaVerso(Stanza da, Direzione d, (double X, double Y)? punto = null)
     {
         const double passo = 260;
         var (dx, dy) = d switch
@@ -37,12 +38,13 @@ public class Operazioni
             Direzione.SudEst => (passo, passo * 0.7), Direzione.SudOvest => (-passo, passo * 0.7),
             Direzione.Su => (passo * 0.5, -passo * 0.9), _ => (passo * 0.5, passo * 0.9)
         };
-        var s = new Stanza { Nome = NomeLibero("Nuova stanza"), X = da.X + dx, Y = da.Y + dy };
+        var s = new Stanza { Nome = NomeLibero("Nuova stanza"), X = punto?.X ?? da.X + dx, Y = punto?.Y ?? da.Y + dy };
         _doc.Modifica(() =>
         {
             A.Stanze.Add(s);
             A.Collegamenti.Add(new Collegamento { DaStanzaId = da.Id, AStanzaId = s.Id, Direzione = d });
         });
+        _doc.DaNominare = s;
         _doc.Selezione = s;
         return s;
     }
@@ -60,11 +62,13 @@ public class Operazioni
     }
 
     /// <summary>La direzione suggerita dalla posizione dei blocchi; se è già usata, la più vicina libera.</summary>
-    protected Direzione DirezioneLibera(Stanza da, Stanza verso)
+    protected Direzione DirezioneLibera(Stanza da, Stanza verso) =>
+        DirezioneLibera(A.UsciteDi(da).Select(c => Avventura.DirezioneDa(c, da))
+            .Concat(A.UsciteDi(verso).Select(c => Avventura.DirezioneDa(c, verso).Opposta())).ToHashSet(), verso.X - da.X, verso.Y - da.Y);
+
+    private static Direzione DirezioneLibera(HashSet<Direzione> usate, double dx, double dy)
     {
-        var usate = A.UsciteDi(da).Select(c => Avventura.DirezioneDa(c, da))
-            .Concat(A.UsciteDi(verso).Select(c => Avventura.DirezioneDa(c, verso).Opposta())).ToHashSet();
-        var base_ = DirezioniUtil.DaVettore(verso.X - da.X, verso.Y - da.Y);
+        var base_ = DirezioniUtil.DaVettore(dx, dy);
         Direzione[] giro = { Direzione.Nord, Direzione.NordEst, Direzione.Est, Direzione.SudEst, Direzione.Sud, Direzione.SudOvest, Direzione.Ovest, Direzione.NordOvest };
         int i = Array.IndexOf(giro, base_);
         foreach (var off in new[] { 0, 1, -1, 2, -2, 3, -3, 4 })
@@ -79,8 +83,18 @@ public class Operazioni
     public void Aggiungi(object contenitore, Entita e)
     {
         _doc.Modifica(() => Inserisci(contenitore, e));
+        _doc.DaNominare = NomeProvvisorio(e) ? e : null;
         _doc.Selezione = e;
     }
+
+    /// <summary>Il nome di partenza è solo un esempio da cambiare? (non per i mostri, le armi e gli oggetti con un nome loro)</summary>
+    public static bool NomeProvvisorio(Entita e) => e switch
+    {
+        Personaggio => true,
+        Oggetto o => o.Tipo is TipoOggetto.Generico or TipoOggetto.Chiave or TipoOggetto.Forziere or TipoOggetto.Scenario or TipoOggetto.Meccanismo or TipoOggetto.Fulcro,
+        Cosa or Persona => true,
+        _ => false,
+    };
 
     /// <summary>Sposta un elemento (con quello che contiene) in un'altra stanza.</summary>
     public void Sposta(Entita e, Stanza verso)
@@ -100,18 +114,38 @@ public class Operazioni
         return DirezioniUtil.Tutte.Select(d => (d, !usate.Contains(d), d == suggerita && !usate.Contains(d))).ToList();
     }
 
+    /// <summary>Tutte le direzioni per una stanza nuova collegata a <paramref name="da"/>, sempre nello stesso ordine: quali sono libere.</summary>
+    public IReadOnlyList<(Direzione Direzione, bool Libera)> DirezioniPerNuova(Stanza da)
+    {
+        var usate = A.UsciteDi(da).Select(c => Avventura.DirezioneDa(c, da)).ToHashSet();
+        return DirezioniUtil.Tutte.Select(d => (d, !usate.Contains(d))).ToList();
+    }
+
+    /// <summary>Le stesse direzioni, con quella suggerita dal punto della mappa in cui nascerà la stanza.</summary>
+    public IReadOnlyList<(Direzione Direzione, bool Libera, bool Suggerita)> DirezioniPerNuova(Stanza da, (double X, double Y) punto)
+    {
+        var usate = A.UsciteDi(da).Select(c => Avventura.DirezioneDa(c, da)).ToHashSet();
+        var suggerita = DirezioneLibera(usate, punto.X - da.X, punto.Y - da.Y);
+        return DirezioniUtil.Tutte.Select(d => (d, !usate.Contains(d), d == suggerita && !usate.Contains(d))).ToList();
+    }
+
     /// <summary>Già collegate (in un verso o nell'altro)?</summary>
     public bool Collegate(Stanza a, Stanza b) =>
         A.Collegamenti.Any(c => (c.DaStanzaId == a.Id && c.AStanzaId == b.Id) || (c.DaStanzaId == b.Id && c.AStanzaId == a.Id));
 
     /// <summary>
     /// Copia dell'avventura che comincia nella stanza indicata, per provarla da lì con GIOCA: l'originale non cambia.
-    /// L'eroe parte con l'equipaggiamento di serie: quello che si raccoglie prima della stanza non lo ha.
+    /// Quello che si raccoglie prima della stanza il giocatore non lo ha, a meno di indicarlo in <paramref name="prova"/>.
     /// </summary>
-    public static Avventura CopiaDaStanza(Avventura a, Stanza s)
+    public static Avventura CopiaDaStanza(Avventura a, Stanza s, OpzioniProva? prova = null)
     {
         var copia = Salvataggio.FileAvventura.Deserializza(Salvataggio.FileAvventura.Serializza(a));
         copia.StanzaInizialeId = s.Id;
+        if (prova != null)
+        {
+            if (!copia.Classica) copia.LivelloIniziale = prova.Livello;
+            copia.InTascaPerProva.AddRange(prova.Cose.Where(id => copia.TrovaEntita(id) != null));
+        }
         return copia;
     }
 
@@ -220,16 +254,25 @@ public class Operazioni
     {
         var json = System.Text.Json.JsonSerializer.Serialize<Entita>(e, OpzioniCopia);
         var copia = System.Text.Json.JsonSerializer.Deserialize<Entita>(json, OpzioniCopia)!;
+        // reazioni e argomenti copiati: vecchio identificatore → nuovo, per aggiornare anche chi li richiama nella copia
+        var nuovi = new Dictionary<string, string>();
+        string Rinomina(string vecchio, string prefisso) => nuovi[vecchio] = NuovoId.Genera(prefisso);
         foreach (var x in copia.ConDiscendenti())
         {
             x.Id = NuovoId.Genera("en");
             // reazioni e argomenti copiati: nuovi identificatori, altrimenti condividerebbero lo stato «già successo»
-            if (x is Cosa c) foreach (var r in c.Reazioni) r.Id = NuovoId.Genera("re");
+            if (x is Cosa c) foreach (var r in c.Reazioni) r.Id = Rinomina(r.Id, "re");
             if (x is Persona p)
             {
-                foreach (var r in p.Reazioni) r.Id = NuovoId.Genera("re");
-                foreach (var g in p.Argomenti) g.Id = NuovoId.Genera("ar");
+                foreach (var r in p.Reazioni) r.Id = Rinomina(r.Id, "re");
+                foreach (var g in p.Argomenti) g.Id = Rinomina(g.Id, "ar");
             }
+        }
+        foreach (var x in copia.ConDiscendenti())
+        {
+            var (reazioni, testi) = x switch { Cosa c => (c.Reazioni, c.TestiDopo), Persona p => (p.Reazioni, p.TestiDopo), _ => (new(), new()) };
+            foreach (var r in reazioni) if (r.DopoId != null && nuovi.TryGetValue(r.DopoId, out var n)) r.DopoId = n;
+            foreach (var t in testi) if (t.DopoId != null && nuovi.TryGetValue(t.DopoId, out var n)) t.DopoId = n;
         }
         return copia;
     }

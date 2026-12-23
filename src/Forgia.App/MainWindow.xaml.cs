@@ -43,7 +43,8 @@ public partial class MainWindow : Window
         _azioni = new Azioni(_doc);
         _azioni.Conferma = domanda => Task.FromResult(MessageBox.Show(this, domanda, "Forgia", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes);
         _mappa = new MappaEditor(_doc, _azioni);
-        _mappa.GiocaDa += s => GiocaAsync(Operazioni.CopiaDaStanza(_doc.Avventura, s), $"Partita di prova da «{s.Nome}»: ");
+        _mappa.GiocaDa += GiocaDaStanza;
+        if (_impostazioni.LarghezzaProprieta is { } larghezza) ColonnaProprieta.Width = new GridLength(Math.Clamp(larghezza, 240, 900));
         _proprieta = new EditorProprieta(_doc, _azioni);
         ContenitoreMappa.Content = _mappa;
         ContenitoreProprieta.Content = _proprieta;
@@ -801,6 +802,11 @@ public partial class MainWindow : Window
         if (!ConfermaAbbandono()) { e.Cancel = true; return; }
         _timerRecupero.Stop();
         _recupero.Cancella();
+        if (Math.Abs(ColonnaProprieta.ActualWidth - (_impostazioni.LarghezzaProprieta ?? 400)) > 1)
+        {
+            _impostazioni.LarghezzaProprieta = Math.Round(ColonnaProprieta.ActualWidth);
+            _impostazioni.Salva();
+        }
     }
 
     private void MenuRecenti_Opened(object sender, RoutedEventArgs e)
@@ -910,6 +916,17 @@ public partial class MainWindow : Window
 
     private void Gioca_Click(object sender, RoutedEventArgs e) => GiocaAsync();
 
+    /// <summary>Le scelte dell'ultima partita di prova, riproposte alla successiva (finché Forgia è aperta).</summary>
+    private OpzioniProva? _ultimaProva;
+
+    private void GiocaDaStanza(Stanza s)
+    {
+        var f = new FinestraProva(_doc.Avventura, s, _ultimaProva) { Owner = this };
+        if (f.ShowDialog() != true) return;
+        _ultimaProva = f.Opzioni;
+        GiocaAsync(Operazioni.CopiaDaStanza(_doc.Avventura, s, _ultimaProva), $"Partita di prova da «{s.Nome}»: ");
+    }
+
     /// <summary>Compila (l'avventura o una sua copia, per esempio che comincia da un'altra stanza) e la apre nell'interprete.</summary>
     private async void GiocaAsync(Avventura? copia = null, string prefisso = "")
     {
@@ -967,7 +984,8 @@ public partial class MainWindow : Window
             {
                 if (copia == null) _ultimoGioco = r.PercorsoGioco;
                 var avvisi = r.Problemi.Count;
-                Stato($"Compilazione riuscita: {Path.GetFileName(r.PercorsoGioco)}" + (avvisi > 0 ? $" ({avvisi} avvisi)" : ""));
+                TestoOutput.Text = $"Gioco compilato: {r.PercorsoGioco}\n(File → Apri la cartella di compilazione; per darlo ad altri: File → Esporta il gioco)\n\n" + TestoOutput.Text;
+                Stato($"Compilazione riuscita: {r.PercorsoGioco}" + (avvisi > 0 ? $" ({avvisi} avvisi)" : ""));
                 if (avvisi == 0) SchedeOutput.SelectedItem = SchedaOutput;
                 return r.PercorsoGioco;
             }

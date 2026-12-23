@@ -1299,6 +1299,162 @@ Console.WriteLine("Avventure classiche");
     }
 }
 
+// Sconfitto ma stabile: i nemici se ne vanno, però l'avventura si può ancora vincere
+{
+    var a = new Avventura { Titolo = "Resa" };
+    var covo = new Stanza { Nome = "Covo", Descrizione = "Un covo." };
+    var capo = Forgia.Core.Catalogo.Catalogo.CreaMostro(Forgia.Core.Catalogo.Catalogo.Mostri.First(m => m.Nome == "capo dei goblin"));
+    a.Stanze.Add(covo); a.StanzaInizialeId = covo.Id; covo.Contenuto.Add(capo);
+    Verifica(Validatore.Controlla(a).Any(p => p.Messaggio.Contains("descrizione del bestiario")), "testi di partenza: la scheda del bestiario letta dal giocatore");
+    capo.Descrizione = "Un goblin grasso che stringe un lume.";
+    covo.TestoSuperata = "Il covo è vostro.";
+    var lume = new Oggetto { Nome = "lume", Descrizione = "Un lume." };
+    var chiave = Forgia.Core.Catalogo.Catalogo.CreaOggetto(TipoOggetto.Chiave);
+    capo.Bottino.Add(chiave); capo.Bottino.Add(lume);
+    a.Vittoria.Tipo = TipoVittoria.PrendereOggetto; a.Vittoria.BersaglioId = lume.Id;
+    var comp = new CompilatoreInform(args[0], args[1]);
+    async Task<string> Perdi(string nome)
+    {
+        a.Titolo = nome;
+        var r = await comp.CompilaAsync(a, args[2]);
+        if (!r.Riuscita) return "non compila: " + r.Output;
+        for (int seme = 1; seme <= 12; seme++)
+        {
+            var g = new InterpreteGlulx(File.ReadAllBytes(r.PercorsoGioco!), seme);
+            g.Comando(); foreach (var c in new[] { "Nemo", "1", "3", "1" }) g.Comando(c);
+            var testo = g.Comando("prendi lume") + g.Comando("prendi chiave");
+            for (int k = 0; k < 30 && !testo.Contains("credono morto") && !testo.Contains("Mentre giaci inerme"); k++) testo += g.Comando("passa");
+            if (testo.Contains("credono morto") || testo.Contains("Mentre giaci inerme")) return testo + g.Comando("prendi lume");
+        }
+        return "mai stabile";
+    }
+    var resa = await Perdi("Resa lume");
+    Verifica(resa.Contains("credono morto") && resa.Contains("Hai vinto"), "sconfitto e stabile: l'oggetto della vittoria resta e si vince ancora");
+    Verifica(resa.Contains("Il capo dei goblin ha con sé il lume: non basta allungare la mano.") && !resa.Contains("con sé la chiave"), "PRENDI una cosa che ha un nemico: dice chi ce l'ha, senza svelare la chiave");
+    Verifica(!resa.Contains("Il covo è vostro"), "sconfitto e stabile: la stanza non conta come superata");
+    Verifica(System.Text.RegularExpressions.Regex.Matches(resa, "lascia cadere").Count == 2, "sconfitto e stabile: cadono sia la chiave sia il lume");
+    a.Vittoria.Tipo = TipoVittoria.SconfiggereMostro; a.Vittoria.BersaglioId = capo.Id;
+    var fine = await Perdi("Resa capo");
+    Verifica(fine.Contains("Mentre giaci inerme") && !fine.Contains("credono morto"), "il mostro della vittoria non se ne va: finisce l'eroe");
+}
+
+// Il nome di un elemento nuovo ne decide genere, plurale e nome proprio (solo se è sicuro); menu delle direzioni fisso
+{
+    foreach (var (nome, g, plurale, proprio) in new[] { ("sardina", Genere.Femminile, false, false), ("biscotti", Genere.Maschile, true, false), ("chiave di ferro", Genere.Femminile, false, false),
+        ("Berto", Genere.Maschile, false, true), ("Luca", Genere.Maschile, false, true), ("Giovanni", Genere.Maschile, false, true), ("mano di gesso", Genere.Femminile, false, false), ("elisir", Genere.Maschile, false, false) })
+    {
+        var x = new Cosa { Nome = nome };
+        Forgia.Core.Editor.NomeNuovo.Indovina(x);
+        Verifica(x.Genere == g && x.Plurale == plurale && x.NomeProprio == proprio, $"nome nuovo: genere di «{nome}»");
+    }
+    var a = new Avventura { Tipo = TipoAvventura.Classica };
+    var op = new Forgia.Core.Editor.Operazioni(new Forgia.Core.Editor.Documento(a));
+    var casa = op.NuovaStanza(0, 0);
+    op.NuovaStanzaVerso(casa, Direzione.Nord);
+    var voci = op.DirezioniPerNuova(casa);
+    Verifica(voci.Select(v => v.Direzione).SequenceEqual(DirezioniUtil.Tutte) && voci.Single(v => !v.Libera).Direzione == Direzione.Nord, "nuova stanza collegata: ordine fisso, nord già usata");
+    var qui = op.DirezioniPerNuova(casa, (300, -10));
+    var nuovaQui = op.NuovaStanzaVerso(casa, qui.Single(v => v.Suggerita).Direzione, (300, -10));
+    Verifica(nuovaQui.X == 300 && nuovaQui.Y == -10 && a.UsciteDi(casa).Any(c => Avventura.DirezioneDa(c, casa) == Direzione.Est), "⊕ su un punto vuoto: stanza nuova lì, collegata a est");
+    Verifica(op.DirezioniPerNuova(casa, (0, -300)).Single(v => v.Suggerita).Direzione != Direzione.Nord, "⊕ su un punto vuoto: non suggerisce una direzione già usata");
+    var r = new Reazione();
+    Verifica(Forgia.Core.Editor.ModuloClassico.NuovoTestoDopo(new Cosa { Reazioni = { r } }).DopoId == r.Id && Forgia.Core.Editor.ModuloClassico.NuovoTestoDopo(new Cosa { Reazioni = { r, new Reazione() } }).DopoId == null, "testo che cambia: legato all'unica reazione");
+}
+
+// Editor più facile: modelli di reazione, cosa consumata, testi che cambiano, testi di partenza, prova con eroe e cose scelti
+{
+    var a = new Avventura { Tipo = TipoAvventura.Classica, Titolo = "Scambi", MostraUscite = true };
+    var doc = new Forgia.Core.Editor.Documento(a);
+    var op = new Forgia.Core.Editor.Operazioni(doc);
+    var bosco = op.NuovaStanza(0, 0);
+    Verifica(ReferenceEquals(doc.DaNominare, bosco), "stanza nuova: il cursore va sul nome");
+    Verifica(Validatore.Controlla(a).Any(p => p.Messaggio.Contains("«Nuova stanza» ha ancora il nome di partenza")), "testi di partenza: stanza senza nome proprio");
+    bosco.Nome = "Radura"; bosco.Descrizione = "Una radura con un nido vuoto.";
+    var gazza = Forgia.Core.Catalogo.Catalogo.CreaPersona();
+    op.Aggiungi(bosco, gazza);
+    Verifica(ReferenceEquals(doc.DaNominare, gazza), "personaggio nuovo: il cursore va sul nome");
+    Verifica(Validatore.Controlla(a).Any(p => p.Messaggio.Contains("«viandante» è ancora l'esempio")), "testi di partenza: il viandante mai cambiato");
+    gazza.Nome = "gazza"; gazza.Genere = Genere.Femminile;
+    Verifica(Validatore.Controlla(a).Any(p => p.Messaggio.Contains("«gazza» saluta ancora con la frase di partenza")), "testi di partenza: il saluto mai cambiato");
+    gazza.Saluto = "«Cra!»";
+    Verifica(Validatore.Controlla(a).Any(p => p.Messaggio.Contains("«gazza» ha ancora la descrizione di partenza")), "testi di partenza: nome cambiato, descrizione no");
+    gazza.Descrizione = "Una gazza con un anello nel becco."; gazza.DescrizioneIniziale = "Una gazza saltella con un anello nel becco.";
+    var biscotto = new Cosa { Nome = "biscotto", Descrizione = "Un biscotto secco." };
+    var bastone = new Cosa { Nome = "bastone", Descrizione = "Un bastone." };
+    var anello = new Cosa { Nome = "anello", Descrizione = "Un anello d'oro." };
+    var ceppo = new Cosa { Nome = "ceppo", Descrizione = "Un ceppo.", Fissa = true, Ripiano = true };
+    op.Aggiungi(bosco, biscotto); op.Aggiungi(bosco, bastone); op.Aggiungi(bosco, ceppo); op.Aggiungi(gazza, anello);
+    op.Aggiungi(bosco, Forgia.Core.Catalogo.Catalogo.CreaCosa(TipoCosa.Mobile));
+    var sasso = Forgia.Core.Catalogo.Catalogo.CreaCosa(TipoCosa.Oggetto);
+    op.Aggiungi(bosco, sasso);
+    var avvisi = Validatore.Controlla(a);
+    Verifica(avvisi.Any(p => p.Messaggio.Contains("«sasso» è ancora l'esempio")) && !avvisi.Any(p => p.Messaggio.Contains("«armadio»")), "testi di partenza: il sasso sì, l'armadio no");
+    a.RimuoviEntita(sasso);
+    foreach (var chi in new object[] { gazza, ceppo, bosco })
+        foreach (var m in Forgia.Core.Editor.ModuloClassico.Modelli(chi))
+        {
+            var r0 = m.Crea();
+            Verifica(Forgia.Core.Editor.ModuloClassico.Azioni(chi).Contains(r0.Azione) && m.DaCompletare.All(x => Forgia.Core.Editor.ModuloClassico.Campi.Any(c => c.Proprieta == x)), "modello di reazione: " + m.Nome);
+        }
+    foreach (var c in Forgia.Core.Editor.ModuloClassico.Campi)
+    {
+        var piena = new Reazione { RichiedeId = "x", DopoId = "x", Punti = 1, DaAlGiocatoreId = "x", FaApparireId = "x", FaSparireId = "x", ApreUscitaId = "x", PortaInId = "x", Prosegue = true, Fine = FineReazione.Morte };
+        bool prima = c.Usato(piena); c.Togli(piena);
+        if (!prima || c.Usato(piena) || c.Usato(new Reazione())) Verifica(false, "campo facoltativo: " + c.Proprieta);
+    }
+    var scambio = Forgia.Core.Editor.ModuloClassico.Modelli(gazza).First().Crea();
+    gazza.Reazioni.Add(scambio);
+    Verifica(Validatore.Controlla(a).Any(p => p.Messaggio.Contains("fa sparire qualsiasi cosa")), "cosa consumata: avviso se non si sceglie quale");
+    scambio.ConId = biscotto.Id; scambio.DaAlGiocatoreId = anello.Id;
+    gazza.TestiDopo.Add(new TestoDopo { DopoId = scambio.Id, Descrizione = "Una gazza con il becco pieno di briciole.", DescrizioneIniziale = "Una gazza sazia ti osserva." });
+    bosco.TestiDopo.Add(new TestoDopo { DopoId = scambio.Id, Descrizione = "Una radura silenziosa, piena di briciole." });
+    ceppo.TestiDopo.Add(new TestoDopo { DopoId = scambio.Id, DescrizioneIniziale = "Un ceppo coperto di briciole." });
+    ceppo.Reazioni.Add(new Reazione { Azione = AzioneReazione.MettereSopra, ConId = anello.Id, ConsumaCon = true, Prosegue = true, Fine = FineReazione.Vittoria, Testo = "L'anello svanisce." });
+    a.Vittoria.Tipo = TipoVittoria.DaUnaReazione;
+    var probS = Validatore.Controlla(a);
+    foreach (var p in probS) Console.WriteLine("   scambi: " + p.Icona + " " + p.Messaggio);
+    Verifica(probS.Count == 0, "scambi: nessun errore né avviso");
+    Verifica(FileAvventura.Serializza(FileAvventura.Deserializza(FileAvventura.Serializza(a))) == FileAvventura.Serializza(a), "scambi: JSON andata e ritorno");
+    Verifica(Forgia.Core.Editor.Riferimenti.Di(a, biscotto).Count == 1, "scambi: il biscotto è usato dalla gazza");
+    op.Duplica(gazza);
+    var copiaG = a.TutteLeEntita().OfType<Persona>().Last();
+    Verifica(copiaG != gazza && copiaG.TestiDopo[0].DopoId == copiaG.Reazioni[0].Id && copiaG.Reazioni[0].Id != scambio.Id, "duplica: i testi che cambiano seguono le reazioni della copia");
+    a.RimuoviEntita(copiaG);
+    var provaS = Forgia.Core.Editor.Operazioni.CopiaDaStanza(a, bosco, new Forgia.Core.Editor.OpzioniProva(1, new[] { bastone.Id, "manca" }));
+    Verifica(provaS.InTascaPerProva.Count == 1 && a.InTascaPerProva.Count == 0 && !FileAvventura.Serializza(provaS).Contains("InTasca"), "prova: le cose in tasca solo nella copia, mai nel file");
+    var cripta = Esempi.CriptaDelBosco();
+    var opzioni = Forgia.Core.Editor.OpzioniProva.CoseDisponibili(cripta);
+    Verifica(opzioni.Count > 0 && opzioni.All(x => x.Id != cripta.Vittoria.BersaglioId), "prova: elenco delle cose, senza quella che fa vincere");
+    var provaD = Forgia.Core.Editor.Operazioni.CopiaDaStanza(cripta, cripta.Stanze[^1], new Forgia.Core.Editor.OpzioniProva(5, opzioni.Select(x => x.Id).ToList()));
+    Verifica(provaD.LivelloIniziale == 5 && cripta.LivelloIniziale == 1, "prova: il livello cambia solo nella copia");
+    if (args.Length >= 3)
+    {
+        provaD.Titolo = "Prova eroe"; provaS.Titolo = "Scambi";
+        var rd = await new CompilatoreInform(args[0], args[1]).CompilaAsync(provaD, args[2]);
+        foreach (var m in rd.Messaggi) Console.WriteLine($"       {m.Gravita} {m.File}:{m.Riga} {m.Testo}");
+        Verifica(rd.Riuscita && !rd.Messaggi.Any(), "prova: compila con l'eroe di 5° livello e le cose in tasca");
+        var rs = await new CompilatoreInform(args[0], args[1]).CompilaAsync(provaS, args[2]);
+        foreach (var m in rs.Messaggi) Console.WriteLine($"       {m.Gravita} {m.File}:{m.Riga} {m.Testo}");
+        Verifica(rs.Riuscita && !rs.Messaggi.Any(), "scambi: il gioco compila senza errori né avvisi");
+        if (rs.PercorsoGioco != null)
+        {
+            var g = new InterpreteGlulx(File.ReadAllBytes(rs.PercorsoGioco), 1);
+            var inizio = g.Comando();
+            Verifica(inizio.Contains("nido vuoto") && inizio.Contains("saltella con un anello"), "testi che cambiano: all'inizio quelli di partenza");
+            foreach (var (cmd, atteso) in new[]
+            {
+                ("inventario", "bastone"), ("esamina la gazza", "anello nel becco"), ("prendi il biscotto", ""), ("dai il biscotto alla gazza", "Proprio quello che cercavo"),
+                ("inventario", "anello"), ("esamina la gazza", "becco pieno di briciole"), ("guarda", "radura silenziosa"), ("guarda", "gazza sazia"), ("guarda", "ceppo coperto di briciole"),
+                ("esamina il biscotto", "Non vedi"), ("esamina il ceppo", "Un ceppo."), ("metti l'anello sul ceppo", "Hai vinto"),
+            })
+            {
+                var risp = g.Comando(cmd).Replace("\r", "");
+                Verifica(risp.Contains(atteso), $"scambi: «{cmd}» → {atteso}" + (risp.Contains(atteso) ? "" : $"  (ho avuto: {risp.Trim().Replace("\n", " / ")})"));
+            }
+        }
+    }
+}
+
 // Avventure classiche: le parole d'ordine (reazione «dire una parola»), nella stanza, a un personaggio e da digitare
 {
     Avventura ParoleDOrdine()

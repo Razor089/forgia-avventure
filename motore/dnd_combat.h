@@ -502,7 +502,8 @@ Array bottino_presa --> 8;
     RunUntilPlayer();
 ];
 
-[ EndCombat  o;
+! resa: l'eroe è stato battuto e lasciato per morto; la stanza non conta come superata (niente traguardi)
+[ EndCombat resa  o;
     in_combat = 0;
     print "^=== Il combattimento è finito. ===^";
     while (livelli_in_attesa > 0) { livelli_in_attesa--; SaliDiLivello(); }
@@ -519,7 +520,7 @@ Array bottino_presa --> 8;
             if (o.quanti < o.quanti_max) print "Recuperi ", (the) o, " che avevi lanciato.^";
             o.quanti = o.quanti_max;
         }
-    if (location provides cleared) location.cleared();
+    if (resa == 0 && location provides cleared) location.cleared();
 ];
 
 ! Unto: chi finisce il turno nell'area ripete il TS su Destrezza o cade prono
@@ -604,8 +605,13 @@ Array bottino_presa --> 8;
     new_line;
 ];
 
-[ StabilizedDefeat  o boss k;
-    objectloop (o ofclass Mostro) if (o in location && o has ostile && o.mhp > 0 && o.mcr >= 2) boss = o;
+! Il PG è stabile ma a terra: un boss lo uccide; gli altri lo credono morto e se ne vanno, lasciando cadere
+! le chiavi e gli oggetti importanti (senza, l'avventura non si potrebbe più finire)
+[ StabilizedDefeat  o boss k prossimo cade;
+    objectloop (o ofclass Mostro) if (o in location && o has ostile && o.mhp > 0) {
+        if (o.mcr >= 2) boss = o;
+        if (o provides finale && o.finale) boss = o;
+    }
     if (boss) {
         if (boss provides testo_sconfitta) print "^", (string) boss.testo_sconfitta, "^";
         else print "^Mentre giaci inerme, ", (the) boss, " si china su di te per l'ultima volta.^";
@@ -614,16 +620,21 @@ Array bottino_presa --> 8;
     print "^I tuoi avversari ti credono morto. Ti frugano nelle tasche, ridacchiando, poi se ne vanno.
            Riprendi i sensi un'ora dopo con 1 punto ferita, dolorante e con la borsa più leggera.^";
     objectloop (o ofclass Mostro) if (o in location && o has ostile) {
-        objectloop (k in o) if (k ofclass Chiave) {
-            move k to location;
-            print "Nella fretta, ", (the) o, " lascia cadere ", (a) k, ".^";
-            break;
+        for (k = child(o) : k : k = prossimo) {
+            prossimo = sibling(k);
+            cade = 0;
+            if (k ofclass Chiave) cade = 1;
+            if (k provides importante && k.importante) cade = 1;
+            if (cade) {
+                move k to location;
+                print "Nella fretta, ", (the) o, " lascia cadere ", (a) k, ".^";
+            }
         }
         give o ~ostile; remove o;
     }
     p_hp = 1; p_cond = p_cond & (~PC_PRIVOSENSI) & (~PC_STABILE) & (~PC_PRONO);
     ds_succ = 0; ds_fail = 0; p_gold = p_gold / 2;
-    EndCombat();
+    EndCombat(1);
 ];
 
 [ EndPlayerTurn  o;

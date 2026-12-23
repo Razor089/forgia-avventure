@@ -673,7 +673,7 @@ con un tiro salvezza su Destrezza.</p>
   <li>Tasto destro sul capitano → <b>Dagli un oggetto (bottino) → Chiave</b>: <i>Nome</i> «chiave delle catene», femminile, sinonimi «chiave catene lucchetto»,
       descrizione «Una chiavetta di ferro nuova, appesa a un laccio di cuoio.» Il giocatore la troverà con <span class="cmd">perquisisci capitano</span>.</li>
 </ol>
-<figure><img src="img/tut_capitano.png" style="width:92%"><figcaption>Il capitano: grido, testo della morte, statistiche ridotte e la chiave delle catene nel bottino</figcaption></figure>
+<figure><img src="img/tut_capitano.png" style="width:92%"><figcaption>Il capitano: in alto ciò che si scrive sempre; statistiche e attacchi sono nelle sezioni più in basso</figcaption></figure>
 <div class="nota"><b>Come si regola la difficoltà.</b> Un mostro è troppo forte? Abbassa i <b>PF</b>, la <b>CA</b>, gli <b>Attacchi</b> o il bonus. Troppo debole?
 Alzali, o aggiungi un secondo mostro (diventano «(1)» e «(2)»). Il distintivo <b>⚔ GS</b> nell'intestazione della stanza ti dà un'idea
 (vedi <a href="#gsstanza">Il grado sfida della stanza</a>): fermaci sopra il mouse e leggi se lo scontro è facile, medio o difficile per l'eroe al livello che avrà lì.
@@ -727,6 +727,8 @@ la chiave della botola:</p>
   <tr><td>Nel dialogo di «…» una risposta porta a una battuta che non esiste più.</td><td>Apri il dialogo e scegli la battuta giusta in <i>risponde con…</i>.</td></tr>
   <tr><td>«…» viene consegnato da «…» ma non è nel suo bottino.</td><td>Tasto destro sul personaggio → Dagli un oggetto, e sceglilo nell'effetto della battuta.</td></tr>
   <tr><td>La stanza «…» non è raggiungibile da quella iniziale.</td><td>Collegala con un'uscita a una stanza già raggiungibile.</td></tr>
+  <tr><td>«…» ha ancora la descrizione di partenza («Un sasso liscio e grigio.»).</td><td>Hai cambiato il nome ma non il testo di esempio: scrivi la descrizione giusta.
+      Lo stesso avviso c'è per il nome di una stanza, il saluto di un personaggio, la scheda di un mostro del bestiario.</td></tr>
   <tr><td>Scegli l'oggetto da prendere per vincere (Avventura → Vittoria).</td><td>Proprietà dell'avventura → Vittoria → Obiettivo.</td></tr>
 </table>
 
@@ -2491,7 +2493,14 @@ segnala nelle tue avventure (6.15).</p>
 <ul>
   <li><b>Tasto destro sullo sfondo → Nuova stanza qui</b>, oppure il pulsante <b>Nuova stanza</b>, oppure trascina <b>Stanza</b> dalla casella strumenti.</li>
   <li><b>Tasto destro su una stanza → Nuova stanza collegata → a nord / sud / …</b> crea la stanza e l'uscita in un colpo solo
-      (compaiono solo le direzioni ancora libere).</li>
+      (le direzioni già usate restano al loro posto, in grigio).</li>
+  <li><b>Trascina il ⊕ di una stanza su un punto vuoto della mappa</b>: scegli la direzione (in grassetto quella suggerita dal punto) e la stanza nasce lì, già collegata.</li>
+  <li><b>Scrivi subito il nome.</b> Una stanza, un personaggio o una cosa appena creati hanno il nome provvisorio già selezionato nel pannello
+      <b>Proprietà</b>: scrivi quello giusto senza cliccare, poi <kbd>Tab</kbd> per passare al campo dopo o <kbd>Esc</kbd> per tornare alla mappa.
+      Mentre scrivi, <i>Genere</i>, <i>Plurale</i> e <i>Nome proprio</i> si aggiustano da soli quando il nome li fa capire («sardina» è femminile, «biscotti»
+      è plurale, «Berto» è un nome proprio); nei casi dubbi («pesce», «elisir») restano com'erano: controllali.</li>
+  <li><b>⤢ ingrandisci</b>, sopra ogni testo lungo, apre una finestra grande per scriverlo comodamente (<kbd>Ctrl</kbd>+<kbd>Invio</kbd> conferma, <kbd>Esc</kbd> annulla).
+      Il pannello si può anche allargare trascinandone il bordo: Forgia ricorda la larghezza.</li>
 </ul>
 <h3>Proprietà della stanza</h3>
 <table>
@@ -2511,7 +2520,8 @@ segnala nelle tue avventure (6.15).</p>
   <li><b>Senza fare nulla</b>: se il giocatore nomina qualcosa che compare nella descrizione della stanza (o in quella di un oggetto presente)
       ma che non è un oggetto vero, il gioco non risponde più «Non vedi nulla del genere», ma con un messaggio adatto all'azione:
       <i>«Guardi meglio, ma non noti niente di utile: fa solo parte dell'ambiente.»</i>, oppure, se prova a prenderlo,
-      <i>«Non è qualcosa che puoi prendere o spostare: fa parte dell'ambiente.»</i>. «Non vedi nulla del genere» resta solo per le cose
+      <i>«Non è qualcosa che puoi prendere o spostare: fa parte dell'ambiente.»</i>. Se invece la cosa ce l'ha addosso un mostro
+      («un goblin che stringe un lume»), il gioco lo dice: <i>«Il goblin ha con sé il lume: non basta allungare la mano.»</i>. «Non vedi nulla del genere» resta solo per le cose
       davvero assenti.</li>
   <li><b>Con un testo tuo</b>: nella sezione <b>Dettagli della scena</b> della stanza premi <b>Aggiungi un dettaglio</b> e scrivi le
       <i>parole</i> con cui il giocatore può indicarlo, separate da virgole (<i>querce, quercia, alberi</i>) e la <i>descrizione</i> che legge
@@ -2556,8 +2566,10 @@ e cancella il dettaglio.</div>
 <p>Con il tasto destro si può anche impostare la <b>stanza iniziale</b> (★), espandere o comprimere il blocco ed eliminare la stanza
 (le sue uscite vengono eliminate con lei).</p>
 <p><b>Gioca da questa stanza</b> (tasto destro sulla stanza) compila una copia dell'avventura che comincia lì e la apre nell'interprete: serve a
-provare una parte lontana senza rifare tutto il percorso. L'avventura salvata non cambia. L'eroe parte con l'equipaggiamento di serie: gli oggetti
-che si raccolgono prima di quella stanza non li ha.</p>
+provare una parte lontana senza rifare tutto il percorso. Prima una finestra ti chiede il <b>livello dell'eroe</b> (nella quinta edizione) e <b>che cosa
+ha già con sé</b>: spunta la chiave o la spada che a quel punto avrebbe trovato. Le armi vanno poi impugnate e le armature indossate. L'avventura salvata
+non cambia, e le scelte restano pronte per la prova successiva.</p>
+<figure><img src="img/prova.png" style="width:55%"><figcaption>Con quale eroe provare la stanza</figcaption></figure>
 <p>Il tasto destro su un mostro, un oggetto, un personaggio o una cosa offre anche <b>Sposta in</b>: lo porta in un'altra stanza con tutto ciò che
 contiene (si annulla con <kbd>Ctrl</kbd>+<kbd>Z</kbd>).</p>
 
@@ -2631,6 +2643,10 @@ una copia completa delle statistiche, quindi si aprono anche su un computer che 
   <tr><td><b>Pacifico</b></td><td>Personaggio amichevole: quando gli si parla dice il testo <i>Se gli riparli dopo</i>. Si può comunque attaccare.</td></tr>
 </table>
 <h3>Statistiche</h3>
+<p>In alto nel pannello ci sono le cose che si scrivono sempre: nome, descrizione, comportamento, grido, conversazione, bottino. Le sezioni con le regole
+sono chiuse, e il titolo riassume i valori (<i>Statistiche: PF 21, CA 17, GS 1</i>): per un mostro del bestiario spesso non serve aprirle.
+La <b>descrizione</b> del bestiario («Folletto di taglia Piccola, grado sfida 1.») è un promemoria per te: riscrivila, perché il giocatore la legge quando
+esamina il mostro. Il controllo te lo ricorda.</p>
 <p>PF, CA, velocità e <b>distanza iniziale</b> (in piedi: 30 piedi = 9 metri), Percezione passiva (serve contro la furtività), iniziativa,
 grado sfida (da 2 in su il mostro è un capo), modificatori dei tiri salvezza. L'<b>attacco in mischia</b> ha nome (con l'articolo:
 «la scimitarra»), bonus, dadi, bonus ai danni, tipo di danno e numero di attacchi; l'<b>attacco a distanza</b> è facoltativo.</p>
@@ -2696,8 +2712,12 @@ il personaggio non possiede e passaggi da aprire senza uscita a enigma.</p>
 troppa attesa. Può ancora attaccare se scegli una risposta con l'effetto <i>attacca</i>.</p>
 
 <h3>Morte e bottino</h3>
-<p>Puoi scrivere cosa succede quando muore e come appare il corpo. Gli oggetti dati al mostro (<b>tasto destro → Dagli un oggetto</b>)
+<p>Puoi scrivere cosa succede quando muore e come appare il corpo. Gli oggetti dati al mostro (sezione <b>Bottino</b>, o <b>tasto destro → Dagli un oggetto</b>)
 si trovano perquisendo il corpo (<span class="cmd">perquisisci goblin</span>): monete, chiavi, armi…</p>
+<p><b>Se è l'eroe a cadere</b> e i tiri salvezza contro la morte lo stabilizzano, un mostro di grado sfida 2 o più lo finisce; gli altri lo credono morto,
+gli prendono metà dell'oro e se ne vanno per sempre. Una stanza persa così non conta come superata: niente testo, traguardi o livello. Prima di sparire lasciano cadere le <b>chiavi</b> e gli <b>oggetti importanti</b> (quello della vittoria,
+quelli che fanno salire di livello, quelli chiesti in un dialogo, quelli segnati <i>Importante</i>), così l'avventura si può sempre finire. Se per vincere bisogna
+sconfiggere proprio quel mostro, anche se debole, non se ne va: finisce l'eroe.</p>
 
 <!-- ================================================================= -->
 <h2 id="oggetti">10. Oggetti, forzieri e tesori</h2>
@@ -3007,7 +3027,15 @@ si vedono ma non si prendono: se deve consegnarne una, usa una reazione.</p>
 
 <h3>Le reazioni: gli enigmi</h3>
 <p>Gli enigmi si costruiscono con le <b>reazioni</b>. Una reazione dice: <i>quando il giocatore fa questo, se succede quest'altro, allora…</i>
-Cose, personaggi e stanze hanno ciascuno la propria sezione <b>Reazioni</b>; <b>Aggiungi una reazione</b> ne crea una.</p>
+Cose, personaggi e stanze hanno ciascuno la propria sezione <b>Reazioni</b>; <b>Aggiungi una reazione</b> apre un menu con una reazione vuota e i
+<b>modelli</b> degli enigmi più comuni, già compilati a metà: scegli le cose e riscrivi il testo.</p>
+<table>
+  <tr><th style="width:18%">Su</th><th>Modelli</th></tr>
+  <tr><td>Un personaggio</td><td><b>Scambio</b> (gli dai una cosa, te ne dà un'altra), <b>Parola d'ordine</b> (gli dici la frase giusta e ti lascia passare), <b>Prova</b> (gli mostri una cosa e ti lascia passare)</td></tr>
+  <tr><td>Una cosa</td><td><b>Finale</b> (ci usi la cosa giusta e vinci), <b>Serratura</b> (ci usi la cosa giusta e si apre un passaggio), <b>Leva</b> (la tiri e si apre un passaggio), <b>Nascondiglio</b> (frugando salta fuori una cosa)</td></tr>
+</table>
+<p>Una reazione mostra solo ciò che usa: l'azione, la risposta e gli effetti scelti. <b>Aggiungi un effetto o una condizione…</b> fa comparire gli altri
+campi (punti, dà al giocatore, fa sparire, apre l'uscita, solo se ha con sé…); <b>✖ togli</b>, accanto a un campo, lo svuota e lo nasconde.</p>
 <ul>
   <li><b>Quando il giocatore vuole…</b> l'azione: per una cosa spingerla, tirarla, girarla, guardarci sotto, accenderla, aprirla con qualcosa, metterci
       dentro o sopra qualcosa, tagliarla, bruciarla… per un personaggio dargli o mostrargli una cosa, svegliarlo, baciarlo… per una stanza saltare,
@@ -3024,14 +3052,20 @@ Cose, personaggi e stanze hanno ciascuno la propria sezione <b>Reazioni</b>; <b>
       Una reazione «usarci sopra» vale anche per <span class="cmd">metti la corda sul palo</span> e <span class="cmd">metti la corda nel palo</span>:
       il giocatore non deve indovinare il verbo esatto.</li>
   <li>Per le azioni con due cose (<span class="cmd">metti la tanica nella lanterna</span>, <span class="cmd">dai la lettera a Ettore</span>) scegli
-      anche <b>quale</b> cosa: la reazione appartiene alla cosa che riceve o al personaggio.</li>
+      anche <b>quale</b> cosa: la reazione appartiene alla cosa che riceve o al personaggio. Spunta <b>Poi quella cosa sparisce</b> se si consuma:
+      i biscotti mangiati, la moneta spesa, il petrolio versato.</li>
   <li><b>Solo se…</b> il giocatore ha con sé una cosa, oppure è già successa un'altra reazione o una domanda a un personaggio. Se la condizione
       manca, il gioco dà la risposta scritta in <i>Altrimenti</i>, o quella normale. <b>Succede una volta sola</b> è spuntato di serie.</li>
   <li><b>Allora…</b> il gioco risponde con il testo, dà i punti, fa comparire una cosa nella stanza o la dà al giocatore, ne fa sparire una,
       <b>apre un'uscita bloccata</b>, porta il giocatore in un'altra stanza, e infine può farlo <b>vincere</b> o <b>morire</b>.
       Di solito la reazione sostituisce la risposta normale; spunta <i>Poi la libreria continua</i> se l'azione deve avvenire comunque. Con <b>esaminare</b> (e leggere) il gioco scrive prima la descrizione della cosa e poi il testo della reazione, che così può commentarla («Memorizzi le coordinate del relitto»).</li>
 </ul>
-<figure><img src="img/cl_reazioni.png" alt="Le reazioni della lanterna" style="width:100%"><figcaption>La lanterna del faro: tre reazioni (versare il petrolio, accenderla, bruciarla)</figcaption></figure>
+<figure><img src="img/cl_reazioni.png" alt="Una reazione nel pannello" style="width:100%"><figcaption>Il modello «Scambio» appena aggiunto a un personaggio: si vedono solo i campi che servono</figcaption></figure>
+<h4>Testi che cambiano</h4>
+<p>Dopo una reazione il mondo può apparire diverso: il gatto che aveva la chiave tra i denti ora dorme, la stanza buia è illuminata. Nella sezione
+<b>Testi che cambiano</b> di una stanza, una cosa o un personaggio, <b>Aggiungi un testo che cambia</b>, scegli <i>Dopo che è successo</i> (una reazione o una
+domanda; se l'elemento ha una sola reazione è già scelta) e scrivi la nuova descrizione e, se serve, come appare nella stanza. Un campo vuoto lascia il testo
+di prima. Se ne sono successe più d'una, vale l'ultima dell'elenco.</p>
 <p>Un'<b>uscita bloccata</b> (nel pannello dell'uscita) non si può attraversare e mostra il suo messaggio finché una reazione non la apre:
 nel Faro la scala si apre quando il giocatore consegna la lettera al guardiano.</p>
 <figure><img src="img/cl_uscita-bloccata.png" alt="Un'uscita bloccata" style="width:100%"><figcaption>La scala bloccata dal cancelletto</figcaption></figure>
@@ -3188,7 +3222,7 @@ subito di ciò che manca.</div>
 <p>Nella Piazza trascina un <b>Elemento di scena</b>: «pozzo», sinonimi «pozzo fondo», descrizione «Un pozzo di pietra senza secchio né carrucola.
 In fondo, molto in basso, qualcosa luccica.» Lo scenario non compare nell'elenco della stanza: lo cita la descrizione. Il «qualcosa luccica» è una
 promessa: il giocatore saprà che c'è da ripescare qualcosa prima ancora di avere gli attrezzi.</p>
-<p>Poi due <b>reazioni della stanza</b> (sezione <b>Reazioni</b> della Piazza, <b>✚ Aggiungi una reazione</b>), tutte con <i>Succede una volta sola</i> tolta,
+<p>Poi due <b>reazioni della stanza</b> (sezione <b>Reazioni</b> della Piazza, <b>✚ Aggiungi una reazione → Reazione vuota</b>), tutte con <i>Succede una volta sola</i> tolta,
 così rispondono ogni volta:</p>
 <table class="campi" style="break-inside: auto">
   <tr><th style="width:30%">Quando il giocatore vuole…</th><th>Il gioco risponde</th></tr>
@@ -3402,7 +3436,7 @@ seguito i tre indizi (Marta, il medaglione, il diario) sa che cosa fare. Gli alt
   <li><b>Cerca nell'albero.</b> Con nove stanze l'albero è lungo: scrivi «lan» nella casella <b>Cerca</b> sopra l'albero e restano solo la lanterna e la
       lancetta.</li>
   <li><b>Gioca da questa stanza.</b> Per provare il finale senza rifare tutto: tasto destro su «Dietro il quadrante» → <b>Gioca da questa stanza</b>.
-      Attenzione: in una prova così il giocatore non ha gli oggetti raccolti prima, e le reazioni con «è già successo» non sono ancora avvenute.</li>
+      Nella finestra che si apre spunta le cose che a quel punto avrebbe già (la lancetta). Attenzione: le reazioni con «è già successo» non sono ancora avvenute.</li>
   <li><b>Cerca e sostituisci</b> (<kbd>Ctrl+H</kbd>). Vuoi chiamare l'ostessa «Agata»? Cerca «Marta», controlla i campi trovati e sostituisci in un colpo
       solo: nomi, saluti, argomenti, reazioni. Un solo <kbd>Ctrl+Z</kbd> annulla tutto.</li>
   <li><b>Gioca dall'inizio</b> (<kbd>F5</kbd>) con la soluzione qui sotto, poi senza: esamina ogni cosa nominata, prova verbi strani, sbaglia apposta.
@@ -3437,7 +3471,7 @@ spostamenti, morte e due vittorie. È tutto l'editor classico: ora tocca alla tu
       Una chiave è irraggiungibile quando sta dietro la porta che apre, o dentro il forziere che apre. Nelle avventure classiche Forgia considera
       tutte le serrature insieme (due chiavi chiuse ciascuna dietro la porta dell'altra) e anche le uscite bloccate che una reazione aprirebbe
       con un oggetto che sta dall'altra parte: lì il giocatore resterebbe bloccato. Nella quinta edizione potrebbe ancora scassinare o sfondare.</td></tr>
-  <tr><td><b>Compila</b> <kbd>F6</kbd></td><td>Genera il codice Inform e lo compila nel gioco <code>.ulx</code>.</td></tr>
+  <tr><td><b>Compila</b> <kbd>F6</kbd></td><td>Genera il codice Inform e lo compila nel gioco <code>.ulx</code>. Dove si trova il file è scritto nella barra di stato e in cima alla scheda <b>Output</b>.</td></tr>
   <tr><td><b>Gioca</b> <kbd>F5</kbd></td><td>Compila e apre il gioco nell'interprete.</td></tr>
   <tr><td>File → Esporta il gioco (.ulx)</td><td>Salva il solo file <code>.ulx</code>: si gioca con qualsiasi interprete Glulx (Gargoyle, Lectrote, Spatterlight…).</td></tr>
   <tr><td>File → Esporta il gioco con interprete (.html)</td><td>Salva <b>un unico file HTML</b> che contiene gioco e interprete: si apre con un doppio clic in qualsiasi browser, anche senza Internet. Vedi sotto.</td></tr>
@@ -3966,12 +4000,15 @@ Le classi derivano da <code>Osservabile</code> (<code>INotifyPropertyChanged</co
 <code>CompilatoreInform</code> lancia <code>inform6</code> e riporta i messaggi agli elementi del modello.</p>
 <p>Il pannello Proprietà (<code>EditorProprieta</code> in WPF, <code>PannelloProprieta</code> in Avalonia) si ricostruisce a ogni cambio di selezione:
 <code>Sezione()</code> apre un gruppo richiudibile, <code>GruppoDettaglio()</code> una sottosezione, <code>FineSezioni()</code> torna in fondo al pannello.
+Una sezione può avere un titolo che segue i valori (<code>ModuloMostro</code>) e nascere chiusa. <code>Documento.DaNominare</code>, impostato da <code>Operazioni</code>
+quando crea un elemento, fa mettere il cursore sul nome (<code>NominaNuovo</code>), e <code>NomeNuovo.Indovina</code> ne ricava genere e plurale.
+Le reazioni mostrano solo i campi usati: li descrive <code>ModuloClassico.Campi</code>, e i modelli pronti sono in <code>ModuloClassico.Modelli</code>.
 Se una proprietà fa comparire altri campi, va aggiunta all'elenco di <code>ValoreCambiato</code> (<code>Cambiato</code> su Mac).
 Gli elenchi a scelta con più di 12 voci ricevono una casella di filtro (<code>FiltroElenco</code>): la voce scelta resta sempre nell'elenco, così filtrare
 non cambia il valore. Le caselle di testo lunghe hanno un'altezza massima e scorrono al loro interno.</p>
 <p>Le ricerche (albero, casella degli strumenti, filtri) usano <code>Operazioni.Corrisponde</code>: minuscole, senza accenti, tutte le parole cercate.
 I menu del tasto destro sono costruiti dalla mappa (<code>MenuStanza</code>, <code>MenuEntita</code>, <code>MenuCollegamento</code>) e riusati dall'albero.
-<b>Gioca da questa stanza</b> solleva l'evento <code>MappaEditor.GiocaDa</code>: la finestra compila <code>Operazioni.CopiaDaStanza</code> in una cartella
+<b>Gioca da questa stanza</b> solleva l'evento <code>MappaEditor.GiocaDa</code>: la finestra compila <code>Operazioni.CopiaDaStanza</code>, con il livello e le cose scelti in <code>FinestraProva</code> (<code>OpzioniProva</code>), in una cartella
 <code>…-prova</code>, separata da quella del gioco normale.</p>
 <p><code>VisitaModello</code> (in <code>Editor/Ricerca.cs</code>) percorre per riflessione tutto il modello salvato (proprietà pubbliche senza <code>[JsonIgnore]</code>),
 dando per ogni oggetto l'elemento a cui appartiene (stanza, uscita, entità o l'avventura) e il percorso («Reazione 2 → »). Su questa visita poggiano
