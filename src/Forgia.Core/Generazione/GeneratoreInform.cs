@@ -691,6 +691,7 @@ public sealed class GeneratoreInform
         R($"    print \"^^^{Stringa(_a.Titolo.ToUpperInvariant())}^^\";");
         if (!string.IsNullOrWhiteSpace(_a.Introduzione)) R($"    print \"{Stringa(_a.Introduzione)}^\";");
         R("    CharacterCreation();");
+        foreach (var id in _a.InTascaPerProva.Where(x => _a.TrovaEntita(x) is Oggetto)) R($"    move {Id(id)} to player;   ! partita di prova");
         if (!string.IsNullOrWhiteSpace(_a.TestoInizio)) R($"    print \"^^{Stringa(_a.TestoInizio)}^\";");
         R("];");
         R();

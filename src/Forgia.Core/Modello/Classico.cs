@@ -69,6 +69,8 @@ public sealed class Cosa : Entita
     public ObservableCollection<Cosa> Contenuto { get; set; } = new();
     /// <summary>Che cosa succede quando il giocatore fa qualcosa con questa cosa.</summary>
     public ObservableCollection<Reazione> Reazioni { get; set; } = new();
+    /// <summary>Descrizioni diverse dopo certe reazioni o certi argomenti.</summary>
+    public ObservableCollection<TestoDopo> TestiDopo { get; set; } = new();
 
     public override IEnumerable<Entita> Figli() => Contenuto;
     [JsonIgnore] public bool PuoContenere => Contenitore || Ripiano;
@@ -108,6 +110,8 @@ public sealed class Persona : Entita
     /// <summary>Le cose che porta con sé.</summary>
     public ObservableCollection<Cosa> Contenuto { get; set; } = new();
     public ObservableCollection<Reazione> Reazioni { get; set; } = new();
+    /// <summary>Descrizioni diverse dopo certe reazioni o certi argomenti.</summary>
+    public ObservableCollection<TestoDopo> TestiDopo { get; set; } = new();
 
     public override IEnumerable<Entita> Figli() => Contenuto;
     [JsonIgnore] public override string Categoria => "Personaggio";
@@ -124,6 +128,22 @@ public sealed class Argomento : Osservabile
     public string Risposta { get => _risposta; set => Set(ref _risposta, value); }
     /// <summary>Punti la prima volta che il giocatore ne parla.</summary>
     public int Punti { get => _punti; set => Set(ref _punti, Math.Clamp(value, 0, 1000)); }
+}
+
+/// <summary>
+/// Un testo che cambia: dopo una reazione o un argomento la cosa, il personaggio o la stanza si descrive in un altro modo
+/// (la gazza senza più l'anello nel becco). Se ne sono avvenuti più d'uno vale l'ultimo dell'elenco.
+/// </summary>
+public sealed class TestoDopo : Osservabile
+{
+    private string? _dopoId;
+    private string _descrizione = "", _descrizioneIniziale = "";
+    /// <summary>La reazione o l'argomento dopo cui valgono questi testi.</summary>
+    public string? DopoId { get => _dopoId; set => Set(ref _dopoId, value); }
+    /// <summary>La nuova descrizione (vuoto = resta quella di prima).</summary>
+    public string Descrizione { get => _descrizione; set => Set(ref _descrizione, value); }
+    /// <summary>Come appare nella stanza da quel momento (vuoto = resta come prima).</summary>
+    public string DescrizioneIniziale { get => _descrizioneIniziale; set => Set(ref _descrizioneIniziale, value); }
 }
 
 /// <summary>Come finisce l'avventura dopo una reazione.</summary>
@@ -149,6 +169,9 @@ public sealed class Reazione : Osservabile
     /// <summary>L'altra cosa dell'azione: la chiave in APRI … CON, l'oggetto da mettere dentro, da dare o da mostrare.
     /// Vuoto = qualsiasi.</summary>
     public string? ConId { get => _conId; set => Set(ref _conId, value); }
+    private bool _consumaCon;
+    /// <summary>L'altra cosa dell'azione (quella data, messa o usata) sparisce dal gioco: biscotti mangiati, moneta spesa.</summary>
+    public bool ConsumaCon { get => _consumaCon; set => Set(ref _consumaCon, value); }
     /// <summary>Cosa che il giocatore deve avere con sé perché la reazione avvenga.</summary>
     public string? RichiedeId { get => _richiedeId; set => Set(ref _richiedeId, value); }
     private string? _dopoId;

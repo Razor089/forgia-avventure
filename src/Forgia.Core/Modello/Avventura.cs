@@ -46,6 +46,8 @@ public sealed class Avventura : Osservabile
     public int Traguardi4 { get => _trag4; set => Set(ref _trag4, Math.Max(0, value)); }
     public int Traguardi5 { get => _trag5; set => Set(ref _trag5, Math.Max(0, value)); }
     public int Traguardi6 { get => _trag6; set => Set(ref _trag6, Math.Max(0, value)); }
+    /// <summary>Solo per la partita di prova: gli id delle cose che il giocatore ha con sé dall'inizio (non si salva).</summary>
+    [JsonIgnore] public List<string> InTascaPerProva { get; } = new();
     [JsonIgnore] public int[] SoglieTraguardi => new[] { Traguardi2, Traguardi3, Traguardi4, Traguardi5, Traguardi6 };
 
     public CondizioneVittoria Vittoria { get; set; } = new();
@@ -193,6 +195,8 @@ public sealed class Stanza : Osservabile
     public int Punti { get => _punti; set => Set(ref _punti, Math.Clamp(value, 0, 1000)); }
     /// <summary>Che cosa succede facendo qualcosa in questa stanza, senza oggetto (SALTA, PREGA, un comando nuovo).</summary>
     public ObservableCollection<Reazione> Reazioni { get; set; } = new();
+    /// <summary>Descrizioni diverse dopo certe reazioni o certi argomenti (avventure classiche).</summary>
+    public ObservableCollection<TestoDopo> TestiDopo { get; set; } = new();
 }
 
 public sealed class Collegamento : Osservabile

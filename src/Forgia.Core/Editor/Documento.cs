@@ -27,6 +27,10 @@ public sealed class Documento
         set { if (!ReferenceEquals(_selezione, value)) { _selezione = value; SelezioneCambiata?.Invoke(); } }
     }
 
+    /// <summary>L'elemento appena creato con un nome provvisorio: il pannello Proprietà mette il cursore sul nome, già selezionato,
+    /// e poi azzera il valore.</summary>
+    public object? DaNominare { get; set; }
+
     /// <summary>Struttura cambiata (stanze, collegamenti, contenuti): la mappa e l'albero vanno ricostruiti.</summary>
     public event Action? StrutturaCambiata;
     /// <summary>Un testo o un valore è cambiato: basta aggiornare le etichette.</summary>

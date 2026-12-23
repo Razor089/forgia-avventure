@@ -81,6 +81,27 @@ public sealed partial class EditorProprieta : ScrollViewer
         // un elemento diverso si guarda dall'inizio; la stessa selezione ricostruita resta dov'era
         if (!ReferenceEquals(_doc.Selezione, _ultimaSelezione)) ScrollToTop();
         _ultimaSelezione = _doc.Selezione;
+        if (_doc.DaNominare != null && ReferenceEquals(_doc.DaNominare, _doc.Selezione))
+            Dispatcher.BeginInvoke(NominaNuovo, System.Windows.Threading.DispatcherPriority.ContextIdle);
+    }
+
+    /// <summary>L'elemento appena creato: cursore sul nome provvisorio, già selezionato, così basta scrivere quello giusto.
+    /// Si fa a pannello fermo, dopo la ricostruzione che segue la modifica.</summary>
+    private void NominaNuovo()
+    {
+        if (_doc.DaNominare == null || !ReferenceEquals(_doc.DaNominare, _doc.Selezione) || _campoNome is not { IsLoaded: true } campo) return;
+        _doc.DaNominare = null;
+        campo.Focus();
+        campo.SelectAll();
+    }
+
+    /// <summary>La casella del nome dell'elemento mostrato. Esc la lascia, per tornare alle scorciatoie della mappa.</summary>
+    private TextBox? _campoNome;
+
+    private void Nome(string etichetta, object fonte, string prop)
+    {
+        var campo = _campoNome = Testo(etichetta, fonte, prop);
+        campo.KeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Escape) { Focusable = true; Focus(); e.Handled = true; } };
     }
 
     private object? _ultimaSelezione;
@@ -228,7 +249,7 @@ public sealed partial class EditorProprieta : ScrollViewer
     {
         Osserva(s);
         Titolo("▢  Stanza");
-        Testo("Nome", s, nameof(s.Nome));
+        Nome("Nome", s, nameof(s.Nome));
         Testo("Descrizione", s, nameof(s.Descrizione), righe: 6);
         Nota("Descrivi ciò che il personaggio vede. Gli elementi di scena vanno citati qui; mostri e oggetti vengono elencati da soli.");
         Testo("Testo del primo ingresso (facoltativo)", s, nameof(s.TestoPrimoIngresso), righe: 3);
@@ -390,7 +411,7 @@ public sealed partial class EditorProprieta : ScrollViewer
     {
         Osserva(e);
         Titolo($"{Icone.Simbolo(e)}  {e.Categoria}");
-        Testo("Nome (senza articolo)", e, nameof(e.Nome));
+        Nome("Nome (senza articolo)", e, nameof(e.Nome));
         var riga = new WrapPanel();
         _dove.Children.Add(riga);
         riga.Children.Add(ComboScelta(e, nameof(e.Genere), Generi, 110));
@@ -535,6 +556,7 @@ public sealed partial class EditorProprieta : ScrollViewer
             new Voce(Comportamento.Dormiente, "resta immobile finché non lo provochi (dormiente)"),
             new Voce(Comportamento.Pacifico, "è amichevole (pacifico)"),
         });
+        Testo("Grido quando ti vede (facoltativo)", m, nameof(m.Grido), righe: 2);
 
         Sezione("Conversazione (PARLA CON)");
         if (m.Dialogo.Count == 0)
@@ -572,7 +594,16 @@ public sealed partial class EditorProprieta : ScrollViewer
             }
         }
 
-        Sezione("Statistiche");
+        Sezione("Bottino");
+        foreach (var o in m.Bottino)
+        {
+            var oo = o;
+            Pulsante($"{Icone.Simbolo(oo)}  {oo.Nome}", () => _doc.Selezione = oo).HorizontalContentAlignment = HorizontalAlignment.Left;
+        }
+        Pulsante("✚  Dagli un oggetto (si troverà perquisendolo)…", null).Click += (s, _) => ApriMenuAggiungi((Button)s, m);
+
+        // Le regole: chiuse all'inizio, il titolo riassume quello che c'è dentro
+        Sezione("Statistiche", m, () => ModuloMostro.Statistiche(m), aperta: false);
         Numeri(("PF", m, nameof(m.PuntiFerita)), ("CA", m, nameof(m.ClasseArmatura)), ("Velocità", m, nameof(m.Velocita)),
                ("Distanza iniz.", m, nameof(m.Distanza)), ("Percezione pass.", m, nameof(m.PercezionePassiva)),
                ("Iniziativa", m, nameof(m.Iniziativa)), ("GS", m, nameof(m.GradoSfida)));
@@ -581,19 +612,19 @@ public sealed partial class EditorProprieta : ScrollViewer
         Numeri(("FOR", m, nameof(m.TsForza)), ("DES", m, nameof(m.TsDestrezza)), ("COS", m, nameof(m.TsCostituzione)),
                ("INT", m, nameof(m.TsIntelligenza)), ("SAG", m, nameof(m.TsSaggezza)), ("CAR", m, nameof(m.TsCarisma)));
 
-        Sezione("Attacco in mischia");
+        Sezione("Mischia", m, () => ModuloMostro.Mischia(m), aperta: false);
         Testo("Con cosa attacca (con l'articolo: «la scimitarra»)", m, nameof(m.NomeAttacco));
         Numeri(("Bonus", m, nameof(m.BonusAttacco)), ("Dadi", m, nameof(m.DanniN)), ("Facce", m, nameof(m.DanniD)),
                ("+ Danni", m, nameof(m.BonusDanni)), ("Attacchi", m, nameof(m.NumeroAttacchi)));
         Scelta("Tipo di danno", m, nameof(m.TipoDanno), TipiDanno);
 
-        Sezione("Attacco a distanza (facoltativo)");
+        Sezione("Distanza", m, () => ModuloMostro.Distanza(m), aperta: false);
         Testo("Con cosa (vuoto = nessuno)", m, nameof(m.NomeAttaccoDistanza));
         Numeri(("Bonus", m, nameof(m.BonusDistanza)), ("Dadi", m, nameof(m.DanniDistanzaN)), ("Facce", m, nameof(m.DanniDistanzaD)),
                ("+ Danni", m, nameof(m.BonusDanniDistanza)));
         Scelta("Tipo di danno", m, nameof(m.TipoDannoDistanza), TipiDanno);
 
-        Sezione("Tratti");
+        Sezione("Tratti, resistenze e immunità", "Tratti", aperta: false);
         var t = new WrapPanel();
         t.Children.Add(Casella("Non morto", m, nameof(m.NonMorto), new Thickness(0, 3, 12, 0)));
         t.Children.Add(Casella("Umanoide", m, nameof(m.Umanoide), new Thickness(0, 3, 12, 0)));
@@ -622,10 +653,10 @@ public sealed partial class EditorProprieta : ScrollViewer
 
         Sezione("Morte");
         Testo("Cosa succede quando muore (facoltativo)", m, nameof(m.TestoMorte), righe: 2);
+        Testo("Come appare il corpo («giace a terra, privo di vita»)", m, nameof(m.Resti));
         Spunta("Sconfiggerlo fa salire di livello (tappa)", m, nameof(m.SaleDiLivello));
 
-        Sezione("Abilità speciali");
-        Testo("Grido quando ti vede (facoltativo)", m, nameof(m.Grido), righe: 2);
+        Sezione("Speciali", m, () => ModuloMostro.Speciali(m), aperta: false);
         Spunta("In riserva: compare solo quando un altro mostro lo evoca", m, nameof(m.InRiserva));
         Testo("Sfida: al primo turno, se è lontano, fa questo e perde il turno", m, nameof(m.Sfida), righe: 2);
         Evocati(m);
@@ -646,9 +677,7 @@ public sealed partial class EditorProprieta : ScrollViewer
         if (m.RitirataUsi > 0) Testo("Testo della ritirata", m, nameof(m.RitirataTesto), righe: 2);
         Nota("Ogni turno il mostro prova, in quest'ordine: sfida, evocazione, ritirata (se è in mischia, una volta su tre), incantesimo; altrimenti attacca normalmente.");
         Testo("Codice Inform aggiuntivo (proprietà del mostro, per esperti)", m, nameof(m.CodiceAggiuntivo), righe: 3);
-        Testo("Come appare il corpo («giace a terra, privo di vita»)", m, nameof(m.Resti));
         FineSezioni();
-        Pulsante("✚  Dagli un oggetto (si troverà perquisendolo)…", null).Click += (s, _) => ApriMenuAggiungi((Button)s, m);
         FondoEntita(m);
     }
 
@@ -750,12 +779,25 @@ public sealed partial class EditorProprieta : ScrollViewer
 
     private static string TitoloDettaglio(DettaglioScena d) => string.IsNullOrWhiteSpace(d.Parole) ? "(nuovo dettaglio)" : d.Parole;
 
-    private void Sezione(string testo)
+    /// <summary>Una sezione il cui titolo riassume i valori di <paramref name="fonte"/> e li segue mentre cambiano.</summary>
+    private void Sezione(string chiave, INotifyPropertyChanged fonte, Func<string> titolo, bool aperta)
     {
-        var chiave = (_doc.Selezione?.GetType().Name ?? nameof(Avventura)) + "/" + testo;
+        Sezione(titolo(), chiave, aperta);
+        var testa = _testaSezione!;
+        PropertyChangedEventHandler h = (_, _) => testa.Text = titolo();
+        fonte.PropertyChanged += h;
+        _pulizia += () => fonte.PropertyChanged -= h;
+    }
+
+    private TextBlock? _testaSezione;
+
+    private void Sezione(string testo, string? nome = null, bool aperta = true)
+    {
+        var chiave = (_doc.Selezione?.GetType().Name ?? nameof(Avventura)) + "/" + (nome ?? testo);
         FineSezioni();
         _dove.Children.Add(new Border { Child = Fregio(), Margin = new Thickness(0, 8, 0, 0) }); // separatore del tema
-        _dove = Gruppo(new TextBlock { Text = testo, Style = (Style)FindResource("SezioneProprieta"), Margin = new Thickness(0), ToolTip = testo + ": clic per aprire o chiudere" }, _sezioni.GetValueOrDefault(chiave, true), aperta => _sezioni[chiave] = aperta);
+        _testaSezione = new TextBlock { Text = testo, Style = (Style)FindResource("SezioneProprieta"), Margin = new Thickness(0), ToolTip = "Clic per aprire o chiudere" };
+        _dove = Gruppo(_testaSezione, _sezioni.GetValueOrDefault(chiave, aperta), ora => _sezioni[chiave] = ora);
     }
 
     /// <summary>Sottosezione di un dettaglio della scena: il titolo segue le parole mentre si scrive.</summary>
@@ -800,7 +842,23 @@ public sealed partial class EditorProprieta : ScrollViewer
         return g;
     }
 
-    private void Etichetta(string testo) => _dove.Children.Add(new TextBlock { Text = testo, Style = (Style)FindResource("EtichettaCampo") });
+    private void Etichetta(string testo)
+    {
+        if (testo.Length > 0) _dove.Children.Add(new TextBlock { Text = testo, Style = (Style)FindResource("EtichettaCampo") });
+    }
+
+    /// <summary>Un'etichetta con un piccolo comando a destra (ingrandire un testo, togliere un effetto).</summary>
+    private void Etichetta(string testo, string simbolo, string suggerimento, Action azione)
+    {
+        var riga = new DockPanel();
+        var link = new Hyperlink(new Run(simbolo)) { Foreground = (Brush)FindResource("Inchiostro"), TextDecorations = null, Focusable = false, ToolTip = suggerimento };
+        link.Click += (_, _) => azione();
+        var b = new TextBlock(link) { FontSize = 11.5, Margin = new Thickness(8, 6, 2, 2), VerticalAlignment = VerticalAlignment.Bottom };
+        DockPanel.SetDock(b, Dock.Right);
+        riga.Children.Add(b);
+        riga.Children.Add(new TextBlock { Text = testo, Style = (Style)FindResource("EtichettaCampo"), VerticalAlignment = VerticalAlignment.Bottom });
+        _dove.Children.Add(riga);
+    }
 
     private void Nota(string testo) => _dove.Children.Add(new TextBlock
     {
@@ -813,10 +871,11 @@ public sealed partial class EditorProprieta : ScrollViewer
         Source = fonte, Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged,
     };
 
-    private void Testo(string etichetta, object fonte, string prop, int righe = 1)
+    private TextBox Testo(string etichetta, object fonte, string prop, int righe = 1)
     {
-        Etichetta(etichetta);
         var tb = new TextBox();
+        if (righe > 1) Etichetta(etichetta, "⤢ ingrandisci", "Scrivi in una finestra grande", () => Ingrandisci(etichetta, tb));
+        else Etichetta(etichetta);
         if (righe > 1)
         {
             tb.AcceptsReturn = true;
@@ -830,6 +889,16 @@ public sealed partial class EditorProprieta : ScrollViewer
         tb.SetBinding(TextBox.TextProperty, Lega(fonte, prop));
         tb.GotKeyboardFocus += (_, _) => _doc.Istantanea();
         _dove.Children.Add(tb);
+        return tb;
+    }
+
+    /// <summary>Apre il testo in una finestra grande; con OK torna nella casella (e si annulla con Ctrl+Z).</summary>
+    private void Ingrandisci(string etichetta, TextBox tb)
+    {
+        var f = new FinestraTesto(etichetta, tb.Text) { Owner = Window.GetWindow(this) };
+        if (f.ShowDialog() != true || f.Testo == tb.Text) return;
+        _doc.Istantanea();
+        tb.Text = f.Testo;
     }
 
     private void Spunta(string testo, object fonte, string prop) =>
@@ -930,15 +999,25 @@ public sealed partial class EditorProprieta : ScrollViewer
     private ComboBox ComboScelta(object fonte, string prop, IEnumerable<Voce> voci, double larghezza)
     {
         var cb = new ComboBox { ItemsSource = voci.ToList(), DisplayMemberPath = nameof(Voce.Testo), SelectedValuePath = nameof(Voce.Valore), Width = larghezza };
-        cb.SetBinding(Selector.SelectedValueProperty, Lega(fonte, prop));
+        var lega = Lega(fonte, prop);
+        lega.Converter = NullVuoto.Unico;
+        cb.SetBinding(Selector.SelectedValueProperty, lega);
         cb.DropDownOpened += (_, _) => _doc.Istantanea();
         return cb;
+    }
+
+    /// <summary>«(nessuna)» è la stringa vuota nell'elenco e null nel modello.</summary>
+    private sealed class NullVuoto : IValueConverter
+    {
+        public static readonly NullVuoto Unico = new();
+        public object Convert(object? v, Type t, object? p, System.Globalization.CultureInfo c) => v ?? "";
+        public object? ConvertBack(object? v, Type t, object? p, System.Globalization.CultureInfo c) => v is "" ? null : v;
     }
 
     private void Riferimento(string etichetta, object fonte, string prop, IEnumerable<Voce> voci, string? nessuna = null)
     {
         var lista = voci.ToList();
-        if (nessuna != null) lista.Insert(0, new Voce(null, nessuna));
+        if (nessuna != null) lista.Insert(0, new Voce("", nessuna));   // non null: WPF lascerebbe vuota la casella
         Scelta(etichetta, fonte, prop, lista);
     }
 
@@ -949,7 +1028,7 @@ public sealed partial class EditorProprieta : ScrollViewer
         foreach (var (et, fonte, prop) in campi)
         {
             var sp = new StackPanel { Margin = new Thickness(0, 0, 10, 0) };
-            sp.Children.Add(new TextBlock { Text = et, Style = (Style)FindResource("EtichettaCampo") });
+            if (et.Length > 0) sp.Children.Add(new TextBlock { Text = et, Style = (Style)FindResource("EtichettaCampo") });
             var tb = new TextBox { Width = 72, HorizontalContentAlignment = HorizontalAlignment.Right };
             tb.SetBinding(TextBox.TextProperty, Lega(fonte, prop));
             tb.GotKeyboardFocus += (_, _) => _doc.Istantanea();

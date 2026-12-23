@@ -21,6 +21,7 @@ public class Operazioni
             A.Stanze.Add(s);
             A.StanzaInizialeId ??= s.Id;
         });
+        _doc.DaNominare = s;
         _doc.Selezione = s;
         return s;
     }
@@ -43,6 +44,7 @@ public class Operazioni
             A.Stanze.Add(s);
             A.Collegamenti.Add(new Collegamento { DaStanzaId = da.Id, AStanzaId = s.Id, Direzione = d });
         });
+        _doc.DaNominare = s;
         _doc.Selezione = s;
         return s;
     }
@@ -79,8 +81,18 @@ public class Operazioni
     public void Aggiungi(object contenitore, Entita e)
     {
         _doc.Modifica(() => Inserisci(contenitore, e));
+        _doc.DaNominare = NomeProvvisorio(e) ? e : null;
         _doc.Selezione = e;
     }
+
+    /// <summary>Il nome di partenza è solo un esempio da cambiare? (non per i mostri, le armi e gli oggetti con un nome loro)</summary>
+    public static bool NomeProvvisorio(Entita e) => e switch
+    {
+        Personaggio => true,
+        Oggetto o => o.Tipo is TipoOggetto.Generico or TipoOggetto.Chiave or TipoOggetto.Forziere or TipoOggetto.Scenario or TipoOggetto.Meccanismo or TipoOggetto.Fulcro,
+        Cosa or Persona => true,
+        _ => false,
+    };
 
     /// <summary>Sposta un elemento (con quello che contiene) in un'altra stanza.</summary>
     public void Sposta(Entita e, Stanza verso)
@@ -106,12 +118,17 @@ public class Operazioni
 
     /// <summary>
     /// Copia dell'avventura che comincia nella stanza indicata, per provarla da lì con GIOCA: l'originale non cambia.
-    /// L'eroe parte con l'equipaggiamento di serie: quello che si raccoglie prima della stanza non lo ha.
+    /// Quello che si raccoglie prima della stanza il giocatore non lo ha, a meno di indicarlo in <paramref name="prova"/>.
     /// </summary>
-    public static Avventura CopiaDaStanza(Avventura a, Stanza s)
+    public static Avventura CopiaDaStanza(Avventura a, Stanza s, OpzioniProva? prova = null)
     {
         var copia = Salvataggio.FileAvventura.Deserializza(Salvataggio.FileAvventura.Serializza(a));
         copia.StanzaInizialeId = s.Id;
+        if (prova != null)
+        {
+            if (!copia.Classica) copia.LivelloIniziale = prova.Livello;
+            copia.InTascaPerProva.AddRange(prova.Cose.Where(id => copia.TrovaEntita(id) != null));
+        }
         return copia;
     }
 
@@ -220,16 +237,25 @@ public class Operazioni
     {
         var json = System.Text.Json.JsonSerializer.Serialize<Entita>(e, OpzioniCopia);
         var copia = System.Text.Json.JsonSerializer.Deserialize<Entita>(json, OpzioniCopia)!;
+        // reazioni e argomenti copiati: vecchio identificatore → nuovo, per aggiornare anche chi li richiama nella copia
+        var nuovi = new Dictionary<string, string>();
+        string Rinomina(string vecchio, string prefisso) => nuovi[vecchio] = NuovoId.Genera(prefisso);
         foreach (var x in copia.ConDiscendenti())
         {
             x.Id = NuovoId.Genera("en");
             // reazioni e argomenti copiati: nuovi identificatori, altrimenti condividerebbero lo stato «già successo»
-            if (x is Cosa c) foreach (var r in c.Reazioni) r.Id = NuovoId.Genera("re");
+            if (x is Cosa c) foreach (var r in c.Reazioni) r.Id = Rinomina(r.Id, "re");
             if (x is Persona p)
             {
-                foreach (var r in p.Reazioni) r.Id = NuovoId.Genera("re");
-                foreach (var g in p.Argomenti) g.Id = NuovoId.Genera("ar");
+                foreach (var r in p.Reazioni) r.Id = Rinomina(r.Id, "re");
+                foreach (var g in p.Argomenti) g.Id = Rinomina(g.Id, "ar");
             }
+        }
+        foreach (var x in copia.ConDiscendenti())
+        {
+            var (reazioni, testi) = x switch { Cosa c => (c.Reazioni, c.TestiDopo), Persona p => (p.Reazioni, p.TestiDopo), _ => (new(), new()) };
+            foreach (var r in reazioni) if (r.DopoId != null && nuovi.TryGetValue(r.DopoId, out var n)) r.DopoId = n;
+            foreach (var t in testi) if (t.DopoId != null && nuovi.TryGetValue(t.DopoId, out var n)) t.DopoId = n;
         }
         return copia;
     }

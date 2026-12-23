@@ -147,6 +147,8 @@ public static class Validatore
             }
         }
 
+        foreach (var (m, id) in TestiDiPartenza.Controlla(a)) Avv(m, id);
+
         // Vittoria
         var v = a.Vittoria;
         if (a.Classica) Classica(a, Err, Avv);
@@ -304,6 +306,8 @@ public static class Validatore
             foreach (var (rif, cosa) in new[] { (r.ConId, "l'altra cosa"), (r.RichiedeId, "la cosa richiesta"), (r.FaApparireId, "la cosa che compare"),
                                                 (r.DaAlGiocatoreId, "la cosa data al giocatore"), (r.FaSparireId, "la cosa che sparisce") })
                 if (rif != null && a.TrovaEntita(rif) == null) Err($"Nella reazione {dove} {cosa} non esiste più.", id);
+            if (r.ConsumaCon && r.ConId == null && r.Azione.Uso() is UsoAzione.ConStrumento or UsoAzione.Ricevere or UsoAzione.APersonaggio)
+                Avv($"La reazione {dove} fa sparire qualsiasi cosa il giocatore usi, anche una che gli serve: scegli quale.", id);
             if (r.PortaInId != null && a.TrovaStanza(r.PortaInId) == null) Err($"Nella reazione {dove} la stanza di arrivo non esiste più.", id);
             if (r.ApreUscitaId != null && a.Collegamenti.FirstOrDefault(c => c.Id == r.ApreUscitaId) is not { Bloccata: true })
                 Err($"Nella reazione {dove} l'uscita da aprire non esiste più o non è bloccata.", id);
@@ -315,6 +319,14 @@ public static class Validatore
                            || r.PortaInId != null || r.Fine != FineReazione.Nessuna;
             if (string.IsNullOrWhiteSpace(r.Testo) && !effetti) Avv($"La reazione {dove} non ha né un testo né un effetto.", id);
         }
+        foreach (var chi in a.Stanze.Cast<object>().Concat(a.TutteLeEntita()))
+            foreach (var t in Editor.ModuloClassico.TestiDopo(chi))
+            {
+                if (t.DopoId == null) Avv($"Un testo che cambia di «{Nome(chi)}» non dice dopo che cosa cambia: non comparirà mai.", IdDi(chi));
+                else if (!idReazioni.Contains(t.DopoId)) Err($"Un testo che cambia di «{Nome(chi)}» dipende da una reazione che non esiste più.", IdDi(chi));
+                else if (string.IsNullOrWhiteSpace(t.Descrizione) && (chi is Stanza || string.IsNullOrWhiteSpace(t.DescrizioneIniziale)))
+                    Avv($"Un testo che cambia di «{Nome(chi)}» è vuoto.", IdDi(chi));
+            }
         foreach (var c in a.Collegamenti.Where(c => c.Bloccata))
             if (!reazioni.Any(x => x.R.ApreUscitaId == c.Id))
                 Avv($"L'uscita bloccata tra «{a.TrovaStanza(c.DaStanzaId)?.Nome}» e «{a.TrovaStanza(c.AStanzaId)?.Nome}» non la apre nessuna reazione.", c.Id);

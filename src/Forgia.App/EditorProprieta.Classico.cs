@@ -53,7 +53,7 @@ public sealed partial class EditorProprieta
     {
         Osserva(s);
         Titolo("▢  Stanza");
-        Testo("Nome", s, nameof(s.Nome));
+        Nome("Nome", s, nameof(s.Nome));
         Testo("Descrizione", s, nameof(s.Descrizione), righe: 6);
         Nota("Descrivi ciò che il giocatore vede. Le cose citate qui vanno aggiunte come dettagli della scena o come cose «di scenario».");
         Testo("Testo del primo ingresso (facoltativo)", s, nameof(s.TestoPrimoIngresso), righe: 3);
@@ -62,6 +62,7 @@ public sealed partial class EditorProprieta
 
         SezioneDettagli(s);
         SezioneReazioni(s);
+        SezioneTestiDopo(s);
 
         Sezione("Avanzate");
         Testo("Uscite bloccate: una per riga, «sud: Il mare è troppo agitato.»", s, nameof(s.UsciteBloccate), righe: 2);
@@ -160,6 +161,7 @@ public sealed partial class EditorProprieta
             }
         }
         SezioneReazioni(c);
+        SezioneTestiDopo(c);
         Sezione("Avanzate");
         Testo("Codice Inform aggiuntivo (proprietà dell'oggetto, per esperti)", c, nameof(c.CodiceAggiuntivo), righe: 3);
         FondoEntita(c);
@@ -204,6 +206,7 @@ public sealed partial class EditorProprieta
         Nota("Le cose che porta si vedono ma non si possono prendere: falle dare al giocatore con una reazione.");
 
         SezioneReazioni(p);
+        SezioneTestiDopo(p);
         Sezione("Avanzate");
         Testo("Codice Inform aggiuntivo (proprietà del personaggio, per esperti)", p, nameof(p.CodiceAggiuntivo), righe: 3);
         FondoEntita(p);
@@ -214,7 +217,7 @@ public sealed partial class EditorProprieta
     {
         var a = _doc.Avventura;
         var reazioni = ModuloClassico.Reazioni(proprietario);
-        Sezione($"Reazioni ({reazioni.Count})");
+        Sezione($"Reazioni ({reazioni.Count})", "Reazioni");
         Nota(proprietario switch
         {
             Stanza => "Cosa succede quando il giocatore fa qualcosa in questa stanza, senza nominare un oggetto (SALTA, ASCOLTA, PREGA…).",
@@ -226,6 +229,7 @@ public sealed partial class EditorProprieta
             Osserva(r);
             var sezione = _dove;
             _dove = GruppoVoce(r, () => ModuloClassico.Titolo(a, r));
+            // la reazione corta: azione, risposta e solo le condizioni e gli effetti usati
             Scelta("Quando il giocatore vuole…", r, nameof(r.Azione), ModuloClassico.Azioni(proprietario).Select(x => new Voce(x, ModuloClassico.NomeAzione(x))));
             if (r.Azione == AzioneReazione.Personalizzata)
             {
@@ -240,36 +244,123 @@ public sealed partial class EditorProprieta
                     : "Il giocatore può scriverle da sole (APRITI SESAMO) o con DI', DIGITA, PRONUNCIA (DI' APRITI SESAMO, DIGITA 4721). Maiuscole, virgolette, articoli e punteggiatura non contano.");
             }
             if (ModuloClassico.EtichettaCon(r.Azione) is { } et)
+            {
                 Riferimento(et, r, nameof(r.ConId), V(ModuloClassico.Cose(a)), nessuna: "(una qualsiasi)");
-
-            Etichetta("Solo se…");
-            Riferimento("il giocatore ha con sé", r, nameof(r.RichiedeId), V(ModuloClassico.Cose(a)), nessuna: "(niente di particolare)");
-            Riferimento("è già successo", r, nameof(r.DopoId), V(ModuloClassico.Precedenti(a, r)), nessuna: "(niente di particolare)");
+                Spunta("Poi quella cosa sparisce (biscotti mangiati, moneta spesa)", r, nameof(r.ConsumaCon));
+            }
+            CampiReazione(a, r, condizioni: true);
             if (r.RichiedeId != null || r.DopoId != null)
                 Testo("Altrimenti il gioco risponde (vuoto = risposta normale)", r, nameof(r.TestoSeManca), righe: 2);
-            Spunta("Succede una volta sola", r, nameof(r.UnaVolta));
-
-            Etichetta("Allora…");
             Testo("Il gioco risponde", r, nameof(r.Testo), righe: 3);
-            Spunta("Poi la libreria continua (per esempio la porta si apre davvero)", r, nameof(r.Prosegue));
-            Numeri(("Punti", r, nameof(r.Punti)));
-            Riferimento("Fa comparire qui", r, nameof(r.FaApparireId), V(ModuloClassico.Cose(a)), nessuna: "(niente)");
-            Riferimento("Dà al giocatore", r, nameof(r.DaAlGiocatoreId), V(ModuloClassico.Cose(a)), nessuna: "(niente)");
-            Riferimento("Fa sparire", r, nameof(r.FaSparireId), V(ModuloClassico.CoseEPersonaggi(a)), nessuna: "(niente)");
-            Riferimento("Apre l'uscita (bloccata)", r, nameof(r.ApreUscitaId), V(ModuloClassico.UsciteBloccate(a)), nessuna: "(nessuna)");
-            Riferimento("Porta il giocatore in", r, nameof(r.PortaInId), V(ModuloClassico.Stanze(a)), nessuna: "(resta dov'è)");
-            Scelta("E poi", r, nameof(r.Fine), ModuloClassico.Fini.Select(f => new Voce(f.Valore, f.Testo)));
+            CampiReazione(a, r, condizioni: false);
+            Spunta("Succede una volta sola", r, nameof(r.UnaVolta));
             var rr = r;
+            var effetto = Pulsante("✚  Aggiungi un effetto o una condizione…", null);
+            effetto.Click += (_, _) => MenuCampi(effetto, rr);
             Pulsante("✖  Elimina questa reazione", () => { _doc.Modifica(() => reazioni.Remove(rr)); Mostra(); });
             _dove = sezione;
         }
-        Pulsante("✚  Aggiungi una reazione", () =>
+        var nuova = Pulsante("✚  Aggiungi una reazione…", null);
+        nuova.Click += (_, _) =>
         {
-            var r = ModuloClassico.NuovaReazione(proprietario);
-            _vociAperte.Add(r);
-            _doc.Modifica(() => reazioni.Add(r));
+            void Aggiungi(Reazione r, params string[] campi)
+            {
+                _vociAperte.Add(r);
+                foreach (var c in campi) _campiAperti.Add((r.Id, c));
+                _doc.Modifica(() => reazioni.Add(r));
+                Mostra();
+            }
+            var voci = new List<object> { Azioni.Voce("Reazione vuota", () => Aggiungi(ModuloClassico.NuovaReazione(proprietario))), new Separator() };
+            foreach (var m in ModuloClassico.Modelli(proprietario))
+            {
+                var mi = Azioni.Voce(m.Nome, () => Aggiungi(m.Crea(), m.DaCompletare));
+                mi.ToolTip = m.Spiegazione;
+                voci.Add(mi);
+            }
+            ApriMenu(nuova, voci);
+        };
+    }
+
+    /// <summary>Le condizioni e gli effetti aggiunti a una reazione (id) ma non ancora scelti.</summary>
+    private readonly HashSet<(string Reazione, string Campo)> _campiAperti = new();
+
+    /// <summary>I campi facoltativi della reazione: solo quelli usati o appena aggiunti, ognuno con la sua ✖.</summary>
+    private void CampiReazione(Avventura a, Reazione r, bool condizioni)
+    {
+        foreach (var campo in ModuloClassico.Campi.Where(c => c.Condizione == condizioni))
+        {
+            var chiave = (r.Id, campo.Proprieta);
+            if (campo.Usato(r)) _campiAperti.Add(chiave);   // scegliere «(niente)» non lo fa sparire sotto il mouse
+            else if (!_campiAperti.Contains(chiave)) continue;
+            var c = campo;
+            Etichetta(c.Etichetta, "✖ togli", "Toglie questa voce dalla reazione", () =>
+            {
+                _campiAperti.Remove(chiave);
+                if (c.Usato(r)) _doc.Modifica(() => c.Togli(r));
+                Mostra();
+            });
+            if (c.Voci != null) Riferimento("", r, c.Proprieta, V(c.Voci(a, r)), nessuna: "(scegli)");
+            else if (c.Proprieta == nameof(Reazione.Punti)) Numeri(("", r, c.Proprieta));
+            else if (c.Proprieta == nameof(Reazione.Fine)) Scelta("", r, c.Proprieta, ModuloClassico.Fini.Select(f => new Voce(f.Valore, f.Testo)));
+            // Prosegue: basta l'etichetta, c'è o non c'è
+        }
+    }
+
+    private void MenuCampi(Button origine, Reazione r)
+    {
+        var voci = new List<object>();
+        foreach (var gruppo in new[] { true, false })
+        {
+            voci.Add(new MenuItem { Header = gruppo ? "Solo se…" : "Allora…", IsEnabled = false });
+            foreach (var campo in ModuloClassico.Campi.Where(c => c.Condizione == gruppo && !_campiAperti.Contains((r.Id, c.Proprieta))))
+            {
+                var c = campo;
+                voci.Add(Azioni.Voce(c.Menu, () =>
+                {
+                    _campiAperti.Add((r.Id, c.Proprieta));
+                    if (c.Proprieta == nameof(Reazione.Prosegue)) _doc.Modifica(() => r.Prosegue = true);
+                    Mostra();
+                }));
+            }
+            if (gruppo) voci.Add(new Separator());
+        }
+        ApriMenu(origine, voci);
+    }
+
+    /// <summary>«Testi che cambiano»: dopo una reazione o un argomento la descrizione diventa un'altra.</summary>
+    private void SezioneTestiDopo(object proprietario)
+    {
+        var a = _doc.Avventura;
+        var testi = ModuloClassico.TestiDopo(proprietario);
+        Sezione($"Testi che cambiano ({testi.Count})", "TestiDopo", aperta: testi.Count > 0);
+        Nota("Dopo che è successo qualcosa, la descrizione diventa un'altra: la gazza senza più l'anello nel becco. Se ne sono successe più d'una, vale l'ultima dell'elenco.");
+        foreach (var t in testi.ToList())
+        {
+            Osserva(t);
+            var sezione = _dove;
+            _dove = GruppoVoce(t, () => ModuloClassico.Titolo(a, t));
+            Riferimento("Dopo che è successo", t, nameof(t.DopoId), V(ModuloClassico.Precedenti(a, null)), nessuna: "(scegli)");
+            Testo("La descrizione diventa (vuoto = resta quella di prima)", t, nameof(t.Descrizione), righe: 3);
+            if (proprietario is not Stanza)
+                Testo("Nella stanza appare così (vuoto = resta come prima)", t, nameof(t.DescrizioneIniziale), righe: 2);
+            var tt = t;
+            Pulsante("✖  Elimina questo testo", () => { _doc.Modifica(() => testi.Remove(tt)); Mostra(); });
+            _dove = sezione;
+        }
+        Pulsante("✚  Aggiungi un testo che cambia", () =>
+        {
+            var t = new TestoDopo();
+            _vociAperte.Add(t);
+            _doc.Modifica(() => testi.Add(t));
             Mostra();
         });
+    }
+
+    private static void ApriMenu(Button origine, IEnumerable<object> voci)
+    {
+        var menu = new ContextMenu { PlacementTarget = origine, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        foreach (var v in voci) menu.Items.Add(v);
+        menu.IsOpen = true;
     }
 
     /// <summary>Sottosezione richiudibile di una reazione o di un argomento: il titolo segue i valori mentre si scrive.</summary>

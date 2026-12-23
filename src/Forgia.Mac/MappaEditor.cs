@@ -587,7 +587,7 @@ public sealed class MappaEditor : Control
         iniziale.IsEnabled = _doc.Avventura.StanzaInizialeId != s.Id;
         menu.Items.Add(iniziale);
         menu.Items.Add(Voce(s.Espansa ? "▴  Comprimi" : "▾  Espandi", () => { s.Espansa = !s.Espansa; InvalidateVisual(); }));
-        menu.Items.Add(Voce("▶  Gioca da questa stanza", () => GiocaDa?.Invoke(s)));
+        menu.Items.Add(Voce("▶  Gioca da questa stanza…", () => GiocaDa?.Invoke(s)));
         menu.Items.Add(new Separator());
         menu.Items.Add(Voce("✖  Elimina stanza", () => _azioni.Elimina(s)));
         return menu;
@@ -682,7 +682,7 @@ public sealed class AzioniMac : Operazioni
 {
     public AzioniMac(Documento doc) : base(doc) { }
 
-    private static MenuItem Voce(string testo, Action? azione = null)
+    public static MenuItem Voce(string testo, Action? azione = null)
     {
         var mi = new MenuItem { Header = testo };
         if (azione != null) mi.Click += (_, _) => azione();

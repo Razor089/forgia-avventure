@@ -579,7 +579,7 @@ public sealed class MappaEditor : Grid
         iniziale.IsEnabled = _doc.Avventura.StanzaInizialeId != s.Id;
         menu.Items.Add(iniziale);
         menu.Items.Add(Azioni.Voce(s.Espansa ? "▴  Comprimi" : "▾  Espandi", () => { s.Espansa = !s.Espansa; Ricostruisci(); }));
-        menu.Items.Add(Azioni.Voce("▶  Gioca da questa stanza", () => GiocaDa?.Invoke(s)));
+        menu.Items.Add(Azioni.Voce("▶  Gioca da questa stanza…", () => GiocaDa?.Invoke(s)));
         menu.Items.Add(new Separator());
         menu.Items.Add(Azioni.Voce("✖  Elimina stanza", () => _azioni.Elimina(s)));
         return menu;

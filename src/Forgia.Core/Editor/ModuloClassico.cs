@@ -36,6 +36,75 @@ public static class ModuloClassico
         },
     };
 
+    // ------------------------------------------------------------------
+    //  Reazioni corte: si vedono solo le condizioni e gli effetti usati, gli altri si aggiungono da un menu
+    // ------------------------------------------------------------------
+
+    /// <summary>
+    /// Una condizione o un effetto facoltativo. <c>Proprieta</c> è la proprietà di <see cref="Reazione"/>; <c>Voci</c> l'elenco da cui
+    /// scegliere (null per i numeri, le spunte e il finale).
+    /// </summary>
+    public sealed record Campo(string Proprieta, bool Condizione, string Menu, string Etichetta,
+        Func<Reazione, bool> Usato, Action<Reazione> Togli, Func<Avventura, Reazione, IEnumerable<(string? Id, string Testo)>>? Voci = null);
+
+    public static readonly IReadOnlyList<Campo> Campi = new Campo[]
+    {
+        new(nameof(Reazione.RichiedeId), true, "…il giocatore ha con sé una cosa", "Solo se il giocatore ha con sé", r => r.RichiedeId != null, r => r.RichiedeId = null, (a, _) => Cose(a)),
+        new(nameof(Reazione.DopoId), true, "…è già successa un'altra cosa", "Solo se è già successo", r => r.DopoId != null, r => r.DopoId = null, Precedenti),
+        new(nameof(Reazione.Punti), false, "Dà dei punti", "Punti", r => r.Punti != 0, r => r.Punti = 0),
+        new(nameof(Reazione.DaAlGiocatoreId), false, "Dà una cosa al giocatore", "Dà al giocatore", r => r.DaAlGiocatoreId != null, r => r.DaAlGiocatoreId = null, (a, _) => Cose(a)),
+        new(nameof(Reazione.FaApparireId), false, "Fa comparire una cosa nella stanza", "Fa comparire qui", r => r.FaApparireId != null, r => r.FaApparireId = null, (a, _) => Cose(a)),
+        new(nameof(Reazione.FaSparireId), false, "Fa sparire una cosa o un personaggio", "Fa sparire", r => r.FaSparireId != null, r => r.FaSparireId = null, (a, _) => CoseEPersonaggi(a)),
+        new(nameof(Reazione.ApreUscitaId), false, "Apre un'uscita bloccata", "Apre l'uscita (bloccata)", r => r.ApreUscitaId != null, r => r.ApreUscitaId = null, (a, _) => UsciteBloccate(a)),
+        new(nameof(Reazione.PortaInId), false, "Porta il giocatore in un'altra stanza", "Porta il giocatore in", r => r.PortaInId != null, r => r.PortaInId = null, (a, _) => Stanze(a)),
+        new(nameof(Reazione.Prosegue), false, "Lascia continuare l'azione", "Poi l'azione continua come al solito (per esempio la porta si apre davvero)", r => r.Prosegue, r => r.Prosegue = false),
+        new(nameof(Reazione.Fine), false, "Finisce l'avventura (vittoria o morte)", "E poi", r => r.Fine != FineReazione.Nessuna, r => r.Fine = FineReazione.Nessuna),
+    };
+
+    /// <summary>Un modello di reazione: i valori di partenza e i campi da mostrare subito, da completare.</summary>
+    public sealed record Modello(string Nome, string Spiegazione, Func<Reazione> Crea, params string[] DaCompletare);
+
+    /// <summary>I modelli adatti al proprietario, per il menu «Aggiungi una reazione».</summary>
+    public static IEnumerable<Modello> Modelli(object proprietario)
+    {
+        switch (proprietario)
+        {
+            case Persona:
+                yield return new("Scambio: gli dai una cosa, te ne dà un'altra", "Scegli che cosa gli si dà e che cosa dà in cambio.",
+                    () => new() { Azione = AzioneReazione.Dare, ConsumaCon = true, Testo = "\"Proprio quello che cercavo! Tieni, questo è per te.\"" }, nameof(Reazione.DaAlGiocatoreId));
+                yield return new("Parola d'ordine: gli dici la frase giusta e ti lascia passare", "Scrivi la parola e scegli l'uscita bloccata da aprire.",
+                    () => new() { Azione = AzioneReazione.Dire, Testo = "\"Passa pure.\"" }, nameof(Reazione.ApreUscitaId));
+                yield return new("Prova: gli mostri una cosa e ti lascia passare", "Scegli la cosa da mostrare e l'uscita bloccata da aprire.",
+                    () => new() { Azione = AzioneReazione.Mostrare, Testo = "La osserva con attenzione, poi si fa da parte." }, nameof(Reazione.ApreUscitaId));
+                break;
+            case Stanza:
+                yield return new("Parola d'ordine: la frase giusta apre un passaggio", "Scrivi la parola e scegli l'uscita bloccata da aprire.",
+                    () => new() { Azione = AzioneReazione.Dire, Testo = "Con un rumore sordo il passaggio si apre." }, nameof(Reazione.ApreUscitaId));
+                break;
+            case Cosa c:
+                var mettere = c.Ripiano ? AzioneReazione.MettereSopra : c.Contenitore ? AzioneReazione.MettereDentro : AzioneReazione.UsareSu;
+                yield return new(c.PuoContenere ? "Finale: ci metti la cosa giusta e vinci" : "Finale: ci usi la cosa giusta e vinci", "Scegli la cosa giusta e scrivi il finale. Ricorda: Avventura → Vittoria → «una reazione lo fa vincere».",
+                    () => new() { Azione = mettere, Fine = FineReazione.Vittoria }, nameof(Reazione.Fine));
+                yield return new("Serratura: ci usi la cosa giusta e si apre un passaggio", "Scegli la cosa giusta e l'uscita bloccata da aprire.",
+                    () => new() { Azione = mettere, Testo = "Qualcosa scatta: il passaggio si apre." }, nameof(Reazione.ApreUscitaId));
+                yield return new("Leva: la tiri e si apre un passaggio", "Scegli l'uscita bloccata da aprire.",
+                    () => new() { Azione = AzioneReazione.Tirare, Testo = "Con uno scatto, qualcosa si muove: il passaggio si apre." }, nameof(Reazione.ApreUscitaId));
+                yield return new("Nascondiglio: frugando salta fuori una cosa", "Scegli la cosa che salta fuori: spunta «All'inizio non c'è» nelle sue proprietà.",
+                    () => new() { Azione = AzioneReazione.Cercare, Testo = "Frughi con cura, e qualcosa salta fuori." }, nameof(Reazione.FaApparireId));
+                break;
+        }
+    }
+
+    /// <summary>I testi che cambiano del proprietario.</summary>
+    public static IList<TestoDopo> TestiDopo(object proprietario) => proprietario switch
+    {
+        Stanza s => s.TestiDopo, Cosa c => c.TestiDopo, Persona p => p.TestiDopo, _ => new List<TestoDopo>(),
+    };
+
+    /// <summary>Titolo di un testo che cambia: «dopo Berto: DAI … A …  (biscotti)».</summary>
+    public static string Titolo(Avventura a, TestoDopo t) =>
+        t.DopoId != null && Precedenti(a, null).FirstOrDefault(x => x.Id == t.DopoId).Testo is { } dopo ? "dopo " + dopo : "(scegli dopo che cosa)";
+
     /// <summary>Titolo di una reazione nel pannello: «SPINGI», «METTI … NEL … (tanica)», «suona, rintocca».</summary>
     public static string Titolo(Avventura a, Reazione r)
     {
@@ -79,7 +148,7 @@ public static class ModuloClassico
             $"{a.TrovaStanza(c.DaStanzaId)?.Nome} → {c.Direzione.Nome()} → {a.TrovaStanza(c.AStanzaId)?.Nome}"));
 
     /// <summary>Le altre reazioni e gli argomenti, che devono essere già avvenuti.</summary>
-    public static IEnumerable<(string? Id, string Testo)> Precedenti(Avventura a, Reazione r) =>
+    public static IEnumerable<(string? Id, string Testo)> Precedenti(Avventura a, Reazione? r) =>
         Generazione.GeneratoreClassico.TutteLeReazioni(a).Where(x => x.R != r)
             .Select(x => ((string?)x.R.Id, $"{Nome(x.Proprietario)}: {Titolo(a, x.R)}"))
             .Concat(a.TutteLeEntita().OfType<Persona>().SelectMany(p => p.Argomenti.Select(x => ((string?)x.Id, $"{p.Nome}: domanda su «{x.Parole}»"))));

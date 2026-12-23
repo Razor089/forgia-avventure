@@ -239,7 +239,9 @@ public sealed class GeneratoreClassico
         R($"Luogo {Id(s.Id)} {Virgolettata(s.Nome)}");
         var parti = new List<string>();
 
-        var descr = new List<string> { $"print \"{Stringa(s.Descrizione)}\";" };
+        // i testi che cambiano: vale l'ultimo già avvenuto, quindi si provano dal fondo
+        var descr = Dopo(s.TestiDopo, t => t.Descrizione)
+            .Select(t => $"if (f_reaz->{t.Flag}) print \"{Stringa(t.Testo)}\"; else").Append($"print \"{Stringa(s.Descrizione)}\";").ToList();
         if (_a.MostraUscite)
         {
             var uscite = _a.UsciteDi(s).Select(c => (C: c, Dir: Avventura.DirezioneDa(c, s))).OrderBy(u => u.Dir).ToList();
@@ -336,12 +338,30 @@ public sealed class GeneratoreClassico
         return attr;
     }
 
+    /// <summary>I testi che cambiano già utilizzabili, dal più importante (l'ultimo dell'elenco), con il numero in f_reaz.</summary>
+    private List<(int Flag, string Testo)> Dopo(IEnumerable<TestoDopo> testi, Func<TestoDopo, string> quale) =>
+        testi.Where(t => t.DopoId != null && _flag.ContainsKey(t.DopoId) && !string.IsNullOrWhiteSpace(quale(t)))
+             .Select(t => (_flag[t.DopoId!], quale(t))).Reverse().ToList();
+
+    /// <summary>description e initial: stringhe semplici, oppure routine quando il testo cambia dopo una reazione.</summary>
+    private void ScriviDescrizioni(List<string> parti, string descrizione, string iniziale, IEnumerable<TestoDopo> testi, bool conIniziale)
+    {
+        void Una(string proprieta, string testo, List<(int Flag, string Testo)> dopo, string seVuoto)
+        {
+            bool vuoto = string.IsNullOrWhiteSpace(testo);
+            if (dopo.Count == 0) { if (!vuoto) parti.Add($"{proprieta} {Virgolettata(testo)}"); return; }
+            parti.Add($"{proprieta} [;\n           " + string.Join("\n           ", dopo.Select(d => $"if (f_reaz->{d.Flag}) {Virgolettata(d.Testo)};"))
+                      + "\n           " + (vuoto ? seVuoto : Virgolettata(testo) + ";") + "\n       ]");
+        }
+        Una("description", descrizione, Dopo(testi, t => t.Descrizione), "L__M(##Examine, 2, self); rtrue;");
+        if (conIniziale) Una("initial", iniziale, Dopo(testi, t => t.DescrizioneIniziale), "\"Qui c'è \", (a) self, \".\";");
+    }
+
     private void ScriviCosa(Cosa c, string genitore)
     {
         Segna(c.Id, c.Nome);
         var parti = new List<string> { "name " + string.Join(' ', ParoleDizionario(c.Nome, c.Sinonimi).Select(ParolaInform)) };
-        if (!string.IsNullOrWhiteSpace(c.Descrizione)) parti.Add($"description {Virgolettata(c.Descrizione)}");
-        if (!string.IsNullOrWhiteSpace(c.DescrizioneIniziale) && !c.Scenario) parti.Add($"initial {Virgolettata(c.DescrizioneIniziale)}");
+        ScriviDescrizioni(parti, c.Descrizione, c.Scenario ? "" : c.DescrizioneIniziale, c.TestiDopo, conIniziale: !c.Scenario);
         if (c.Punti > 0) parti.Add($"punti {c.Punti}");
         if (_a.Vittoria.Tipo == TipoVittoria.PrendereOggetto && _a.Vittoria.BersaglioId == c.Id) parti.Add("vittoria 1");
         if (c.Luce && c.Accendibile) parti.Add("fonte_luce 1");
@@ -386,8 +406,7 @@ public sealed class GeneratoreClassico
     {
         Segna(p.Id, p.Nome);
         var parti = new List<string> { "name " + string.Join(' ', ParoleDizionario(p.Nome, p.Sinonimi).Select(ParolaInform)) };
-        if (!string.IsNullOrWhiteSpace(p.Descrizione)) parti.Add($"description {Virgolettata(p.Descrizione)}");
-        if (!string.IsNullOrWhiteSpace(p.DescrizioneIniziale)) parti.Add($"initial {Virgolettata(p.DescrizioneIniziale)}");
+        ScriviDescrizioni(parti, p.Descrizione, p.DescrizioneIniziale, p.TestiDopo, conIniziale: true);
         if (!string.IsNullOrWhiteSpace(p.Saluto)) parti.Add($"saluto {Virgolettata(p.Saluto)}");
         if (!string.IsNullOrWhiteSpace(p.RispostaGenerica)) parti.Add($"risposta {Virgolettata(p.RispostaGenerica)}");
 
@@ -523,7 +542,10 @@ public sealed class GeneratoreClassico
         bool dopoDescrizione = r.Azione == AzioneReazione.Esaminare && r.Prosegue && r.Fine == FineReazione.Nessuna;
         if (dopoDescrizione) c.Add("ExamineSub();");
         if (!string.IsNullOrWhiteSpace(r.Testo)) c.Add($"print \"{Stringa(r.Testo)}^\";");
-        if (accettaDono) c.Add("move noun to self;");
+        // la cosa data, messa o usata: second in APRI … CON, noun in DAI, MOSTRA, METTI e LANCIA
+        var usata = r.ConsumaCon ? r.Azione.Uso() switch { UsoAzione.ConStrumento => "second", UsoAzione.Ricevere or UsoAzione.APersonaggio => "noun", _ => null } : null;
+        if (usata != null) c.Add($"Sparisce({usata});");
+        else if (accettaDono) c.Add("move noun to self;");
         c.Add($"ReazFatta({_flag[r.Id]}, {r.Punti});");
         if (Esiste(r.FaSparireId)) c.Add($"Sparisce({Id(r.FaSparireId)});");
         if (Esiste(r.FaApparireId)) c.Add($"Appare({Id(r.FaApparireId)});");
@@ -532,7 +554,8 @@ public sealed class GeneratoreClassico
         if (Esiste(r.PortaInId)) c.Add($"PortaIn({Id(r.PortaInId)});");
         if (r.Fine == FineReazione.Vittoria) c.Add("Vinci();");
         if (r.Fine == FineReazione.Morte) c.Add("Muori();");
-        c.Add(r.Prosegue && r.Fine == FineReazione.Nessuna && !dopoDescrizione ? "rfalse;" : "rtrue;");
+        // la cosa consumata non c'è più: l'azione della libreria non può proseguire
+        c.Add(r.Prosegue && usata == null && r.Fine == FineReazione.Nessuna && !dopoDescrizione ? "rfalse;" : "rtrue;");
         return c;
     }
 
@@ -558,6 +581,7 @@ public sealed class GeneratoreClassico
         R($"    print \"^^^{Stringa(_a.Titolo.ToUpperInvariant())}^^\";");
         if (!string.IsNullOrWhiteSpace(_a.Introduzione)) R($"    print \"{Stringa(_a.Introduzione)}^\";");
         if (!string.IsNullOrWhiteSpace(_a.TestoInizio)) R($"    print \"^{Stringa(_a.TestoInizio)}^\";");
+        foreach (var id in _a.InTascaPerProva.Where(Esiste)) R($"    move {Id(id)} to player;   ! partita di prova");
         R("];");
         R();
         R("Include \"forgialinguag\";");
