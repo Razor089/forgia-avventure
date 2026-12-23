@@ -1034,7 +1034,8 @@ public sealed class FinestraPrincipale : Window
             MostraProblemi(r.Problemi, r.Messaggi);
             if (r.Riuscita)
             {
-                Stato($"Compilazione riuscita: {Path.GetFileName(r.PercorsoGioco)}" + (r.Problemi.Count > 0 ? $" ({r.Problemi.Count} avvisi)" : ""));
+                _output.Text = $"Gioco compilato: {r.PercorsoGioco}\n(File → Apri la cartella di compilazione; per darlo ad altri: File → Esporta il gioco)\n\n" + _output.Text;
+                Stato($"Compilazione riuscita: {r.PercorsoGioco}" + (r.Problemi.Count > 0 ? $" ({r.Problemi.Count} avvisi)" : ""));
                 if (r.Problemi.Count == 0) _schede.SelectedItem = _schedaOutput;
                 return r.PercorsoGioco;
             }

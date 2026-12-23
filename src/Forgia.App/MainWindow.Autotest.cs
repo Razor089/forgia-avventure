@@ -267,6 +267,12 @@ public partial class MainWindow
                 { errori++; Log("ERRORE: la reazione non mostra solo i campi usati"); }
                 Tutti(_proprieta).OfType<Expander>().First(x => x.Header is TextBlock tb && tb.Text.StartsWith("Reazioni (")).BringIntoView(); await Attendi();
                 Fotografa(Path.Combine(cartella, "c6-scambio.png"));
+                // ⊕ lasciato su un punto vuoto: la voce suggerita crea lì la stanza, collegata
+                var (casa, stanzePrima) = (f.Stanze[0], f.Stanze.Count);
+                var suggerita = _mappa.MenuNuovaIn(casa, (casa.X + 700, casa.Y)).Items.OfType<MenuItem>().Single(v => v.Header?.ToString()?.Contains("suggerita") == true);
+                suggerita.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)); await Attendi();
+                if (f.Stanze.Count != stanzePrima + 1 || f.Stanze[^1].X != casa.X + 700 || !_azioni.Collegate(casa, f.Stanze[^1]))
+                { errori++; Log("ERRORE: ⊕ su un punto vuoto non crea la stanza collegata"); }
                 foreach (var (finestra, nome) in new (Window, string)[] { (new FinestraTesto("Descrizione", f.Stanze[0].Descrizione), "c7-testo.png"), (new FinestraProva(f, f.Stanze[0], null), "c8-prova.png"), (new FinestraProva(m, m.Stanze[^1], new OpzioniProva(3, Array.Empty<string>())), "t10-prova.png") })
                 {
                     finestra.WindowStartupLocation = WindowStartupLocation.Manual; finestra.Left = finestra.Top = 0;

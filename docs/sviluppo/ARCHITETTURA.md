@@ -275,7 +275,7 @@ classDiagram
         +NuovaStanza(x, y) Stanza
         +Collega(da, verso, direzione?) Collegamento
         +DirezioniPerCollegare(da, verso) Direzione[]
-        +DirezioniPerNuova(da) Direzione[]
+        +DirezioniPerNuova(da, punto?) Direzione[]
         +Sposta(Entita, Stanza)
         +CopiaDaStanza(Avventura, Stanza, OpzioniProva?)$ Avventura
         +Corrisponde(testo, cercato)$ bool
@@ -571,7 +571,7 @@ classDiagram
 | `dnd_mondo.h` | `Stanza`, `Porta`, `Trappola`, forzieri e consumabili |
 | `dnd_avanzati.h` | `Meccanismo`, `Fulcro`, prove sugli oggetti, abilità speciali dei mostri |
 | `dnd_dialoghi.h` | conversazioni a scelta multipla: `NodoDialogo`, `Battuta`, `AvviaDialogo`, `EffettoNodo`; `LeggiScelta` (un comando al posto del numero chiude la conversazione e torna al parser con `held_back_mode`); `DialogoConOggetto` (DAI/MOSTRA/USA un oggetto = la battuta che lo richiede) |
-| `dnd_scena.h` | `ParserError`: risposta adatta quando il giocatore nomina una cosa citata solo nelle descrizioni |
+| `dnd_scena.h` | `ParserError`: risposta adatta quando il giocatore nomina una cosa citata solo nelle descrizioni; `ScenaAddosso` dice se ce l'ha un mostro |
 | `dnd_parser.h` | `BeforeParsing`: filtro italiano dei comandi (forme verbali, pronomi, azioni concatenate, refusi) |
 | `dnd_info.h` | comando INFO (`VoceInfo`) |
 | `dnd_grammar.h`, `dnd_main.h` | verbi, AIUTO, ciclo dei turni |
@@ -1145,6 +1145,7 @@ comunque il gioco. `CompilatoreInform` li riconosce e li attribuisce al sorgente
 
 Se il PG è stabile ma a terra, `StabilizedDefeat` (`dnd_combat.h`) fa andare via i nemici, che lasciano cadere le `Chiave` e gli oggetti con `importante 1`
 (il generatore lo scrive per `ImportanteEffettivo`: vittoria, livelli, dialoghi); un mostro con `mcr` ≥ 2 o `finale 1` (la vittoria chiede di sconfiggerlo) uccide il PG.
+`EndCombat(1)` in questo caso non chiama `cleared`: la stanza resta non superata (niente traguardi né `livello_su`).
 Nel motore, la sconfitta contro un mostro con `mcr` ≥ 2 stampa la sua `testo_sconfitta` (proprietà individuale di `dnd_core.h`), o una frase
 generica se manca; l'effetto `EFF_OSTILE` dei dialoghi rende ostile chi parla, e lo scontro comincia a fine turno.
 

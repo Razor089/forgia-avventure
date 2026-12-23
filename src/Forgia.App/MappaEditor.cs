@@ -472,7 +472,8 @@ public sealed class MappaEditor : Grid
             _lineaTemp = null;
             var punto = Mondo(e.GetPosition(this));
             var verso = _blocchi.Values.FirstOrDefault(b => Rettangolo(b).Contains(punto))?.Tag as Stanza;
-            if (verso != null && verso != da) MenuDirezioni(da, verso).IsOpen = true;
+            if (verso == null) MenuNuovaIn(da, (punto.X - LarghezzaStanza / 2, punto.Y - 20)).IsOpen = true;
+            else if (verso != da) MenuDirezioni(da, verso).IsOpen = true;
         }
         else if (_panoramica)
         {
@@ -601,9 +602,23 @@ public sealed class MappaEditor : Grid
 
     private void VociDirezioni(ItemCollection voci, Stanza da, Stanza verso)
     {
-        foreach (var (dir, libera, suggerita) in _azioni.DirezioniPerCollegare(da, verso))
+        VociDirezioni(voci, _azioni.DirezioniPerCollegare(da, verso), dir => _azioni.Collega(da, verso, dir));
+    }
+
+    /// <summary>⊕ lasciato su un punto vuoto della mappa: una stanza nuova lì, già collegata.</summary>
+    internal ContextMenu MenuNuovaIn(Stanza da, (double X, double Y) punto)
+    {
+        var menu = new ContextMenu();
+        menu.Items.Add(new MenuItem { Header = $"Nuova stanza, da «{da.Nome}» verso:", IsEnabled = false });
+        VociDirezioni(menu.Items, _azioni.DirezioniPerNuova(da, punto), dir => _azioni.NuovaStanzaVerso(da, dir, punto));
+        return menu;
+    }
+
+    private static void VociDirezioni(ItemCollection voci, IEnumerable<(Direzione, bool, bool)> direzioni, Action<Direzione> scelta)
+    {
+        foreach (var (dir, libera, suggerita) in direzioni)
         {
-            var v = Azioni.Voce((suggerita ? "➜  " : "     ") + dir.Nome() + (suggerita ? "  (suggerita)" : libera ? "" : "  (già usata)"), () => _azioni.Collega(da, verso, dir));
+            var v = Azioni.Voce((suggerita ? "➜  " : "     ") + dir.Nome() + (suggerita ? "  (suggerita)" : libera ? "" : "  (già usata)"), () => scelta(dir));
             if (suggerita) v.FontWeight = FontWeights.Bold;
             v.IsEnabled = libera;
             voci.Add(v);

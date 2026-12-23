@@ -984,7 +984,8 @@ public partial class MainWindow : Window
             {
                 if (copia == null) _ultimoGioco = r.PercorsoGioco;
                 var avvisi = r.Problemi.Count;
-                Stato($"Compilazione riuscita: {Path.GetFileName(r.PercorsoGioco)}" + (avvisi > 0 ? $" ({avvisi} avvisi)" : ""));
+                TestoOutput.Text = $"Gioco compilato: {r.PercorsoGioco}\n(File → Apri la cartella di compilazione; per darlo ad altri: File → Esporta il gioco)\n\n" + TestoOutput.Text;
+                Stato($"Compilazione riuscita: {r.PercorsoGioco}" + (avvisi > 0 ? $" ({avvisi} avvisi)" : ""));
                 if (avvisi == 0) SchedeOutput.SelectedItem = SchedaOutput;
                 return r.PercorsoGioco;
             }

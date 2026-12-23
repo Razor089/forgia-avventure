@@ -502,7 +502,8 @@ Array bottino_presa --> 8;
     RunUntilPlayer();
 ];
 
-[ EndCombat  o;
+! resa: l'eroe è stato battuto e lasciato per morto; la stanza non conta come superata (niente traguardi)
+[ EndCombat resa  o;
     in_combat = 0;
     print "^=== Il combattimento è finito. ===^";
     while (livelli_in_attesa > 0) { livelli_in_attesa--; SaliDiLivello(); }
@@ -519,7 +520,7 @@ Array bottino_presa --> 8;
             if (o.quanti < o.quanti_max) print "Recuperi ", (the) o, " che avevi lanciato.^";
             o.quanti = o.quanti_max;
         }
-    if (location provides cleared) location.cleared();
+    if (resa == 0 && location provides cleared) location.cleared();
 ];
 
 ! Unto: chi finisce il turno nell'area ripete il TS su Destrezza o cade prono
@@ -633,7 +634,7 @@ Array bottino_presa --> 8;
     }
     p_hp = 1; p_cond = p_cond & (~PC_PRIVOSENSI) & (~PC_STABILE) & (~PC_PRONO);
     ds_succ = 0; ds_fail = 0; p_gold = p_gold / 2;
-    EndCombat();
+    EndCombat(1);
 ];
 
 [ EndPlayerTurn  o;

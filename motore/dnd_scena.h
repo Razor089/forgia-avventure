@@ -87,6 +87,7 @@ Global scena_len = 0;
 ! Restituisce la posizione nel buffer della parola del comando che è un
 ! dettaglio della scena (0 se nessuna); in scena_la la sua lunghezza.
 Global scena_la = 0;
+Global scena_w = 0;    ! la sua voce del dizionario (0 se non c'è)
 [ ScenaParolaDelComando  n i w pos la;
     n = parse-->0;
     for (i = 2 : i <= n : i++) {
@@ -96,7 +97,7 @@ Global scena_la = 0;
         if (la < 4) continue;
         if (w && ScenaVuota(w)) continue;
         if (w && ScenaNominaVisibile(w)) continue;
-        if (ScenaContiene(pos, la)) { scena_la = la; return pos; }
+        if (ScenaContiene(pos, la)) { scena_la = la; scena_w = w; return pos; }
     }
     return 0;
 ];
@@ -110,6 +111,31 @@ Global scena_la = 0;
     rtrue;
 ];
 
+! Il dettaglio è una cosa che un mostro ha con sé ("un goblin che stringe un lume")? Dillo, invece di darla
+! per arredo. Una chiave solo se ne parla la descrizione del mostro: "chiusa a chiave" non deve svelarla.
+#Ifdef Mostro;
+[ ScenaAddosso  m k;
+    if (scena_w == 0) rfalse;
+    objectloop (m ofclass Mostro) if (m in location && m hasnt concealed)
+        objectloop (k in m) if (k provides name && WordInProperty(scena_w, k, name)) {
+            if (k ofclass Chiave) {
+                scena_len = 0;
+                if (metaclass(m.description) == String) ScenaAggiungi(m, description);
+                if (ScenaParolaDelComando() == 0) rfalse;
+            }
+            print (The) m;
+            if (m has pluralname) print " hanno"; else print " ha";
+            print " con sé ", (the) k;
+            if (action_to_be == ##Take or ##Remove) print ": non basta allungare la mano";
+            print ".^";
+            rtrue;
+        }
+    rfalse;
+];
+#Ifnot;   ! avventure classiche: niente mostri, e ciò che portano i personaggi si vede
+[ ScenaAddosso; rfalse; ];
+#Endif;
+
 ! "Non vedi nulla del genere", ma la descrizione della stanza ne parla
 [ ErroreScena  pos;
     if (location == thedark || location == 0) rfalse;
@@ -117,6 +143,7 @@ Global scena_la = 0;
     if (scena_len == 0) rfalse;
     pos = ScenaParolaDelComando();
     if (pos == 0) rfalse;
+    if (ScenaAddosso()) rtrue;
     switch (action_to_be) {
       ##Examine, ##Search, ##LookUnder, ##Smell, ##Listen:
         "Guardi meglio, ma non noti niente di utile: fa solo parte dell'ambiente.";

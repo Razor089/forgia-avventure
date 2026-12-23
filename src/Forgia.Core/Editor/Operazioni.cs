@@ -26,8 +26,8 @@ public class Operazioni
         return s;
     }
 
-    /// <summary>Crea una stanza nella direzione indicata e la collega.</summary>
-    public Stanza NuovaStanzaVerso(Stanza da, Direzione d)
+    /// <summary>Crea una stanza nella direzione indicata e la collega; la mette accanto a <paramref name="da"/>, o nel punto indicato della mappa.</summary>
+    public Stanza NuovaStanzaVerso(Stanza da, Direzione d, (double X, double Y)? punto = null)
     {
         const double passo = 260;
         var (dx, dy) = d switch
@@ -38,7 +38,7 @@ public class Operazioni
             Direzione.SudEst => (passo, passo * 0.7), Direzione.SudOvest => (-passo, passo * 0.7),
             Direzione.Su => (passo * 0.5, -passo * 0.9), _ => (passo * 0.5, passo * 0.9)
         };
-        var s = new Stanza { Nome = NomeLibero("Nuova stanza"), X = da.X + dx, Y = da.Y + dy };
+        var s = new Stanza { Nome = NomeLibero("Nuova stanza"), X = punto?.X ?? da.X + dx, Y = punto?.Y ?? da.Y + dy };
         _doc.Modifica(() =>
         {
             A.Stanze.Add(s);
@@ -62,11 +62,13 @@ public class Operazioni
     }
 
     /// <summary>La direzione suggerita dalla posizione dei blocchi; se è già usata, la più vicina libera.</summary>
-    protected Direzione DirezioneLibera(Stanza da, Stanza verso)
+    protected Direzione DirezioneLibera(Stanza da, Stanza verso) =>
+        DirezioneLibera(A.UsciteDi(da).Select(c => Avventura.DirezioneDa(c, da))
+            .Concat(A.UsciteDi(verso).Select(c => Avventura.DirezioneDa(c, verso).Opposta())).ToHashSet(), verso.X - da.X, verso.Y - da.Y);
+
+    private static Direzione DirezioneLibera(HashSet<Direzione> usate, double dx, double dy)
     {
-        var usate = A.UsciteDi(da).Select(c => Avventura.DirezioneDa(c, da))
-            .Concat(A.UsciteDi(verso).Select(c => Avventura.DirezioneDa(c, verso).Opposta())).ToHashSet();
-        var base_ = DirezioniUtil.DaVettore(verso.X - da.X, verso.Y - da.Y);
+        var base_ = DirezioniUtil.DaVettore(dx, dy);
         Direzione[] giro = { Direzione.Nord, Direzione.NordEst, Direzione.Est, Direzione.SudEst, Direzione.Sud, Direzione.SudOvest, Direzione.Ovest, Direzione.NordOvest };
         int i = Array.IndexOf(giro, base_);
         foreach (var off in new[] { 0, 1, -1, 2, -2, 3, -3, 4 })
@@ -117,6 +119,14 @@ public class Operazioni
     {
         var usate = A.UsciteDi(da).Select(c => Avventura.DirezioneDa(c, da)).ToHashSet();
         return DirezioniUtil.Tutte.Select(d => (d, !usate.Contains(d))).ToList();
+    }
+
+    /// <summary>Le stesse direzioni, con quella suggerita dal punto della mappa in cui nascerà la stanza.</summary>
+    public IReadOnlyList<(Direzione Direzione, bool Libera, bool Suggerita)> DirezioniPerNuova(Stanza da, (double X, double Y) punto)
+    {
+        var usate = A.UsciteDi(da).Select(c => Avventura.DirezioneDa(c, da)).ToHashSet();
+        var suggerita = DirezioneLibera(usate, punto.X - da.X, punto.Y - da.Y);
+        return DirezioniUtil.Tutte.Select(d => (d, !usate.Contains(d), d == suggerita && !usate.Contains(d))).ToList();
     }
 
     /// <summary>Già collegate (in un verso o nell'altro)?</summary>

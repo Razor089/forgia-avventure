@@ -1306,6 +1306,8 @@ Console.WriteLine("Avventure classiche");
     var capo = Forgia.Core.Catalogo.Catalogo.CreaMostro(Forgia.Core.Catalogo.Catalogo.Mostri.First(m => m.Nome == "capo dei goblin"));
     a.Stanze.Add(covo); a.StanzaInizialeId = covo.Id; covo.Contenuto.Add(capo);
     Verifica(Validatore.Controlla(a).Any(p => p.Messaggio.Contains("descrizione del bestiario")), "testi di partenza: la scheda del bestiario letta dal giocatore");
+    capo.Descrizione = "Un goblin grasso che stringe un lume.";
+    covo.TestoSuperata = "Il covo è vostro.";
     var lume = new Oggetto { Nome = "lume", Descrizione = "Un lume." };
     var chiave = Forgia.Core.Catalogo.Catalogo.CreaOggetto(TipoOggetto.Chiave);
     capo.Bottino.Add(chiave); capo.Bottino.Add(lume);
@@ -1320,7 +1322,7 @@ Console.WriteLine("Avventure classiche");
         {
             var g = new InterpreteGlulx(File.ReadAllBytes(r.PercorsoGioco!), seme);
             g.Comando(); foreach (var c in new[] { "Nemo", "1", "3", "1" }) g.Comando(c);
-            var testo = "";
+            var testo = g.Comando("prendi lume") + g.Comando("prendi chiave");
             for (int k = 0; k < 30 && !testo.Contains("credono morto") && !testo.Contains("Mentre giaci inerme"); k++) testo += g.Comando("passa");
             if (testo.Contains("credono morto") || testo.Contains("Mentre giaci inerme")) return testo + g.Comando("prendi lume");
         }
@@ -1328,6 +1330,8 @@ Console.WriteLine("Avventure classiche");
     }
     var resa = await Perdi("Resa lume");
     Verifica(resa.Contains("credono morto") && resa.Contains("Hai vinto"), "sconfitto e stabile: l'oggetto della vittoria resta e si vince ancora");
+    Verifica(resa.Contains("Il capo dei goblin ha con sé il lume: non basta allungare la mano.") && !resa.Contains("con sé la chiave"), "PRENDI una cosa che ha un nemico: dice chi ce l'ha, senza svelare la chiave");
+    Verifica(!resa.Contains("Il covo è vostro"), "sconfitto e stabile: la stanza non conta come superata");
     Verifica(System.Text.RegularExpressions.Regex.Matches(resa, "lascia cadere").Count == 2, "sconfitto e stabile: cadono sia la chiave sia il lume");
     a.Vittoria.Tipo = TipoVittoria.SconfiggereMostro; a.Vittoria.BersaglioId = capo.Id;
     var fine = await Perdi("Resa capo");
@@ -1349,6 +1353,10 @@ Console.WriteLine("Avventure classiche");
     op.NuovaStanzaVerso(casa, Direzione.Nord);
     var voci = op.DirezioniPerNuova(casa);
     Verifica(voci.Select(v => v.Direzione).SequenceEqual(DirezioniUtil.Tutte) && voci.Single(v => !v.Libera).Direzione == Direzione.Nord, "nuova stanza collegata: ordine fisso, nord già usata");
+    var qui = op.DirezioniPerNuova(casa, (300, -10));
+    var nuovaQui = op.NuovaStanzaVerso(casa, qui.Single(v => v.Suggerita).Direzione, (300, -10));
+    Verifica(nuovaQui.X == 300 && nuovaQui.Y == -10 && a.UsciteDi(casa).Any(c => Avventura.DirezioneDa(c, casa) == Direzione.Est), "⊕ su un punto vuoto: stanza nuova lì, collegata a est");
+    Verifica(op.DirezioniPerNuova(casa, (0, -300)).Single(v => v.Suggerita).Direzione != Direzione.Nord, "⊕ su un punto vuoto: non suggerisce una direzione già usata");
     var r = new Reazione();
     Verifica(Forgia.Core.Editor.ModuloClassico.NuovoTestoDopo(new Cosa { Reazioni = { r } }).DopoId == r.Id && Forgia.Core.Editor.ModuloClassico.NuovoTestoDopo(new Cosa { Reazioni = { r, new Reazione() } }).DopoId == null, "testo che cambia: legato all'unica reazione");
 }
