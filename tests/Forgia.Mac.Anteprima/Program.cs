@@ -1,6 +1,9 @@
 // Apre l'editor Avalonia senza schermo, carica l'esempio e salva schermate PNG nella cartella indicata.
 using Avalonia;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.VisualTree;
 using Avalonia.Threading;
 using Forgia.Core.Catalogo;
 using Forgia.Core.Modello;
@@ -95,4 +98,47 @@ w.Documento.Selezione = faro.TutteLeEntita().OfType<Persona>().First();
 Scatta("17_faro_personaggio");
 w.Documento.Selezione = faro.Collegamenti.First(c => c.Bloccata);
 Scatta("18_faro_uscita");
-Console.WriteLine("ok");
+
+// Il pannello Proprietà deve scorrere: rotella in ogni punto, barra trascinata, posizione tenuta dopo una modifica.
+// Le schermate da sole non lo dicono (il pannello senza stile si vedeva, ma restava fermo).
+int errori = 0;
+void Verifica(bool ok, string cosa) { Console.WriteLine((ok ? "  ok   " : "  FAIL ") + cosa); if (!ok) errori++; }
+w.Width = 1280; w.Height = 760;
+void ProvaScorrimento(string nome, Avventura a, object? selezione)
+{
+    w.Documento.Selezione = selezione; Attendi();
+    var p = w.GetVisualDescendants().OfType<PannelloProprieta>().Single();
+    var o = p.TranslatePoint(new Point(0, 0), w)!.Value;
+    var prima = Forgia.Core.Salvataggio.FileAvventura.Serializza(a);
+    int fermi = 0;
+    for (double y = 20; y < p.Bounds.Height - 10; y += 40)
+        foreach (var x in new[] { 15.0, 120, 300 })
+        {
+            p.Offset = default; Attendi();
+            w.MouseMove(o + new Point(x, y)); w.MouseWheel(o + new Point(x, y), new Vector(0, -1)); Attendi();
+            if (p.Offset.Y <= 0) fermi++;
+        }
+    Verifica(p.Extent.Height > p.Viewport.Height && p.Viewport.Height > 0 && fermi == 0, $"proprietà ({nome}): la rotella scorre ovunque{(fermi > 0 ? $" (fermo in {fermi} punti)" : "")}");
+    Verifica(Forgia.Core.Salvataggio.FileAvventura.Serializza(a) == prima, $"proprietà ({nome}): la rotella non cambia i valori");
+    p.Offset = new Vector(0, 100000); Attendi();
+    Verifica(Math.Abs(p.Offset.Y + p.Viewport.Height - p.Extent.Height) < 2, $"proprietà ({nome}): si arriva in fondo");
+    p.Offset = default; Attendi();
+    var barra = p.GetVisualDescendants().OfType<ScrollBar>().Single(b => ReferenceEquals(b.TemplatedParent, p) && b.Orientation == Avalonia.Layout.Orientation.Vertical);
+    var cursore = barra.GetVisualDescendants().OfType<Thumb>().First();
+    var c = cursore.TranslatePoint(new Point(cursore.Bounds.Width / 2, cursore.Bounds.Height / 2), w)!.Value;
+    w.MouseMove(c); w.MouseDown(c, MouseButton.Left); w.MouseMove(c + new Point(0, 60)); w.MouseUp(c + new Point(0, 60), MouseButton.Left); Attendi();
+    Verifica(p.Offset.Y > 0, $"proprietà ({nome}): si scorre trascinando la barra");
+    p.Offset = new Vector(0, 300); Attendi();
+    w.Documento.Modifica(() => { }); Attendi();
+    Verifica(Math.Abs(p.Offset.Y - 300) < 2, $"proprietà ({nome}): dopo una modifica resta dov'era (ora {p.Offset.Y:0})");
+}
+var bosco = Esempi.CriptaDelBosco();
+w.Documento.Carica(bosco, null);
+ProvaScorrimento("stanza", bosco, bosco.Stanze.First(s => s.Nome == "Sala delle tombe"));
+Scatta("19_proprieta_scorse");
+ProvaScorrimento("mostro", bosco, bosco.TutteLeEntita().OfType<Mostro>().First());
+ProvaScorrimento("avventura", bosco, null);
+w.Documento.Carica(faro, null);
+ProvaScorrimento("cosa classica", faro, faro.TutteLeEntita().OfType<Cosa>().First(x => x.Reazioni.Count == 3));
+Console.WriteLine(errori == 0 ? "ok" : $"{errori} prove non superate");
+return errori == 0 ? 0 : 1;
