@@ -1166,7 +1166,9 @@ le schermate); su `main` parte da sola solo se cambiano Lectrote o `build.yml`, 
 confronta `motore/dnd_*.h` e `motore/forgialingua` con la copia su `main` di Rocca Corvina: una modifica al motore va quindi unita **prima** là. Su Windows compila Inform 6.44, esegue le verifiche, pubblica l'editor ed
 esegue il **collaudo dell'interfaccia** (`Forgia.exe --autotest registro.txt`: carica gli esempi, seleziona ogni elemento,
 ridimensiona la finestra da 900 a 3840 px) con schermate nel ramo `anteprime-win`; su macOS compila l'app Avalonia e salva
-schermate senza schermo (`tests/Forgia.Mac.Anteprima`) nel ramo `anteprime-ci`. Le release si pubblicano creando un tag
+schermate senza schermo (`tests/Forgia.Mac.Anteprima`) nel ramo `anteprime-ci`; lo stesso programma prova lo scorrimento del pannello Proprietà
+(rotella, barra, posizione dopo una modifica) e fa fallire la CI se non va. Una classe derivata da un controllo Avalonia con uno stile
+(`PannelloProprieta : ScrollViewer`) deve ridefinire `StyleKeyOverride`, altrimenti resta senza modello. Le release si pubblicano creando un tag
 `vX.Y.Z` su GitHub: la CI allega gli zip e il manuale.
 
 ### Note di piattaforma

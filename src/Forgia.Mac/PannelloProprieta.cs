@@ -14,6 +14,10 @@ namespace Forgia.Mac;
 /// <summary>Il pannello "Proprietà" in versione Avalonia: stesso contenuto dell'editor Windows.</summary>
 public sealed partial class PannelloProprieta : ScrollViewer
 {
+    /// <summary>Usa lo stile di ScrollViewer: senza, Avalonia cerca uno stile per PannelloProprieta, non lo trova
+    /// e il pannello resta senza barra e senza scorrimento.</summary>
+    protected override Type StyleKeyOverride => typeof(ScrollViewer);
+
     private sealed record Voce(object? Valore, string Testo);
 
     private readonly Documento _doc;
@@ -75,9 +79,12 @@ public sealed partial class PannelloProprieta : ScrollViewer
         }
         if (_doc.Selezione is Stanza or Collegamento or Entita) SezioneUsatoDa(_doc.Selezione);
         SuggerimentiMancanti(_p);
-        Content = _p;
         // un elemento diverso si guarda dall'inizio; la stessa selezione ricostruita resta dov'era
-        if (!ReferenceEquals(_doc.Selezione, _ultimaSelezione)) Offset = new Vector(Offset.X, 0);
+        // (cambiando il contenuto Avalonia torna in cima: la posizione si rimette quando il nuovo è misurato)
+        var posizione = ReferenceEquals(_doc.Selezione, _ultimaSelezione) ? Offset : default;
+        Content = _p;
+        if (posizione != default) UpdateLayout();
+        Offset = posizione;
         _ultimaSelezione = _doc.Selezione;
         if (_doc.DaNominare != null && ReferenceEquals(_doc.DaNominare, _doc.Selezione))
             Avalonia.Threading.Dispatcher.UIThread.Post(NominaNuovo, Avalonia.Threading.DispatcherPriority.ContextIdle);

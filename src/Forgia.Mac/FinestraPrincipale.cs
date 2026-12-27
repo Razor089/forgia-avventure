@@ -451,8 +451,17 @@ public sealed class FinestraPrincipale : Window
     private readonly TextBox _cercaMostri = new() { Watermark = "🔍  Cerca un mostro (nome, tipo o «gs 3»)…", Margin = new Thickness(4, 2) };
     private readonly StackPanel _risultatiMostri = new();
 
+    private Expander? _sezioneMostri;
+
+    /// <summary>Si costruisce una volta sola: passando da un'avventura classica a una di quinta edizione si riusa,
+    /// staccata dalla casella di prima (un controllo non può stare in due posti).</summary>
     private Control SezioneMostri()
     {
+        if (_sezioneMostri != null)
+        {
+            (_sezioneMostri.Parent as Panel)?.Children.Remove(_sezioneMostri);
+            return _sezioneMostri;
+        }
         var sp = new StackPanel();
         _cercaMostri.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) AggiornaRisultatiMostri(); };
         sp.Children.Add(_cercaMostri);
@@ -461,7 +470,7 @@ public sealed class FinestraPrincipale : Window
         sp.Children.Add(nuovo);
         sp.Children.Add(_risultatiMostri);
         AggiornaRisultatiMostri();
-        return new Expander
+        return _sezioneMostri = new Expander
         {
             Header = Tema.TestataGruppo("Mostri"),
             IsExpanded = true, Content = sp, Margin = new Thickness(4, 4, 4, 0), HorizontalAlignment = HorizontalAlignment.Stretch,
