@@ -36,7 +36,11 @@ Class Incantesimo
 
 [ SpendSlot l; if (l >= 1 && l <= 3 && slot_cur-->l > 0) slot_cur-->l = slot_cur-->l - 1; ];
 
-[ PrintSlots;
+[ PrintSlots  l;
+    if (p_class == CL_WARLOCK) {    ! Magia del patto: tutti gli slot sono dello stesso livello
+        for (l = 1 : l <= 3 : l++) if (slot_max-->l) print l, "° livello: ", slot_cur-->l, "/", slot_max-->l, " (tornano con un riposo breve)";
+        return;
+    }
     if (slot_max-->1 == 0) { print "nessuno"; return; }
     print "1° livello: ", slot_cur-->1, "/", slot_max-->1;
     if (slot_max-->2) print ", 2° livello: ", slot_cur-->2, "/", slot_max-->2;
@@ -61,8 +65,10 @@ Class Incantesimo
     if (sp.sp_time == TM_REAZIONE) {
         if (sp == sp_caduta) "Si lancia come reazione: quando cadi in una fossa o in una botola, il gioco ti chiederà se usarlo.";
         if (sp == sp_assorbi) "Si lancia come reazione: quando subisci danni da acido, freddo, fuoco, fulmine o tuono, il gioco ti chiederà se usarlo.";
+        if (sp == sp_intimorire) "Si lancia come reazione: quando un nemico ti ferisce, il gioco ti chiederà se usarlo.";
         "Si lancia come reazione: quando un attacco sta per colpirti, il gioco ti chiederà se usarlo.";
     }
+    if (sp == sp_intrappolante) "Si lancia dopo aver colpito con un'arma: se non ti stai già concentrando, il gioco ti chiederà se usarlo.";
     if (sp.sp_time == TM_SPECIALE)
         "Si usa dopo aver colpito con un'arma da mischia: il gioco ti chiederà se usarla.";
     lvl = 0;
@@ -70,6 +76,7 @@ Class Incantesimo
         if (sp == feat_spell && feat_free_spell) free = 1;
         else if (BenedizioneGuerra(sp)) free = 2;
         else if (sp.sp_rituale && in_combat == 0) free = 3;
+        else if (GratisClassi(sp)) free = GratisClassi(sp);
         else {
             if (upcast_next >= sp.sp_lvl && slot_cur-->upcast_next > 0) lvl = upcast_next;
             else {
@@ -103,10 +110,11 @@ Class Incantesimo
     }
     if (free == 2) { cd_left--; lvl = sp.sp_lvl; print "(Benedizione del dio della guerra) "; }
     else if (free == 3) { lvl = sp.sp_lvl; print "(Rituale: non consuma slot) "; }
+    else if (free > 3) { lvl = sp.sp_lvl; PagaGratis(sp, free); }
     else if (free) { feat_free_spell = 0; lvl = sp.sp_lvl; print "(Lancio gratuito del talento) "; }
     else if (lvl) SpendSlot(lvl);
     upcast_next = 0;
-    if (sp.sp_conc && free ~= 2) {
+    if (sp.sp_conc && free ~= 2 && free ~= 5) {
         if (sp.sp_area) StartConcentration(sp, 0); else StartConcentration(sp, tgt);
     }
     if (tgt ofclass Mostro) FineSantuario();
@@ -134,6 +142,7 @@ Class Incantesimo
     if (p_cond & PC_NASCOSTO) { adv++; p_cond = p_cond & (~PC_NASCOSTO); }
     if (tgt has ignaro) adv++;
     if (tgt.trac_t) { adv++; tgt.trac_t = 0; }
+    adv = adv + AdvClassi(tgt); t = TipoIncClassi(tgt, t);
     if (tgt.mcond & (MC_PRIVOSENSI | MC_PARALIZZATO | MC_ACCECATO | MC_LUMIN | MC_TRATTENUTO)) adv++;
     if (p_cond & PC_INVISIBILE) adv++;
     ! a terra: vantaggio entro 1,5 metri, svantaggio da più lontano
@@ -169,6 +178,7 @@ Class Incantesimo
     dmg = TiraMostra(n, d, bonus_inc);
     if (bonus_inc_once) bonus_inc = 0;
     DamageMonster(tgt, dmg, t, crit);
+    DannoMarca(tgt, crit);
     new_line;
     rtrue;
 ];
@@ -330,6 +340,7 @@ Incantesimo sp_armagica "Armatura magica" Grimorio
        sp_desc "1° livello, azione. Se non indossi armature la tua CA diventa 13 + Destrezza fino al prossimo riposo lungo.",
        cast [  o;
            objectloop (o in player) if (o ofclass Armatura && o has worn) {
+               if (Supplica(SU_OMBRE)) "L'incantesimo svanisce: indossi già un'armatura. Toglila e riprova.";
                slot_cur-->1 = slot_cur-->1 + 1;
                "L'incantesimo svanisce: indossi già un'armatura. (Lo slot non viene consumato.)";
            }
@@ -440,7 +451,8 @@ Incantesimo sp_falsavita "Falsa vita" Grimorio
        sp_desc "1° livello, azione. Ottieni 2d4+4 punti ferita temporanei (+5 per livello superiore).",
        cast [ tgt lvl  n;
            tgt = 0;
-           n = TiraMostra(2, 4, 4 + 5 * (lvl - 1));
+           if (Supplica(SU_VIGORE)) n = 12 + 5 * (lvl - 1);    ! Vigore immondo: sempre il massimo
+           else n = TiraMostra(2, 4, 4 + 5 * (lvl - 1));
            if (n > p_temphp) p_temphp = n;
            "Un'energia necromantica ti riempie di falsa vitalità: ", p_temphp, " PF temporanei.";
        ];
@@ -659,7 +671,7 @@ Incantesimo sp_ristorare "Ristorare inferiore" Grimorio
     objectloop (o ofclass Incantesimo) if (o has conosciuto && o.sp_lvl == 0) { print "  ", (name) o, " - "; print (string) o.sp_desc; new_line; n++; }
     print "1° livello:^";
     objectloop (o ofclass Incantesimo) if (o has conosciuto && o.sp_lvl == 1) { print "  ", (name) o, " - "; print (string) o.sp_desc; new_line; }
-    if (slot_max-->2 > 0) {
+    if (slot_max-->2 > 0 || slot_max-->3 > 0) {
         print "2° livello:^";
         objectloop (o ofclass Incantesimo) if (o has conosciuto && o.sp_lvl == 2) { print "  ", (name) o, " - "; print (string) o.sp_desc; new_line; }
     }

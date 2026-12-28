@@ -279,6 +279,7 @@ Class Trappola
     if (PlayerSave(t.ts_car, t.cd_ts, 0, 0)) print "Ti scansi appena in tempo.^";
     else if (CadutaMorbida(t) == 0) {
         n = TiraMostra(t.dmg_n, t.dmg_d, 0);
+        n = CadutaLenta(t, n);
         PlayerTakeDamage(n, t.dmg_t); new_line;
         if (deadflag) rtrue;
         if (t.cd_veleno && p_hp > 0 && (~~PlayerSave(COS, t.cd_veleno, 0, DT_VELENO))) {

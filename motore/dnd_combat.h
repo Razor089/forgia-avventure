@@ -7,6 +7,7 @@ Constant MC_PRIVOSENSI = 8;   Constant MC_PARALIZZATO = 16; Constant MC_SCACCIAT
 Constant MC_PROSC = 64;       Constant MC_RALLENTATO = 128; Constant MC_INFIAMMATO = 256;
 Constant MC_ACCECATO = 512; Constant MC_LUMIN = 1024;     Constant MC_ACIDO = 2048;
 Constant MC_TRATTENUTO = 4096; Constant MC_LEVITATO = 8192; Constant MC_SPAVENTATO = 16384; Constant MC_RIDOTTO = 32768;
+Constant MC_STORDITO = 65536;    ! Colpo stordente del monaco
 
 Constant B_TAGL = 2; Constant B_PERF = 4; Constant B_CONT = 8; Constant B_FUOCO = 16;
 Constant B_FREDDO = 32; Constant B_RAD = 64; Constant B_NECRO = 128; Constant B_FORZA = 256;
@@ -197,12 +198,16 @@ Class Mostro
     if (m.mcond & MC_LEVITATO) print ", a mezz'aria";
     if (m.mcond & MC_SPAVENTATO) print ", spaventat", (genderandnumber) m;
     if (m.mcond & MC_RIDOTTO) print ", rimpicciolit", (genderandnumber) m;
+    if (m.mcond & MC_STORDITO) print ", stordit", (genderandnumber) m;
+    if (m == risata_m && conc_spell == sp_risata) print ", in preda alle risate";
+    if (m == marca_m) { if (conc_spell == sp_sortilegio) print ", maledett", (genderandnumber) m; else print ", marchiat", (genderandnumber) m; }
     if (m.vex_t) print ", vessat", (genderandnumber) m;
     if (m.trac_t) print ", segnat", (genderandnumber) m, " dalla luce";
 ];
 
 [ MonsterDisabled m;
-    if (m.mcond & (MC_INCAPACITATO | MC_PRIVOSENSI | MC_PARALIZZATO | MC_SCACCIATO)) rtrue;
+    if (m.mcond & (MC_INCAPACITATO | MC_PRIVOSENSI | MC_PARALIZZATO | MC_SCACCIATO | MC_STORDITO)) rtrue;
+    if (m == risata_m && conc_spell == sp_risata) rtrue;
     rfalse;
 ];
 
@@ -272,6 +277,7 @@ Class Mostro
         m.mhp = 0;
         KillMonster(m);
     }
+    if (risata_m == m) DannoRisata(m);
     return n;
 ];
 
@@ -287,6 +293,7 @@ Class Mostro
     give m morto container open;
     m.mcond = 0; m.vex_t = 0; m.trac_t = 0;
     if (conc_spell && conc_target == m) EndConcentration(1);
+    MorteClassi(m);
 ];
 
 Array bottino_presa --> 8;
@@ -312,13 +319,13 @@ Array bottino_presa --> 8;
 ];
 
 [ MonsterSaveQuiet m a dc  r;
-    if ((m.mcond & (MC_PRIVOSENSI|MC_PARALIZZATO)) && (a == FOR || a == DES)) rfalse;
+    if ((m.mcond & (MC_PRIVOSENSI|MC_PARALIZZATO|MC_STORDITO)) && (a == FOR || a == DES)) rfalse;
     r = random(20) + m.&msaves-->a;
     return (r >= dc);
 ];
 
 [ MonsterSave m a dc adv  r b;
-    if ((m.mcond & (MC_PRIVOSENSI|MC_PARALIZZATO)) && (a == FOR || a == DES)) {
+    if ((m.mcond & (MC_PRIVOSENSI|MC_PARALIZZATO|MC_STORDITO)) && (a == FOR || a == DES)) {
         print "[", (The) m, " fallisce automaticamente il TS su ", (PrintAbilName) a, "] ";
         rfalse;
     }
@@ -337,6 +344,7 @@ Array bottino_presa --> 8;
     if ((p_cond & PC_IRA) && (t == DT_TAGLIENTE or DT_PERFORANTE or DT_CONTUNDENTE)) rtrue;
     if (p_species == SP_NANO && t == DT_VELENO) rtrue;
     if (ResisteSottoclasse(t)) rtrue;
+    if (ResisteMagico(t)) rtrue;
     if ((infusioni & IN_RESIST) && t == inf_resist) rtrue;    ! Armatura resistente
     if (veleno_prot && t == DT_VELENO) rtrue;    ! Protezione dai veleni
     if (p_species == SP_DRAGONIDE && t == p_dragon) rtrue;
@@ -383,7 +391,7 @@ Array bottino_presa --> 8;
     if (conc_spell) {
         over = n / 2; if (over < 10) over = 10;
         print "^Devi mantenere la concentrazione su ", (name) conc_spell, ": ";
-        if (~~PlayerSave(COS, over, 0, 0)) { if (conc_spell) { if (~~MenteAcuta()) EndConcentration(0); } }
+        if (~~PlayerSave(COS, over, Supplica(SU_MENTE), 0)) { if (conc_spell) { if (~~MenteAcuta()) EndConcentration(0); } }
     }
 ];
 
@@ -451,13 +459,14 @@ Array bottino_presa --> 8;
       sp_blocca:      if (conc_target ofclass Mostro) conc_target.mcond = conc_target.mcond & (~MC_PARALIZZATO);
     }
     s = conc_spell; conc_spell = 0; conc_target = 0;
-    FineConcArtefice(s);
+    FineConcArtefice(s); FineConcClassi(s);
 ];
 
 ! --- Iniziativa e turni ------------------------------------------------
 [ InitBonus  b;
     b = AbilMod(DES);
     if (p_feat == FT_ALLERTA || p_feat2 == FT_ALLERTA) b = b + ProfBonus();
+    if (p_class == CL_RANGER && p_sub == 3 && p_level >= 3) b = b + AbilMod(SAG);    ! Imboscata terrificante
     return b;
 ];
 
@@ -467,7 +476,7 @@ Array bottino_presa --> 8;
     infondi_ok = 0; cambio_modello = 0;
     print "^=== COMBATTIMENTO! Tiro per l'iniziativa ===^";
     adv = 0;
-    if (VantaggioIniziativa()) adv = 1;    ! Atleta notevole, Assassino
+    if (VantaggioIniziativa() || IniziativaMagica()) adv = 1;    ! Atleta notevole, Assassino
     print "Tu: ";
     r = D20PlayerAdv(adv);
     t = r + InitBonus();
@@ -498,6 +507,7 @@ Array bottino_presa --> 8;
         if (init_list-->i == player) print "TU"; else print (name) init_list-->i;
     }
     new_line;
+    InizioCombattimentoClassi();
     cur_turn = -1;
     RunUntilPlayer();
 ];
@@ -509,9 +519,9 @@ Array bottino_presa --> 8;
     while (livelli_in_attesa > 0) { livelli_in_attesa--; SaliDiLivello(); }
     p_cond = p_cond & (~PC_SCHIVATA) & (~PC_IRRUENTO) & (~PC_DISIMPEGNO) & (~PC_SCUDO) & (~PC_MIRA) & (~PC_NASCOSTO);
     if (p_cond & PC_IRA) { p_cond = p_cond & (~PC_IRA); print "La tua ira si placa.^"; }
-    if (conc_spell) { print "Lasci svanire ", (name) conc_spell, ".^"; EndConcentration(1); }
+    if (conc_spell) { if (DuraOltre(conc_spell) == 0) { print "Lasci svanire ", (name) conc_spell, ".^"; EndConcentration(1); } }
     p_cond = p_cond & (~PC_FAVORE) & (~PC_ARMASACRA);
-    spirit_weapon = 0; cannon_hp = 0; vow_tgt = 0; duplicity_t = 0; unto_fine = 0; immagini = 0; AzzeraArtefice();
+    spirit_weapon = 0; cannon_hp = 0; vow_tgt = 0; duplicity_t = 0; unto_fine = 0; immagini = 0; AzzeraArtefice(); AzzeraClassi();
     if (p_cond & PC_PRONO) p_cond = p_cond & (~PC_PRONO);
     objectloop (o ofclass Mostro) { o.mcond = 0; o.vex_t = 0; o.trac_t = 0; }
     objectloop (o ofclass Arma)
@@ -559,12 +569,13 @@ Array bottino_presa --> 8;
     t_action = 1; t_bonus = 1; t_reaction = 1; t_move = 30;
     if (Infiltrato()) t_move = 35;    ! Passi potenziati
     if (passo_on) t_move = t_move + 10;    ! Passo veloce
+    t_move = t_move + VelocitaClassi() + BonusMagicoVel(); InizioTurnoClassi();
     t_mosso = 0; roboante_m = 0;
     t_attacked = 0; t_sneak = 0; t_savage = 0; t_cleave = 0; t_frenzy = 0; t_cannon = 0;
     t_fulmine = 0; scosso = 0; assorbi_res = 0;
     p_cond = p_cond & (~PC_SCHIVATA) & (~PC_IRRUENTO) & (~PC_DISIMPEGNO) & (~PC_SCUDO) & (~PC_MIRA);
     objectloop (o ofclass Mostro) {
-        o.mcond = o.mcond & (~MC_PROSC) & (~MC_RALLENTATO);
+        o.mcond = o.mcond & (~MC_PROSC) & (~MC_RALLENTATO) & (~MC_STORDITO);
     }
     if (p_hp == 0) {
         print "^--- Round ", combat_round, " ---";
@@ -645,7 +656,7 @@ Array bottino_presa --> 8;
         if (o) { t_bonus = 0; SpiritWeaponAttack(o); }
     }
     FineTurnoPGArtefice();
-    FineTurnoSub();
+    FineTurnoSub(); FineTurnoClassi();
     ! Ira: termina se non è stata prolungata
     if (p_cond & PC_IRA) {
         if (rage_ext == 0) { p_cond = p_cond & (~PC_IRA); print "^La tua ira si esaurisce: in questo turno non hai attaccato.^"; }
@@ -754,10 +765,10 @@ Array bottino_presa --> 8;
     n = OpzioniBonusSub(now, n);
     objectloop (o ofclass Incantesimo)
         if (o has conosciuto && o.sp_time == TM_BONUS) {
-            if (now == 0 || (SlotAvailable(o.sp_lvl) && (p_cond & PC_IRA) == 0)) {
+            if (now == 0 || (BonusPronto(o) && (p_cond & PC_IRA) == 0)) {
                 if (n) print ", ";
                 print "LANCIA ", (name) o; n++;
-                if (now == 0 && SlotAvailable(o.sp_lvl) == 0) print " (senza slot)";
+                if (now == 0 && SlotAvailable(o.sp_lvl) == 0 && GratisClassi(o) == 0) print " (senza slot)";
             }
         }
     if (spirit_weapon) { if (n) print ", "; print "l'Arma spirituale attacca da sola se non usi l'azione bonus"; n++; }
@@ -789,6 +800,7 @@ Array bottino_presa --> 8;
 [ MonsterTurn m  r;
     print "^> ", (The) m, ": ";
     if (InizioTurnoMostroArtefice(m)) return;
+    if (InizioTurnoMostroClassi(m)) return;
     if (m.mcond & MC_INFIAMMATO) {
         print "brucia! ";
         DamageMonster(m, random(4), DT_FUOCO, 0);
@@ -842,12 +854,14 @@ Array bottino_presa --> 8;
     s = m.mspeed;
     if (m.mcond & MC_RALLENTATO) s = s - 10;
     if (m.mcond & (MC_TRATTENUTO | MC_LEVITATO)) s = 0;
+    if (InSpine(m)) s = s / 2;    ! Crescita di spine: terreno difficile
     return s;
 ];
 
 [ Approach m;
     if (m.mdist <= 5) rtrue;
     if (MovimentoImpedito(m)) rfalse;
+    if (SpineMovimento(m)) rfalse;
     if (MonsterSpeed(m) + 5 >= m.mdist) {
         m.mdist = 5;
         print "si avvicina e ti affronta, poi ";
@@ -913,6 +927,7 @@ Array bottino_presa --> 8;
     if (m.mcond & (MC_TRATTENUTO | MC_SPAVENTATO)) adv--;
     if (p_cond & PC_INVISIBILE) adv--;
     if ((p_cond & PC_PROTMALE) && m has nonmorto) adv--;
+    adv = adv + AdvMostroClassi(m);
     if (BaglioreProtettivo(m)) adv--;
     if (adv > 1) adv = 1; if (adv < -1) adv = -1;
     r = D20Mon(adv);
@@ -945,15 +960,17 @@ Array bottino_presa --> 8;
             "(Era l'ultima.)";
         }
     }
+    if (crit) { if (NienteCritici()) { crit = 0; print " (la tua protezione magica smorza il colpo critico)"; } }
     if (crit) print ": COLPO CRITICO! "; else print ": colpito! ";
     if (crit) n = n * 2;
     print "Danni: "; dmg = TiraMostra(n, d, db);
     if (m.mcond & MC_RIDOTTO) { k = random(4); dmg = dmg - k; if (dmg < 1) dmg = 1; print "(-", k, ": è rimpicciolit", (genderandnumber) m, ") "; }
-    dmg_attack = 1;
+    dmg_attack = 1; dmg_da = m; dmg_tipo = t; dmg_subito = p_hp + p_temphp;
     PlayerTakeDamage(dmg, t);
-    dmg_attack = 0;
+    dmg_attack = 0; dmg_subito = dmg_subito - p_hp - p_temphp;
     new_line;
     ReazioniInfusioni(m, ranged);
+    ReazioniClassi(m);
 ];
 
 ! Attacco di opportunità dei mostri in mischia quando ti allontani

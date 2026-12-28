@@ -169,6 +169,30 @@ Verb 'collera'                          * -> Collera * 'della' 'natura' -> Colle
 Verb 'splendore'                        * -> Splendore * 'dell^' 'alba' -> Splendore;
 Verb 'duplicita' 'duplicità' 'duplicato' * -> Duplicita;
 Verb 'assalto'                          * -> Assalto * noun -> Assalto;
+Verb 'raffica'                          * -> Raffica * 'di' 'colpi' -> Raffica * noun -> Raffica * 'contro' noun -> Raffica;
+Verb 'difesa'                           * -> DifesaPaziente * 'paziente' -> DifesaPaziente;
+Verb 'vento'                            * -> Vento;
+Verb 'risana' 'risanati'                * -> Risana;
+Verb 'ombra' 'ombre'                    * -> Ombra;
+Verb 'balzo'                            * -> Balzo * noun -> Balzo * 'contro'/'verso' noun -> Balzo;
+Verb 'elementi'                         * -> Elementi * 'elementale' -> Elementi;
+Verb 'sintonia'
+    *                                   -> Sintonia
+    * 'elementale'                      -> Elementi
+    * 'con'/'col'/'coi' held            -> Sintonizza;
+Verb 'sintonizza' 'sintonizzati' 'sintonizzarsi'
+    *                                   -> Sintonia
+    * held                              -> Sintonizza
+    * 'con'/'col'/'coi'/'a'/'al'/'alla'/'all^'/'ai'/'agli'/'alle' held -> Sintonizza;
+Verb 'desintonizza'    ! vale anche DESINTONIZZATI: il dizionario guarda le prime 12 lettere
+    * held                              -> Desintonizza
+    * 'da'/'dal'/'dallo'/'dalla'/'dall^'/'dai'/'dagli'/'dalle' held -> Desintonizza;
+Verb 'esplosione'                       * -> Esplosione * noun -> Esplosione * 'elementale' -> Esplosione * 'contro' noun -> Esplosione;
+Verb 'bestia'                           * -> Bestia * noun -> Bestia * 'contro' noun -> Bestia;
+Verb 'preda'                            * -> Preda;
+Verb 'legame'                           * -> Legame * noun -> Legame * 'con' noun -> Legame;
+Verb 'suppliche' 'supplica'             * -> Suppliche * 'occulte' -> Suppliche;
+Verb 'scaltrezza'                       * -> Scaltrezza * 'magica' -> Scaltrezza;
 Verb 'presagio' 'presagi'               * -> Presagio * number -> Presagio;
 Verb 'illusione'                        * -> Illusione * noun -> Illusione;
 Verb 'campo'                            * -> Campo * 'difensivo' -> Campo;

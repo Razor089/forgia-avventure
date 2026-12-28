@@ -6,11 +6,14 @@
     if (w == 0) {
         if (p_class == CL_ARTEFICE && p_sub == 3 && p_level >= 3) return INT;
         if (p_class == CL_LADRO && p_sub == 4 && p_level >= 3 && AbilMod(DES) > AbilMod(FOR)) return DES;
+        if (MonacoLibero()) { if (AbilMod(DES) > AbilMod(FOR)) return DES; }
         return FOR;
     }
     ! Fabbro da battaglia: l'Intelligenza con le armi magiche (infuse o incantate)
-    if (p_class == CL_ARTEFICE && p_sub == 4 && p_level >= 3 && w has infusa && AbilMod(INT) > AbilMod(FOR) && AbilMod(INT) > AbilMod(DES)) return INT;
+    if (p_class == CL_ARTEFICE && p_sub == 4 && p_level >= 3 && AbilMod(INT) > AbilMod(FOR) && AbilMod(INT) > AbilMod(DES)) { if (ArmaMagica(w)) return INT; }
     if (w.wprops & WP_DISTANZA) return DES;
+    if (ArmaPatto(w)) { if (AbilMod(CAR) > AbilMod(FOR) && AbilMod(CAR) > AbilMod(DES)) return CAR; }
+    if (AbilMod(DES) > AbilMod(FOR) && ArmaMonaco(w)) { if (MonacoLibero()) return DES; }
     if ((w.wprops & WP_ACCURATA) && AbilMod(DES) > AbilMod(FOR)) return DES;
     return FOR;
 ];
@@ -87,7 +90,7 @@
     ranged = 0;
     if (w && (w.wprops & WP_DISTANZA)) ranged = 1;
     if (w == 0 && Infiltrato()) ranged = 1;    ! Lanciatore di fulmini
-    if (~~ranged) { if (~~MoveToTarget(tgt)) rtrue; }
+    if (ranged == 0 && PortataElementi(w, tgt) == 0) { if (~~MoveToTarget(tgt)) rtrue; }
     t_action--;
     PlayerWeaponAttack(tgt, w, 0);
     for (i = AttacchiExtra() : i > 0 && deadflag == 0 && p_hp > 0 : i--) {
@@ -99,12 +102,14 @@
         print "^(Attacco extra) ";
         PlayerWeaponAttack(tgt, w, 0);
     }
+    AttaccoOrda(tgt, w, ranged);    ! Cacciatore: Devastatore dell'orda
     AfterCombatCommand();
 ];
 
 ! Lancio di un'arma da lancio o di un oggetto speciale
 [ ThrowAttack w tgt;
     if (~~(tgt ofclass Mostro)) rfalse;
+    if (w ofclass Magico) { if (w.mg_eff && ~~(w ofclass Arma)) return UsaMagico(w, tgt); }
     if (tgt has morto) "È già morto.";
     if (~~Provoke(tgt)) "Non hai motivo di farlo.";
     if (~~EnsureCombat()) rtrue;
@@ -126,7 +131,7 @@
     mod = AbilMod(ab);
     hit = mod;
     if (IsProficientWeapon(w)) hit = hit + ProfBonus();
-    if (w && w has infusa) hit++;
+    hit = hit + BonusArma(w);
     if (w == 0 && Artigli()) hit++;
     if (melee == 0 && p_style == ST_TIRO && w && (w.wprops & WP_DISTANZA)) hit = hit + 2;
     if (p_cond & PC_ARMASACRA) { b = AbilMod(CAR); if (b < 1) b = 1; hit = hit + b; }
@@ -148,7 +153,7 @@
     if (tgt.trac_t) { adv++; tgt.trac_t = 0; }
     if (tgt.mcond & (MC_ACCECATO | MC_LUMIN | MC_TRATTENUTO)) adv++;
     if (p_cond & PC_INVISIBILE) { adv++; FineInvisibilita(); }
-    adv = adv + AdvSottoclasse(tgt);
+    adv = adv + AdvSottoclasse(tgt) + AdvClassi(tgt);
     if (p_cond & PC_PRONO) adv--;
     if (p_cond & PC_AVVELENATO) adv--;
     if (melee == 0 && AnyEngagedActive()) adv--;
@@ -192,7 +197,8 @@
     if (melee && (tgt.mcond & (MC_PRIVOSENSI | MC_PARALIZZATO))) crit = 1;
     if (crit) print ": COLPO CRITICO!^"; else print ": colpito!^";
     ! --- danni: si tirano i dadi, si chiedono le scelte (Punizione divina, manovre), poi si mostra il calcolo
-    if (w) { n = w.dmg_n; d = w.dmg_d; if ((w.wprops & WP_VERSATILE) && UsingTwoHands(w)) d = w.vers_d; }
+    if (w) { n = w.dmg_n; d = w.dmg_d; if ((w.wprops & WP_VERSATILE) && UsingTwoHands(w)) d = w.vers_d;
+             if (n == 1 && d < DadoMarziale() && ArmaMonaco(w)) { if (MonacoLibero()) d = DadoMarziale(); } }
     else { d = ArmaNaturaleD(); if (seconda_lama) d = 4; n = (d > 0); }
     if (crit) n = n * 2;
     two = (p_style == ST_ARMIGRANDI && melee && UsingTwoHands(w));
@@ -205,7 +211,7 @@
     }
     if (n == 0) dmg = 1;
     dmg = dmg + mod;
-    if (w && w has infusa) dmg++;
+    dmg = dmg + BonusArma(w);
     if (p_style == ST_DUELLARE && melee && w && (~~UsingTwoHands(w))) dmg = dmg + 2;
     if ((p_cond & PC_IRA) && ab == FOR) dmg = dmg + 2;
     ! Attacco furtivo
@@ -251,14 +257,14 @@
         if (dmg2 >= 0) print " [Aggressore selvaggio: l'altro tiro faceva ", dmg2, "]";
     } else print "1 (colpo senz'armi)";
     if (mod) print " ", (PrintSigned) mod, " (", (PrintAbilName) ab, ")";
-    if (w && w has infusa) print " +1 (infusione)";
+    if (BonusArma(w)) { print " +", BonusArma(w); if (w has infusa && BonusArma(w) == 1) print " (infusione)"; else print " (magia)"; }
     if (p_style == ST_DUELLARE && melee && w && (~~UsingTwoHands(w))) print " +2 (Duellare)";
     if ((p_cond & PC_IRA) && ab == FOR) print " +2 (ira)";
     if (sn) { print " + "; MostraDadi(sn, 6, 8); print " Attacco furtivo"; }
     if (fr) { print " + "; MostraDadi(fr, 6, 16); print " Frenesia"; }
-    dmg = dmg + DanniExtraSub(tgt, crit, w, melee);
+    dmg = dmg + DanniExtraSub(tgt, crit, w, melee) + DanniExtraClassi(tgt, crit, w);
     if (dmg < 1) { dmg = 1; print " (minimo 1)"; }
-    if (w) t = w.dmg_t; else t = TipoArmaNaturale();
+    if (w) t = TipoDannoArma(w, tgt); else t = TipoArmaNaturale();
     print " = ", dmg, " ", (PrintDmgType) t, ".^";
     b = DamageMonster(tgt, dmg, t, crit);
     if (smite) {
@@ -277,6 +283,8 @@
         print " = ", b, " radianti. "; DamageMonster(tgt, b, DT_RADIANTE, crit);
     }
     DanniSeparatiSub(tgt, crit, melee);
+    DopoColpoClassi(tgt, crit, w);
+    DannoMagico(tgt, crit, w);
     if (tgt.mhp > 0) new_line;
     ! --- padronanza
     if (HasMasteryOn(w) && tgt.mhp > 0) {
@@ -296,6 +304,7 @@
         }
     }
     DopoColpoSub(tgt);
+    TecnicheMonaco(tgt, w, crit);
     if (HasMasteryOn(w) && w.mastery == MA_DOPPIO && t_cleave == 0 && melee) CleaveAttack(tgt, w, mod);
 ];
 
@@ -311,7 +320,7 @@
         if (o ~= first && o in location && o has ostile && o.mhp > 0 && o.mdist <= 5) other = o;
     if (other == 0) return;
     t_cleave = 1;
-    hit = mod + ProfBonus(); if (w has infusa) hit++;
+    hit = mod + ProfBonus() + BonusArma(w);
     print "(Doppio fendente) Il colpo prosegue verso ", (the) other, ": ";
     r = D20PlayerAdv(0); tot = r + hit;
     print " ", (PrintSigned) hit, " = ", tot, " contro CA ", other.mac;
@@ -360,6 +369,7 @@
     if (~~CanAct()) rtrue;
     if (p_class == CL_LADRO && p_level >= 2 && t_bonus) { t_bonus = 0; print "(Azione scaltra) "; }
     else if (AquilaInIra() && t_bonus) { t_bonus = 0; print "(Spirito dell'aquila) "; }
+    else if (p_class == CL_MONACO && p_level >= 2 && t_bonus) { t_bonus = 0; print "(Difesa paziente) "; }
     else if (~~UseAction()) rtrue;
     p_cond = p_cond | PC_DISIMPEGNO;
     print "Ti disimpegni: per il resto del turno puoi allontanarti senza subire attacchi di opportunità.^";
@@ -371,12 +381,13 @@
     if (~~CanAct()) rtrue;
     if (p_class == CL_LADRO && p_level >= 2 && t_bonus) { t_bonus = 0; print "(Azione scaltra) "; }
     else if (AquilaInIra() && t_bonus) { t_bonus = 0; print "(Spirito dell'aquila) "; }
+    else if (p_class == CL_MONACO && p_level >= 2 && t_bonus) { t_bonus = 0; print "(Passo del vento) "; }
     else if (conc_spell == sp_ritirata && t_bonus) { t_bonus = 0; print "(Ritirata rapida) "; }
     else if (p_species == SP_ORCO && adren_left > 0 && t_bonus) { t_bonus = 0; adren_left--; p_temphp = ProfBonus();
         print "(Impeto di adrenalina: ottieni ", ProfBonus(), " PF temporanei) "; }
     else if (~~UseAction()) rtrue;
-    t_move = t_move + 30;
-    print "Scatti: il tuo movimento disponibile aumenta di 9 metri.";
+    t_move = t_move + 30 + VelocitaClassi();
+    print "Scatti: il tuo movimento disponibile aumenta di ", (Metri) 30 + VelocitaClassi(), " metri.";
     o = FirstHostile();
     if (o && o.mdist > 5 && AnyEngagedActive() == 0) {
         if (o.mdist - 5 <= t_move) { t_move = t_move - (o.mdist - 5); o.mdist = 5; t_mosso = 1; print " Raggiungi ", (the) o, ": ora siete in mischia."; }

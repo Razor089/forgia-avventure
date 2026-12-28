@@ -28,6 +28,8 @@
 [ VedeAlBuio;
     if (p_species == SP_ELFO or SP_NANO or SP_DRAGONIDE or SP_ORCO) rtrue;
     if (scuro_on || fiamma_perm) rtrue;
+    if (Supplica(SU_VISTA)) rtrue;    ! Vista del diavolo
+    if (p_class == CL_RANGER && p_sub == 3 && p_level >= 3) rtrue;    ! Vista dell'ombra
     if (occhiali_notte in player && occhiali_notte has worn) rtrue;
     rfalse;
 ];
@@ -38,8 +40,8 @@
 ! Effetti che durano al massimo un'ora: finiscono con un riposo
 [ FineEffettiOra;
     light_spell = 0; camuffato = 0; passo_on = 0; salto_on = 0; veleno_prot = 0; corda_in = 0; pietre = 0;
-    if (p_class == CL_ARTEFICE && conc_spell) EndConcentration(1);
-    AggiornaLuce();
+    if (p_class == CL_ARTEFICE or CL_RANGER or CL_WARLOCK && conc_spell) EndConcentration(1);
+    AggiornaLuce(); FineEffettiMagici();
 ];
 
 ! Santuario finisce se attacchi o lanci un incantesimo contro un nemico; Invisibilità dopo un attacco o un incantesimo
@@ -156,6 +158,7 @@
 ! Prove del PG: quanti vantaggi danno gli incantesimi e gli oggetti dell'artefice
 [ VantaggioProva s  a n;
     a = sk_abil-->s;
+    if (ProvaMagica(s)) n++;
     if (potenz_ab && potenz_ab == a + 1) n++;
     if (a == FOR && (p_cond & PC_INGRANDITO)) n++;
     if (s == SK_INGANNO && (camuffato || alterato == 1)) n++;
@@ -167,6 +170,7 @@
     return n;
 ];
 [ BonusOggetti s;
+    if (s == SK_FURTIVITA && conc_spell == sp_traccia) return 10;    ! Passare senza tracce
     if (s == SK_RAPIDITA && guanti_ladreschi in player && guanti_ladreschi has worn) return 5;
     return 0;
 ];
@@ -424,7 +428,7 @@ Incantesimo sp_identificare "Identificare" Grimorio
 
 [ EMagico o;
     if (o ofclass Pozione or OggettoReplicato or AcquaSanta or Fulcro) rtrue;
-    if (o == elisir_sperimentale || o has infusa) rtrue;
+    if (o == elisir_sperimentale || o has infusa || o ofclass Magico) rtrue;
     rfalse;
 ];
 

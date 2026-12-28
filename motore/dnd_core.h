@@ -29,6 +29,43 @@ Property individual testo_esame;    ! trappola: descrizione scritta dall'autore,
 Property individual alla_presa;     ! oggetto: cosa succede quando il giocatore lo ottiene (vittoria, livello)
 Property individual finale;        ! 1: mostro da sconfiggere per vincere: se stende il PG lo finisce, invece di andarsene per sempre
 Property individual testo_sconfitta; ! mostro (GS 2 o più): la frase stampata quando sconfigge il PG e lo uccide
+! Oggetti magici e personalizzati (classe Magico): vedi dnd_magici.h
+Property individual mg_rar;    ! rarità: 1 comune ... 5 leggendario, 6 artefatto, 0 oggetto speciale non magico
+Property individual mg_tipo;   ! che cos'è (stringa: "bacchetta", "anello"...)
+Property individual mg_testo;  ! testo della scheda (stringa)
+Property individual mg_sint;   ! 1: richiede sintonia
+Property individual mg_cl;     ! classi che possono entrare in sintonia (1<<CL_*), 0 = tutte
+Property individual mg_on;     ! 1: il PG è in sintonia
+Property individual mg_nudo;   ! 1: i bonus valgono solo senza armatura e senza scudo
+Property individual mg_bonus;  ! arma: bonus a colpire e ai danni
+Property individual mg_dn;     ! arma: numero di dadi di danno extra
+Property individual mg_dd;     ! arma: facce dei dadi di danno extra
+Property individual mg_dt;     ! arma: tipo di danno extra
+Property individual mg_solo;   ! arma: 1 = danno extra solo contro i non morti
+Property individual mg_ca;     ! bonus alla CA
+Property individual mg_ts;     ! bonus ai tiri salvezza
+Property individual mg_resist; ! resistenze (1<<DT_*)
+Property individual mg_prova;  ! vantaggio alle prove (1<<SK_*)
+Property individual mg_car;    ! caratteristica portata a mg_val (FOR = 1 ... CAR = 6), 0 = nessuna
+Property individual mg_val;    ! punteggio a cui arriva la caratteristica mg_car
+Property individual mg_inc;    ! bonus alla CD e ai tiri per colpire degli incantesimi
+Property individual mg_vel;    ! velocità in più, in piedi
+Property individual mg_luce;   ! 1: fa luce quando è in uso
+Property individual mg_nocrit; ! 1: i critici contro il PG diventano colpi normali
+Property individual mg_iniz;   ! 1: vantaggio all'iniziativa
+Property individual mg_eff;    ! effetto quando si usa (MGE_*), 0 = nessuno
+Property individual mg_n;      ! effetto: numero di dadi
+Property individual mg_d;      ! effetto: facce dei dadi
+Property individual mg_k;      ! effetto: bonus fisso
+Property individual mg_t;      ! effetto: tipo di danno
+Property individual mg_cd;     ! effetto: CD fissa, 0 = quella degli incantesimi del PG
+Property individual mg_tsa;    ! effetto: tiro salvezza del bersaglio (FOR = 1 ... CAR = 6), 0 = nessuno
+Property individual mg_magia;  ! effetto: incantesimo lanciato
+Property individual mg_liv;    ! effetto: livello a cui è lanciato
+Property individual mg_frase;  ! effetto: cosa si legge usandolo
+Property individual mg_cons;   ! 1: si consuma
+Property individual mg_azb;    ! 1: si usa con l'azione bonus
+Property individual mg_ric;    ! cariche: 0 non tornano, 1 tutte col riposo lungo, 2 in parte
 Property livello_su;   ! stanza: 1 all'arrivo, 2 quando è superata; mostro/oggetto: 1 = fa salire di livello
 Property lancio_speciale; ! effetto quando l'oggetto viene lanciato contro un mostro
 
@@ -52,7 +89,7 @@ Array sk_abil --> DES SAG INT FOR DES INT CAR CAR CAR SAG SAG INT SAG CAR DES IN
 ! --- Classi, specie, background ------------------------------------------
 Constant CL_BARBARO = 1; Constant CL_CHIERICO = 2; Constant CL_GUERRIERO = 3;
 Constant CL_LADRO = 4;   Constant CL_MAGO = 5;     Constant CL_PALADINO = 6;
-Constant CL_ARTEFICE = 7;
+Constant CL_ARTEFICE = 7; Constant CL_RANGER = 8;  Constant CL_WARLOCK = 9;   Constant CL_MONACO = 10;
 
 Constant SP_UMANO = 1; Constant SP_ELFO = 2; Constant SP_NANO = 3;
 Constant SP_HALFLING = 4; Constant SP_DRAGONIDE = 5; Constant SP_ORCO = 6;
@@ -104,6 +141,7 @@ Global veleno_prot = 0; Global corda_in = 0; Global snare_in = 0; Global snare_m
 Global metallo_ora = 0;  ! già scaldato in questo turno
 Global ripeti_tiro = 0;  ! 1 mentre si ritira un dado: i bonus già spesi (Guida, Resistenza, forza magica) restano
 Global extra_tiro = 0; Global forza_tiro = 0;
+Global mg_cd_ora = 0;    ! CD fissa mentre un oggetto magico lancia un incantesimo
 Global car_forza = 0; Global om_reazione = 0; Global t_mosso = 0;
 
 ! --- Personaggio ----------------------------------------------------------
@@ -142,6 +180,14 @@ Global portent_next = 0; Global vow_tgt = 0;    Global duplicity_t = 0; Global f
 Global expert_div = 0;  Global t_fury = 0;      Global t_psi = 0;      Global t_assassin = 0;
 Global dmg_attack = 0;  Global bonus_inc = 0;   Global bonus_inc_once = 0; Global seconda_lama = 0;
 Global elisir_ca = 0;   Global elisir_rimasti = 0; Global livelli_in_attesa = 0;
+! Ranger, warlock e monaco (dnd_classi.h)
+Global preda_tipo = 1;  Global preda_ok = 1;    Global marca_m = 0;    Global marca_free = 0;
+Global t_orda = 0;      Global t_colosso = 0;   Global t_terribile = 0; Global t_fatato = 0;
+Global bestia_carica = 0; Global spine_c = 0;   Global intr_m = 0;     Global intr_n = 0;
+Global suppliche = 0;   Global scaltr_ok = 0;   Global legame_ok = 0;  Global legame_m = 0;
+Global t_punocc = 0;    Global risata_m = 0;    Global ki_left = 0;    Global metab_ok = 0;
+Global elementi_on = 0; Global raffica_on = 0;  Global t_stordente = 0; Global t_dolore = 0; Global t_spinta = 0;
+Global dmg_da = 0; Global dmg_tipo = 0; Global dmg_subito = 0;    ! l'ultimo attacco subito: da chi, tipo e PF persi
 ! Stato del combattimento
 Global in_combat = 0;   Global combat_round = 0; Global cur_turn = 0; Global init_count = 0;
 Global t_action = 0;    Global t_bonus = 0;      Global t_reaction = 0; Global t_move = 0;
@@ -208,6 +254,7 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
       CL_GUERRIERO: print "Guerriero"; CL_LADRO: print "Ladro";
       CL_MAGO: print "Mago";          CL_PALADINO: print "Paladino";
       CL_ARTEFICE: print "Artefice";
+      CL_RANGER: print "Ranger"; CL_WARLOCK: print "Warlock"; CL_MONACO: print "Monaco";
     }
 ];
 
@@ -316,8 +363,9 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
 ];
 
 ! --- Valori derivati ------------------------------------------------------
-[ AbilMod a  s;
-    s = abil-->a;
+[ AbilMod a; return ModPunteggio(Punteggio(a)); ];
+[ ModBase a; return ModPunteggio(abil-->a); ];    ! senza contare gli oggetti magici
+[ ModPunteggio s;
     if (s >= 10) return (s - 10) / 2;
     return -((11 - s) / 2);
 ];
@@ -326,7 +374,7 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
 [ SaveBonus a  b;
     b = AbilMod(a);
     if (sprof-->a) b = b + ProfBonus();
-    b = b + SaveBonusSottoclasse(a);
+    b = b + SaveBonusSottoclasse(a) + BonusMagicoTS();
     return b;
 ];
 
@@ -339,6 +387,8 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
     if (p_order == 2 && (s == SK_ARCANO || s == SK_RELIGIONE)) {
         if (AbilMod(SAG) > 1) b = b + AbilMod(SAG); else b = b + 1;
     }
+    ! Viandante fatato: Fascino ultraterreno
+    if (p_class == CL_RANGER && p_sub == 4 && p_level >= 3 && sk_abil-->s == CAR) b = b + WisMod1();
     return b;
 ];
 
@@ -347,7 +397,7 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
 [ HitDie;
     switch (p_class) {
       CL_BARBARO: return 12;
-      CL_GUERRIERO, CL_PALADINO: return 10;
+      CL_GUERRIERO, CL_PALADINO, CL_RANGER: return 10;
       CL_MAGO: return 6;
       default: return 8;
     }
@@ -355,9 +405,9 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
 
 [ SpellAbility;
     switch (p_class) {
-      CL_CHIERICO: return SAG;
+      CL_CHIERICO, CL_RANGER, CL_MONACO: return SAG;
       CL_MAGO, CL_ARTEFICE, CL_GUERRIERO, CL_LADRO: return INT;
-      CL_PALADINO: return CAR;
+      CL_PALADINO, CL_WARLOCK: return CAR;
     }
     ! Iniziato alla magia: usa la migliore tra INT, SAG, CAR
     if (AbilMod(INT) >= AbilMod(SAG) && AbilMod(INT) >= AbilMod(CAR)) return INT;
@@ -365,15 +415,16 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
     return CAR;
 ];
 
-[ SpellDC; return 8 + ProfBonus() + AbilMod(SpellAbility()); ];
+[ SpellDC; if (mg_cd_ora) return mg_cd_ora; return 8 + ProfBonus() + AbilMod(SpellAbility()) + BonusMagicoInc(); ];
 [ SpellAttackBonus  b;
-    b = ProfBonus() + AbilMod(SpellAbility());
+    if (mg_cd_ora) return mg_cd_ora - 8;
+    b = ProfBonus() + AbilMod(SpellAbility()) + BonusMagicoInc();
     if (infusioni & IN_FOCUS) b++;    ! Focus arcano migliorato
     return b;
 ];
 
 [ IsCaster;
-    if (p_class == CL_CHIERICO or CL_MAGO or CL_PALADINO or CL_ARTEFICE) rtrue;
+    if (p_class == CL_CHIERICO or CL_MAGO or CL_PALADINO or CL_ARTEFICE or CL_RANGER or CL_WARLOCK) rtrue;
     if ((p_class == CL_GUERRIERO or CL_LADRO) && p_sub == 3 && p_level >= 3) rtrue;
     rfalse;
 ];
@@ -426,6 +477,7 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
             print ". Ancora un fallimento (l'uso non viene consumato).";
         }
     }
+    if (FortunaOscuro(tot, dc)) { print "Successo!^"; rtrue; }
     new_line; rfalse;
 ];
 
@@ -464,6 +516,7 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
     print ": fallito.";
     if (OfferReroll()) { new_line; ripeti_tiro = 1; tot = SaveRoll(a, adv, kind); ripeti_tiro = 0; print " contro CD ", dc; if (tot >= dc) { print ": riuscito!^"; rtrue; } print ": fallito."; }
     if (RitentaTiroSalvezza()) { new_line; ripeti_tiro = 1; tot = SaveRoll(a, adv, kind) + 2; ripeti_tiro = 0; print " +2 = ", tot, " contro CD ", dc; if (tot >= dc) { print ": riuscito!^"; rtrue; } print ": fallito."; }
+    if (FortunaOscuro(tot, dc)) { print "Riuscito!^"; rtrue; }
     new_line; rfalse;
 ];
 
@@ -485,6 +538,7 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
             if (dx > 2) ac = 16; else ac = 14 + dx;
         }
         if (p_class == CL_BARBARO) ac = 10 + dx + AbilMod(COS);
+        if (MonacoLibero()) ac = 10 + dx + AbilMod(SAG);
         if ((p_cond & PC_ARMAGICA) && 13 + dx > ac) ac = 13 + dx;
     }
     if (ScudoImbracciato()) {
@@ -496,6 +550,7 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
     if (p_class == CL_ARTEFICE && p_sub == 3 && p_level >= 3) o = 1;
     if ((infusioni & IN_DIFESA) && o) ac++;
     if (p_cond & PC_SCUDO) ac = ac + 5;
+    ac = ac + BonusMagicoCA();
     if (elisir_ca) ac++;
     if (p_cond & PC_SCUDOFEDE) ac = ac + 2;
     return ac;

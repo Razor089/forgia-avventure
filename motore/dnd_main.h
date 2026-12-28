@@ -4,6 +4,7 @@
 ! ==========================================================================
 
 [ DrawStatusLine width;
+    AggiornaMagici();
     if (gg_statuswin == 0) return;
     if (location == nothing || parent(player) == nothing) return;
     StatusLineHeight(gg_statuswin_size);
@@ -105,8 +106,8 @@ Global inizio_partita = 1;
 [ AbortCombat  o;
     in_combat = 0;
     p_cond = p_cond & (~PC_SCHIVATA) & (~PC_IRRUENTO) & (~PC_DISIMPEGNO) & (~PC_SCUDO) & (~PC_MIRA) & (~PC_NASCOSTO) & (~PC_IRA);
-    if (conc_spell) EndConcentration(1);
-    spirit_weapon = 0; cannon_hp = 0; unto_fine = 0; immagini = 0; AzzeraArtefice();
+    if (conc_spell) { if (DuraOltre(conc_spell) == 0) EndConcentration(1); }
+    spirit_weapon = 0; cannon_hp = 0; unto_fine = 0; immagini = 0; AzzeraArtefice(); AzzeraClassi();
     objectloop (o ofclass Mostro) { o.mdist = 30; o.mcond = 0; o.vex_t = 0; o.trac_t = 0; }
     last_room = 0;
 ];
@@ -169,6 +170,7 @@ Global inizio_partita = 1;
     if (second ofclass Mostro && (noun provides lancio_speciale || (noun ofclass Arma && noun.wprops & WP_LANCIO)))
         <<ThrowAt noun second>>;
     if (noun ofclass Pozione) <<Drink noun>>;
+    if (noun ofclass Magico) return UsaMagico(noun, second);
     "Non succede niente.";
 ];
 
@@ -219,11 +221,12 @@ Global inizio_partita = 1;
     SU/GIÙ, APRI, LEGGI, PREMI... Si può scrivere con naturalezza: VOGLIO PRENDERE LA CHIAVE, LA PRENDO, PRENDILA,
     APRI LA PORTA E POI ENTRA. Il gioco segue le regole di D&D 2024: i dadi vengono tirati e mostrati.^^
     PERSONAGGIO: SCHEDA (caratteristiche, privilegi, risorse), INCANTESIMI, CONDIZIONI.^
+    OGGETTI MAGICI: ESAMINA <oggetto> ne mostra la scheda, SINTONIZZATI CON <oggetto> (al massimo tre), SINTONIA.^
     RIPOSO: RIPOSA (riposo breve: spendi Dadi vita, max 2) e RIPOSO LUNGO (solo in un luogo sicuro, una volta).^^
     COMBATTIMENTO (a turni, in ordine di iniziativa). Nel tuo turno hai un'AZIONE, un'AZIONE BONUS,
     una REAZIONE e 9 metri di movimento. Le distanze sono indicate per ogni nemico.^
       Azioni: ATTACCA <nemico> [CON <arma>], LANCIA <oggetto> CONTRO <nemico> (armi da lancio, acqua santa, fuoco dell'alchimista),
-      LANCIA <incantesimo> [CONTRO <nemico>], SCHIVATI, DISIMPEGNATI, SCATTA, NASCONDITI,
+      LANCIA <incantesimo> [CONTRO <nemico>], USA <oggetto magico> [CONTRO <nemico>], SCHIVATI, DISIMPEGNATI, SCATTA, NASCONDITI,
       SPINGI <nemico> (lo butti a terra), USA/BEVI <oggetto>.^
       Movimento: attaccando in mischia ti avvicini da solo; ARRETRA per allontanarti (attacchi di opportunità
       se non ti sei disimpegnato); fuggire da un'uscita interrompe il combattimento.^
@@ -233,8 +236,10 @@ Global inizio_partita = 1;
     AZIONI BONUS (una per turno, prima o dopo l'azione). Per tutti: BEVI una pozione.
     Per classe: IRA (barbaro); RECUPERA ENERGIE (guerriero); NASCONDITI, DISIMPEGNATI, SCATTA con l'Azione
     scaltra e MIRA (ladro, dal 2° e 3° livello); IMPONI LE MANI e Punizione divina dopo un colpo (paladino);
-    SPARA con il cannone (artefice artigliere, 3° livello); SCATTA con l'Impeto di adrenalina (orco). Incantesimi
-    bonus: Parola guaritrice, Scudo della fede, Favore divino, Arma spirituale, Ristorare inferiore.^
+    SPARA con il cannone (artefice artigliere, 3° livello); ASSALTO, RAFFICA, DIFESA, VENTO, DISIMPEGNATI, SCATTA (monaco); BESTIA (ranger Signore delle bestie);
+    RISANA (warlock Celestiale); SCATTA con l'Impeto di adrenalina (orco). Incantesimi
+    bonus: Parola guaritrice, Scudo della fede, Favore divino, Arma spirituale, Ristorare inferiore,
+    Marchio del cacciatore (ranger), Sortilegio (warlock).^
     Scrivi BONUS per vedere quelle del tuo personaggio.^";
     print "^Le tue: "; PrintBonusOptions(0); print ".^";
     print "^
@@ -246,6 +251,8 @@ Global inizio_partita = 1;
     Sottoclassi (dal 3° livello): PREGA (zelota); SPLENDORE, DUPLICITÀ, ASSALTO (chierico della Luce, dell'Inganno,
     della Guerra); ASSALTO, RINFODERA (lama dell'anima); PRESAGIO [1/2] (divinatore); ILLUSIONE <nemico> (illusionista);
     COLLERA, VOTO <nemico> (paladino degli Antichi, di Vendetta); CAMPO, MODELLO, RINFODERA (artefice armaiolo);^    INFUSIONI, INFONDI, RICARICA, OMUNCOLO <nemico>, SENTIERO (artefice); SFERA, RISCALDA, PIETRA CONTRO <nemico> (incantesimi dell'artefice già attivi).
+    PREDA, BESTIA <nemico> (ranger); SUPPLICHE, SCALTREZZA, RISANA, LEGAME <nemico> (warlock); RAFFICA, DIFESA, VENTO, RISANA,
+    OMBRA, BALZO <nemico>, ELEMENTI, ESPLOSIONE <nemico> (monaco); MANGIA BACCHE.^
     Manovre, Colpo psionico, Colpo guidato e simili ti vengono proposti durante l'attacco.^
     PADRONEGGIA <arma> (dopo un riposo lungo). Scudo è una reazione: ti viene proposto quando vieni colpito.^
     SLOT <n> fa usare al prossimo incantesimo uno slot di livello n (fino al 3°).^^

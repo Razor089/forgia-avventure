@@ -76,11 +76,22 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
         switch (i) { 0: return SK_ARCANO; 1: return SK_STORIA; 2: return SK_INDAGARE;
                      3: return SK_MEDICINA; 4: return SK_NATURA; 5: return SK_PERCEZIONE;
                      6: return SK_RAPIDITA; }
+      CL_RANGER:
+        switch (i) { 0: return SK_ADDESTRARE; 1: return SK_ATLETICA; 2: return SK_INTUIZIONE;
+                     3: return SK_INDAGARE; 4: return SK_NATURA; 5: return SK_PERCEZIONE;
+                     6: return SK_FURTIVITA; 7: return SK_SOPRAVVIVENZA; }
+      CL_WARLOCK:
+        switch (i) { 0: return SK_ARCANO; 1: return SK_STORIA; 2: return SK_INGANNO;
+                     3: return SK_INTIMIDIRE; 4: return SK_INDAGARE; 5: return SK_NATURA;
+                     6: return SK_RELIGIONE; }
+      CL_MONACO:
+        switch (i) { 0: return SK_ACROBAZIA; 1: return SK_ATLETICA; 2: return SK_STORIA;
+                     3: return SK_INTUIZIONE; 4: return SK_RELIGIONE; 5: return SK_FURTIVITA; }
     }
     return -1;
 ];
 
-[ ClassSkillCount; if (p_class == CL_LADRO) return 4; return 2; ];
+[ ClassSkillCount; if (p_class == CL_LADRO) return 4; if (p_class == CL_RANGER) return 3; return 2; ];
 
 [ RecommendedArray c;
     ! FOR DES COS INT SAG CAR
@@ -92,6 +103,9 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
       CL_MAGO:      SetAbil(8, 14, 13, 15, 12, 10);
       CL_PALADINO:  SetAbil(15, 10, 13, 8, 12, 14);
       CL_ARTEFICE:  SetAbil(8, 14, 13, 15, 12, 10);
+      CL_RANGER:    SetAbil(12, 15, 13, 8, 14, 10);
+      CL_WARLOCK:   SetAbil(8, 14, 13, 12, 10, 15);
+      CL_MONACO:    SetAbil(12, 15, 13, 10, 14, 8);
     }
 ];
 
@@ -101,9 +115,9 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
 
 [ RecommendedBg c;
     switch (c) {
-      CL_BARBARO, CL_GUERRIERO: return BG_SOLDATO;
-      CL_CHIERICO: return BG_ACCOLITO;
-      CL_LADRO: return BG_CRIMINALE;
+      CL_BARBARO, CL_GUERRIERO, CL_RANGER: return BG_SOLDATO;
+      CL_CHIERICO, CL_WARLOCK: return BG_ACCOLITO;
+      CL_LADRO, CL_MONACO: return BG_CRIMINALE;
       CL_MAGO, CL_ARTEFICE: return BG_SAGGIO;
       CL_PALADINO: return BG_CONTADINO;
     }
@@ -153,7 +167,8 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
 [ PrimaryAbil c;
     switch (c) {
       CL_BARBARO, CL_GUERRIERO, CL_PALADINO: return FOR;
-      CL_LADRO: return DES;
+      CL_LADRO, CL_RANGER, CL_MONACO: return DES;
+      CL_WARLOCK: return CAR;
       CL_MAGO, CL_ARTEFICE: return INT;
       CL_CHIERICO: return SAG;
     }
@@ -168,8 +183,8 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
     print "^^SPECIE^1) Umano - Intraprendente (Ispirazione eroica a ogni riposo lungo), Abile (un'abilità in più), Versatile (un talento d'origine in più)^2) Elfo - Scurovisione, Sensi acuti (Percezione), Retaggio fatato, Trance^3) Nano - Scurovisione, Resilienza nanica (resistenza al veleno), Robustezza nanica (+1 PF per livello)^4) Halfling - Fortuna halfling (ritiri gli 1 sul d20), Coraggioso, Furtività naturale^5) Dragonide - Arma a soffio, resistenza al danno del tuo antenato, Scurovisione^6) Orco - Scurovisione, Tenacia implacabile, Impeto di adrenalina^";
     p_species = ReadNumber(1, 6);
 
-    print "^CLASSE^1) Barbaro - Ira, Difesa senza armatura, Attacco irruento (Dado vita d12)^2) Chierico - Incantesimi divini di cura e protezione, Incanalare divinità (d8)^3) Guerriero - Stile di combattimento, Recuperare energie, Azione impetuosa (d10)^4) Ladro - Attacco furtivo, Maestria, Azione scaltra (d8)^5) Mago - Incantesimi arcani, Recupero arcano (d6)^6) Paladino - Imposizione delle mani, Punizione divina, Arma sacra (d10)^7) Artefice - Incantesimi da inventore, Infusioni, Cannone occulto (d8)^";
-    p_class = ReadNumber(1, 7);
+    print "^CLASSE^1) Barbaro - Ira, Difesa senza armatura, Attacco irruento (Dado vita d12)^2) Chierico - Incantesimi divini di cura e protezione, Incanalare divinità (d8)^3) Guerriero - Stile di combattimento, Recuperare energie, Azione impetuosa (d10)^4) Ladro - Attacco furtivo, Maestria, Azione scaltra (d8)^5) Mago - Incantesimi arcani, Recupero arcano (d6)^6) Paladino - Imposizione delle mani, Punizione divina, Arma sacra (d10)^7) Artefice - Incantesimi da inventore, Infusioni, Cannone occulto (d8)^8) Ranger - Marchio del cacciatore, tiro con l'arco, incantesimi della natura (d10)^9) Warlock - Magia del patto, Deflagrazione occulta, Suppliche occulte (d8)^10) Monaco - Arti marziali, Punti concentrazione, Difesa senza armatura (d8)^";
+    p_class = ReadNumber(1, 10);
 
     print "^Vuoi una creazione RAPIDA (scelte consigliate per la classe) o COMPLETA (scegli tutto tu)?^1) Rapida^2) Completa^";
     quick = (ReadNumber(1, 2) == 1);
@@ -229,7 +244,8 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
     if (p_species == SP_HALFLING) skprof-->SK_FURTIVITA = 1;
     switch (p_class) {
       CL_BARBARO, CL_GUERRIERO: sprof-->FOR = 1; sprof-->COS = 1;
-      CL_CHIERICO, CL_PALADINO: sprof-->SAG = 1; sprof-->CAR = 1;
+      CL_RANGER, CL_MONACO: sprof-->FOR = 1; sprof-->DES = 1;
+      CL_CHIERICO, CL_PALADINO, CL_WARLOCK: sprof-->SAG = 1; sprof-->CAR = 1;
       CL_LADRO: sprof-->DES = 1; sprof-->INT = 1;
       CL_MAGO: sprof-->INT = 1; sprof-->SAG = 1;
       CL_ARTEFICE: sprof-->COS = 1; sprof-->INT = 1;
@@ -287,6 +303,7 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
         }
     }
     if (p_class == CL_ARTEFICE && quick == 0) ScegliTrucchettiArtefice();
+    if (p_class == CL_WARLOCK) { if (quick) suppliche = SU_MENTE; else ScegliSuppliche(1); }
     if (p_class == CL_LADRO) {
         ! Maestria: Furtività e Rapidità di mano (o le prime due competenze)
         if (skprof-->SK_FURTIVITA) skprof-->SK_FURTIVITA = 2;
@@ -315,7 +332,7 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
 ];
 
 [ HPPerLevel  h;
-    h = HitDie() / 2 + 1 + AbilMod(COS);
+    h = HitDie() / 2 + 1 + ModBase(COS);
     if (p_species == SP_NANO) h++;
     if (p_feat == FT_ROBUSTO || p_feat2 == FT_ROBUSTO) h = h + 2;
     if (h < 1) h = 1;
@@ -324,7 +341,7 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
 
 [ FinishCharacter  w;
     p_level = 1;
-    p_maxhp = HitDie() + AbilMod(COS);
+    p_maxhp = HitDie() + ModBase(COS);
     if (p_species == SP_NANO) p_maxhp++;
     if (p_feat == FT_ROBUSTO || p_feat2 == FT_ROBUSTO) p_maxhp = p_maxhp + 2;
     p_hp = p_maxhp; p_hd = 1;
@@ -362,6 +379,7 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
       CL_ARTEFICE:
         move corazza_scaglie to player; give corazza_scaglie worn; move balestra to player; move mazza to player;
         move strumenti_scasso to player; move strumenti_inventore to player; w = balestra; p_gold = 10;
+      CL_RANGER, CL_WARLOCK, CL_MONACO: w = EquipaggiaClassi();
     }
     arma_impugnata = w;
     LearnSpells();
@@ -391,7 +409,7 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
     if (p_feat2) print ", ", (PrintFeatName) p_feat2;
     print "^============================================^";
     for (i = 0 : i < 6 : i++) {
-        print (PrintAbilShort) i, " ", abil-->i, " (", (PrintSigned) AbilMod(i), ")";
+        print (PrintAbilShort) i, " ", Punteggio(i), " (", (PrintSigned) AbilMod(i), ")";
         if (i < 5) print "   ";
     }
     print "^", (PrintHP) 0, "   CA ", PlayerAC(), "   Iniziativa ", (PrintSigned) InitBonus(),
@@ -406,10 +424,10 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
     print "^Arma impugnata: ";
     if (arma_impugnata) {
         o = arma_impugnata;
-        print (name) o, " (", (PrintSigned) (AbilMod(WeaponAbility(o)) + ProfBonus() * IsProficientWeapon(o) + (o has infusa)),
+        print (name) o, " (", (PrintSigned) (AbilMod(WeaponAbility(o)) + ProfBonus() * IsProficientWeapon(o) + BonusArma(o)),
               " a colpire, ", o.dmg_n, "d";
         if ((o.wprops & WP_VERSATILE) && UsingTwoHands(o)) print o.vers_d; else print o.dmg_d;
-        print (PrintSigned) (AbilMod(WeaponAbility(o)) + (o has infusa)), " ", (PrintDmgType) o.dmg_t, ")";
+        print (PrintSigned) (AbilMod(WeaponAbility(o)) + BonusArma(o)), " ", (PrintDmgType) o.dmg_t, ")";
     } else print "nessuna (colpo senz'armi)";
     if (MasterySlots()) {
         print "^Padronanza d'armi (", MasterySlots(), "): ";
@@ -434,6 +452,7 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
                   if (p_level >= 3) print " Incanalare divinità: ", cd_left, " usi (SENSO DIVINO e il privilegio del giuramento).";
       CL_ARTEFICE: print "  Strumenti da inventore.";
                   if (p_level >= 2) { print " Infusioni: "; StampaInfusioni(); print " (INFUSIONI)."; }
+      CL_RANGER, CL_WARLOCK, CL_MONACO: SchedaClassi();
     }
     PrivilegiSottoclasse();
     print "^  (Scrivi INFO seguito dal nome per sapere cosa fa un privilegio, un incantesimo o una regola.)";
@@ -447,6 +466,7 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
       SP_ORCO: print "Impeto di adrenalina: ", adren_left, " usi (SCATTA). Tenacia implacabile: "; if (relentless_used) print "usata."; else print "pronta.";
     }
     if (IsCaster() || feat_spell) { print "^  Slot incantesimo: "; PrintSlots(); print " (INCANTESIMI per l'elenco)."; }
+    SchedaMagici();
     print "^"; StatoAvanzamento(); print " Riposi brevi disponibili: ", short_rests, ". Oro: ", p_gold, " mo.^";
     PrintPlayerConds();
 ];
@@ -482,6 +502,7 @@ Array chosen --> 6;    ! appoggio per le scelte dei menu
     n = VoceCond(scuro_on, "scurovisione", n);
     n = VoceCond(veleno_prot, "protezione dai veleni", n);
     n = VoceCond(pietre, "sassolini incantati", n);
+    n = VoceCond(elementi_on, "sintonia elementale", n);
     if (conc_spell) { n = VoceCond(1, "concentrazione su ", n); print (name) conc_spell; }
     if (n) print ".^";
     return n;
