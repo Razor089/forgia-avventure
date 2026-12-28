@@ -65,9 +65,11 @@
                 <MenuItem Header="Mostra il codice _Inform" ToolTip="Mostra il codice Inform 6 generato dall'avventura" Click="MostraCodice_Click" />
                 <Separator />
                 <MenuItem x:Name="VoceMappeTavolo" Header="_Mappe da tavolo (PDF)…" ToolTip="Esporta in PDF le mappe delle stanze viste dall'alto" Click="MappeTavolo_Click" />
+                <MenuItem x:Name="VoceCarte" Header="Carte degli _oggetti (PDF)…" ToolTip="Stampa gli oggetti magici e personalizzati come carte da gioco, da dare ai giocatori al tavolo" Click="Carte_Click" />
             </MenuItem>
-            <MenuItem Header="_Strumenti" ToolTip="Bestiario personale e interprete">
+            <MenuItem Header="_Strumenti" ToolTip="Bestiario personale, i miei oggetti e interprete">
                 <MenuItem x:Name="VoceBestiario" Header="_Bestiario personale (mostri personalizzati)…" ToolTip="Crea e modifica i tuoi mostri, disponibili in tutte le avventure" Click="Bestiario_Click" />
+                <MenuItem x:Name="VoceOggetti" Header="I miei _oggetti (magici e personalizzati)…" ToolTip="Crea e modifica i tuoi oggetti, disponibili in tutte le avventure" Click="Oggetti_Click" />
                 <MenuItem x:Name="VoceSchedaVideo" Header="_Disegna con la scheda video (sperimentale)" IsCheckable="True" Click="SchedaVideo_Click"
                           ToolTip="Usa Direct3D per disegnare l'editor (dal prossimo avvio). Su alcuni sistemi fa chiudere Forgia quando si ridimensiona la finestra: lascialo spento se succede" />
                 <MenuItem Header="Usa l'interprete _incluso (Lectrote)" ToolTip="Gioca apre l'avventura con Lectrote, incluso in Forgia (è la scelta predefinita)" Click="InterpreteIncluso_Click" />

@@ -75,6 +75,7 @@ public static class VisitaModello
         Porta => "Porta",
         CondizioneVittoria => "Condizione di vittoria",
         Arredo => "Arredo",
+        SchedaMagica => "Scheda",
         _ => Umano(x.GetType().Name, maiuscola: true),
     };
 

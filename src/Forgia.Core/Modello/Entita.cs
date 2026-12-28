@@ -153,8 +153,15 @@ public sealed class Oggetto : Entita
     /// <summary>Proprietà Inform aggiunte all'oggetto (per utenti esperti).</summary>
     public string CodiceAggiuntivo { get => _codiceAggiuntivo; set => Set(ref _codiceAggiuntivo, value); }
 
+    private SchedaMagica? _scheda;
+    /// <summary>La scheda dell'oggetto magico o personalizzato (null = oggetto comune).</summary>
+    public SchedaMagica? Scheda { get => _scheda; set => Set(ref _scheda, value); }
+    /// <summary>Tipi che possono avere una scheda.</summary>
+    public static bool PuoAvereScheda(TipoOggetto t) => t is TipoOggetto.Arma or TipoOggetto.Armatura or TipoOggetto.Scudo or TipoOggetto.Meraviglioso;
+
     public override string Categoria => Tipo switch
     {
+        TipoOggetto.Meraviglioso => Scheda is { Rarita: not Rarita.Speciale } ? "Oggetto magico" : "Oggetto personalizzato",
         TipoOggetto.Generico => "Oggetto", TipoOggetto.Scenario => "Elemento di scena",
         TipoOggetto.AcquaSanta => "Acqua santa", TipoOggetto.FuocoAlchimista => "Fuoco dell'alchimista",
         TipoOggetto.Meccanismo => "Meccanismo", TipoOggetto.Fulcro => "Fulcro magico", TipoOggetto.PiedeDiPorco => "Piede di porco", TipoOggetto.Scudo => "Scudo",

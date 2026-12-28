@@ -22,6 +22,7 @@ mio.Nome = "drago di carta";
 bestiario.Mostri.Clear();
 bestiario.Mostri.Add(mio);
 Forgia.Core.Editor.Operazioni.Personale = bestiario;
+Forgia.Core.Editor.Operazioni.Oggetti = new Forgia.Core.Catalogo.OggettiPersonali(Path.Combine(Path.GetTempPath(), "forgia-prova", "oggetti.json"));
 
 AppBuilder.Configure<App>()
     .UseSkia()
@@ -203,6 +204,29 @@ ProvaScorrimento("cosa classica", faro, faro.TutteLeEntita().OfType<Cosa>().Firs
     fs.GetVisualDescendants().OfType<Avalonia.Controls.RadioButton>().Single(r => r.Content is Avalonia.Controls.TextBlock { Text: var t } && t!.StartsWith("Una stanza")).IsChecked = true; Attendi();
     Verifica(fs.Documento.Pagine.Count == 1 && fs.Pagina == 0, "anteprima di stampa: segue le opzioni");
     fs.Close();
+
+    // oggetti magici e personalizzati, «I miei oggetti» e carte
+    var refett = w.Documento.Avventura.Stanze.First(s => s.Nome == "Refettorio");
+    var spada = Forgia.Core.Editor.Operazioni.CreaDaCodice("magico:lingua_di_fiamme")!;
+    var lanterna = (Oggetto)Forgia.Core.Editor.Operazioni.CreaDaCodice("oggetto:Meraviglioso")!;
+    w.Documento.Modifica(() => { refett.Contenuto.Add(spada); refett.Contenuto.Add(lanterna); });
+    w.Documento.Selezione = spada; Attendi(); Foto(w, "25_spada");
+    Verifica(w.GetVisualDescendants().OfType<AnteprimaCarta>().Count() == 1, "oggetto magico: scheda con la carta");
+    w.Documento.Selezione = lanterna; Attendi();
+    lanterna.Nome = "lanterna di Zarok"; lanterna.Scheda!.Rarita = Rarita.Raro; lanterna.Scheda.Effetto = EffettoMagico.Incantesimo; lanterna.Scheda.Incantesimo = "sp_palla"; Attendi();
+    var incantesimi = w.GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().LastOrDefault(t => t.Text == "Incantesimo");
+    Verifica(incantesimi != null, "oggetto personalizzato: con l'effetto compaiono i suoi campi");
+    incantesimi?.RaiseEvent(new Avalonia.Controls.RequestBringIntoViewEventArgs { RoutedEvent = Avalonia.Controls.Control.RequestBringIntoViewEvent, TargetObject = incantesimi, TargetRect = new Avalonia.Rect(incantesimi.Bounds.Size) }); Attendi(); Foto(w, "26_effetto");
+    Forgia.Core.Editor.Operazioni.SalvaTraIMieiOggetti(lanterna); Attendi();
+    var fo = new FinestraOggetti(Forgia.Core.Editor.Operazioni.Oggetti!) { Width = 1100, Height = 800 };
+    fo.Show(); Foto(fo, "27_miei_oggetti"); fo.Close();
+    Verifica(Forgia.Core.Editor.Operazioni.Oggetti!.Oggetti.Any(o => o.Nome == "lanterna di Zarok"), "«I miei oggetti» conserva l'oggetto salvato");
+    var fc = new FinestraCarte(w.Documento.Avventura);
+    fc.Show(); Foto(fc, "28_carte");
+    int fogli = fc.Documento.Pagine.Count;
+    fc.Scegli("Anelli e amuleti", true); Foto(fc, "29_carte_dorsi");
+    Verifica(fogli >= 1 && fc.Documento.Pagine.Count >= 4, $"carte: {fogli} foglio, poi {fc.Documento.Pagine.Count} con anelli e dorsi");
+    fc.Close();
 }
 Console.WriteLine(errori == 0 ? "ok" : $"{errori} prove non superate");
 return errori == 0 ? 0 : 1;

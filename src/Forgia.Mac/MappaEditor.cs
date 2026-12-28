@@ -48,6 +48,8 @@ public sealed class MappaEditor : Control
 
     /// <summary>Un mostro è stato copiato nel bestiario personale.</summary>
     public event Action<Mostro>? MostroSalvato;
+    /// <summary>Dal tasto destro su un oggetto: la sua carta da stampare.</summary>
+    public event Action<Oggetto>? CartaRichiesta;
 
     // ==================================================================
     //  Impaginazione (coordinate del mondo)
@@ -662,6 +664,8 @@ public sealed class MappaEditor : Control
         sposta.IsEnabled = sposta.Items.Count > 0;
         menu.Items.Add(sposta);
         if (e is Mostro mo) menu.Items.Add(Voce("★  Salva nel bestiario personale", () => { Operazioni.SalvaNelBestiario(mo); MostroSalvato?.Invoke(mo); }));
+        if (e is Oggetto og && Oggetto.PuoAvereScheda(og.Tipo)) menu.Items.Add(Voce("★  Salva tra i miei oggetti", () => Operazioni.SalvaTraIMieiOggetti(og)));
+        if (e is Oggetto oc && Forgia.Core.Mappe.Carte.Stampabile(oc)) menu.Items.Add(Voce("🖨  Stampa la carta (PDF)…", () => CartaRichiesta?.Invoke(oc)));
         menu.Items.Add(new Separator());
         menu.Items.Add(Voce("✖  Elimina", () => _azioni.Elimina(e)));
         return menu;
@@ -749,7 +753,16 @@ public sealed class AzioniMac : Operazioni
         var armature = Voce("⛨  Armatura");
         foreach (var w in Catalogo.Armature) { var k = w.Chiave; armature.Items.Add(Voce($"{Maiuscola(w.Nome)}  (CA {w.CaBase})", () => Aggiungi(contenitore, Catalogo.CreaArmatura(k)))); }
         yield return armature;
-        foreach (var t in new[] { TipoOggetto.Generico, TipoOggetto.Pozione, TipoOggetto.Chiave, TipoOggetto.Monete, TipoOggetto.AcquaSanta, TipoOggetto.FuocoAlchimista, TipoOggetto.PiedeDiPorco, TipoOggetto.Scudo })
+
+        var magici = Voce("✦  Oggetti magici");
+        foreach (var (gruppo, voci) in GruppiMagici())
+        {
+            var g = Voce(gruppo);
+            foreach (var (icona, nome, codice) in voci) g.Items.Add(Voce($"{icona}  {nome}", () => Aggiungi(contenitore, CreaDaCodice(codice)!)));
+            magici.Items.Add(g);
+        }
+        yield return magici;
+        foreach (var t in new[] { TipoOggetto.Generico, TipoOggetto.Meraviglioso, TipoOggetto.Pozione, TipoOggetto.Chiave, TipoOggetto.Monete, TipoOggetto.AcquaSanta, TipoOggetto.FuocoAlchimista, TipoOggetto.PiedeDiPorco, TipoOggetto.Scudo })
         {
             var tipo = t;
             yield return Voce($"{Simboli.Simbolo(tipo)}  {Simboli.NomeTipo(tipo)}", () => Aggiungi(contenitore, Catalogo.CreaOggetto(tipo)));

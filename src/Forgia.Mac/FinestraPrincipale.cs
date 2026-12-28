@@ -36,6 +36,7 @@ public sealed class FinestraPrincipale : Window
     private readonly Border _barraAggiornamento = new() { IsVisible = false, Padding = new Thickness(12, 4) };
     private readonly TextBlock _testoAggiornamento = new() { Foreground = Tema.Inchiostro, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
     private NuovaVersione? _nuovaVersione;
+    private Button? _pulsanteAggiorna;
     private bool _sincronizza, _aggiornamento, _compilazione, _chiusuraConfermata;
     private readonly Recupero _recupero = new(Path.Combine(Impostazioni.Cartella, "recupero"));
     private readonly Avalonia.Threading.DispatcherTimer _timerRecupero = new() { Interval = TimeSpan.FromSeconds(60) };
@@ -52,12 +53,16 @@ public sealed class FinestraPrincipale : Window
     public FinestraPrincipale(string[] args)
     {
         Operazioni.Personale ??= BestiarioPersonale.Carica(Path.Combine(Impostazioni.Cartella, "bestiario.json"));
+        Operazioni.Oggetti ??= OggettiPersonali.Carica(Path.Combine(Impostazioni.Cartella, "oggetti.json"));
         _azioni = new AzioniMac(_doc);
         _azioni.Conferma = async domanda => await Dialoghi.Chiedi(this, "Forgia", domanda, "Elimina", "Annulla") == "Elimina";
         _mappa = new MappaEditor(_doc, _azioni);
         _mappa.GiocaDa += s => _ = GiocaDaStanza(s);
         _proprieta = new PannelloProprieta(_doc, _azioni, this);
         _proprieta.MappeRichieste += s => _ = EsportaMappe(s);
+        _proprieta.CartaRichiesta += o => _ = StampaCarte(new[] { o });
+        _mappa.CartaRichiesta += o => _ = StampaCarte(new[] { o });
+        Operazioni.OggettiCambiati += () => { RicostruisciCasella(); Stato("Salvato: lo trovi nel gruppo «I miei oggetti» della casella degli strumenti."); };
         _mappa.MostroSalvato += m => { AggiornaRisultatiMostri(); Stato($"«{m.Nome}» salvato nel bestiario personale."); };
 
         Width = 1400; Height = 860; MinWidth = 900; MinHeight = 560;
@@ -108,6 +113,7 @@ public sealed class FinestraPrincipale : Window
             if (recuperata) { }
             else if (file != null) ApriFile(file);
             else if (_imp.MostraNuovoProgetto && !args.Contains("--anteprima")) _ = NuovoProgetto(avvio: true);
+            if (OperatingSystem.IsMacOS()) EsitoAggiornamento();
             if (OperatingSystem.IsMacOS() && _imp.CercaAggiornamenti) _ = CercaAggiornamenti(false);
         };
 
@@ -250,8 +256,10 @@ public sealed class FinestraPrincipale : Window
             ("Proprietà dell'avventura", "", () => { _doc.Selezione = null; _proprieta.Mostra(); }), ("Nuova stanza", "", NuovaStanza), ("-", "", null),
             ("Controlla", "F7", Controlla), ("Compila", "F6", () => _ = Compila()), ("Gioca", "F5", () => _ = Gioca()),
             ("Mostra il codice Inform", "", () => { _codice.Text = GeneratoreInform.Genera(_doc.Avventura).Testo; _schede.SelectedItem = _schedaCodice; }),
-            ("-", "", null), ("Mappe da tavolo (PDF)…", "", () => _ = EsportaMappe(null))));
+            ("-", "", null), ("Mappe da tavolo (PDF)…", "", () => _ = EsportaMappe(null)),
+            ("Carte degli oggetti (PDF)…", "", () => _ = StampaCarte(null))));
         menu.Items.Add(MenuVoci("_Strumenti", ("Bestiario personale (mostri personalizzati)…", "", () => _ = ApriBestiario(false)),
+            ("I miei oggetti (magici e personalizzati)…", "", () => _ = ApriOggetti()),
             ("Usa l'interprete incluso (Lectrote)", "", UsaInterpreteIncluso), ("Scegli un altro interprete per giocare…", "", () => _ = ScegliInterprete())));
         var aiuto = MenuVoci("_?", ("Manuale (PDF)", "", ApriManuale), ("Guida rapida", "F1", () => _ = Guida()), ("-", "", null),
             ("Cerca aggiornamenti", "", () => _ = CercaAggiornamenti(true)), ("Informazioni su Forgia", "", () => _ = Informazioni()));
@@ -291,7 +299,7 @@ public sealed class FinestraPrincipale : Window
 
         // Avviso di nuova versione
         var dopo = PulsanteBarra("Più tardi", "Nasconde l'avviso fino al prossimo avvio", () => _barraAggiornamento.IsVisible = false);
-        var scarica = PulsanteBarra("Scarica", "Scarica la nuova versione: poi chiudi Forgia e sostituisci l'app in Applicazioni", () => { if (_nuovaVersione != null) Strumenti.Apri(_nuovaVersione.Indirizzo); });
+        var scarica = _pulsanteAggiorna = PulsanteBarra("Aggiorna e riavvia", "Con il tuo permesso scarica la nuova versione, sostituisce l'app e la riapre", () => _ = Aggiorna());
         var pulsanti = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { scarica, dopo } };
         DockPanel.SetDock(pulsanti, Dock.Right);
         _barraAggiornamento.Background = Tema.TexPergamena;
@@ -355,7 +363,7 @@ public sealed class FinestraPrincipale : Window
         radice.Children.Add(griglia);
         // voci dei menu che non servono nelle avventure classiche
         foreach (var mi in menu.Items.OfType<MenuItem>().SelectMany(m => m.Items.OfType<MenuItem>()))
-            if (mi.Header is string h && (h.StartsWith("Mappe da tavolo") || h.StartsWith("Bestiario personale"))) _soloDnd.Add(mi);
+            if (mi.Header is string h && (h.StartsWith("Mappe da tavolo") || h.StartsWith("Bestiario personale") || h.StartsWith("Carte degli oggetti") || h.StartsWith("I miei oggetti"))) _soloDnd.Add(mi);
         return radice;
     }
 
@@ -390,6 +398,8 @@ public sealed class FinestraPrincipale : Window
         ["Inquadra tutta la mappa"] = "Adatta lo zoom per vedere tutte le stanze",
         ["Manuale (PDF)"] = "Apre il manuale completo di Forgia",
         ["Mappe da tavolo (PDF)…"] = "Esporta in PDF le mappe delle stanze viste dall'alto",
+        ["Carte degli oggetti (PDF)…"] = "Stampa gli oggetti magici e personalizzati come carte da gioco, da dare ai giocatori al tavolo",
+        ["I miei oggetti (magici e personalizzati)…"] = "Crea e modifica i tuoi oggetti, disponibili in tutte le avventure",
         ["Modifica"] = "Annulla, ripeti, duplica ed elimina",
         ["Mostra il codice Inform"] = "Mostra il codice Inform 6 generato dall'avventura",
         ["Nuova avventura…"] = "Sceglie che avventura creare: con le regole della quinta edizione o classica, oppure un esempio",
@@ -409,7 +419,7 @@ public sealed class FinestraPrincipale : Window
         ["Ripeti"] = "Ripete la modifica annullata",
         ["Salva"] = "Salva l'avventura nel file corrente",
         ["Salva con nome…"] = "Salva l'avventura in un nuovo file .forgia",
-        ["Strumenti"] = "Bestiario personale e interprete",
+        ["Strumenti"] = "Bestiario personale, i miei oggetti e interprete",
         ["Visualizza"] = "Zoom e disposizione della mappa",
         ["Zoom avanti"] = "Ingrandisce la mappa",
         ["Zoom indietro"] = "Rimpicciolisce la mappa",
@@ -507,6 +517,20 @@ public sealed class FinestraPrincipale : Window
         AggiornaRisultatiMostri();
     }
 
+    private async Task ApriOggetti()
+    {
+        await new FinestraOggetti(Operazioni.Oggetti!, _imp.UltimaCartella).ShowDialog(this);
+        RicostruisciCasella();
+    }
+
+    /// <summary>Le carte degli oggetti in PDF: quella chiesta o quelle dell'avventura.</summary>
+    private async Task StampaCarte(IEnumerable<Oggetto>? scelti)
+    {
+        var w = new FinestraCarte(_doc.Avventura, scelti, _imp.UltimaCartella);
+        await w.ShowDialog(this);
+        if (w.Salvato != null) Stato("Carte salvate in " + w.Salvato);
+    }
+
     private readonly ScrollViewer _casella = new();
     private bool? _classicaMostrata;
     private readonly List<Control> _soloDnd = new();
@@ -517,16 +541,18 @@ public sealed class FinestraPrincipale : Window
         bool classica = _doc.Avventura.Classica;
         if (_classicaMostrata == classica) return;
         _classicaMostrata = classica;
-        _casella.Content = CasellaStrumenti();
-        FiltraStrumenti();
+        RicostruisciCasella();
         foreach (var c in _soloDnd) c.IsVisible = !classica;
     }
+
+    private void RicostruisciCasella() { _casella.Content = CasellaStrumenti(); FiltraStrumenti(); }
 
     private Control CasellaStrumenti()
     {
         var sp = new StackPanel();
         _vociStrumenti.Clear();
-        foreach (var (gruppo, aperto, voci) in Operazioni.CasellaStrumenti(_doc.Avventura).Select(g => g.Gruppo == "Personaggi" ? (g.Gruppo, false, g.Voci) : g))
+        foreach (var (gruppo, aperto, voci) in Operazioni.CasellaStrumenti(_doc.Avventura).Select(g => g.Gruppo == "Personaggi" ? (g.Gruppo, false, g.Voci) : g)
+                     .Concat(_doc.Avventura.Classica ? Array.Empty<(string, bool, (string, string, string)[])>() : Operazioni.GruppiMagici().Select(g => (g.Gruppo, g.Gruppo == "I miei oggetti", g.Voci))))
         {
             var interno = new StackPanel();
             foreach (var (icona, nome, codice) in voci)
@@ -1150,7 +1176,7 @@ public sealed class FinestraPrincipale : Window
     //  Aiuto
     // ==================================================================
 
-    /// <summary>Sul Mac Forgia avvisa e apre il download: l'app non è firmata, quindi non si sostituisce da sola.</summary>
+    /// <summary>Cerca su GitHub una versione più recente e, se c'è, lo dice nella barra in alto.</summary>
     private async Task CercaAggiornamenti(bool manuale)
     {
         if (manuale) Stato("Cerco aggiornamenti…");
@@ -1173,6 +1199,75 @@ public sealed class FinestraPrincipale : Window
         _nuovaVersione = nuova;
         _testoAggiornamento.Text = $"È disponibile Forgia {nuova.Versione}.";
         _barraAggiornamento.IsVisible = true;
+    }
+
+    private static string CartellaAggiornamento => Path.Combine(Impostazioni.Cartella, "aggiornamento");
+    private static string FileEsito => Path.Combine(Impostazioni.Cartella, "aggiornamento.txt");
+
+    /// <summary>Chiede il permesso, scarica, controlla e sostituisce l'app: Forgia si chiude e si riapre da sola.</summary>
+    private async Task Aggiorna()
+    {
+        if (_nuovaVersione is not { } nuova) return;
+        var app = AggiornamentoMac.App(AppContext.BaseDirectory);
+        if (AggiornamentoMac.Impedimento(app) is { } perche)
+        {
+            if (await Dialoghi.Chiedi(this, "Aggiornamento", $"Non posso aggiornare da sola: {perche}.", "Scarica a mano", "Annulla") == "Scarica a mano") Strumenti.Apri(nuova.Indirizzo);
+            return;
+        }
+        var peso = nuova.Byte > 0 ? $" ({nuova.Byte / 1_000_000} MB)" : "";
+        var scelta = await Dialoghi.Chiedi(this, "Aggiornamento",
+            $"Autorizzi Forgia a installare la versione {nuova.Versione}?\n\n" +
+            $"• La scarica da GitHub{peso} e controlla che il file sia quello pubblicato.\n" +
+            $"• Sostituisce l'app in «{Path.GetDirectoryName(app)}» e la riapre.\n\n" +
+            "Se la cartella è protetta, macOS chiede la password di un amministratore. Avventure, impostazioni, mostri e oggetti personali restano dove sono.",
+            "Autorizza e aggiorna", "Scarica a mano", "Annulla");
+        if (scelta == "Scarica a mano") Strumenti.Apri(nuova.Indirizzo);
+        if (scelta != "Autorizza e aggiorna") return;
+        _pulsanteAggiorna!.IsEnabled = false;
+        try
+        {
+            var zip = await AggiornamentoMac.Scarica(nuova, CartellaAggiornamento,
+                p => Avalonia.Threading.Dispatcher.UIThread.Post(() => _testoAggiornamento.Text = $"Scarico Forgia {nuova.Versione}… {p}%"));
+            var pronta = await Task.Run(() => AggiornamentoMac.Prepara(zip, nuova.Versione));
+            _testoAggiornamento.Text = $"Forgia {nuova.Versione} è pronta: si installa riavviando.";
+            if (AltreCopieAperte())
+            {
+                await Dialoghi.Messaggio(this, "Ci sono altre finestre di Forgia aperte.\n\nSalva e chiudile, poi premi di nuovo «Aggiorna e riavvia».");
+                return;
+            }
+            if (_doc.Modificato && !await ConfermaAbbandono()) return;
+            AggiornamentoMac.Avvia(pronta, app!, Environment.ProcessId, FileEsito, _doc.Percorso != null && File.Exists(_doc.Percorso) ? _doc.Percorso : null);
+            _chiusuraConfermata = true;
+            Close();
+        }
+        catch (Exception ex)
+        {
+            Program.Registra("aggiornamento", ex);
+            _testoAggiornamento.Text = $"È disponibile Forgia {nuova.Versione}.";
+            if (await Dialoghi.Chiedi(this, "Aggiornamento", "Aggiornamento non riuscito: " + ex.Message + "\n\nForgia è rimasta com'era.", "Scarica a mano", "Annulla") == "Scarica a mano") Strumenti.Apri(nuova.Indirizzo);
+        }
+        finally { _pulsanteAggiorna.IsEnabled = true; }
+    }
+
+    /// <summary>Al riavvio: se lo scambio non è riuscito lo dice; poi toglie i file scaricati.</summary>
+    private void EsitoAggiornamento()
+    {
+        try
+        {
+            if (File.Exists(FileEsito))
+            {
+                Stato("Aggiornamento non riuscito: " + File.ReadAllText(FileEsito).Trim() + ". Forgia è rimasta com'era.");
+                File.Delete(FileEsito);
+            }
+            if (!AltreCopieAperte() && Directory.Exists(CartellaAggiornamento)) Directory.Delete(CartellaAggiornamento, true);
+        }
+        catch (Exception ex) { Program.Registra("aggiornamento", ex); }
+    }
+
+    private static bool AltreCopieAperte()
+    {
+        using var io = System.Diagnostics.Process.GetCurrentProcess();
+        return System.Diagnostics.Process.GetProcessesByName(io.ProcessName).Any(p => { using (p) return p.Id != io.Id; });
     }
 
     public void NascondiAggiornamento() => _barraAggiornamento.IsVisible = false;

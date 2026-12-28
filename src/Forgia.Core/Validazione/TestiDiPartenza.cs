@@ -23,13 +23,13 @@ internal static class TestiDiPartenza
             {
                 Cosa c => Cat.CreaCosa(c.Tipo),
                 Persona => Cat.CreaPersona(),
-                Oggetto { Tipo: TipoOggetto.Generico or TipoOggetto.Chiave or TipoOggetto.Scenario or TipoOggetto.Meccanismo } o => Cat.CreaOggetto(o.Tipo),
+                Oggetto { Tipo: TipoOggetto.Meraviglioso or TipoOggetto.Generico or TipoOggetto.Chiave or TipoOggetto.Scenario or TipoOggetto.Meccanismo } o => Cat.CreaOggetto(o.Tipo),
                 _ => null,
             };
             if (inizio == null) continue;
             bool stessoNome = Uguali(e.Nome, inizio.Nome), stessaDescrizione = Uguali(e.Descrizione, inizio.Descrizione);
             // un tavolo, una mela o una chiave vanno bene anche come nascono; il sasso, il biglietto e il viandante sono solo esempi
-            bool soloEsempio = e is Persona or Cosa { Tipo: TipoCosa.Oggetto or TipoCosa.Scritto } or Oggetto { Tipo: TipoOggetto.Generico };
+            bool soloEsempio = e is Persona or Cosa { Tipo: TipoCosa.Oggetto or TipoCosa.Scritto } or Oggetto { Tipo: TipoOggetto.Generico or TipoOggetto.Meraviglioso };
             if (stessoNome && soloEsempio && (stessaDescrizione || e is Oggetto))
                 yield return ($"«{e.Nome}» è ancora l'esempio della casella strumenti: scrivi il nome e la descrizione giusti.", e.Id);
             else if (!stessoNome && stessaDescrizione)

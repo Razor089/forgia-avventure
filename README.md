@@ -2,7 +2,7 @@
 
 Editor visuale di avventure testuali con le regole di **Dungeons & Dragons 2024**, per chi non sa programmare.
 
-Disegni la mappa a blocchi (una stanza per blocco, le uscite sono le linee tra i blocchi), ci trascini dentro mostri, oggetti, porte e trappole, scrivi le descrizioni, e Forgia genera il codice **Inform 6** e lo compila in un gioco Glulx (`.ulx`) giocabile con Gargoyle o Lectrote. Il motore di gioco è quello di [Le Segrete di Rocca Corvina](https://github.com/Razor089/rocca-corvina): creazione del personaggio con sette classi, combattimento con iniziativa e azioni bonus, padronanze delle armi, incantesimi, prove di abilità, furtività, trappole, mostri con cui si può trattare.
+Disegni la mappa a blocchi (una stanza per blocco, le uscite sono le linee tra i blocchi), ci trascini dentro mostri, oggetti, porte e trappole, scrivi le descrizioni, e Forgia genera il codice **Inform 6** e lo compila in un gioco Glulx (`.ulx`) giocabile con Gargoyle o Lectrote. Il motore di gioco è quello di [Le Segrete di Rocca Corvina](https://github.com/Razor089/rocca-corvina): creazione del personaggio con dieci classi, combattimento con iniziativa e azioni bonus, padronanze delle armi, incantesimi, prove di abilità, furtività, trappole, mostri con cui si può trattare.
 
 ## Scaricare e usare
 
@@ -23,6 +23,8 @@ Il manuale d'uso (`Manuale.pdf`) è nello zip e tra i file di ogni release; si g
 | Controlla / Compila / Gioca | F7 / F6 / F5 |
 
 **Mappe da tavolo**: per ogni stanza Forgia disegna la pianta vista dall'alto (griglia da 1,5 m, muri, porte, scale, arredi riconosciuti nella descrizione: tavoli, colonne, altari, sarcofagi, alberi, camini…) e la esporta in PDF, in scala reale per le miniature (1 quadretto = 2,54 cm, su più fogli A4 da accostare) oppure una stanza per foglio. La copia del master aggiunge segnalini numerati di mostri, oggetti e trappole con legenda. Arredi e segnalini si spostano trascinandoli, nel pannello o a schermo intero; gli arredi si duplicano, si ruotano e se ne creano di personalizzati. Prima di salvare il PDF si sfoglia l'anteprima di stampa.
+
+**Oggetti magici e personalizzati**: 87 oggetti magici dell'SRD 5.2.1 con scheda, sintonia e cariche, e la possibilità di inventarne di propri da mettere nelle stanze o dare come ricompensa. Ogni oggetto si stampa come **carta** da 63 × 88 mm (PDF, nove per foglio A4, con dorsi e segni di taglio) per chi gioca al tavolo.
 
 Il bestiario contiene i 331 mostri dell'SRD 5.2.1 con nomi italiani, con una ricerca per nome (italiano o inglese), tipo o grado sfida; il **bestiario personale** permette di creare mostri propri o varianti di quelli esistenti, disponibili in tutte le avventure. Il bestiario si rigenera con `scripts/bestiario_srd.py` dai dati SRD 2024 di [Open5e](https://github.com/open5e/open5e-api).
 

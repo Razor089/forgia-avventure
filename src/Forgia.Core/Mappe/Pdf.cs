@@ -228,4 +228,7 @@ public sealed class TelaPdf : ITela
 
     public void Testo(double x, double y, string testo, double dimensione, Colore colore, Allinea allinea = Allinea.Sinistra, bool grassetto = false) =>
         _p.Testo(X(x), Y(y), testo, dimensione * _s, colore, allinea, grassetto);
+
+    public void Ritaglia(double x, double y, double l, double a) => _p.Ritaglia(X(x), Y(y), l * _s, a * _s);
+    public void FineRitaglio() => _p.FineRitaglio();
 }

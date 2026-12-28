@@ -404,6 +404,11 @@ jobs:
           scripts/pacchetto-mac.sh pub/osx-arm64 strumenti-mac/inform6 arm64 Forgia-mac-arm64.zip
           scripts/pacchetto-mac.sh pub/osx-x64 strumenti-mac/inform6 x64 Forgia-mac-x64.zip
 
+      - name: Prova l'aggiornamento automatico (scambio dell'app e riavvio)
+        run: |
+          VERSIONE=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/Forgia.Mac/Forgia.Mac.csproj)
+          dotnet run --project tests/Forgia.Verifiche -c Release --no-build -- aggiorna-mac Forgia-mac-arm64.zip "$VERSIONE" prova-aggiornamento
+
       - uses: actions/upload-artifact@v4
         with:
           name: Forgia-mac

@@ -69,7 +69,16 @@ public sealed class Azioni : Operazioni
         }
         yield return armature;
 
-        foreach (var t in new[] { TipoOggetto.Generico, TipoOggetto.Pozione, TipoOggetto.Chiave, TipoOggetto.Monete,
+        var magici = Voce("✦  Oggetti magici", null);
+        foreach (var (gruppo, voci) in GruppiMagici())
+        {
+            var g = Voce(gruppo, null);
+            foreach (var (icona, nome, codice) in voci) g.Items.Add(Voce($"{icona}  {nome}", () => Aggiungi(contenitore, CreaDaCodice(codice)!)));
+            magici.Items.Add(g);
+        }
+        yield return magici;
+
+        foreach (var t in new[] { TipoOggetto.Generico, TipoOggetto.Meraviglioso, TipoOggetto.Pozione, TipoOggetto.Chiave, TipoOggetto.Monete,
                                   TipoOggetto.AcquaSanta, TipoOggetto.FuocoAlchimista, TipoOggetto.PiedeDiPorco, TipoOggetto.Scudo })
         {
             var tipo = t;

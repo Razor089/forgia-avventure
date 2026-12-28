@@ -321,13 +321,14 @@ public sealed class GeneratoreInform
         return attr;
     }
 
-    private void Scrivi(string classe, Entita e, string genitore, List<string> parti, List<string> attr)
+    private void Scrivi(string classe, Entita e, string genitore, List<string> parti, List<string> attr, string anche = "")
     {
         Segna(e.Id, e.Nome);
         var nomi = ParoleDizionario(e.Nome, e.Sinonimi);
         parti.Insert(0, "name " + string.Join(' ', nomi.Select(ParolaInform)));
         R($"{classe} {Id(e.Id)} {Virgolettata(e.Nome)} {genitore}");
         R("  with " + string.Join(",\n       ", parti));
+        if (anche.Length > 0) R("  class " + anche);
         R(attr.Count > 0 ? $"  has  {string.Join(' ', attr)};" : "  ;");
         R();
     }
@@ -456,7 +457,49 @@ public sealed class GeneratoreInform
         // chi porta un oggetto importante e se ne va (l'eroe è sconfitto ma vivo) lo lascia cadere: le chiavi il motore le conosce già
         if (!o.Fragile && o.Tipo != TipoOggetto.Chiave && ImportanteEffettivo(o)) parti.Add("importante 1");
         if (!string.IsNullOrWhiteSpace(o.CodiceAggiuntivo)) parti.Add(o.CodiceAggiuntivo.Trim().TrimEnd(','));
-        Scrivi(classe, o, genitore, parti, attr);
+        bool magico = o.Scheda != null && Oggetto.PuoAvereScheda(o.Tipo);
+        if (magico) ScriviScheda(o, o.Scheda!, parti, attr);
+        Scrivi(classe, o, genitore, parti, attr, magico ? "Magico" : "");
+    }
+
+    /// <summary>La scheda dell'oggetto nelle proprietà mg_* della classe Magico (dnd_magici.h): si scrive solo ciò che serve.</summary>
+    private static void ScriviScheda(Oggetto o, SchedaMagica m, List<string> parti, List<string> attr)
+    {
+        var p = new List<string> { $"mg_rar {(int)m.Rarita}", $"mg_tipo {Virgolettata(Catalogo.SchedeOggetti.Tipo(o))}" };
+        void Se(string nome, int valore) { if (valore != 0) p.Add($"{nome} {(valore < 0 ? $"({valore})" : valore.ToString())}"); }
+        void SeVero(string nome, bool valore) { if (valore) p.Add(nome + " 1"); }
+        // armi e armature hanno la descrizione con le statistiche: quella dell'autore si legge nella scheda
+        var testo = Catalogo.SchedeOggetti.Testo(o);
+        if (o.Tipo is TipoOggetto.Arma or TipoOggetto.Armatura && !string.IsNullOrWhiteSpace(o.Descrizione))
+            testo = testo.Length > 0 ? o.Descrizione.Trim() + "\n" + testo : o.Descrizione.Trim();
+        if (testo.Length > 0) parti.Add($"mg_testo {Virgolettata(testo)}");
+        SeVero("mg_sint", m.Sintonia);
+        if (m.Sintonia) Se("mg_cl", m.Classi);
+        if (o.Tipo == TipoOggetto.Arma)
+        {
+            Se("mg_bonus", m.BonusArma);
+            if (m.DannoExtraN > 0) { p.Add($"mg_dn {m.DannoExtraN}, mg_dd {m.DannoExtraD}, mg_dt {TipoDannoInform(m.DannoExtraTipo)}"); SeVero("mg_solo", m.SoloNonMorti); }
+        }
+        Se("mg_ca", m.BonusCa); Se("mg_ts", m.BonusTiriSalvezza); Se("mg_prb", m.BonusProve); Se("mg_inc", m.BonusIncantesimi); Se("mg_icd", m.BonusCd); Se("mg_vel", m.BonusVelocita);
+        SeVero("mg_nudo", m.SoloSenzaArmatura);
+        if (m.Caratteristica is { } c) p.Add($"mg_car {(int)c + 1}, mg_val {m.Punteggio}");
+        Se("mg_prova", m.VantaggioAbilita); Se("mg_resist", m.Resistenze);
+        SeVero("mg_iniz", m.VantaggioIniziativa); SeVero("mg_nocrit", m.NienteCritici); SeVero("mg_luce", m.FaLuce);
+        bool lancia = m.Effetto == EffettoMagico.Incantesimo;
+        if (m.Effetto != EffettoMagico.Nessuno && (!lancia || Catalogo.SchedeOggetti.Incantesimo(m.Incantesimo) != null))
+        {
+            p.Add($"mg_eff {(int)m.Effetto}");
+            if (lancia) { p.Add("mg_magia " + m.Incantesimo); Se("mg_liv", m.LivelloIncantesimo); }
+            else p.Add($"mg_n {m.Dadi}, mg_d {Math.Max(1, m.Facce)}, mg_k {(m.Piu < 0 ? $"({m.Piu})" : m.Piu)}, mg_t {TipoDannoInform(m.TipoDanno)}");
+            if (m.TiroSalvezza is { } ts && !lancia) p.Add($"mg_tsa {(int)ts + 1}");
+            Se("mg_cd", m.CdEffetto);
+            if (!string.IsNullOrWhiteSpace(m.Frase)) parti.Add($"mg_frase {Virgolettata(m.Frase)}");
+            bool consuma = m.SiConsuma || m.Effetto == EffettoMagico.FinoAlRiposo; // i bonus temporanei passano dall'oggetto al personaggio
+            SeVero("mg_cons", consuma); SeVero("mg_azb", m.AzioneBonus);
+            if (m.Cariche > 0 && !consuma) p.Add($"cariche {m.Cariche}, cariche_max {m.Cariche}, mg_ric {(int)m.Ricarica}");
+        }
+        parti.Add(string.Join(", ", p));
+        if (m.SiIndossa && o.Tipo == TipoOggetto.Meraviglioso) attr.Add("clothing");
     }
 
     /// <summary>

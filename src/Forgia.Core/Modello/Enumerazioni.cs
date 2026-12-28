@@ -32,7 +32,9 @@ public enum TipoOggetto
     /// <summary>Piede di porco: vantaggio alle prove di Forza dove si può fare leva (PHB 2024).</summary>
     PiedeDiPorco,
     /// <summary>Scudo: +2 alla CA quando è imbracciato.</summary>
-    Scudo
+    Scudo,
+    /// <summary>Oggetto personalizzato o meraviglioso: anello, mantello, bacchetta, trofeo… quello che fa lo dice la sua scheda.</summary>
+    Meraviglioso
 }
 
 /// <summary>Abilità nell'ordine delle costanti SK_* del motore.</summary>

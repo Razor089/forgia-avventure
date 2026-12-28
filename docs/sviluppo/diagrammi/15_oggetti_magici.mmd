@@ -1,0 +1,53 @@
+classDiagram
+    class Oggetto {
+        +TipoOggetto Tipo
+        +SchedaMagica Scheda
+        +PuoAvereScheda(tipo) bool
+    }
+    class SchedaMagica {
+        +Rarita Rarita
+        +bool Sintonia
+        +int BonusCa
+        +EffettoMagico Effetto
+        +string Incantesimo
+        +int Cariche
+    }
+    class OggettiMagici {
+        <<static>>
+        +Tutti ModelloMagico[]
+        +NuovoPersonalizzato() Oggetto
+    }
+    class OggettiPersonali {
+        +List~Oggetto~ Oggetti
+        +Carica(percorso)
+        +Salva()
+    }
+    class SchedeOggetti {
+        <<static>>
+        +Testo(oggetto) string
+        +RigaTipo(oggetto) string
+        +Incantesimi
+    }
+    class Carte {
+        <<static>>
+        +Componi(oggetti, titolo, dorsi) DocumentoPdf
+        +Disegna(tela, oggetto, piede)
+    }
+    class FinestraCarte
+    class FinestraOggetti
+    class SfogliaPdf
+    class Magico {
+        <<Inform>>
+        mg_rar, mg_sint, mg_ca
+        mg_eff, mg_car
+    }
+    Oggetto --> "0..1" SchedaMagica
+    OggettiMagici ..> Oggetto : crea
+    OggettiPersonali o-- Oggetto
+    SchedeOggetti ..> SchedaMagica : legge
+    Carte ..> SchedeOggetti
+    FinestraCarte --> Carte
+    FinestraCarte *-- SfogliaPdf
+    FinestraOggetti --> OggettiPersonali
+    FinestraOggetti --> FinestraCarte
+    GeneratoreInform ..> Magico : genera

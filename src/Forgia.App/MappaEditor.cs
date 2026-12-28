@@ -625,6 +625,9 @@ public sealed class MappaEditor : Grid
         }
     }
 
+    /// <summary>Dal tasto destro su un oggetto: la sua carta da stampare.</summary>
+    public event Action<Oggetto>? CartaRichiesta;
+
     public ContextMenu MenuEntita(Entita e)
     {
         var menu = new ContextMenu();
@@ -657,6 +660,8 @@ public sealed class MappaEditor : Grid
                 Operazioni.SalvaNelBestiario(mo);
                 MessageBox.Show($"«{mo.Nome}» è nel tuo bestiario personale: lo trovi cercando nella sezione Mostri.", "Forgia");
             }));
+        if (e is Oggetto og && Oggetto.PuoAvereScheda(og.Tipo)) menu.Items.Add(Azioni.Voce("★  Salva tra i miei oggetti", () => Operazioni.SalvaTraIMieiOggetti(og)));
+        if (e is Oggetto oc && Forgia.Core.Mappe.Carte.Stampabile(oc)) menu.Items.Add(Azioni.Voce("🖨  Stampa la carta (PDF)…", () => CartaRichiesta?.Invoke(oc)));
         menu.Items.Add(new Separator());
         menu.Items.Add(Azioni.Voce("✖  Elimina", () => _azioni.Elimina(e)));
         return menu;

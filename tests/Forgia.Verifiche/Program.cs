@@ -27,6 +27,49 @@ void Verifica(bool cond, string nome)
     else { falliti++; Console.WriteLine($"  FAIL {nome}"); }
 }
 
+// "aggiorna-mac <zip> <versione> <cartella>": prova vera dello scambio dell'app su macOS (la usa la CI)
+if (args is ["aggiorna-mac", var pacco, var numero, var campo])
+{
+    campo = Path.GetFullPath(campo);
+    Directory.CreateDirectory(campo);
+    var copia = Path.Combine(campo, "scaricato"); Directory.CreateDirectory(copia);
+    var zipCopia = Path.Combine(copia, "Forgia.zip"); File.Copy(pacco, zipCopia, true);
+    var pronta = await AggiornamentoMac.Prepara(zipCopia, new Version(numero));
+    bool altra = false;
+    try { await AggiornamentoMac.Prepara(zipCopia, new Version(9, 9, 9)); } catch (InvalidOperationException) { altra = true; }
+    Verifica(altra, "rifiuta un'app di un'altra versione");
+    pronta = await AggiornamentoMac.Prepara(zipCopia, new Version(numero));
+    // la versione «vecchia»: una cartella con un file che dopo non deve esserci più
+    var installata = Path.Combine(campo, "Applicazioni con spazi", "Forgia.app");
+    Directory.CreateDirectory(Path.Combine(installata, "Contents")); File.WriteAllText(Path.Combine(installata, "Contents", "vecchia.txt"), "");
+    var esito = Path.Combine(campo, "esito.txt");
+    using var aperta = System.Diagnostics.Process.Start("/bin/sleep", "3")!;
+    AggiornamentoMac.Avvia(pronta, installata, aperta.Id, esito, null);
+    await Task.Delay(1000);
+    Verifica(File.Exists(Path.Combine(installata, "Contents", "vecchia.txt")), "aspetta che Forgia si chiuda");
+    await aperta.WaitForExitAsync();
+    var eseguibileNuovo = Path.Combine(installata, "Contents", "MacOS", "Forgia");
+    bool riaperta = false;
+    for (int i = 0; i < 60 && !riaperta; i++)
+    {
+        await Task.Delay(1000);
+        riaperta = System.Diagnostics.Process.GetProcessesByName("Forgia").Any(p => { try { return p.MainModule?.FileName?.EndsWith("Applicazioni con spazi/Forgia.app/Contents/MacOS/Forgia") == true; } catch { return false; } });
+    }
+    Verifica(File.Exists(eseguibileNuovo) && !File.Exists(Path.Combine(installata, "Contents", "vecchia.txt")), "l'app è stata sostituita");
+    Verifica(!Directory.Exists(installata + ".precedente") && !File.Exists(esito), "nessun resto e nessun errore");
+    Verifica(riaperta, "Forgia si è riaperta da sola");
+    foreach (var p in System.Diagnostics.Process.GetProcessesByName("Forgia")) p.Kill();
+    return falliti == 0 ? 0 : 1;
+}
+
+// "oggetti <inform6> <motore> <uscita>": solo le prove degli oggetti magici e delle carte
+if (args is ["oggetti", var eseguibile, var mot, var usc0])
+{
+    await OggettiVerifiche.Esegui(Verifica, new CompilatoreInform(eseguibile, mot), mot, usc0);
+    Console.WriteLine($"\n{totali - falliti}/{totali} verifiche superate.");
+    return falliti == 0 ? 0 : 1;
+}
+
 Console.WriteLine("Testo Inform");
 Verifica(TestoInform.Stringa("Disse \"ciao\"\nA capo\n\nParagrafo") == "Disse ~ciao~^A capo^^Paragrafo", "virgolette e a capo");
 Verifica(TestoInform.Stringa("50% @ ~ ^") == "50% @@64 @@126 @@94", "caratteri speciali");
@@ -43,6 +86,9 @@ var feed = "[" + string.Join(",", Rel("v0.19.0", true, "F-mac-arm64.zip"), Rel("
     Rel("v0.17.0", false, "F-mac-x64.zip", "G-mac-arm64.zip"), Rel("prova", false, "F-mac-arm64.zip")) + "]";
 Verifica(ControlloVersione.Scegli(feed, new Version(0, 16, 0, 0), "-mac-arm64.zip") is { Indirizzo: "u/G-mac-arm64.zip" }, "sceglie la release più recente con il file giusto, non bozze né release senza allegati");
 Verifica(ControlloVersione.Scegli(feed, new Version(0, 17, 0, 0), "-mac-arm64.zip") == null, "stessa versione: nessun aggiornamento");
+Verifica(ControlloVersione.Scegli("""[{"tag_name":"v1.0.0","draft":false,"assets":[{"name":"F-mac-x64.zip","browser_download_url":"u","size":42,"digest":"sha256:ab12"}]}]""", new Version(0, 1), "-mac-x64.zip") is { Sha256: "ab12", Byte: 42 }, "aggiornamento: legge impronta e dimensione del file");
+Verifica(AggiornamentoMac.Impedimento(null) != null && AggiornamentoMac.Impedimento("/private/var/folders/x/AppTranslocation/y/d/Forgia.app") != null
+    && AggiornamentoMac.Impedimento("/Applications/Forgia.app") == null, "aggiornamento Mac: riconosce le copie che non possono sostituirsi");
 
 Console.WriteLine("Direzioni");
 Verifica(DirezioniUtil.DaVettore(0, -100) == Direzione.Nord, "sopra = nord");
@@ -528,6 +574,7 @@ if (args.Length >= 3)
             File.WriteAllLines(Path.Combine(args[2], "interprete.txt"), new[] { exe, rMulino.PercorsoGioco });
         }
     }
+    await OggettiVerifiche.Esegui(Verifica, comp, args[1], args[2]);
     // oggetti distruttibili: piede di porco, fragile generico, importante, fragile di serie tolto
     var vRompi = FileAvventura.Deserializza(json);
     vRompi.Titolo = "Rompere";

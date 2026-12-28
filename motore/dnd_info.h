@@ -129,9 +129,9 @@ VoceInfo "Costituzione" Enciclopedia with name 'costituzione' 'cos', icat IC_CAR
 VoceInfo "Intelligenza" Enciclopedia with name 'intelligenza' 'int', icat IC_CARATT,
   testo "memoria e ragionamento. È la caratteristica da incantatore di mago, artefice, cavaliere mistico e mistificatore arcano; si somma ad Arcano, Indagare, Natura, Religione e Storia.";
 VoceInfo "Saggezza" Enciclopedia with name 'saggezza' 'sag', icat IC_CARATT,
-  testo "percezione e intuito. È la caratteristica da incantatore del chierico; si somma a Percezione (anche passiva), Intuizione, Medicina, Sopravvivenza e Addestrare animali, e ai tiri salvezza contro paura e ammaliamenti.";
+  testo "percezione e intuito. È la caratteristica da incantatore di chierico e ranger, e dà forza alle tecniche del monaco; si somma a Percezione (anche passiva), Intuizione, Medicina, Sopravvivenza e Addestrare animali, e ai tiri salvezza contro paura e ammaliamenti.";
 VoceInfo "Carisma" Enciclopedia with name 'carisma' 'car', icat IC_CARATT,
-  testo "forza di personalità. È la caratteristica da incantatore del paladino; si somma a Persuasione, Inganno, Intimidire e Intrattenere, cioè a gran parte delle prove con i PNG guardinghi.";
+  testo "forza di personalità. È la caratteristica da incantatore di paladino e warlock; si somma a Persuasione, Inganno, Intimidire e Intrattenere, cioè a gran parte delle prove con i PNG guardinghi.";
 
 ! --------------------------------------------------------------------------
 !  Abilità
@@ -207,11 +207,11 @@ VoceInfo "Colpo critico" Enciclopedia with name 'colpo' 'critico' 'critici',
 VoceInfo "Concentrazione" Enciclopedia with name 'concentrazione',
   testo "alcuni incantesimi durano finché resti concentrato. Puoi mantenerne uno solo alla volta; quando subisci danni fai un TS su Costituzione (CD 10 o metà dei danni, se maggiore) o l'incantesimo finisce. Entrare in ira la interrompe.";
 VoceInfo "Slot incantesimo" Enciclopedia with name 'slot' 'incantesimi' 'incantesimo',
-  testo "ogni incantesimo di 1° livello o superiore consuma uno slot di quel livello o più alto (SLOT 2 o SLOT 3 prima di LANCIA per usarne uno superiore e potenziarlo). I trucchetti sono gratuiti. Gli slot tornano col riposo lungo.";
+  testo "ogni incantesimo di 1° livello o superiore consuma uno slot di quel livello o più alto (SLOT 2 o SLOT 3 prima di LANCIA per usarne uno superiore e potenziarlo). I trucchetti sono gratuiti. Gli slot tornano col riposo lungo (quelli del warlock anche con un riposo breve).";
 VoceInfo "Trucchetti" Enciclopedia with name 'trucchetto' 'trucchetti',
   testo "incantesimi di livello 0, lanciabili senza limiti. Dal 5° livello i trucchetti che infliggono danni tirano due dadi.";
 VoceInfo "Riposo breve" Enciclopedia with name 'riposo' 'breve' 'riposa',
-  testo "un'ora di pausa (RIPOSA), al massimo due tra un riposo lungo e l'altro: spendi Dadi vita per recuperare PF e alcune risorse (Recuperare energie, Incanalare divinità, dadi di superiorità, Recupero arcano...).";
+  testo "un'ora di pausa (RIPOSA), al massimo due tra un riposo lungo e l'altro: spendi Dadi vita per recuperare PF e alcune risorse (Recuperare energie, Incanalare divinità, dadi di superiorità, Recupero arcano, punti concentrazione, slot del warlock...).";
 VoceInfo "Riposo lungo" Enciclopedia with name 'riposo' 'lungo' 'dormire',
   testo "una notte di sonno, solo nei luoghi sicuri (RIPOSO LUNGO): torni al massimo dei PF, recuperi tutti gli slot, i Dadi vita e le risorse della classe.";
 VoceInfo "Dadi vita" Enciclopedia with name 'dadi' 'dado' 'vita',
@@ -267,7 +267,7 @@ VoceInfo "Spinta" Enciclopedia with name 'spinta', icat IC_PADRON,
 VoceInfo "Vessazione" Enciclopedia with name 'vessazione', icat IC_PADRON,
   testo "dopo aver colpito, il tuo prossimo attacco contro lo stesso bersaglio ha vantaggio.";
 VoceInfo "Padronanza d'armi" Enciclopedia with name 'padronanza' 'padronanze' 'padroneggia', icat IC_PADRON,
-  testo "barbari, guerrieri, paladini e ladri conoscono la proprietà speciale di alcune armi (la scheda le elenca). Dopo un riposo lungo puoi cambiarne una con PADRONEGGIA <arma>.";
+  testo "barbari, guerrieri, paladini, ladri e ranger conoscono la proprietà speciale di alcune armi (la scheda le elenca). Dopo un riposo lungo puoi cambiarne una con PADRONEGGIA <arma>.";
 VoceInfo "Difesa (stile)" Enciclopedia with name 'difesa' 'stile', icat IC_STILI, possiede [; return p_style == ST_DIFESA; ],
   testo "+1 alla CA quando indossi un'armatura.";
 VoceInfo "Duellare" Enciclopedia with name 'duellare' 'stile', icat IC_STILI, possiede [; return p_style == ST_DUELLARE; ],
@@ -294,7 +294,7 @@ VoceInfo "Movimento veloce" Enciclopedia with name 'movimento' 'veloce', icat IC
   testo "la tua velocità aumenta di 3 metri (in questo gioco è solo descrittivo).";
 VoceInfo "Attacco extra" Enciclopedia with name 'attacco' 'extra', icat IC_PRIV, ilv 5,
   possiede [; return AttacchiExtra() > 0; ],
-  testo "dal 5° livello barbari, guerrieri, paladini, artefici corazzati e fabbri da battaglia attaccano due volte con l'azione ATTACCA. Se il primo bersaglio cade, il secondo colpo va al nemico successivo.";
+  testo "dal 5° livello barbari, guerrieri, paladini, ranger, monaci, warlock con la supplica Lama assetata, artefici corazzati e fabbri da battaglia attaccano due volte con l'azione ATTACCA. Se il primo bersaglio cade, il secondo colpo va al nemico successivo.";
 VoceInfo "Aumento dei punteggi di caratteristica" Enciclopedia with name 'aumento' 'punteggi' 'asi', icat IC_PRIV, possiede [; return p_level >= 4; ],
   testo "al 4° livello (e al 6° per il guerriero) +2 alla caratteristica principale della classe, fino a 20; oltre, il resto va alla Costituzione.";
 VoceInfo "Recuperare energie" Enciclopedia with name 'recuperare' 'recupera' 'energie', icat IC_PRIV, icl CL_GUERRIERO,
@@ -336,7 +336,7 @@ VoceInfo "Senso divino" Enciclopedia with name 'senso' 'divino', icat IC_PRIV, i
 VoceInfo "Aura di protezione" Enciclopedia with name 'aura' 'protezione', icat IC_PRIV, icl CL_PALADINO, ilv 6,
   testo "dal 6° livello aggiungi il modificatore di Carisma (almeno +1) a tutti i tuoi tiri salvezza.";
 VoceInfo "Stile di combattimento" Enciclopedia with name 'stile' 'combattimento', icat IC_PRIV, possiede [; return p_style ~= 0; ],
-  testo "guerriero al 1° livello e paladino al 2° scelgono uno stile: Difesa, Duellare, Combattere con armi grandi o Tiro (INFO STILI).";
+  testo "guerriero al 1° livello, paladino e ranger al 2° scelgono uno stile: Difesa, Duellare, Combattere con armi grandi o Tiro (INFO STILI).";
 VoceInfo "Infondere negli oggetti" Enciclopedia with name 'infondere' 'infusione' 'infusioni' 'infondi', icat IC_PRIV, icl CL_ARTEFICE, ilv 2,
   testo "dal 2° livello l'artefice rende magici due oggetti (tre dal 6°) con le sue infusioni, e può cambiarle alla fine di ogni riposo lungo (INFONDI; INFUSIONI per vederle). Arma migliorata: +1 a colpire e ai danni con un'arma. Difesa migliorata: +1 alla CA. Focus arcano migliorato: +1 ai tiri per colpire degli incantesimi. Mente acuta: 4 cariche per salvare la concentrazione con la reazione. Colpo ripetuto: +1 con un'arma a distanza. Ritorno dell'arma: +1 con un'arma da lancio che torna in mano. Armatura della forza magica: 6 cariche, e spendendone una aggiungi l'Intelligenza a una prova o a un TS su Forza. Servo omuncolo (INFO OMUNCOLO). Replicare un oggetto magico (INFO REPLICARE). Dal 6°: Stivali del sentiero tortuoso (SENTIERO, azione bonus: torni 4,5 metri indietro, dov'eri in questo turno), Armatura resistente (resistenza a un tipo di danno), Scudo della repulsione (+1 CA, respinge chi ti colpisce in mischia), Arma splendente (+1, acceca chi ti colpisce), Anello ricarica incantesimi (RICARICA: uno slot al giorno). Le cariche tornano (1d4, 1d6 per l'armatura della forza magica) dopo ogni riposo lungo.";
 VoceInfo "Armatura della forza magica" Enciclopedia with name 'armatura' 'forza' 'magica', icat IC_PRIV, icl CL_ARTEFICE, ilv 2, possiede [; return (infusioni & IN_FORZA) ~= 0; ],

@@ -306,6 +306,8 @@ public class Operazioni
             "personaggio" => CreaPersonaggio(parti[1]),
             "arma" => Catalogo.Catalogo.CreaArma(parti[1]),
             "armatura" => Catalogo.Catalogo.CreaArmatura(parti[1]),
+            "magico" => Catalogo.OggettiMagici.Trova(parti[1])?.Crea(),
+            "mio" => Oggetti?.Oggetti.FirstOrDefault(o => o.Id == parti[1]) is { } mio ? Catalogo.OggettiPersonali.Copia(mio) : null,
             "trappola" => Catalogo.Catalogo.CreaTrappola(),
             "oggetto" => Catalogo.Catalogo.CreaOggetto(Enum.Parse<TipoOggetto>(parti[1])),
             "cosa" => Catalogo.Catalogo.CreaCosa(Enum.Parse<TipoCosa>(parti[1])),
@@ -363,6 +365,60 @@ public class Operazioni
         return mod == null ? null : Catalogo.Catalogo.CreaMostro(mod);
     }
 
+    /// <summary>Gli oggetti inventati dall'utente, condivisi da tutte le avventure.</summary>
+    public static Catalogo.OggettiPersonali? Oggetti { get; set; }
+
+    /// <summary>Copia un oggetto dell'avventura tra «I miei oggetti».</summary>
+    public static void SalvaTraIMieiOggetti(Oggetto o)
+    {
+        if (Oggetti == null) return;
+        Oggetti.Oggetti.Add(Catalogo.OggettiPersonali.Copia(o));
+        Oggetti.Salva();
+        OggettiCambiati?.Invoke();
+    }
+
+    /// <summary>«I miei oggetti» sono cambiati: la casella strumenti si aggiorna.</summary>
+    public static event Action? OggettiCambiati;
+
+    /// <summary>Le carte che si possono stampare, per gruppi: gli oggetti dell'avventura (bottini compresi, senza doppioni), quelli dell'utente, il catalogo.</summary>
+    public static IReadOnlyList<(string Gruppo, IReadOnlyList<Oggetto> Oggetti)> CarteDisponibili(Avventura a)
+    {
+        var g = new List<(string, IReadOnlyList<Oggetto>)>();
+        void Gruppo(string nome, IEnumerable<Oggetto> oggetti) { var l = oggetti.Where(Mappe.Carte.Stampabile).ToList(); if (l.Count > 0) g.Add((nome, l)); }
+        Gruppo("In questa avventura", a.TutteLeEntita().OfType<Oggetto>().GroupBy(o => (o.Nome.ToLowerInvariant(), o.Tipo)).Select(x => x.First())
+            .OrderBy(o => o.Scheda == null).ThenBy(o => o.Nome));
+        Gruppo("I miei oggetti", (Oggetti?.Oggetti ?? new()).OrderBy(o => o.Nome));
+        foreach (var n in Catalogo.OggettiMagici.Gruppi) Gruppo(n, Catalogo.OggettiMagici.Tutti.Where(m => m.Gruppo == n).Select(m => m.Esempio));
+        return g;
+    }
+
+    /// <summary>Le carte già spuntate all'apertura: quelle chieste, oppure gli oggetti dell'avventura che hanno una scheda.</summary>
+    public static IEnumerable<Oggetto> CarteDaSpuntare(IReadOnlyList<(string Gruppo, IReadOnlyList<Oggetto> Oggetti)> gruppi, IEnumerable<Oggetto>? scelti)
+    {
+        if (scelti == null) return gruppi.Where(g => g.Gruppo == "In questa avventura").SelectMany(g => g.Oggetti).Where(o => o.Scheda != null);
+        var tutti = gruppi.SelectMany(g => g.Oggetti).ToList();
+        return scelti.Select(s => tutti.FirstOrDefault(o => o.Id == s.Id) ?? tutti.FirstOrDefault(o => o.Tipo == s.Tipo && string.Equals(o.Nome, s.Nome, StringComparison.OrdinalIgnoreCase))).OfType<Oggetto>();
+    }
+
+    /// <summary>Il medaglione (tema Classico) di un gruppo della casella strumenti.</summary>
+    public static string Medaglione(string gruppo) => gruppo switch
+    {
+        "Armi magiche" => "Armi", "Armature e scudi" => "Armature",
+        "Cose" or "I miei oggetti" => "Oggetti",
+        _ => Catalogo.OggettiMagici.Gruppi.Contains(gruppo) ? "Oggetti" : gruppo,
+    };
+
+    /// <summary>I gruppi degli oggetti magici per la casella strumenti e i menu: prima quelli dell'utente, poi il catalogo.</summary>
+    public static IReadOnlyList<(string Gruppo, (string Icona, string Nome, string Codice)[] Voci)> GruppiMagici()
+    {
+        var g = new List<(string, (string, string, string)[])>();
+        if (Oggetti is { Oggetti.Count: > 0 } mie)
+            g.Add(("I miei oggetti", mie.Oggetti.OrderBy(o => o.Nome).Select(o => ("★", Maiuscola(o.Nome), "mio:" + o.Id)).ToArray()));
+        foreach (var n in Catalogo.OggettiMagici.Gruppi)
+            g.Add((n, Catalogo.OggettiMagici.Tutti.Where(m => m.Gruppo == n).Select(m => ("✦", Maiuscola(m.Nome), "magico:" + m.Chiave)).ToArray()));
+        return g;
+    }
+
     /// <summary>Copia un mostro dell'avventura nel bestiario personale.</summary>
     public static void SalvaNelBestiario(Mostro m)
     {
@@ -378,7 +434,7 @@ public class Operazioni
     {
         ("Struttura", true, new[] { ("▢", "Stanza", "stanza") }),
         ("Personaggi", true, Catalogo.Catalogo.ModelliPersonaggi.Select(m => ("☺", $"{Maiuscola(m.Nome)}  ·  GS {m.GradoSfidaTesto}", "personaggio:" + m.Chiave)).ToArray()),
-        ("Oggetti", true, new[] { TipoOggetto.Generico, TipoOggetto.Pozione, TipoOggetto.Chiave, TipoOggetto.Monete, TipoOggetto.Forziere, TipoOggetto.Meccanismo, TipoOggetto.Fulcro,
+        ("Oggetti", true, new[] { TipoOggetto.Generico, TipoOggetto.Meraviglioso, TipoOggetto.Pozione, TipoOggetto.Chiave, TipoOggetto.Monete, TipoOggetto.Forziere, TipoOggetto.Meccanismo, TipoOggetto.Fulcro,
                                   TipoOggetto.AcquaSanta, TipoOggetto.FuocoAlchimista, TipoOggetto.PiedeDiPorco, TipoOggetto.Scudo, TipoOggetto.Scenario }
             .Select(t => (Simboli.Simbolo(t), Simboli.NomeTipo(t), "oggetto:" + t)).Append(("⚠", "Trappola", "trappola")).ToArray()),
         ("Armi", false, Catalogo.Catalogo.Armi.Select(w => ("⚔", Maiuscola(w.Nome), "arma:" + w.Chiave)).ToArray()),
@@ -535,7 +591,7 @@ public static class Simboli
     {
         TipoOggetto.Arma => "⚔", TipoOggetto.Armatura => "⛨", TipoOggetto.Pozione => "⚗", TipoOggetto.Chiave => "⚷",
         TipoOggetto.Monete => "⛀", TipoOggetto.AcquaSanta => "✚", TipoOggetto.FuocoAlchimista => "♨",
-        TipoOggetto.Forziere => "▣", TipoOggetto.Scenario => "⌂", TipoOggetto.Meccanismo => "⚙", TipoOggetto.Fulcro => "✶", TipoOggetto.PiedeDiPorco => "⚒", TipoOggetto.Scudo => "⛉", _ => "◆"
+        TipoOggetto.Forziere => "▣", TipoOggetto.Scenario => "⌂", TipoOggetto.Meccanismo => "⚙", TipoOggetto.Fulcro => "✶", TipoOggetto.PiedeDiPorco => "⚒", TipoOggetto.Scudo => "⛉", TipoOggetto.Meraviglioso => "✦", _ => "◆"
     };
 
     public static string NomeTipo(TipoOggetto t) => t switch
@@ -544,7 +600,7 @@ public static class Simboli
         TipoOggetto.Monete => "Monete d'oro", TipoOggetto.AcquaSanta => "Acqua santa", TipoOggetto.FuocoAlchimista => "Fuoco dell'alchimista",
         TipoOggetto.Forziere => "Forziere", TipoOggetto.Scenario => "Elemento di scena", TipoOggetto.Arma => "Arma",
         TipoOggetto.Meccanismo => "Meccanismo (enigma)", TipoOggetto.Fulcro => "Fulcro magico (sigillo)",
-        TipoOggetto.Armatura => "Armatura", TipoOggetto.PiedeDiPorco => "Piede di porco", TipoOggetto.Scudo => "Scudo", _ => t.ToString()
+        TipoOggetto.Armatura => "Armatura", TipoOggetto.PiedeDiPorco => "Piede di porco", TipoOggetto.Scudo => "Scudo", TipoOggetto.Meraviglioso => "Oggetto personalizzato", _ => t.ToString()
     };
 
     /// <summary>Colore del gettone sulla mappa (r, g, b).</summary>
@@ -562,6 +618,7 @@ public static class Simboli
         Persona => (0x1F, 0x5A, 0x6E),
         Cosa { Tipo: TipoCosa.Chiave } => (0x8A, 0x6A, 0x12),
         Cosa { Tipo: TipoCosa.Scenario or TipoCosa.Mobile } => (0x4A, 0x55, 0x62),
+        Oggetto { Scheda: not null } => (0x6A, 0x3A, 0x8E),
         Oggetto { Tipo: TipoOggetto.Arma or TipoOggetto.Armatura } => (0x4A, 0x55, 0x62),
         Oggetto { Tipo: TipoOggetto.Chiave or TipoOggetto.Monete } => (0x8A, 0x6A, 0x12),
         _ => (0x6B, 0x4A, 0x2B)

@@ -39,6 +39,8 @@ public partial class MainWindow : Window
         InitializeComponent();
         Operazioni.Personale = BestiarioPersonale.Carica(Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Forgia", "bestiario.json"));
+        Operazioni.Oggetti = OggettiPersonali.Carica(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Forgia", "oggetti.json"));
         _doc = new Documento(Esempi.NuovaVuota());
         _azioni = new Azioni(_doc);
         _azioni.Conferma = domanda => Task.FromResult(MessageBox.Show(this, domanda, "Forgia", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes);
@@ -63,6 +65,9 @@ public partial class MainWindow : Window
         ContenitoreRicercaStrumenti.Content = CasellaRicerca("🔍  Cerca nella casella…",
             "Filtra personaggi, mostri, oggetti, armi e armature. Esc per svuotare", FiltraStrumenti);
         _proprieta.MappeRichieste += EsportaMappe;
+        _proprieta.CartaRichiesta += o => StampaCarte(new[] { o });
+        _mappa.CartaRichiesta += o => StampaCarte(new[] { o });
+        Operazioni.OggettiCambiati += () => { CostruisciStrumenti(); Stato("Salvato: lo trovi nel gruppo «I miei oggetti» della casella degli strumenti."); };
         CostruisciStrumenti();
         PreviewKeyDown += Tasti;
         Closing += Chiusura;
@@ -369,11 +374,12 @@ public partial class MainWindow : Window
         Gruppo("Personaggi", false, Catalogo.ModelliPersonaggi.Select(m => ("☺", $"{Azioni.Maiuscola(m.Nome)}  ·  GS {m.GradoSfidaTesto}", "personaggio:" + m.Chiave)).ToArray());
         SezioneMostri();
         Gruppo("Oggetti", true,
-            new[] { TipoOggetto.Generico, TipoOggetto.Pozione, TipoOggetto.Chiave, TipoOggetto.Monete, TipoOggetto.Forziere, TipoOggetto.Meccanismo, TipoOggetto.Fulcro,
+            new[] { TipoOggetto.Generico, TipoOggetto.Meraviglioso, TipoOggetto.Pozione, TipoOggetto.Chiave, TipoOggetto.Monete, TipoOggetto.Forziere, TipoOggetto.Meccanismo, TipoOggetto.Fulcro,
                     TipoOggetto.AcquaSanta, TipoOggetto.FuocoAlchimista, TipoOggetto.PiedeDiPorco, TipoOggetto.Scudo, TipoOggetto.Scenario }
             .Select(t => (Icone.Simbolo(t), Icone.NomeTipo(t), "oggetto:" + t)).Append(("⚠", "Trappola", "trappola")).ToArray());
         Gruppo("Armi", false, Catalogo.Armi.Select(w => ("⚔", Azioni.Maiuscola(w.Nome), "arma:" + w.Chiave)).ToArray());
         Gruppo("Armature", false, Catalogo.Armature.Select(w => ("⛨", $"{Azioni.Maiuscola(w.Nome)}  ·  CA {w.CaBase}", "armatura:" + w.Chiave)).ToArray());
+        foreach (var (g, voci) in Operazioni.GruppiMagici()) Gruppo(g, g == "I miei oggetti", voci);
     }
 
     private void Gruppo(string titolo, bool aperto, params (string Icona, string Nome, string Codice)[] voci)
@@ -405,7 +411,7 @@ public partial class MainWindow : Window
     {
         var testo = new TextBlock { Text = titolo, FontFamily = (FontFamily)FindResource("FontTitoli"), FontWeight = FontWeights.Bold, Foreground = (Brush)FindResource("TitoloSezione"), VerticalAlignment = VerticalAlignment.Center };
         var riga = new StackPanel { Orientation = Orientation.Horizontal, ToolTip = $"{titolo}: clic per aprire o chiudere il gruppo" };
-        if (TryFindResource("Medaglione" + (titolo == "Cose" ? "Oggetti" : titolo)) is ImageSource medaglione)
+        if (TryFindResource("Medaglione" + Operazioni.Medaglione(titolo)) is ImageSource medaglione)
             riga.Children.Add(new Image { Source = medaglione, Width = 40, Height = 40, Margin = new Thickness(-3, -5, 8, -6) });
         riga.Children.Add(testo);
         return riga;
@@ -488,6 +494,12 @@ public partial class MainWindow : Window
         if (nuovoMostro) w.Loaded += (_, _) => w.NuovoMostro();
         w.ShowDialog();
         AggiornaRisultatiMostri();
+    }
+
+    private void Oggetti_Click(object sender, RoutedEventArgs e)
+    {
+        new FinestraOggetti(Operazioni.Oggetti!, _impostazioni.UltimaCartella) { Owner = this }.ShowDialog();
+        CostruisciStrumenti();
     }
 
     private void Bestiario_Click(object sender, RoutedEventArgs e) => ApriBestiario();
@@ -600,7 +612,7 @@ public partial class MainWindow : Window
         _classicaMostrata = classica;
         CostruisciStrumenti();
         var soloDnd = classica ? Visibility.Collapsed : Visibility.Visible;
-        VoceMappeTavolo.Visibility = PulsanteMappeTavolo.Visibility = VoceBestiario.Visibility = soloDnd;
+        VoceMappeTavolo.Visibility = PulsanteMappeTavolo.Visibility = VoceBestiario.Visibility = VoceCarte.Visibility = VoceOggetti.Visibility = soloDnd;
     }
 
     private void NuovoEsempio_Click(object sender, RoutedEventArgs e)
@@ -1009,6 +1021,16 @@ public partial class MainWindow : Window
     // ==================================================================
     //  Mappe da tavolo
     // ==================================================================
+
+    private void Carte_Click(object sender, RoutedEventArgs e) => StampaCarte(null);
+
+    /// <summary>Le carte degli oggetti in PDF: quella chiesta o quelle dell'avventura.</summary>
+    private void StampaCarte(IEnumerable<Oggetto>? scelti)
+    {
+        var w = new FinestraCarte(_doc.Avventura, scelti, _impostazioni.UltimaCartella) { Owner = this };
+        w.ShowDialog();
+        if (w.Salvato != null) Stato("Carte salvate in " + w.Salvato);
+    }
 
     private void MappeTavolo_Click(object sender, RoutedEventArgs e) => EsportaMappe(null);
 

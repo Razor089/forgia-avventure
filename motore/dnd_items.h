@@ -27,7 +27,7 @@ Global arma_impugnata = 0;
 [ MasterySlots;
     switch (p_class) {
       CL_GUERRIERO: return 3;
-      CL_BARBARO, CL_LADRO, CL_PALADINO: return 2;
+      CL_BARBARO, CL_LADRO, CL_PALADINO, CL_RANGER: return 2;
     }
     return 0;
 ];
@@ -65,7 +65,9 @@ Class Arma
 [ IsProficientWeapon w;
     if (w == 0) rtrue;
     switch (p_class) {
-      CL_BARBARO, CL_GUERRIERO, CL_PALADINO: rtrue;
+      CL_BARBARO, CL_GUERRIERO, CL_PALADINO, CL_RANGER: rtrue;
+      CL_MONACO: if (ArmaMonaco(w)) rtrue;
+      CL_WARLOCK: if (ArmaPatto(w)) rtrue;
       CL_LADRO: if ((w.wprops & WP_GUERRA) == 0) rtrue;
                 if (w.wprops & (WP_ACCURATA | WP_LEGGERA)) rtrue; rfalse;
       CL_CHIERICO: if (p_order == 1) rtrue;
@@ -97,8 +99,10 @@ Class Armatura
                    if (p_class == CL_ARTEFICE && p_sub == 3 && p_level >= 3) pesante = 1;   ! Armaiolo
                    if (pesante == 0) "Non hai competenza nelle armature pesanti.";
                }
-               if (self.ca_tipo >= 2 && p_class == CL_MAGO or CL_LADRO)
+               if (self.ca_tipo >= 2 && p_class == CL_MAGO or CL_LADRO or CL_WARLOCK)
                    "Non hai competenza in questo tipo di armatura.";
+               if (p_class == CL_MONACO)
+                   "Un monaco non ha competenza nelle armature: indossandola perderesti le Arti marziali.";
                if (p_class == CL_MAGO && self.ca_tipo >= 1)
                    "Un mago non ha competenza nelle armature: ti impaccerebbe nei gesti degli incantesimi.";
        ],
@@ -113,7 +117,7 @@ Class Scudo
        before [ o;
          Wield: <<Wear self>>;   ! IMBRACCIA LO SCUDO
          Wear: if (in_combat) "Non c'è tempo per imbracciare lo scudo adesso.";
-               if (p_class == CL_MAGO or CL_LADRO) "Non hai competenza negli scudi.";
+               if (p_class == CL_MAGO or CL_LADRO or CL_WARLOCK or CL_MONACO) "Non hai competenza negli scudi.";
                o = ScudoImbracciato();
                if (o && o ~= self) "Imbracci già ", (the) o, ".";
                if (arma_impugnata && arma_impugnata.wprops & WP_DUEMANI)

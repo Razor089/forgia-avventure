@@ -23,6 +23,7 @@
       CL_PALADINO: switch (s) { 1: print "Giuramento di Devozione"; 2: print "Giuramento di Gloria";
                                 3: print "Giuramento degli Antichi"; 4: print "Giuramento di Vendetta"; }
       CL_ARTEFICE: switch (s) { 1: print "Artigliere"; 2: print "Alchimista"; 3: print "Armaiolo"; 4: print "Fabbro da battaglia"; }
+      CL_RANGER, CL_WARLOCK, CL_MONACO: NomeSottoclasseN(c, s);
     }
 ];
 
@@ -72,6 +73,7 @@
         3: print "Armatura arcana anche pesante, a modello Guardiano (guanti tonanti e CAMPO difensivo) o Infiltrato (lanciatore di fulmini). Incantesimi: Dardo incantato, Onda tonante.";
         4: print "Pronto alla battaglia (armi da guerra; Intelligenza con le armi magiche) e il Difensore d'acciaio. Incantesimi: Eroismo, Scudo.";
       }
+      CL_RANGER, CL_WARLOCK, CL_MONACO: DescrSottoclasseN(c, s);
     }
 ];
 
@@ -97,6 +99,7 @@
         print ", usando l'Intelligenza.^";
     }
     RisorseSottoclasse();
+    SceltaSottoclasseN();
 ];
 
 ! --------------------------------------------------------------------------
@@ -163,7 +166,8 @@ Default AVANZAMENTO 0;
 [ SneakDice; return (p_level + 1) / 2; ];
 [ AttacchiExtra;
     if (p_level < 5) return 0;
-    if (p_class == CL_BARBARO or CL_GUERRIERO or CL_PALADINO) return 1;
+    if (p_class == CL_BARBARO or CL_GUERRIERO or CL_PALADINO or CL_RANGER or CL_MONACO) return 1;
+    if (Supplica(SU_ASSETATA)) { if (ArmaPatto(arma_impugnata)) return 1; }
     if (p_class == CL_ARTEFICE && p_sub == 3 or 4) return 1;
     return 0;
 ];
@@ -184,6 +188,7 @@ Default AVANZAMENTO 0;
       5: Livello5();
       6: Livello6();
     }
+    LivelloClassi(p_level);
     SetSlots();
     for (i = 1 : i <= 3 : i++) slot_cur-->i = slot_max-->i;
     LearnSpells();
@@ -236,7 +241,7 @@ Default AVANZAMENTO 0;
 ! Aumento dei punteggi di caratteristica: +2 alla caratteristica principale (massimo 20), il resto a Costituzione
 [ AumentoCaratteristiche  a cmod1 i;
     a = PrimaryAbil(p_class);
-    cmod1 = AbilMod(COS);
+    cmod1 = ModBase(COS);
     for (i = 0 : i < 2 : i++) {
         if (abil-->a < 20) { abil-->a = abil-->a + 1; continue; }
         if (abil-->COS < 20) abil-->COS = abil-->COS + 1;
@@ -244,8 +249,8 @@ Default AVANZAMENTO 0;
     print "Aumento dei punteggi di caratteristica: ", (PrintAbilName) a, " ", abil-->a;
     if (a ~= COS) print ", Costituzione ", abil-->COS;
     print ".^";
-    if (AbilMod(COS) > cmod1) {
-        i = (AbilMod(COS) - cmod1) * p_level;
+    if (ModBase(COS) > cmod1) {
+        i = (ModBase(COS) - cmod1) * p_level;
         p_maxhp = p_maxhp + i; p_hp = p_hp + i;
         print "La Costituzione più alta ti dà ", i, " PF massimi in più.^";
     }
@@ -278,7 +283,7 @@ Default AVANZAMENTO 0;
           4: print "Ottieni Attacco extra. Impari Punizione marchiante.^";
         }
     }
-    if (p_class == CL_MAGO or CL_CHIERICO or CL_ARTEFICE) print "I tuoi trucchetti ora tirano due dadi di danno.^";
+    if (p_class == CL_MAGO or CL_CHIERICO or CL_ARTEFICE or CL_WARLOCK) print "I tuoi trucchetti ora tirano due dadi di danno.^";
 ];
 
 [ Livello6  i n;
@@ -336,6 +341,7 @@ Default AVANZAMENTO 0;
         if (p_sub == 3) sub_uses = ProfBonus();
         if (p_sub == 2) PreparaElisir();
     }
+    RisorseClassi();
 ];
 
 ! Artefice: cariche delle infusioni (1d4 all'alba, fino a 4), anello e permesso di cambiare infusioni e modello
@@ -352,6 +358,7 @@ Default AVANZAMENTO 0;
 ];
 
 [ RecuperoBreveSottoclasse;
+    RiposoBreveClassi();
     if (p_class == CL_ARTEFICE && p_sub == 3) cambio_modello = 1;
     if (p_class == CL_GUERRIERO && p_sub == 2 && sub_dice < 4) { sub_dice = 4; print "Recuperi i dadi di superiorità. "; }
     if (p_class == CL_GUERRIERO && p_sub == 4 && sub_dice < 4) { sub_dice++; print "Recuperi un dado psionico. "; }
@@ -373,11 +380,12 @@ Default AVANZAMENTO 0;
     relentless_used = 0;
     if (feat_spell) feat_free_spell = 1;
     if (p_class == CL_ARTEFICE && p_level >= 3 && p_sub == 1) cannon_free = 1;
+    RicaricaMagici();
     short_rests = 2;
     if (p_species == SP_UMANO) p_inspiration = 1;
     p_cond = p_cond & (~PC_AVVELENATO);
     if (p_level >= 3) RisorseSottoclasse();
-    RiposoLungoArtefice();
+    RiposoLungoArtefice(); RiposoLungoClassi();
 ];
 
 ! --------------------------------------------------------------------------
@@ -405,6 +413,7 @@ Default AVANZAMENTO 0;
       CL_GUERRIERO, CL_LADRO:
         if (p_sub == 3) { if (l == 3) slot_max-->1 = 2; if (l >= 4) slot_max-->1 = 3; }
     }
+    SlotClassi(l);
 ];
 
 [ LearnSpells;
@@ -469,6 +478,7 @@ Default AVANZAMENTO 0;
             if (p_level >= 4) give sp_armagica conosciuto;
         }
     }
+    ImparaClassi();
     if (p_feat == FT_INIZ_CHIERICO || p_feat2 == FT_INIZ_CHIERICO) {
         give sp_fiammasacra conosciuto; give sp_guida conosciuto; give sp_curaferite conosciuto;
         if (feat_spell == 0) feat_spell = sp_curaferite;
@@ -504,6 +514,7 @@ Default AVANZAMENTO 0;
     if (p_class == CL_LADRO && p_sub == 4 && p_level >= 3) return 6;
     if (Infiltrato()) return 6;
     if (p_class == CL_ARTEFICE && p_sub == 3 && p_level >= 3) return 8;
+    if (MonacoLibero()) return DadoMarziale();
     if (Artigli()) return 6;
     return 0;
 ];
@@ -511,6 +522,8 @@ Default AVANZAMENTO 0;
     if (p_class == CL_LADRO && p_sub == 4 && p_level >= 3) return DT_PSICHICO;
     if (Infiltrato()) return DT_FULMINE;
     if (p_class == CL_ARTEFICE && p_sub == 3 && p_level >= 3) return DT_TUONO;
+    if (elementi_on && p_class == CL_MONACO) return elementi_on;
+    if (p_class == CL_MONACO && p_level >= 6) return DT_FORZA;    ! Colpi potenziati
     if (Artigli()) return DT_TAGLIENTE;
     return DT_CONTUNDENTE;
 ];
@@ -622,7 +635,7 @@ Global t_manovra = 0; Global v_manovra = 0; Global v_psi = 0;
             n = n - r; if (n < 0) n = 0; print "Un campo di forza attutisce il colpo (-", r, "): ";
         }
     }
-    return n;
+    return DeviaAttacco(n);
 ];
 
 ! Chierico della Luce: Bagliore protettivo (prima del tiro d'attacco di un nemico)
@@ -638,7 +651,7 @@ Global t_manovra = 0; Global v_manovra = 0; Global v_psi = 0;
 
 [ ResisteSottoclasse t;
     if (p_class == CL_BARBARO && p_sub == 2 && wild_aspect == 1 && (p_cond & PC_IRA) && t ~= DT_PSICHICO) rtrue;
-    rfalse;
+    return ResisteClassi(t);
 ];
 
 [ SaveBonusSottoclasse a  b;
@@ -725,6 +738,7 @@ Global t_manovra = 0; Global v_manovra = 0; Global v_psi = 0;
     if (p_class == CL_ARTEFICE && p_sub == 1 && p_level >= 5) { bonus_inc = random(8); bonus_inc_once = 1; }
     if (p_class == CL_ARTEFICE && p_sub == 2 && p_level >= 5 &&
         (sp == sp_dardofuoco or sp_manibruc or sp_raggiorov or sp_spruzzo or sp_infermita or sp_freccia or sp_sfera or sp_falo or sp_fiotto or sp_metallo)) bonus_inc = AbilMod(INT);
+    BonusIncClassi(sp);
     if (bonus_inc < 0) bonus_inc = 0;
 ];
 
@@ -744,7 +758,7 @@ Global t_manovra = 0; Global v_manovra = 0; Global v_psi = 0;
 
 ! Divinatore (6°): Divinazione esperta
 [ DopoIncantesimoSub sp lvl;
-    AbiurazioneLanciata(sp, lvl);
+    AbiurazioneLanciata(sp, lvl); DopoIncantesimoClassi(sp);
     if (p_class == CL_MAGO && p_sub == 3 && p_level >= 6 && lvl >= 2 && expert_div == 0 && slot_cur-->1 < slot_max-->1) {
         expert_div = 1; slot_cur-->1 = slot_cur-->1 + 1;
         print "^(Divinazione esperta: recuperi uno slot di 1° livello.)^";
@@ -830,6 +844,7 @@ Global t_manovra = 0; Global v_manovra = 0; Global v_psi = 0;
 ];
 
 [ AssaltoSub  tgt w;
+    if (p_class == CL_MONACO) return AssaltoMonaco();
     tgt = noun; if (tgt == 0 || ~~(tgt ofclass Mostro)) tgt = FirstHostile();
     if (p_class == CL_CHIERICO && p_sub == 4 && p_level >= 3) {
         if (sub_uses == 0) "Hai esaurito gli usi di Sacerdote di guerra: devi riposare.";
@@ -937,6 +952,7 @@ Object elisir_sperimentale "elisir sperimentale"
 !  Azioni bonus e scheda
 ! --------------------------------------------------------------------------
 [ HaBonusSub;
+    if (HaBonusClassi()) rtrue;
     if (p_class == CL_CHIERICO && p_sub == 4 && sub_uses > 0 && HostilesHere()) rtrue;
     if (p_class == CL_CHIERICO && p_sub == 3 && cd_left > 0 && duplicity_t == 0) rtrue;
     if (p_class == CL_PALADINO && p_sub == 4 && cd_left > 0 && vow_tgt == 0) rtrue;
@@ -951,6 +967,7 @@ Object elisir_sperimentale "elisir sperimentale"
 ];
 
 [ OpzioniBonusSub now n;
+    n = OpzioniBonusClassi(now, n);
     if (now && roboante_m && t_move >= 15 && AnyEngagedActive()) n = BonusItem("ARRETRA (chi ti insegue fa esplodere Lama roboante)", now, 1, n);
     if (infusioni & IN_OMUNCOLO) n = BonusItem("OMUNCOLO <nemico>", now, 1, n);
     if (infusioni & IN_SENTIERO) n = BonusItem("SENTIERO (torna indietro di 4,5 metri)", now, t_mosso, n);
@@ -1027,6 +1044,7 @@ Object elisir_sperimentale "elisir sperimentale"
            print " Cambi modello dopo un riposo (MODELLO).";
         4: print "Pronto alla battaglia. Il Difensore d'acciaio attacca alla fine di ogni tuo turno.";
       }
+      CL_RANGER, CL_WARLOCK, CL_MONACO: PrivilegiClassi();
     }
     if (p_class == CL_PALADINO && p_level >= 6) print "^  Aura di protezione: +", SaveBonusSottoclasse(SAG), " ai tiri salvezza.";
     if (AttacchiExtra()) print "^  Attacco extra: due attacchi con l'azione Attacco.";
