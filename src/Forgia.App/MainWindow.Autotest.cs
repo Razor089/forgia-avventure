@@ -256,6 +256,23 @@ public partial class MainWindow
                 Fotografa(Path.Combine(cartella, prefisso + "o2-effetto.png"));
                 Operazioni.SalvaTraIMieiOggetti(mioOggetto); await Attendi();
                 if (!_vociStrumenti.Any(v => v.Testo.StartsWith("Lanterna di Zarok"))) { errori++; Log("ERRORE: l'oggetto salvato non compare nella casella strumenti"); }
+                async Task ProvaCatalogo(Window f, SceltaCatalogo scelta, string cerca, bool tastiera, Func<int> quanti, string chi)
+                {
+                    if (Tutti(f).OfType<TextBox>().Count() != 1) { errori++; Log($"ERRORE: {chi} vuoto mostra le proprietà dell'avventura"); }
+                    var visto = scelta.CercaEScegli(cerca, tastiera); await Attendi();
+                    if (visto == null || quanti() != 1) { errori++; Log($"ERRORE: {chi}: la voce scelta non si vede o non crea la copia ({visto}, {quanti()})"); }
+                    scelta.CercaEScegli("nessunacosacosi"); await Attendi();
+                    if (quanti() != 1) { errori++; Log($"ERRORE: {chi}: senza risultati crea lo stesso qualcosa"); }
+                }
+                var vuoti = new Forgia.Core.Catalogo.OggettiPersonali(Path.Combine(cartella, "oggetti-vuoti.json"));
+                var fv = new FinestraOggetti(vuoti);
+                await Apri(fv, "o6-oggetti-vuoto.png");
+                await ProvaCatalogo(fv, fv.Catalogo, "arco lungo +2", false, () => Tutti(fv).OfType<ListBoxItem>().Count(i => i.Tag is Oggetto { Nome: "arco lungo +2" }), "«I miei oggetti»");
+                FotografaFinestra(fv, Path.Combine(cartella, prefisso + "o7-oggetti-scelto.png")); fv.Close();
+                var fb = new FinestraBestiario(new Forgia.Core.Catalogo.BestiarioPersonale(Path.Combine(cartella, "bestiario-vuoto.json")));
+                await Apri(fb, "o8-bestiario-vuoto.png");
+                await ProvaCatalogo(fb, fb.Manuale, "goblin", true, () => Tutti(fb).OfType<ListBoxItem>().Count(i => i.Tag is Mostro), "il bestiario personale");
+                fb.Close();
                 var fo = new FinestraOggetti(Operazioni.Oggetti);
                 await Apri(fo, "o3-miei-oggetti.png"); fo.Close();
                 if (Operazioni.Oggetti.Oggetti.Count != 1) { errori++; Log("ERRORE: «I miei oggetti» non conserva l'elenco"); }

@@ -218,6 +218,21 @@ ProvaScorrimento("cosa classica", faro, faro.TutteLeEntita().OfType<Cosa>().Firs
     Verifica(incantesimi != null, "oggetto personalizzato: con l'effetto compaiono i suoi campi");
     incantesimi?.RaiseEvent(new Avalonia.Controls.RequestBringIntoViewEventArgs { RoutedEvent = Avalonia.Controls.Control.RequestBringIntoViewEvent, TargetObject = incantesimi, TargetRect = new Avalonia.Rect(incantesimi.Bounds.Size) }); Attendi(); Foto(w, "26_effetto");
     Forgia.Core.Editor.Operazioni.SalvaTraIMieiOggetti(lanterna); Attendi();
+    foreach (var (finestra, scelta, cerca, chi) in new Func<(Avalonia.Controls.Window, SceltaCatalogo, string, string)>[]
+    {
+        () => { var f = new FinestraOggetti(new Forgia.Core.Catalogo.OggettiPersonali(Path.Combine(uscita, prefisso + "oggetti-vuoti.json"))); return (f, f.Catalogo, "arco lungo +2", "oggetti"); },
+        () => { var f = new FinestraBestiario(new Forgia.Core.Catalogo.BestiarioPersonale(Path.Combine(uscita, prefisso + "bestiario-vuoto.json"))); return (f, f.Manuale, "goblin", "bestiario"); },
+    }.Select(crea => crea()))
+    {
+        int Copie() => finestra.GetVisualDescendants().OfType<Avalonia.Controls.ListBoxItem>().Count(i => i.Tag is Entita);
+        finestra.Show(); Attendi(); Foto(finestra, "30_" + chi + "_vuoto");
+        Verifica(finestra.GetVisualDescendants().OfType<Avalonia.Controls.TextBox>().Count(t => t.IsEffectivelyVisible) == 1, chi + ": senza voci non mostra le proprietà dell'avventura");
+        scelta.CercaEScegli(cerca); Attendi(); Foto(finestra, "31_" + chi + "_scelto");
+        Verifica(Copie() == 1, chi + ": la voce scelta crea la copia");
+        scelta.CercaEScegli("nessunacosacosi"); Attendi();
+        Verifica(Copie() == 1, chi + ": senza risultati non crea niente");
+        finestra.Close();
+    }
     var fo = new FinestraOggetti(Forgia.Core.Editor.Operazioni.Oggetti!) { Width = 1100, Height = 800 };
     fo.Show(); Foto(fo, "27_miei_oggetti"); fo.Close();
     Verifica(Forgia.Core.Editor.Operazioni.Oggetti!.Oggetti.Any(o => o.Nome == "lanterna di Zarok"), "«I miei oggetti» conserva l'oggetto salvato");

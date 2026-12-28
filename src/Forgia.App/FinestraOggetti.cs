@@ -17,7 +17,6 @@ public sealed class FinestraOggetti : Window
     private readonly Documento _doc;
     private readonly Azioni _azioni;
     private readonly ListBox _elenco = new() { Background = Brushes.Transparent, BorderThickness = new Thickness(0) };
-    private readonly ComboBox _modello = new() { IsEditable = true, IsTextSearchEnabled = true, Margin = new Thickness(0, 2, 0, 2) };
     private readonly string? _cartella;
     private bool _sincronizza;
 
@@ -32,22 +31,19 @@ public sealed class FinestraOggetti : Window
         Background = (Brush)FindResource("TexCuoio");
         FontFamily = (FontFamily)FindResource("FontTesto");
 
-        var proprieta = new EditorProprieta(_doc, _azioni) { NeiMieiOggetti = true };
+        var proprieta = new EditorProprieta(_doc, _azioni) { NeiMieiOggetti = true, SenzaSelezione = "Nessun oggetto: creane uno vuoto o scegline uno dal catalogo, qui a sinistra." };
         proprieta.CartaRichiesta += o => Stampa(o);
         _doc.StrutturaCambiata += Aggiorna;
         _doc.ContenutoCambiato += Aggiorna;
         _doc.SelezioneCambiata += () => { if (_doc.Selezione == null && Stanza.Contenuto.Count > 0) _doc.Selezione = Stanza.Contenuto[0]; Seleziona(); };
         _elenco.SelectionChanged += (_, _) => { if (!_sincronizza && _elenco.SelectedItem is ListBoxItem { Tag: Oggetto m }) _doc.Selezione = m; };
 
-        foreach (var m in OggettiMagici.Tutti) _modello.Items.Add(new ComboBoxItem { Content = Azioni.Maiuscola(m.Nome), Tag = m });
-
         var sinistra = new StackPanel { Margin = new Thickness(8) };
         sinistra.Children.Add(new TextBlock { Text = "I tuoi oggetti sono disponibili in tutte le avventure: li trovi nel gruppo «I miei oggetti» della casella degli strumenti e nei menu «Aggiungi».",
             TextWrapping = TextWrapping.Wrap, FontStyle = FontStyles.Italic, Foreground = (Brush)FindResource("NotaTesto"), Margin = new Thickness(0, 0, 0, 8) });
         sinistra.Children.Add(Pulsante("✚  Nuovo oggetto vuoto", NuovoOggetto));
-        sinistra.Children.Add(new TextBlock { Text = "oppure parti da un oggetto magico del catalogo:", Margin = new Thickness(0, 10, 0, 0) });
-        sinistra.Children.Add(_modello);
-        sinistra.Children.Add(Pulsante("⧉  Crea una copia da modificare", DaModello));
+        sinistra.Children.Add(new TextBlock { Text = "oppure copiane uno dal catalogo:", Margin = new Thickness(0, 10, 0, 0) });
+        sinistra.Children.Add(Catalogo = new SceltaCatalogo("🔍  Cerca nel catalogo…", Cerca));
         sinistra.Children.Add(Pulsante("🖨  Stampa le carte (PDF)…", () => Stampa(null)));
         sinistra.Children.Add(new Separator { Margin = new Thickness(0, 10, 0, 6) });
         var scroll = new ScrollViewer { Content = _elenco, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
@@ -93,13 +89,10 @@ public sealed class FinestraOggetti : Window
 
     public void NuovoOggetto() => _azioni.Aggiungi(Stanza, OggettiMagici.NuovoPersonalizzato());
 
-    private void DaModello()
-    {
-        var testo = (_modello.Text ?? "").Trim();
-        var mod = (_modello.SelectedItem as ComboBoxItem)?.Tag as ModelloMagico ?? (testo.Length == 0 ? null : OggettiMagici.Tutti.FirstOrDefault(m => Operazioni.Corrisponde(m.Nome, testo)));
-        if (mod == null) { MessageBox.Show(this, "Scegli un oggetto dall'elenco.", "Forgia"); return; }
-        _azioni.Aggiungi(Stanza, mod.Crea());
-    }
+    public SceltaCatalogo Catalogo { get; private set; } = null!;
+
+    private IReadOnlyList<(string, Action)> Cerca(string testo) => OggettiMagici.Tutti.Where(m => Operazioni.Corrisponde(m.Nome, testo))
+        .Select(m => (Operazioni.Maiuscola(m.Nome), (Action)(() => _azioni.Aggiungi(Stanza, m.Crea())))).ToList();
 
     /// <summary>Apre le carte: solo quella chiesta oppure tutte quelle dell'utente.</summary>
     private void Stampa(Oggetto? una)
@@ -123,7 +116,7 @@ public sealed class FinestraOggetti : Window
     private void Seleziona()
     {
         _sincronizza = true;
-        _elenco.SelectedItem = _elenco.Items.OfType<ListBoxItem>().FirstOrDefault(i => ReferenceEquals(i.Tag, _doc.Selezione));
+        _elenco.SelectedItem = _elenco.Items.OfType<ListBoxItem>().FirstOrDefault(i => i.Tag != null && ReferenceEquals(i.Tag, _doc.Selezione));
         _sincronizza = false;
     }
 }

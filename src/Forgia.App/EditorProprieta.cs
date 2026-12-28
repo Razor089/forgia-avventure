@@ -53,6 +53,9 @@ public sealed partial class EditorProprieta : ScrollViewer
         Dispatcher.BeginInvoke(() => { _ricostruzionePianificata = false; Mostra(); }, System.Windows.Threading.DispatcherPriority.Background);
     }
 
+    /// <summary>Nelle finestre senza un'avventura: il messaggio da mostrare quando non è selezionato niente.</summary>
+    public string? SenzaSelezione { get; init; }
+
     public void Mostra()
     {
         foreach (var o in _osservati) o.PropertyChanged -= ValoreCambiato;
@@ -68,6 +71,7 @@ public sealed partial class EditorProprieta : ScrollViewer
             case Collegamento c when classica: MostraCollegamentoClassico(c); break;
             case Cosa c: MostraEntita(c); MostraCosa(c); break;
             case Persona p: MostraEntita(p); MostraPersona(p); break;
+            case null when SenzaSelezione != null: Nota(SenzaSelezione); break;
             case null when classica: MostraAvventuraClassica(_doc.Avventura); break;
             case Stanza s: MostraStanza(s); break;
             case Collegamento c: MostraCollegamento(c); break;
