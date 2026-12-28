@@ -16,8 +16,9 @@ QUALE ZIP
   Forgia-...-mac-x64.zip    per i Mac con processore Intel
 
 AGGIORNAMENTI
-  Quando esce una nuova versione Forgia mostra un avviso: premi "Scarica",
-  chiudi Forgia e sostituisci l'app nella cartella Applicazioni.
+  Quando esce una nuova versione Forgia mostra un avviso: premi "Aggiorna e
+  riavvia" e autorizza. Forgia scarica la nuova versione, sostituisce l'app e
+  si riapre da sola. Funziona se Forgia è nella cartella Applicazioni.
 
 PER GIOCARE LE AVVENTURE (tasto "Gioca" o F5)
   L'interprete (Lectrote) è incluso in Forgia: non serve installare nulla.

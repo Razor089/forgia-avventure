@@ -647,6 +647,8 @@ classDiagram
 | `dnd_actions.h` | azioni del giocatore (attacco, schivata, disimpegno…) |
 | `dnd_spells.h` | incantesimi |
 | `dnd_sottoclassi.h` | livelli 2-6, sottoclassi, avanzamento |
+| `dnd_classi.h` | ranger, warlock e monaco: privilegi 1-6, dodici sottoclassi, suppliche, punti concentrazione, i loro incantesimi |
+| `dnd_magici.h` | classe `Magico` (proprietà `mg_*`): scheda, sintonia, bonus passivi, cariche ed effetti con USA |
 | `dnd_artefice.h` | artefice: resto della lista degli incantesimi, Servo omuncolo, stivali, oggetti replicati (`OggettoReplicato`) |
 | `dnd_mondo.h` | `Stanza`, `Porta`, `Trappola`, forzieri e consumabili |
 | `dnd_avanzati.h` | `Meccanismo`, `Fulcro`, prove sugli oggetti, abilità speciali dei mostri |
@@ -1122,10 +1124,72 @@ classDiagram
     GeneratoreClassico ..> forgia_classica_h : include
 ```
 
+## Oggetti magici e carte
+
+`Oggetto.Scheda` è null per gli oggetti comuni. Il generatore aggiunge `class Magico` e le proprietà `mg_*` solo se la scheda c'è; gli enum
+`EffettoMagico`, `Rarita` e `RicaricaMagica` seguono l'ordine delle costanti del motore. Le carte (63 × 88 mm) sono vettoriali e disegnate su `ITela`,
+come le mappe; `SfogliaPdf` è l'anteprima condivisa.
+
+```mermaid
+classDiagram
+    class Oggetto {
+        +TipoOggetto Tipo
+        +SchedaMagica Scheda
+        +PuoAvereScheda(tipo) bool
+    }
+    class SchedaMagica {
+        +Rarita Rarita
+        +bool Sintonia
+        +int BonusCa
+        +EffettoMagico Effetto
+        +string Incantesimo
+        +int Cariche
+    }
+    class OggettiMagici {
+        <<static>>
+        +Tutti ModelloMagico[]
+        +NuovoPersonalizzato() Oggetto
+    }
+    class OggettiPersonali {
+        +List~Oggetto~ Oggetti
+        +Carica(percorso)
+        +Salva()
+    }
+    class SchedeOggetti {
+        <<static>>
+        +Testo(oggetto) string
+        +RigaTipo(oggetto) string
+        +Incantesimi
+    }
+    class Carte {
+        <<static>>
+        +Componi(oggetti, titolo, dorsi) DocumentoPdf
+        +Disegna(tela, oggetto, piede)
+    }
+    class FinestraCarte
+    class FinestraOggetti
+    class SfogliaPdf
+    class Magico {
+        <<Inform>>
+        mg_rar, mg_sint, mg_ca
+        mg_eff, mg_car
+    }
+    Oggetto --> "0..1" SchedaMagica
+    OggettiMagici ..> Oggetto : crea
+    OggettiPersonali o-- Oggetto
+    SchedeOggetti ..> SchedaMagica : legge
+    Carte ..> SchedeOggetti
+    FinestraCarte --> Carte
+    FinestraCarte *-- SfogliaPdf
+    FinestraOggetti --> OggettiPersonali
+    FinestraOggetti --> FinestraCarte
+    GeneratoreInform ..> Magico : genera
+```
+
 ## Aggiornamenti
 
-Windows usa [Velopack](https://velopack.io) (`Avvio.cs`, `MainWindow.Aggiornamenti.cs`); il Mac, la cui app non è firmata, avvisa e apre
-il download (`Forgia.Core/Aggiornamenti/ControlloVersione.cs`).
+Windows usa [Velopack](https://velopack.io) (`Avvio.cs`, `MainWindow.Aggiornamenti.cs`); il Mac cerca la release con `ControlloVersione` e,
+avuto il consenso dell'utente, si sostituisce con `AggiornamentoMac` (`Forgia.Core/Aggiornamenti`).
 
 ```mermaid
 sequenceDiagram
@@ -1175,6 +1239,36 @@ classDiagram
     ControlloVersione ..> NuovaVersione
 ```
 
+Su Mac:
+
+```mermaid
+sequenceDiagram
+    actor U as Utente
+    participant F as FinestraPrincipale (Mac)
+    participant A as AggiornamentoMac
+    participant G as GitHub Releases
+    participant S as aggiorna.sh
+    F->>G: ControlloVersione.Cerca()
+    G-->>F: zip, impronta SHA-256, dimensione
+    U->>F: Aggiorna e riavvia, poi Autorizza
+    F->>A: Scarica() e controllo dell'impronta
+    F->>A: Prepara(): ditto, identificatore, versione, codesign
+    F->>U: altre finestre aperte? modifiche da salvare?
+    F->>A: Avvia()
+    A->>S: processo da aspettare, app nuova, app vecchia
+    Note over F,S: Forgia si chiude
+    S->>S: vecchia da parte, copia della nuova
+    alt cartella non scrivibile
+        S->>U: macOS chiede la password di un amministratore
+    end
+    S->>F: open Forgia.app con l'avventura
+    Note over S: se la copia non riesce torna la vecchia e al riavvio Forgia lo dice
+```
+
+- **Mac, limiti**: l'app non è firmata con un certificato Apple. Scaricata dal browser va sbloccata a mano la prima volta; gli aggiornamenti
+  scaricati da Forgia non ricevono la quarantena. Forgia non toglie quarantene da sola. Da una copia provvisoria di macOS (AppTranslocation)
+  o da un disco esterno non si aggiorna: chiede di spostarla in Applicazioni (`Impedimento`).
+- **Mac, prova**: `Forgia.Verifiche aggiorna-mac <zip> <versione> <cartella>` esegue lo scambio vero e controlla che l'app si riapra; lo fa la CI.
 - **Installer**: `distribuzione/windows/forgia.iss` (Inno Setup) chiede la cartella e lancia il setup di Velopack con `--silent --installto`.
   Velopack svuota la cartella di destinazione e la cancella alla disinstallazione: `Problema()` accetta solo cartelle nuove, vuote o con
   un'installazione di Forgia, scrivibili e con Forgia chiusa. Se Forgia è già altrove, la vecchia copia viene tolta. La CI lo collauda con

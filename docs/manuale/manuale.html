@@ -71,7 +71,7 @@
   <li><a href="#stanze">Stanze</a></li>
   <li><a href="#uscite">Uscite, porte e chiavi</a></li>
   <li><a href="#mostri">Mostri e personaggi</a></li>
-  <li><a href="#oggetti">Oggetti, forzieri e tesori</a></li>
+  <li><a href="#oggetti">Oggetti, forzieri e tesori</a>, <a href="#magici">oggetti magici</a> e <a href="#carte">carte da stampare</a></li>
   <li><a href="#trappole">Trappole</a></li>
   <li><a href="#avanzati">Elementi avanzati: enigmi, sigilli, prove e mostri speciali</a></li>
   <li><a href="#avventura">Titolo, introduzione e vittoria</a></li>
@@ -139,11 +139,13 @@ Che tipo di avventura creare lo scegli all'avvio, nella finestra <b>Nuovo proget
 <p>All'avvio Forgia controlla se è uscita una nuova versione e, se c'è, mostra un avviso sopra la mappa.</p>
 <ul>
   <li><b>Windows</b>: <b>Aggiorna e riavvia</b> scarica la nuova versione, chiede di salvare se serve e riapre Forgia con la stessa avventura.</li>
-  <li><b>Mac</b>: <b>Scarica</b> apre il download; chiudi Forgia, sostituisci l'app in Applicazioni e, se macOS la blocca, sbloccala come la prima volta.</li>
+  <li><b>Mac</b>: <b>Aggiorna e riavvia</b> chiede il permesso (<b>Autorizza e aggiorna</b>), scarica la nuova versione, controlla che sia quella pubblicata, sostituisce l'app
+      e la riapre con la stessa avventura. Se la cartella è protetta, macOS chiede la password di un amministratore. Forgia deve stare in <b>Applicazioni</b> (non nella cartella dei download).
+      Se qualcosa non va, resta la versione di prima e puoi scegliere <b>Scarica a mano</b>.</li>
 </ul>
 <p>Dal menu <b>?</b> puoi cercare subito gli aggiornamenti o spegnere il controllo all'avvio. Le tue avventure e le impostazioni restano dove sono:
 salvale però fuori dalla cartella del programma, che a ogni aggiornamento viene sostituita.</p>
-<p>Le versioni fino alla 0.15.2 non hanno questa funzione: passa alla 0.16 scaricandola una volta a mano.</p>
+<p>Le versioni fino alla 0.15.2 (su Mac fino alla 0.31.0) non si aggiornano da sole: passa a quella attuale scaricandola una volta a mano.</p>
 
 <h3>Su Mac</h3>
 <ol class="passi">
@@ -2735,6 +2737,7 @@ sconfiggere proprio quel mostro, anche se debole, non se ne va: finisce l'eroe.<
   <tr><td>Fuoco dell'alchimista</td><td>Si lancia contro un nemico: 1d4 danni da fuoco e continua a bruciare.</td></tr>
   <tr><td>Forziere</td><td>Contenitore, anche chiuso a chiave (chiave o scasso): con la chiave giusta in tasca, <span class="cmd">apri</span> lo apre da solo. <b>Tasto destro → Metti dentro</b> per riempirlo. Può essere distruttibile (vedi sotto).</td></tr>
   <tr><td>Scudo</td><td>+2 alla CA quando il giocatore lo imbraccia (<span class="cmd">imbraccia lo scudo</span>). Uno solo alla volta; non con un'arma a due mani; maghi e ladri non hanno competenza.</td></tr>
+  <tr><td>Oggetto personalizzato</td><td>Un oggetto inventato da te, con i suoi effetti e la sua carta (vedi <a href="#magici">sotto</a>).</td></tr>
   <tr><td>Piede di porco</td><td>Dà <b>vantaggio</b> alle prove di Forza dove si può fare leva: forzare un forziere o un mobile distruttibile, sfondare una porta (regola del Manuale del giocatore 2024).</td></tr>
 </table>
 <p>Per ogni oggetto: <b>nome senza articolo</b> («spada arrugginita»), <b>genere</b> e <b>plurale</b> (servono per frasi corrette come «la prendi» / «li prendi»),
@@ -2758,6 +2761,66 @@ all'elemento. Spunta i campi da cambiare e premi <b>Sostituisci nei campi spunta
   <li><b>Parola intera</b> evita i pezzi di parola: «re» non trova «regina».</li>
   <li>Il codice Inform aggiuntivo, i verbi delle reazioni e i dati del bestiario non vengono toccati. Tutta la sostituzione si annulla con un solo <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</li>
 </ul>
+
+<h3 id="magici">Oggetti magici e personalizzati</h3>
+<p>Nella casella degli strumenti, sotto le armature, ci sono <b>87 oggetti magici</b> dell'SRD 5.2.1 divisi in sette gruppi: armi magiche, armature e scudi, anelli e amuleti,
+indumenti, bacchette e bastoni, meraviglie, pozioni e pergamene. Ognuno ha già descrizione, rarità, effetti e carta da stampare. Gli stessi oggetti sono nel menu
+<b>✚ Aggiungi → ✦ Oggetti magici</b> di stanze, mostri e forzieri.</p>
+<p>Per inventarne uno tuo ci sono tre strade:</p>
+<ul>
+  <li><b>✦ Oggetto personalizzato</b> (gruppo Oggetti): parte vuoto. Può essere una cosa qualsiasi con un nome, una descrizione e, se vuoi, un effetto.</li>
+  <li>Aggiungi un oggetto magico del catalogo e cambialo: nome, testo e numeri sono tutti modificabili.</li>
+  <li>Su un'arma, un'armatura o uno scudo comune premi <b>✦ Rendilo magico</b> nelle proprietà.</li>
+</ul>
+<h4>Darlo come ricompensa</h4>
+<p>Un oggetto personalizzato si usa come tutti gli altri:</p>
+<ul>
+  <li><b>In una stanza</b>: trascinalo dalla casella (su Mac un clic con la stanza selezionata).</li>
+  <li><b>Bottino</b>: tasto destro sul mostro → <b>Dagli un oggetto</b>; il giocatore lo trova con <span class="cmd">perquisisci</span>.</li>
+  <li><b>In un forziere</b>: tasto destro → <b>Metti dentro</b>.</li>
+  <li><b>Premio di una prova</b>: mettilo dentro l'oggetto della prova e sceglilo in <i>Premio</i>. Nei <b>dialoghi</b> lo consegna una risposta.</li>
+  <li><b>Obiettivo</b>: può essere l'oggetto da trovare per vincere (capitolo 13).</li>
+</ul>
+<h4>La scheda</h4>
+<table>
+  <tr><th style="width:28%">Sezione</th><th>Cosa si imposta</th></tr>
+  <tr><td>Scheda e carta</td><td>L'anteprima della carta, che cambia mentre scrivi; <b>rarità</b> (dà il colore alla carta; <i>speciale</i> per ciò che non è magico), <b>disegno</b>, tipo, testo
+      delle regole. Se lasci vuoto <b>Cosa fa</b>, Forgia scrive il testo dalle impostazioni e lo tiene aggiornato. <b>Va indossato</b> per anelli, mantelli e stivali.
+      <b>Richiede sintonia</b>, volendo solo per alcune classi.</td></tr>
+  <tr><td>Bonus finché è in uso</td><td>Per le armi: bonus a colpire e ai danni, danni in più (anche solo contro i non morti). Per tutti: CA, tiri salvezza, prove, tiro per colpire e CD degli incantesimi,
+      velocità, una caratteristica portata a un valore fisso (Forza 19), vantaggio all'iniziativa o ad alcune abilità, resistenze, colpi critici annullati, luce.</td></tr>
+  <tr><td>Quando si usa</td><td>Cura, punti ferita temporanei, uno dei <b>96 incantesimi</b> del gioco, danni a uno o a tutti i nemici (con tiro salvezza), antidoto, bonus fino al riposo, oppure solo una frase.
+      Si può consumare o avere <b>cariche</b> che tornano con il riposo lungo; può costare l'azione o l'azione bonus.</td></tr>
+</table>
+<p>Il controllo (<kbd>F7</kbd>) avvisa se un oggetto magico non fa niente, se manca l'incantesimo o se un effetto non ha dadi.</p>
+<h4>Come li usa il giocatore</h4>
+<ul>
+  <li><span class="cmd">esamina anello</span> mostra la scheda: rarità, effetti, cariche rimaste.</li>
+  <li><span class="cmd">indossa</span> e <span class="cmd">impugna</span> per ciò che si porta addosso; <span class="cmd">usa bacchetta contro ogre</span> e <span class="cmd">bevi pozione</span> per gli effetti.</li>
+  <li><span class="cmd">sintonizzati con l'anello</span> (fuori dal combattimento) fa funzionare gli oggetti che lo richiedono, <b>al massimo tre</b>; <span class="cmd">sintonia</span> li elenca, <span class="cmd">desintonizzati dall'anello</span> libera un posto.</li>
+</ul>
+<div class="nota"><b>Adattati al gioco.</b> Nell'avventura le durate sono semplificate: una pozione che nelle regole dura un'ora vale fino al prossimo riposo, e le cariche tornano con il riposo lungo invece che all'alba.</div>
+<h4>I miei oggetti</h4>
+<p><b>Strumenti → I miei oggetti</b> raccoglie gli oggetti che vuoi ritrovare in tutte le avventure, come il bestiario personale fa con i mostri. Si creano lì, da zero o da una copia del catalogo,
+oppure con <b>★ Salva tra i miei oggetti</b> (proprietà o tasto destro). Compaiono nel gruppo <b>I miei oggetti</b> della casella. Ogni avventura ne riceve una copia: cambiarla non tocca l'originale.</p>
+<figure>
+  <img src="img/miei_oggetti.png" alt="La finestra I miei oggetti" style="width:88%">
+  <figcaption>I miei oggetti: una lanterna inventata che lancia Palla di fuoco, con la sua carta</figcaption>
+</figure>
+<h3 id="carte">Carte degli oggetti da stampare</h3>
+<p>Per chi gioca al tavolo, ogni oggetto diventa una <b>carta</b> da dare al giocatore, nel formato dei giochi di carte collezionabili (<b>63 × 88 mm</b>): nome, disegno, tipo e rarità,
+regole e descrizione. Entra nelle bustine protettive comuni.</p>
+<ol class="passi">
+  <li>Apri <b>Avventura → Carte degli oggetti (PDF)</b>, oppure <b>🖨 Stampa le carte</b> nelle proprietà di un oggetto o con il tasto destro.</li>
+  <li>Spunta gli oggetti: quelli dell'avventura (anche bottini e contenuto dei forzieri), i tuoi e tutto il catalogo. Il titolo di un gruppo li sceglie tutti.</li>
+  <li>Con <b>Aggiungi il dorso</b> ogni foglio è seguito dal suo retro, già specchiato per la stampa fronte-retro sul lato lungo.</li>
+  <li><b>Salva il PDF</b> e stampalo <b>al 100%</b> («Dimensioni effettive»), nove carte per foglio A4; poi taglia seguendo i segni.</li>
+</ol>
+<figure>
+  <img src="img/carte_oggetti.png" alt="La finestra delle carte" style="width:92%">
+  <figcaption>Le carte: a sinistra la scelta, a destra il foglio A4 come uscirà</figcaption>
+</figure>
+<div class="nota">Un'avventura con oggetti magici o personalizzati si apre solo con Forgia 0.32 o successiva.</div>
 
 <h3>Oggetti distruttibili</h3>
 <p>I giocatori amano rompere le cose. Un <b>forziere</b>, un <b>elemento di scena</b> (un armadio, una cassa, una statua di gesso) o un <b>oggetto</b>
@@ -2918,6 +2981,7 @@ la sala delle tombe 2: l'eroe affronta il ghoul al 3° livello.</p>
   <tr><td>5°</td><td>Bonus di competenza +3. <b>Attacco extra</b> per barbaro, guerriero, paladino, artefice armaiolo e fabbro da battaglia.
       Incantesimi di 3° livello (Palla di fuoco, Fulmine, Spiriti guardiani) per mago e chierico, di 2° per paladino e artefice
       (l'artefice impara tutti quelli della sua lista, più gli incantesimi della specializzazione).
+      Attacco extra anche per ranger e monaco; il warlock passa a slot di 3° livello.
       Trucchetti con due dadi di danno, Attacco furtivo 3d6 e Schivata prodigiosa per il ladro.</td></tr>
   <tr><td>6°</td><td>Il secondo privilegio della sottoclasse. Quarta ira, terzo uso di Incanalare divinità, Aura di protezione del paladino,
       altre due Maestrie per il ladro, un secondo aumento di caratteristica per il guerriero, una terza infusione per l'artefice.</td></tr>
@@ -2932,6 +2996,19 @@ la sala delle tombe 2: l'eroe affronta il ghoul al 3° livello.</p>
   <tr><td>Mago</td><td>Evocatore (Trucchetto potente), Abiuratore (scudo arcano), Divinatore (PRESAGIO), Illusionista (ILLUSIONE)</td></tr>
   <tr><td>Paladino</td><td>Devozione (ARMA SACRA), Gloria (Punizione ispiratrice), Antichi (COLLERA della natura), Vendetta (VOTO di inimicizia)</td></tr>
   <tr><td>Artefice</td><td>Artigliere (cannone occulto), Alchimista (elisir sperimentali), Armaiolo (armatura arcana a modello Guardiano o Infiltrato, armature pesanti), Fabbro da battaglia (Difensore d'acciaio)</td></tr>
+  <tr><td>Ranger</td><td>Cacciatore (PREDA), Signore delle bestie (BESTIA), Cacciatore delle tenebre (Colpo terribile), Viandante fatato (danni psichici, Fascino ultraterreno)</td></tr>
+  <tr><td>Warlock</td><td>Patrono Immondo (PF temporanei a ogni nemico abbattuto), Signore fatato (Passo velato gratuito), Celestiale (RISANA), Grande antico (danni psichici, LEGAME)</td></tr>
+  <tr><td>Monaco</td><td>Mano aperta (rovesciare e spingere con RAFFICA), Ombra (OMBRA, BALZO), Elementi (ELEMENTI, ESPLOSIONE), Misericordia (RISANA, Mano del dolore)</td></tr>
+</table>
+<h3>Ranger, warlock e monaco</h3>
+<table>
+  <tr><th style="width:14%">Classe</th><th>Come si gioca</th></tr>
+  <tr><td>Ranger</td><td>Destrezza e Saggezza, armi e pochi incantesimi. <b>Marchio del cacciatore</b> (azione bonus, due volte al giorno gratis, tre dal 5°) aggiunge 1d6 a ogni colpo sul nemico marchiato
+      e passa a un altro quando il primo muore. Dal 2° una Maestria e uno stile di combattimento, dal 6° 3 metri di velocità in più.</td></tr>
+  <tr><td>Warlock</td><td>Carisma. <b>Deflagrazione occulta</b> è l'attacco di ogni turno; gli slot sono pochi, ma del livello più alto e tornano anche con il <b>riposo breve</b>.
+      Le <b>suppliche occulte</b> (<span class="cmd">suppliche</span>) sono una al 1° livello, tre dal 2°, cinque dal 5°. <span class="cmd">scaltrezza</span>: una volta al giorno recupera metà degli slot.</td></tr>
+  <tr><td>Monaco</td><td>Destrezza e Saggezza, <b>senza armatura né scudo</b>. <span class="cmd">assalto</span> aggiunge un colpo senz'armi con l'azione bonus. Un <b>punto concentrazione</b> per livello, che torna con ogni riposo:
+      <span class="cmd">raffica</span> (due colpi), <span class="cmd">difesa</span> (disimpegno e schivata), <span class="cmd">vento</span> (disimpegno e scatto). Dal 3° devia gli attacchi, dal 5° può stordire.</td></tr>
 </table>
 <h3>L'artefice</h3>
 <p>L'artefice segue le regole del <i>Calderone omnicomprensivo di Tasha</i> (2020): non fa parte dell'SRD, perciò le meccaniche e i nomi sono quelli
@@ -3598,7 +3675,7 @@ lungo i segni e accosta i fogli seguendo i numeri.</div>
 
 <!-- ================================================================= -->
 <h2 id="giocatori">18. Come si gioca (per i giocatori)</h2>
-<p>All'inizio il gioco guida la creazione del personaggio: classe (barbaro, chierico, guerriero, ladro, mago, paladino, artefice), specie,
+<p>All'inizio il gioco guida la creazione del personaggio: classe (barbaro, chierico, guerriero, ladro, mago, paladino, artefice, ranger, warlock, monaco), specie,
 background e abilità. Poi si scrivono comandi in italiano; <span class="cmd">aiuto</span> li elenca tutti; l'elenco completo è nel <a href="#glossario-dnd">glossario</a> (capitolo 19).</p>
 <table>
   <tr><th style="width:26%">Situazione</th><th>Comandi</th></tr>
@@ -3880,7 +3957,22 @@ le parole tra parentesi sono sinonimi o abbreviazioni dello stesso comando.</p>
   <tr><td><span class="cmd">modello guardiano</span> / <span class="cmd">infiltrato</span>, <span class="cmd">campo difensivo</span></td><td>Artefice armaiolo: sceglie il modello dell'armatura e usa il campo difensivo.</td></tr>
   <tr><td><span class="cmd">crea cannone</span>, <span class="cmd">spara contro</span> …</td><td>Artefice artigliere: crea il cannone occulto e lo fa sparare.</td></tr>
   <tr><td><span class="cmd">omuncolo contro</span> …, <span class="cmd">pietra contro</span> …, <span class="cmd">sfera contro</span> …, <span class="cmd">riscalda</span>, <span class="cmd">sentiero</span>, <span class="cmd">ricarica</span></td><td>Artefice: servo omuncolo, sassolini incantati, sfera infuocata, Riscaldare il metallo, stivali del sentiero tortuoso, anello che ricarica gli slot.</td></tr>
+  <tr><td><span class="cmd">preda</span>, <span class="cmd">bestia contro</span> …</td><td>Ranger cacciatore: cambia la Preda del cacciatore dopo un riposo. Signore delle bestie: fa attaccare la bestia.</td></tr>
+  <tr><td><span class="cmd">suppliche</span>, <span class="cmd">scaltrezza</span></td><td>Warlock: elenca le suppliche occulte; recupera metà degli slot.</td></tr>
+  <tr><td><span class="cmd">legame con</span> …</td><td>Warlock del Grande antico (6°): svantaggio al nemico, vantaggio a te.</td></tr>
+  <tr><td><span class="cmd">raffica</span>, <span class="cmd">difesa</span>, <span class="cmd">vento</span></td><td>Monaco: un punto concentrazione e l'azione bonus per due colpi, per difendersi o per scattare.</td></tr>
+  <tr><td><span class="cmd">ombra</span>, <span class="cmd">balzo verso</span> …, <span class="cmd">elementi</span>, <span class="cmd">esplosione contro</span> …</td><td>Monaco dell'Ombra e degli Elementi.</td></tr>
+  <tr><td><span class="cmd">risana</span></td><td>Cura per il warlock del Celestiale e per i monaci della Misericordia e della Mano aperta (6°).</td></tr>
+  <tr><td><span class="cmd">mangia bacche</span></td><td>Ranger: le bacche dell'incantesimo Bacche benefiche, 1 PF l'una.</td></tr>
   <tr><td><span class="cmd">soffia contro</span> …, <span class="cmd">adrenalina</span></td><td>Dragonide (soffio) e orco (Scatto d'adrenalina).</td></tr>
+</table>
+
+<h4>Oggetti magici</h4>
+<table>
+  <tr><th style="width:34%">Comando</th><th>Cosa fa</th></tr>
+  <tr><td><span class="cmd">usa</span> …, <span class="cmd">usa</span> … <span class="cmd">contro</span> …</td><td>Attiva l'effetto di un oggetto magico, se serve contro un nemico. Per le pozioni anche <span class="cmd">bevi</span>.</td></tr>
+  <tr><td><span class="cmd">sintonizzati con</span> …</td><td>Entra in sintonia con un oggetto che lo richiede (al massimo tre, fuori dal combattimento).</td></tr>
+  <tr><td><span class="cmd">sintonia</span>, <span class="cmd">desintonizzati da</span> …</td><td>Elenca gli oggetti in sintonia; scioglie un legame.</td></tr>
 </table>
 
 <h4>Personaggio, regole e riposo</h4>
@@ -4038,6 +4130,13 @@ senza chiudere il passaggio tra le uscite; <code>Pianta.Da</code> unisce arredi,
 <code>FinestraStampa</code> ne ridisegna le <code>Pagine</code> ripetendo i comandi registrati, quindi l'anteprima coincide con il file. Una parola nuova si aggiunge
 al vocabolario di <code>Riconoscitore</code> (<code>V</code> per un tipo esistente, <code>Mio</code> per una sagoma con il nome).</p>
 <figure><img src="img/diag_14_mappe.svg" alt="Diagramma delle classi delle mappe da tavolo" style="width:88%"><figcaption>Classi delle mappe da tavolo</figcaption></figure>
+<p><b>Oggetti magici</b>: <code>Oggetto.Scheda</code> (<code>SchedaMagica</code>, null per gli oggetti comuni) contiene rarità, sintonia, bonus ed effetto. <code>OggettiMagici.Tutti</code> è il catalogo
+(chiave, gruppo, funzione che crea l'oggetto), <code>SchedeOggetti</code> scrive il testo delle regole (<code>TestoAutomatico</code>), la riga del tipo e l'elenco dei 96 incantesimi, <code>OggettiPersonali</code>
+salva «I miei oggetti» in <code>oggetti.json</code>. <code>Operazioni.CreaDaCodice</code> riconosce <code>magico:&lt;chiave&gt;</code> e <code>mio:&lt;id&gt;</code>. Il pannello è <code>MostraScheda</code>
+(<code>EditorProprieta.Scheda.cs</code> e <code>PannelloProprieta.Scheda.cs</code>: il corpo è identico, va cambiato in entrambi).
+<code>Mappe/Carte</code> disegna la carta in millimetri su una <code>ITela</code> (anteprima e PDF usano lo stesso codice) e compone i fogli; <code>SfogliaPdf</code> è l'anteprima condivisa da
+<code>FinestraStampa</code> e <code>FinestraCarte</code>. Un oggetto nuovo del catalogo si aggiunge in <code>OggettiMagici.Elenco</code>.</p>
+<figure><img src="img/diag_15_oggetti_magici.svg" alt="Classi degli oggetti magici e delle carte" style="width:92%"><figcaption>Oggetti magici e carte</figcaption></figure>
 <p>Le ricerche (albero, casella degli strumenti, filtri) usano <code>Operazioni.Corrisponde</code>: minuscole, senza accenti, tutte le parole cercate.
 I menu del tasto destro sono costruiti dalla mappa (<code>MenuStanza</code>, <code>MenuEntita</code>, <code>MenuCollegamento</code>) e riusati dall'albero.
 <b>Gioca da questa stanza</b> solleva l'evento <code>MappaEditor.GiocaDa</code>: la finestra compila <code>Operazioni.CopiaDaStanza</code>, con il livello e le cose scelti in <code>FinestraProva</code> (<code>OpzioniProva</code>), in una cartella
@@ -4087,7 +4186,7 @@ o con l'argomento di <code>Answer</code> quando la parola è detta a un personag
 <h3>Il motore di gioco (Inform 6)</h3>
 <p>Il motore è in <code>motore/</code> (identico a <code>src/</code> del progetto <i>Le Segrete di Rocca Corvina</i>): <code>dnd_core.h</code>
 (personaggio, dadi, tiri), <code>dnd_char.h</code> (creazione), <code>dnd_combat.h</code> (mostri, iniziativa, danni), <code>dnd_actions.h</code>
-(azioni del giocatore), <code>dnd_spells.h</code>, <code>dnd_sottoclassi.h</code> (livelli 2-6), <code>dnd_artefice.h</code> (incantesimi e oggetti dell'artefice), <code>dnd_mondo.h</code> (stanze, porte, trappole),
+(azioni del giocatore), <code>dnd_spells.h</code>, <code>dnd_sottoclassi.h</code> (livelli 2-6), <code>dnd_artefice.h</code> (incantesimi e oggetti dell'artefice), <code>dnd_classi.h</code> (ranger, warlock e monaco), <code>dnd_magici.h</code> (oggetti magici), <code>dnd_mondo.h</code> (stanze, porte, trappole),
 <code>dnd_avanzati.h</code> (meccanismi, sigilli, prove), <code>dnd_dialoghi.h</code> (conversazioni a scelta multipla),
 <code>dnd_parser.h</code> (filtro italiano dei comandi), <code>dnd_scena.h</code> (risposte per le parole citate nelle descrizioni), <code>dnd_info.h</code> (comando INFO), <code>dnd_grammar.h</code> e <code>dnd_main.h</code>.
 In Inform 6 non ci sono classi nel senso di C#: le <i>Class</i> sono modelli di oggetti con proprietà e routine; il resto sono routine e variabili globali.</p>
@@ -4105,6 +4204,9 @@ Il resto della lista degli incantesimi, il Servo omuncolo, gli stivali e gli ogg
 (la concentrazione non cade con la morte del primo bersaglio), <code>sp_target TG_OPZ</code> (su di sé o contro un nemico) e la routine <code>prima</code>,
 che può rifiutare il lancio prima che si spendano slot e azione.
 Il diagramma di sequenza è in <code>docs/sviluppo/ARCHITETTURA.md</code>.</p>
+<p>Ranger, warlock e monaco sono in <code>dnd_classi.h</code>; gli altri file li chiamano con routine che finiscono in <code>Classi</code>. Gli oggetti magici sono oggetti qualsiasi con
+<code>class Magico</code> (<code>dnd_magici.h</code>) e le proprietà <code>mg_*</code> dichiarate in <code>dnd_core.h</code>: le routine <code>BonusMagico…</code> sommano quelle degli oggetti attivi
+(indossati o impugnati, e in sintonia se serve), <code>USA</code> esegue <code>mg_eff</code> (costanti <code>MGE_*</code>, nello stesso ordine di <code>EffettoMagico</code>) e consuma le cariche.</p>
 <p>Le conversazioni: il generatore traduce ogni <code>NodoDialogo</code> in un oggetto <code>NodoDialogo</code> Inform, con le risposte come
 oggetti <code>Battuta</code> figli; la proprietà <code>dialogo</code> del mostro punta al primo nodo. <code>TalkToSub</code> passa il controllo
 ad <code>AvviaDialogo</code>, che legge i numeri con <code>ReadNumber</code> finché la conversazione non finisce.</p>
@@ -4181,7 +4283,9 @@ quando cambia il modello. L'ordine di scelta è: interprete scelto dall'utente, 
 controllato che non contenga altri file: Velopack la svuoterebbe. <code>prova-installer.ps1</code> lo collauda nella CI.</p>
 <p>Su Windows se ne occupa <b>Velopack</b>: <code>Avvio.Main</code> chiama <code>VelopackApp.Run()</code> prima di WPF e
 <code>MainWindow.Aggiornamenti.cs</code> usa <code>UpdateManager</code> con le release di GitHub (pre-release comprese). Sul Mac
-<code>ControlloVersione</code> (<code>Forgia.Core/Aggiornamenti</code>) legge l'elenco delle release e <code>FinestraPrincipale</code> apre il download.
+<code>ControlloVersione</code> (<code>Forgia.Core/Aggiornamenti</code>) legge l'elenco delle release e, avuto il consenso, <code>AggiornamentoMac</code> scarica lo zip, ne confronta
+l'impronta SHA-256 con quella di GitHub, controlla identificatore, versione e firma dell'app e avvia uno script: quando Forgia si chiude lo script mette da parte la vecchia app, copia la nuova e la riapre
+(se la cartella non è scrivibile chiede l'autorizzazione con <code>osascript</code>; se la copia non riesce rimette la vecchia). La CI lo prova davvero su macOS (<code>Forgia.Verifiche aggiorna-mac</code>).
 La CI crea i pacchetti con <code>vpk</code> e allega per ultimo <code>releases.win.json</code>, che rende visibile l'aggiornamento.
 Dettagli e diagrammi in <code>ARCHITETTURA.md</code>.</p>
 
