@@ -22,7 +22,7 @@ Il manuale d'uso (`Manuale.pdf`) è nello zip e tra i file di ogni release; si g
 | Titolo, introduzione, vittoria | clic su un punto vuoto della mappa |
 | Controlla / Compila / Gioca | F7 / F6 / F5 |
 
-**Mappe da tavolo**: per ogni stanza Forgia disegna la pianta vista dall'alto (griglia da 1,5 m, muri, porte, scale, arredi riconosciuti nella descrizione: tavoli, colonne, altari, sarcofagi, alberi, camini…) e la esporta in PDF, in scala reale per le miniature (1 quadretto = 2,54 cm, su più fogli A4 da accostare) oppure una stanza per foglio. La copia del master aggiunge segnalini numerati di mostri, oggetti e trappole con legenda. Gli arredi si possono spostare, ruotare e aggiungere dall'anteprima nel pannello Proprietà.
+**Mappe da tavolo**: per ogni stanza Forgia disegna la pianta vista dall'alto (griglia da 1,5 m, muri, porte, scale, arredi riconosciuti nella descrizione: tavoli, colonne, altari, sarcofagi, alberi, camini…) e la esporta in PDF, in scala reale per le miniature (1 quadretto = 2,54 cm, su più fogli A4 da accostare) oppure una stanza per foglio. La copia del master aggiunge segnalini numerati di mostri, oggetti e trappole con legenda. Arredi e segnalini si spostano trascinandoli, nel pannello o a schermo intero; gli arredi si duplicano, si ruotano e se ne creano di personalizzati. Prima di salvare il PDF si sfoglia l'anteprima di stampa.
 
 Il bestiario contiene i 331 mostri dell'SRD 5.2.1 con nomi italiani, con una ricerca per nome (italiano o inglese), tipo o grado sfida; il **bestiario personale** permette di creare mostri propri o varianti di quelli esistenti, disponibili in tutte le avventure. Il bestiario si rigenera con `scripts/bestiario_srd.py` dai dati SRD 2024 di [Open5e](https://github.com/open5e/open5e-api).
 

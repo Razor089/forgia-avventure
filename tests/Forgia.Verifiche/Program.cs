@@ -111,6 +111,80 @@ Console.WriteLine("Mappe da tavolo");
         var pianta = Forgia.Core.Mappe.Pianta.Da(esempio, st);
         Verifica(pianta.Aperture.Count == esempio.UsciteDi(st).Count(), $"pianta «{st.Nome}» {pianta.Larghezza}x{pianta.Altezza}, {pianta.Arredi.Count} arredi");
     }
+    // la descrizione detta quantità, posizioni e luogo; paragoni, negazioni, materiali e stanze vicine non contano
+    List<(Forgia.Core.Mappe.VoceArredo Voce, int Quanti)> Leggi(string t) => Forgia.Core.Mappe.Riconoscitore.Arredi(t);
+    bool Ha(string t, TipoArredo tipo) => Leggi(t).Any(x => x.Voce.Tipo == tipo);
+    Verifica(!Ha("Un ponte che dondola, duro come un letto.", TipoArredo.Letto), "mappa: i paragoni non sono arredi");
+    Verifica(!Ha("Non c'è nessun letto qui.", TipoArredo.Letto) && !Ha("Una cella senza letto.", TipoArredo.Letto), "mappa: le negazioni non sono arredi");
+    Verifica(!Ha("Un tavolo di quercia.", TipoArredo.Albero) && Ha("Una catasta di casse.", TipoArredo.Cassa), "mappa: i materiali non sono arredi, le cataste sì");
+    var pos = Leggi("Contro la parete nord c'è un armadio. In un angolo una botte, un pozzo al centro. In fondo, un altare.");
+    var armadio = pos.Single(x => x.Voce.Tipo == TipoArredo.Armadio).Voce;
+    Verifica(armadio is { Dove: Forgia.Core.Mappe.Collocazione.Parete, Verso: Direzione.Nord }, "mappa: «contro la parete nord»");
+    Verifica(pos.Single(x => x.Voce.Tipo == TipoArredo.Botte).Voce.Dove == Forgia.Core.Mappe.Collocazione.Angolo
+          && pos.Single(x => x.Voce.Tipo == TipoArredo.Pozzo).Voce.Dove == Forgia.Core.Mappe.Collocazione.Centro
+          && pos.Single(x => x.Voce.Tipo == TipoArredo.Altare).Voce.Dove == Forgia.Core.Mappe.Collocazione.Fondo, "mappa: «in un angolo», «al centro», «in fondo»");
+    Verifica(Leggi("Un'incudine e due leggii.").Count(x => x.Voce.Tipo == TipoArredo.Personalizzato) == 2, "mappa: incudine e leggio diventano arredi con il nome");
+    Verifica(Forgia.Core.Mappe.Riconoscitore.Ambiente("Refettorio", "Una sala. A ovest torni al cortile.") == Ambiente.Pietra
+          && Forgia.Core.Mappe.Riconoscitore.Ambiente("Guardaroba", "Una porticina dà sul cortile.") == Ambiente.Pietra
+          && Forgia.Core.Mappe.Riconoscitore.Ambiente("Cortile", "") == Ambiente.Esterno, "mappa: l'ambiente non è quello della stanza accanto");
+    Verifica(Forgia.Core.Mappe.Riconoscitore.Dimensioni("Sala", "Una sala di dodici metri per sei.", Ambiente.Pietra, false) == (8, 4), "mappa: misure scritte nella descrizione");
+    Verifica(Forgia.Core.Mappe.Riconoscitore.Dimensioni("Cella", "Una cella con un grande affresco.", Ambiente.Pietra, false) == (5, 5), "mappa: «grande» vale per la stanza, non per ciò che contiene");
+    // in tutti gli esempi: niente arredi sovrapposti o fuori, e tutte le uscite raggiungibili
+    foreach (var av in new[] { Esempi.CriptaDelBosco(), Esempi.RoccaCorvina(), Esempi.MulinoDeiLupi(), Esempi.SestaLama() })
+    {
+        var male = new List<string>();
+        foreach (var st in av.Stanze)
+        {
+            st.Arredi.Clear(); st.LarghezzaMappa = st.AltezzaMappa = 0;
+            var p = Forgia.Core.Mappe.Pianta.Da(av, st);
+            var solidi = p.Arredi.Where(a => a.Tipo != TipoArredo.Tappeto).ToList();
+            bool fuori = p.Arredi.Any(a => a.X < 0 || a.Y < 0 || a.X + a.Larghezza > p.Larghezza || a.Y + a.Altezza > p.Altezza);
+            bool sopra = solidi.Any(a => solidi.Any(b => a != b && a.X < b.X + b.Larghezza && b.X < a.X + a.Larghezza && a.Y < b.Y + b.Altezza && b.Y < a.Y + a.Altezza));
+            var porte = p.Aperture.Where(x => x.Lato != null).Select(p.Ingresso).ToList();
+            var visti = new HashSet<(int X, int Y)>(); var coda = new Queue<(int X, int Y)>();
+            if (porte.Count > 0) { coda.Enqueue(porte[0]); visti.Add(porte[0]); }
+            var passanti = new[] { TipoArredo.Ossa, TipoArredo.Ragnatela, TipoArredo.Scale, TipoArredo.Botola, TipoArredo.Nicchia };
+            while (coda.TryDequeue(out var q))
+                foreach (var v in new[] { (X: q.X + 1, q.Y), (X: q.X - 1, q.Y), (X: q.X, Y: q.Y + 1), (X: q.X, Y: q.Y - 1) })
+                    if (v.X >= 0 && v.Y >= 0 && v.X < p.Larghezza && v.Y < p.Altezza && !solidi.Any(a => !passanti.Contains(a.Tipo) && v.X >= a.X && v.X < a.X + a.Larghezza && v.Y >= a.Y && v.Y < a.Y + a.Altezza) && visti.Add(v)) coda.Enqueue(v);
+            if (fuori || sopra || porte.Any(x => !visti.Contains(x))) male.Add(st.Nome);
+        }
+        Verifica(male.Count == 0, $"mappe automatiche di «{av.Titolo}»: arredi a posto e uscite raggiungibili" + (male.Count > 0 ? " — no in: " + string.Join(", ", male) : ""));
+    }
+    // arredi personalizzati, duplicazione, segnalini spostati: tutto si salva e si annulla
+    {
+        var doc = new Forgia.Core.Editor.Documento(Esempi.RoccaCorvina());
+        var op = new Forgia.Core.Editor.Operazioni(doc);
+        Stanza St() => doc.Avventura.Stanze.First(s => s.Nome == "Refettorio");
+        var prima = Forgia.Core.Salvataggio.FileAvventura.Serializza(doc.Avventura);
+        var p0 = Forgia.Core.Mappe.Pianta.Da(doc.Avventura, St());
+        var mio = op.AggiungiArredo(St(), new Arredo { Tipo = TipoArredo.Personalizzato, Nome = "organo", Sigla = "OR", Forma = FormaArredo.Ovale, Tinta = TintaArredo.Oro, Larghezza = 2 }, 0, 0);
+        var copia = op.DuplicaArredo(St(), mio)!;
+        Verifica(copia.Nome == "organo" && copia.Tinta == TintaArredo.Oro && (copia.X, copia.Y) != (mio.X, mio.Y)
+              && !St().Arredi.Any(o => o != copia && o.Tipo != TipoArredo.Tappeto && Sopra(o, copia)), "arredo personalizzato duplicato in un posto libero");
+        static bool Sopra(Arredo a, Arredo b) => a.X < b.X + b.Larghezza && b.X < a.X + a.Larghezza && a.Y < b.Y + b.Altezza && b.Y < a.Y + a.Altezza;
+        Verifica(op.ArrediPersonalizzati().Count == 1, "arredo personalizzato riusabile dal menu");
+        var riletta = Forgia.Core.Salvataggio.FileAvventura.Deserializza(Forgia.Core.Salvataggio.FileAvventura.Serializza(doc.Avventura));
+        Verifica(riletta.Stanze.First(s => s.Nome == "Refettorio").Arredi.Count(x => x is { Nome: "organo", Forma: FormaArredo.Ovale, Tinta: TintaArredo.Oro, Sigla: "OR" }) == 2, "arredi personalizzati salvati e riletti");
+        var p1 = Forgia.Core.Mappe.Pianta.Da(doc.Avventura, St());
+        Verifica((p1.Larghezza, p1.Altezza) == (p0.Larghezza, p0.Altezza), "la stanza non cambia misura quando gli arredi diventano modificabili");
+        doc.Annulla(); doc.Annulla();
+        Verifica(Forgia.Core.Salvataggio.FileAvventura.Serializza(doc.Avventura) == prima, "arredi: annulla riporta tutto com'era");
+        var mano = new Forgia.Core.Editor.ManoMappa(doc, op, St);
+        var seg = p0.Segnalini.First(x => x.Mostro);
+        mano.Premi(p0, seg.X + 0.5, seg.Y + 0.5, false); mano.Muovi(0.5, 0.5); mano.Rilascia();
+        var p2 = Forgia.Core.Mappe.Pianta.Da(doc.Avventura, St());
+        Verifica(p2.Segnalini.First(x => x.Elemento.Id == seg.Elemento.Id) is { X: 0, Y: 0 }
+              && p2.Segnalini.Where(x => x.Elemento.Id != seg.Elemento.Id).All(x => p0.Segnalini.Any(y => y.Elemento.Id == x.Elemento.Id && (y.X, y.Y) == (x.X, x.Y))), "nemico spostato sulla mappa, gli altri fermi");
+        op.Sposta(doc.Avventura.TrovaEntita(seg.Elemento.Id)!, doc.Avventura.Stanze.First(s => s.Nome != "Refettorio"));
+        Verifica(doc.Avventura.TrovaEntita(seg.Elemento.Id)!.MappaX == null, "in un'altra stanza il segnalino torna automatico");
+    }
+    // l'anteprima di stampa ripete tutto il disegno del PDF
+    var fogli = Forgia.Core.Mappe.EsportatoreMappe.Componi(esempio, esempio.Stanze, new Forgia.Core.Mappe.OpzioniStampa());
+    var telaProva = new Forgia.Core.Mappe.TelaSvg(1, 0, 0);
+    foreach (var pag in fogli.Pagine) pag.Disegna(telaProva);
+    var provaSvg = telaProva.Documento(600, 850);
+    Verifica(fogli.Pagine.Count == fogli.NumeroPagine && esempio.Stanze.All(s => provaSvg.Contains(s.Nome.Replace("&", "&amp;"))) && provaSvg.Contains("foglio 1 di"), $"anteprima di stampa: {fogli.Pagine.Count} pagine con titoli e disegno");
     var pdf = Forgia.Core.Mappe.EsportatoreMappe.Pdf(esempio, esempio.Stanze, new Forgia.Core.Mappe.OpzioniStampa());
     Verifica(pdf.Length > 1000 && System.Text.Encoding.ASCII.GetString(pdf, 0, 5) == "%PDF-", "PDF scala reale");
     var pdf2 = Forgia.Core.Mappe.EsportatoreMappe.Pdf(esempio, esempio.Stanze, new Forgia.Core.Mappe.OpzioniStampa { Modalita = Forgia.Core.Mappe.ModalitaStampa.UnFoglio });

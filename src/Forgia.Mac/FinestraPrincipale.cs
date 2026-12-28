@@ -1131,39 +1131,15 @@ public sealed class FinestraPrincipale : Window
     private async Task EsportaMappe(Stanza? sola)
     {
         var selezionata = sola ?? _doc.Selezione as Stanza;
-        var scala = new RadioButton { Content = "Scala reale: 1 quadretto = 2,54 cm (per le miniature), su più fogli A4", IsChecked = true, GroupName = "modo" };
-        var foglio = new RadioButton { Content = "Una stanza per foglio A4 (rimpicciolita)", GroupName = "modo" };
-        var segn = new CheckBox { Content = "Copia del master: segnalini di mostri, oggetti e trappole con legenda", IsChecked = true, Margin = new Thickness(0, 10, 0, 0) };
-        var tutte = new RadioButton { Content = $"Tutte le stanze ({_doc.Avventura.Stanze.Count})", GroupName = "quali", IsChecked = selezionata == null, Margin = new Thickness(0, 10, 0, 0) };
-        var una = new RadioButton { Content = selezionata != null ? $"Solo «{selezionata.Nome}»" : "Solo la stanza selezionata", GroupName = "quali", IsChecked = selezionata != null, IsEnabled = selezionata != null };
-        bool ok = false;
-        var w = new Window { Title = "Mappe da tavolo", Width = 540, SizeToContent = SizeToContent.Height, CanResize = false, WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = Tema.TexPergamena };
-        var crea = new Button { Content = "Crea PDF", IsDefault = true, Classes = { "gemma" } };
-        var annulla = new Button { Content = "Annulla", IsCancel = true };
-        crea.Click += (_, _) => { ok = true; w.Close(); };
-        annulla.Click += (_, _) => w.Close();
-        w.Content = new StackPanel
-        {
-            Margin = new Thickness(16), Spacing = 4,
-            Children =
-            {
-                new TextBlock { Text = "Mappe da tavolo", FontFamily = Tema.Titoli, FontSize = 18, FontWeight = FontWeight.Bold, Foreground = Tema.Rosso },
-                new TextBlock { Text = "Ogni stanza viene disegnata vista dall'alto, con la griglia da 1,5 m, le porte e gli arredi.", TextWrapping = TextWrapping.Wrap, Foreground = Tema.Inchiostro },
-                scala, foglio, segn, tutte, una,
-                new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Spacing = 8, Margin = new Thickness(0, 14, 0, 0), Children = { crea, annulla } },
-            }
-        };
+        var w = new FinestraStampa(_doc.Avventura, selezionata);
         await w.ShowDialog(this);
-        if (!ok) return;
-
-        var stanze = una.IsChecked == true && selezionata != null ? new List<Stanza> { selezionata } : _doc.Avventura.Stanze.ToList();
-        var nome = CompilatoreInform.NomeFile(una.IsChecked == true && selezionata != null ? selezionata.Nome : _doc.Avventura.Titolo + " mappe");
+        if (!w.Confermato) return;
+        var nome = CompilatoreInform.NomeFile(w.SoloUna ? selezionata!.Nome : _doc.Avventura.Titolo + " mappe");
         var dest = await Dialoghi.SalvaFile(this, "Salva le mappe", "PDF", "pdf", nome + ".pdf", _imp.UltimaCartella);
         if (dest == null) return;
         try
         {
-            var opz = new OpzioniStampa { Modalita = scala.IsChecked == true ? ModalitaStampa.ScalaReale : ModalitaStampa.UnFoglio, Segnalini = segn.IsChecked == true };
-            await File.WriteAllBytesAsync(dest, EsportatoreMappe.Pdf(_doc.Avventura, stanze, opz));
+            await File.WriteAllBytesAsync(dest, w.Documento.Salva());
             Stato("Mappe salvate in " + dest);
             Strumenti.Apri(dest);
         }

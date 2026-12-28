@@ -28,7 +28,10 @@ public static class EsportatoreMappe
     private static readonly Colore Nero = Colore.Hex("2B2118");
     private static readonly Colore Grigio = Colore.Hex("7A6E60");
 
-    public static byte[] Pdf(Avventura avv, IEnumerable<Stanza> stanze, OpzioniStampa opz)
+    public static byte[] Pdf(Avventura avv, IEnumerable<Stanza> stanze, OpzioniStampa opz) => Componi(avv, stanze, opz).Salva();
+
+    /// <summary>Compone le pagine senza salvarle: <see cref="DocumentoPdf.Pagine"/> per l'anteprima, <see cref="DocumentoPdf.Salva"/> per il file.</summary>
+    public static DocumentoPdf Componi(Avventura avv, IEnumerable<Stanza> stanze, OpzioniStampa opz)
     {
         var doc = new DocumentoPdf { Titolo = avv.Titolo + " - mappe da tavolo" };
         foreach (var s in stanze)
@@ -37,7 +40,7 @@ public static class EsportatoreMappe
             if (opz.Modalita == ModalitaStampa.UnFoglio) PaginaIntera(doc, avv, p, opz);
             else ScalaReale(doc, avv, p, opz);
         }
-        return doc.Salva();
+        return doc;
     }
 
     // ------------------------------------------------------------------

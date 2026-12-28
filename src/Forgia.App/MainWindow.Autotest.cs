@@ -192,6 +192,56 @@ public partial class MainWindow
             baule.Distruttibile = true; await Attendi();
             if (prima || !Contiene("Quando va in pezzi")) { errori++; Log("ERRORE: la sezione Distruzione non segue la spunta"); }
             Fotografa(Path.Combine(cartella, prefisso + "9-distruzione.png"));
+            // Mappa da tavolo a schermo intero, arredo personalizzato e anteprima di stampa
+            {
+                _doc.Carica(Esempi.RoccaCorvina(), null);
+                var refettorio = _doc.Avventura.Stanze.First(s => s.Nome == "Refettorio");
+                _doc.Selezione = refettorio; await Attendi();
+
+                int clic = 0;
+                async Task Apri(Window f, string nome)
+                {
+                    f.WindowState = WindowState.Normal; f.WindowStartupLocation = WindowStartupLocation.Manual; f.Left = f.Top = 0;
+                    f.Show(); await Attendi(); f.UpdateLayout();
+                    FotografaFinestra(f, Path.Combine(cartella, prefisso + nome));
+                }
+                var grande = new FinestraMappa(_doc, _azioni, refettorio) { Width = 1280, Height = 760 };
+                await Apri(grande, "m1-mappa-intera.png");
+                var m = grande.Mappa;
+                m.Cliccata += () => clic++;
+                var tav = Forgia.Core.Mappe.Pianta.Da(_doc.Avventura, refettorio).Arredi.First(x => x.Tipo == TipoArredo.Tavolo);
+                void Trascina(double x, double y, double dx, double dy, bool copia) { m.Premi(m.PuntoDi(x, y), copia); m.Muovi(m.PuntoDi(x + dx, y + dy)); m.Rilascia(); }
+                Trascina(tav.X + 0.5, tav.Y + 0.5, 0, 0, false);
+                if (clic != 1 || refettorio.Arredi.Count > 0) { errori++; Log("ERRORE: il clic sulla mappa non è riconosciuto o cambia gli arredi"); }
+                Trascina(tav.X + 0.5, tav.Y + 0.5, 0, 1, false); await Attendi();
+                int quanti = refettorio.Arredi.Count;
+                Trascina(tav.X + 0.5, tav.Y + 1.5, 0, -2, true); await Attendi();
+                var mostro = Forgia.Core.Mappe.Pianta.Da(_doc.Avventura, refettorio).Segnalini.First(x => x.Mostro);
+                Trascina(mostro.X + 0.5, mostro.Y + 0.5, mostro.X > 4 ? -2 : 2, 0, false); await Attendi();
+                if (clic != 1 || quanti == 0 || refettorio.Arredi.Count != quanti + 1 || mostro.Elemento.MappaX != mostro.X + (mostro.X > 4 ? -2 : 2))
+                { errori++; Log("ERRORE: trascinamento, duplicazione o spostamento del nemico sulla mappa"); }
+                _azioni.AggiungiArredo(refettorio, new Arredo { Tipo = TipoArredo.Personalizzato, Nome = "pianoforte", Sigla = "PF", Tinta = TintaArredo.Scuro, Larghezza = 2, Etichetta = "pianoforte" }, 1, 1);
+                var voci = m.MenuIn(m.PuntoDi(1.5, 1.5)).Items.OfType<MenuItem>().ToList();
+                voci.Single(v => v.Header?.ToString()?.Contains("Duplica") == true).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)); await Attendi();
+                if (refettorio.Arredi.Count(x => x.Nome == "pianoforte") != 2) { errori++; Log("ERRORE: «Duplica» non duplica l'arredo personalizzato"); }
+                FotografaFinestra(grande, Path.Combine(cartella, prefisso + "m2-mappa-modificata.png"));
+                grande.Close();
+                var fa = new FinestraArredo(refettorio.Arredi.First(x => x.Nome == "pianoforte"));
+                await Apri(fa, "m3-arredo.png");
+                if (fa.Arredo is not { Nome: "pianoforte", Sigla: "PF", Tinta: TintaArredo.Scuro, Larghezza: 2 }) { errori++; Log("ERRORE: la finestra dell'arredo non conserva i valori"); }
+                fa.Close();
+                var fs = new FinestraStampa(_doc.Avventura, refettorio);
+                await Apri(fs, "m4-stampa.png");
+                int pagine = fs.Documento.Pagine.Count;
+                fs.Vai(1); await Attendi();
+                FotografaFinestra(fs, Path.Combine(cartella, prefisso + "m5-stampa-foglio.png"));
+                fs.Scegli(unFoglio: true, segnalini: false); await Attendi();
+                if (pagine < 2 || fs.Documento.Pagine.Count != 1) { errori++; Log("ERRORE: l'anteprima di stampa non segue le opzioni"); }
+                fs.Close();
+                _doc.Selezione = null; _doc.Selezione = refettorio; await Attendi();
+                Tutti(_proprieta).OfType<AnteprimaMappa>().Single().BringIntoView(); await Attendi();
+                Fotografa(Path.Combine(cartella, prefisso + "m6-pannello.png"));
+            }
             if (!rapido)
             {
                 // Schermate del tutorial del manuale: Il Mulino dei Lupi

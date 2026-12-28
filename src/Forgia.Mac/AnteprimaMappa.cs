@@ -16,6 +16,9 @@ public sealed class TelaAvalonia : ITela
 {
     private readonly DrawingContext _dc;
     private readonly double _s, _ox, _oy;
+    private readonly Stack<DrawingContext.PushedState> _ritagli = new();
+    /// <summary>Sotto questa altezza in pixel il testo non si disegna.</summary>
+    public double TestoMinimo { get; init; } = 4;
 
     public TelaAvalonia(DrawingContext dc, double scala, double ox, double oy) { _dc = dc; _s = scala; _ox = ox; _oy = oy; }
 
@@ -47,7 +50,7 @@ public sealed class TelaAvalonia : ITela
 
     public void Testo(double x, double y, string testo, double dimensione, ColoreMappa colore, Allinea allinea = Allinea.Sinistra, bool grassetto = false)
     {
-        if (dimensione * _s < 4) return;
+        if (dimensione * _s < TestoMinimo) return;
         var ft = new FormattedText(testo, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
             new Typeface(new FontFamily("Helvetica, Arial, sans-serif"), FontStyle.Normal, grassetto ? FontWeight.Bold : FontWeight.Normal),
             dimensione * _s, B(colore));
@@ -55,32 +58,43 @@ public sealed class TelaAvalonia : ITela
         double dx = allinea switch { Allinea.Centro => -ft.Width / 2, Allinea.Destra => -ft.Width, _ => 0 };
         _dc.DrawText(ft, new Point(p.X + dx, p.Y - ft.Height * 0.78));
     }
+
+    public void Ritaglia(double x, double y, double l, double a) => _ritagli.Push(_dc.PushClip(new Rect(P(x, y), new Size(l * _s, a * _s))));
+    public void FineRitaglio() => _ritagli.Pop().Dispose();
 }
 
 /// <summary>
-/// Anteprima della mappa da tavolo nel pannello Proprietà: si trascinano gli arredi,
-/// tasto destro per ruotarli, ingrandirli o toglierli.
+/// La mappa da tavolo di una stanza, nel pannello Proprietà o a schermo intero. Si trascinano arredi e segnalini
+/// (con ⌥ si trascina una copia dell'arredo); tasto destro per il menu; nel pannello un clic la apre a schermo intero.
 /// </summary>
 public sealed class AnteprimaMappa : Control
 {
+    private static readonly Cursor Freccia = new(StandardCursorType.Arrow), Mano = new(StandardCursorType.Hand), Sposta = new(StandardCursorType.SizeAll);
     private readonly Documento _doc;
     private readonly Operazioni _op;
     private readonly Stanza _stanza;
     private readonly Window _finestra;
+    private readonly ManoMappa _mano;
+    private readonly bool _intera;
     private Pianta? _pianta;
-    private double _scala = 20, _mx = 1.2, _my = 1.2, _lq = 10, _aq = 8;
-    private Arredo? _trascinato;
-    private Point _inizio;
-    private (int X, int Y) _origine;
-    private bool _spostato;
+    private double _scala = 20, _ox, _oy, _mx = 1.2, _my = 1.2, _lq = 10, _aq = 8;
+    private Point? _premuto;
+    private bool _mosso;
     public bool Segnalini { get; set; } = true;
+    /// <summary>Clic sulla mappa senza trascinare: nel pannello la apre a schermo intero.</summary>
+    public event Action? Cliccata;
 
-    public AnteprimaMappa(Documento doc, Operazioni op, Stanza stanza, Window finestra)
+    /// <param name="intera">vero = riempie tutto lo spazio (schermo intero)</param>
+    public AnteprimaMappa(Documento doc, Operazioni op, Stanza stanza, Window finestra, bool intera = false)
     {
-        _doc = doc; _op = op; _stanza = stanza; _finestra = finestra;
+        _doc = doc; _op = op; _stanza = stanza; _finestra = finestra; _intera = intera;
+        _mano = new ManoMappa(doc, op, () => Stanza);
         ClipToBounds = true;
-        ToolTip.SetTip(this, "Trascina gli arredi per spostarli · tasto destro per ruotarli o toglierli");
+        if (!intera) ToolTip.SetTip(this, "Clic: a schermo intero · trascina arredi e segnalini per spostarli (con ⌥ duplichi l'arredo) · tasto destro per ruotare, duplicare, togliere…");
     }
+
+    /// <summary>La stanza com'è ora nel documento: dopo un annulla è un altro oggetto con lo stesso identificatore.</summary>
+    public Stanza Stanza => _doc.Avventura.TrovaStanza(_stanza.Id) ?? _stanza;
 
     public void Aggiorna() { _pianta = null; InvalidateMeasure(); InvalidateVisual(); }
 
@@ -89,7 +103,7 @@ public sealed class AnteprimaMappa : Control
         get
         {
             if (_pianta != null) return _pianta;
-            _pianta = Forgia.Core.Mappe.Pianta.Da(_doc.Avventura, _stanza, Segnalini);
+            _pianta = Forgia.Core.Mappe.Pianta.Da(_doc.Avventura, Stanza, Segnalini);
             var (eo, ee, en, es) = DisegnatoreMappa.Estensione(_pianta);
             _mx = eo + 0.2; _my = en + 0.2;
             _lq = _pianta.Larghezza + eo + ee + 0.4; _aq = _pianta.Altezza + en + es + 0.4;
@@ -99,54 +113,45 @@ public sealed class AnteprimaMappa : Control
 
     protected override Size MeasureOverride(Size disponibile)
     {
-        double w = double.IsInfinity(disponibile.Width) ? 320 : disponibile.Width;
         _ = Pianta;
-        _scala = w / _lq;
-        return new Size(w, _aq * _scala);
+        if (_intera) return new Size(double.IsInfinity(disponibile.Width) ? 800 : disponibile.Width, double.IsInfinity(disponibile.Height) ? 600 : disponibile.Height);
+        double w = double.IsInfinity(disponibile.Width) ? 320 : disponibile.Width;
+        return new Size(w, _aq * w / _lq);
     }
 
     public override void Render(DrawingContext dc)
     {
         var p = Pianta;
-        _scala = Bounds.Width / _lq;
+        Misura();
         dc.DrawRectangle(Brushes.White, new Pen(Brushes.Tan, 1), new Rect(Bounds.Size));
-        DisegnatoreMappa.Disegna(new TelaAvalonia(dc, _scala, _mx * _scala, _my * _scala), p, Segnalini, etichette: _scala >= 14);
-        if (_trascinato != null)
-            dc.DrawRectangle(null, new Pen(Brushes.Red, 2),
-                new Rect((_trascinato.X + _mx) * _scala, (_trascinato.Y + _my) * _scala, _trascinato.Larghezza * _scala, _trascinato.Altezza * _scala));
+        DisegnatoreMappa.Disegna(new TelaAvalonia(dc, _scala, _ox + _mx * _scala, _oy + _my * _scala), p, Segnalini, etichette: _scala >= 14);
+        if (_mano.Trascinato is { } t)
+            dc.DrawRectangle(null, new Pen(Brushes.Red, 2), new Rect(_ox + (t.X + _mx) * _scala, _oy + (t.Y + _my) * _scala, t.L * _scala, t.A * _scala));
     }
 
-    private (double X, double Y) Quadretto(Point p) => (p.X / _scala - _mx, p.Y / _scala - _my);
-
-    private Arredo? ArredoIn(Point p)
+    private void Misura()
     {
-        var (x, y) = Quadretto(p);
-        IEnumerable<Arredo> lista = _stanza.Arredi.Count > 0 ? _stanza.Arredi : Pianta.Arredi;
-        return lista.Reverse().FirstOrDefault(a => x >= a.X && x < a.X + a.Larghezza && y >= a.Y && y < a.Y + a.Altezza);
+        _ = Pianta;
+        _scala = Math.Min(Bounds.Width / _lq, Bounds.Height / _aq);
+        _ox = (Bounds.Width - _lq * _scala) / 2; _oy = (Bounds.Height - _aq * _scala) / 2;
     }
 
-    private Arredo? RendiModificabile(Arredo a)
-    {
-        if (_stanza.Arredi.Count > 0) return a;
-        _doc.Istantanea();
-        foreach (var g in Forgia.Core.Mappe.Pianta.GeneraArredi(_doc.Avventura, _stanza)) _stanza.Arredi.Add(g);
-        return _stanza.Arredi.FirstOrDefault(g => g.Tipo == a.Tipo && g.X == a.X && g.Y == a.Y);
-    }
+    private (double X, double Y) Quadretto(Point p) => ((p.X - _ox) / _scala - _mx, (p.Y - _oy) / _scala - _my);
+    /// <summary>Il punto del controllo che corrisponde a una posizione in quadretti (per le verifiche automatiche).</summary>
+    public Point PuntoDi(double x, double y) { Misura(); return new(_ox + (x + _mx) * _scala, _oy + (y + _my) * _scala); }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
         var pos = e.GetPosition(this);
-        var punto = e.GetCurrentPoint(this);
-        if (punto.Properties.IsRightButtonPressed) { Menu(pos); e.Handled = true; return; }
-        var a = ArredoIn(pos);
-        if (a == null) return;
-        a = RendiModificabile(a);
-        if (a == null) return;
-        _trascinato = a;
-        _inizio = pos;
-        _origine = (a.X, a.Y);
-        _spostato = false;
+        var tasti = e.GetCurrentPoint(this).Properties;
+        // sul Mac Ctrl + clic è il tasto destro
+        bool destro = tasti.IsRightButtonPressed || (OperatingSystem.IsMacOS() && e.KeyModifiers.HasFlag(KeyModifiers.Control));
+        if (destro) { if (_premuto == null) MenuIn(pos).Open(this); e.Handled = true; return; }
+        if (!tasti.IsLeftButtonPressed) return;
+        var (x, y) = Quadretto(pos);
+        _premuto = pos; _mosso = false;
+        _mano.Premi(Pianta, x, y, copia: (e.KeyModifiers & (KeyModifiers.Alt | KeyModifiers.Control)) != 0);
         e.Pointer.Capture(this);
         e.Handled = true;
     }
@@ -154,13 +159,17 @@ public sealed class AnteprimaMappa : Control
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        if (_trascinato == null) return;
-        var d = e.GetPosition(this) - _inizio;
-        int nx = Math.Clamp(_origine.X + (int)Math.Round(d.X / _scala), 0, Math.Max(0, Pianta.Larghezza - _trascinato.Larghezza));
-        int ny = Math.Clamp(_origine.Y + (int)Math.Round(d.Y / _scala), 0, Math.Max(0, Pianta.Altezza - _trascinato.Altezza));
-        if (nx == _trascinato.X && ny == _trascinato.Y) return;
-        if (!_spostato) { _doc.Istantanea(); _spostato = true; }
-        _trascinato.X = nx; _trascinato.Y = ny;
+        var pos = e.GetPosition(this);
+        var (x, y) = Quadretto(pos);
+        if (_premuto is not { } inizio)
+        {
+            var (s, a) = ManoMappa.In(Pianta, x, y);
+            Cursor = s != null || a != null ? Sposta : _intera ? Freccia : Mano;
+            return;
+        }
+        var d = pos - inizio;
+        if (d.X * d.X + d.Y * d.Y > 16) _mosso = true;
+        if (!_mano.Muovi(x, y)) return;
         _pianta = null;
         InvalidateVisual();
     }
@@ -168,43 +177,62 @@ public sealed class AnteprimaMappa : Control
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
-        if (_trascinato == null) return;
-        _trascinato = null;
+        if (_premuto == null) return;
+        _premuto = null;
         e.Pointer.Capture(null);
-        Aggiorna();
-        _doc.ValoreCambiato(_stanza, new System.ComponentModel.PropertyChangedEventArgs(nameof(Stanza.Arredi)));
+        if (_mano.Rilascia()) Aggiorna();
+        else if (!_mosso) Cliccata?.Invoke();
     }
 
-    private void Menu(Point pos)
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
     {
-        var trovato = ArredoIn(pos);
+        base.OnPointerCaptureLost(e);
+        if (_premuto == null) return;
+        _premuto = null;
+        if (_mano.Rilascia()) Aggiorna();
+    }
+
+    /// <summary>Il menu del tasto destro nel punto indicato.</summary>
+    public ContextMenu MenuIn(Point pos)
+    {
+        var (x, y) = Quadretto(pos);
+        var (segnalino, arredo) = ManoMappa.In(Pianta, x, y);
         var menu = new ContextMenu();
-        if (trovato != null)
+        void Titolo(string testo) { menu.Items.Add(new MenuItem { Header = testo, IsEnabled = false }); menu.Items.Add(new Separator()); }
+        if (segnalino != null)
         {
-            menu.Items.Add(new MenuItem { Header = trovato.Tipo.ToString(), IsEnabled = false });
-            menu.Items.Add(new Separator());
-            menu.Items.Add(Voce("⟳  Ruota", () => Modifica(trovato, a => (a.Larghezza, a.Altezza) = (a.Altezza, a.Larghezza))));
-            menu.Items.Add(Voce("⬚  Più grande", () => Modifica(trovato, a => { if (a.Larghezza >= a.Altezza) a.Larghezza++; else a.Altezza++; })));
-            menu.Items.Add(Voce("▫  Più piccolo", () => Modifica(trovato, a => { if (a.Larghezza >= a.Altezza) a.Larghezza--; else a.Altezza--; })));
+            Titolo(segnalino.Elemento.Nome);
+            var auto = Voce("↺  Rimetti dove lo mette Forgia", () => _op.LiberaSegnalini(Stanza, segnalino.Elemento));
+            auto.IsEnabled = segnalino.Elemento.MappaX != null;
+            menu.Items.Add(auto);
+        }
+        else if (arredo != null)
+        {
+            Titolo(arredo.NomeVisibile);
+            if (arredo.Tipo == TipoArredo.Personalizzato)
+                menu.Items.Add(Voce("✎  Modifica l'arredo…", async () =>
+                {
+                    if (await FinestraArredo.Chiedi(_finestra, arredo) is { } n)
+                        _op.ModificaArredo(Stanza, arredo, a => (a.Nome, a.Sigla, a.Forma, a.Tinta, a.Larghezza, a.Altezza, a.Etichetta) = (n.Nome, n.Sigla, n.Forma, n.Tinta, n.Larghezza, n.Altezza, n.Etichetta));
+                }));
+            menu.Items.Add(Voce("⧉  Duplica", () => _op.DuplicaArredo(Stanza, arredo)));
+            menu.Items.Add(Voce("⟳  Ruota", () => _op.ModificaArredo(Stanza, arredo, a => (a.Larghezza, a.Altezza) = (a.Altezza, a.Larghezza))));
+            menu.Items.Add(Voce("⬚  Più grande", () => _op.ModificaArredo(Stanza, arredo, a => { if (a.Larghezza >= a.Altezza) a.Larghezza++; else a.Altezza++; })));
+            menu.Items.Add(Voce("▫  Più piccolo", () => _op.ModificaArredo(Stanza, arredo, a => { if (a.Larghezza >= a.Altezza) a.Larghezza--; else a.Altezza--; })));
             menu.Items.Add(Voce("✎  Scrivi un'etichetta…", async () =>
             {
-                var testo = await Dialoghi.Testo(_finestra, "Etichetta da scrivere sulla mappa:", trovato.Etichetta);
-                if (testo != null) Modifica(trovato, a => a.Etichetta = testo);
+                var testo = await Dialoghi.Testo(_finestra, "Etichetta da scrivere sulla mappa:", arredo.Etichetta);
+                if (testo != null) _op.ModificaArredo(Stanza, arredo, a => a.Etichetta = testo);
             }));
-            menu.Items.Add(Voce("✖  Togli", () => Modifica(trovato, a => _stanza.Arredi.Remove(a))));
+            menu.Items.Add(Voce("✖  Togli", () => _op.TogliArredo(Stanza, arredo)));
         }
         else
         {
-            var (x, y) = Quadretto(pos);
-            menu.Items.Add(VociNuovoArredo(_op, _stanza, (int)Math.Floor(x), (int)Math.Floor(y)));
+            var radice = new MenuItem { Header = "✚  Aggiungi arredo" };
+            foreach (var v in VociNuovoArredo(_op, Stanza, _finestra, (int)Math.Floor(x), (int)Math.Floor(y))) radice.Items.Add(v);
+            menu.Items.Add(radice);
         }
-        menu.Open(this);
-    }
-
-    private void Modifica(Arredo a, Action<Arredo> azione)
-    {
-        var vero = RendiModificabile(a);
-        if (vero != null) _doc.Modifica(() => azione(vero));
+        return menu;
     }
 
     public static MenuItem Voce(string testo, Action azione)
@@ -214,14 +242,15 @@ public sealed class AnteprimaMappa : Control
         return mi;
     }
 
-    public static MenuItem VociNuovoArredo(Operazioni op, Stanza stanza, int x = -1, int y = -1)
+    /// <summary>Le voci per aggiungere un arredo: personalizzato, quelli già inventati nell'avventura, poi tutti i tipi.
+    /// Lo mettono nel quadretto indicato (o al centro).</summary>
+    public static IEnumerable<Control> VociNuovoArredo(Operazioni op, Stanza stanza, Window finestra, int x = -1, int y = -1)
     {
-        var radice = new MenuItem { Header = "✚  Aggiungi arredo" };
-        foreach (var tipo in Enum.GetValues<TipoArredo>())
-        {
-            var t = tipo;
-            radice.Items.Add(Voce(t.ToString(), () => op.AggiungiArredo(stanza, t, x, y)));
-        }
-        return radice;
+        yield return Voce("✎  Personalizzato…", async () => { if (await FinestraArredo.Chiedi(finestra, null) is { } n) op.AggiungiArredo(stanza, n, x, y); });
+        foreach (var mio in op.ArrediPersonalizzati())
+            yield return Voce("★  " + mio.NomeVisibile, () => op.AggiungiArredo(stanza, mio, x, y));
+        yield return new Separator();
+        foreach (var t in Enum.GetValues<TipoArredo>().Where(t => t != TipoArredo.Personalizzato))
+            yield return Voce(t.ToString(), () => op.AggiungiArredo(stanza, t, x, y));
     }
 }

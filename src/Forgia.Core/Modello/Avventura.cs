@@ -276,6 +276,11 @@ public abstract class Entita : Osservabile
     /// <summary>Altre parole con cui il giocatore può indicarlo, separate da spazi.</summary>
     public string Sinonimi { get => _sinonimi; set => Set(ref _sinonimi, value); }
 
+    private int? _mappaX, _mappaY;
+    /// <summary>Quadretto del segnalino sulla mappa da tavolo, se è stato spostato a mano (null = automatico).</summary>
+    public int? MappaX { get => _mappaX; set => Set(ref _mappaX, value); }
+    public int? MappaY { get => _mappaY; set => Set(ref _mappaY, value); }
+
     public virtual IEnumerable<Entita> Figli() => Enumerable.Empty<Entita>();
 
     public IEnumerable<Entita> ConDiscendenti()

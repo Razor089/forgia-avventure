@@ -140,5 +140,69 @@ ProvaScorrimento("mostro", bosco, bosco.TutteLeEntita().OfType<Mostro>().First()
 ProvaScorrimento("avventura", bosco, null);
 w.Documento.Carica(faro, null);
 ProvaScorrimento("cosa classica", faro, faro.TutteLeEntita().OfType<Cosa>().First(x => x.Reazioni.Count == 3));
+
+// Mappa da tavolo: clic = schermo intero, trascinare, duplicare, segnalini, arredo personalizzato, anteprima di stampa
+{
+    void Foto(Avalonia.Controls.Window f, string nome) { Attendi(); f.CaptureRenderedFrame()?.Save(Path.Combine(uscita, prefisso + nome + ".png")); Console.WriteLine("schermata " + prefisso + nome); }
+    var a = Esempi.RoccaCorvina();
+    w.Documento.Carica(a, null);
+    w.Height = 1000;
+    var stanza = a.Stanze.First(s => s.Nome == "Refettorio");
+    w.Documento.Selezione = stanza; Attendi();
+    AnteprimaMappa Mappa() => w.GetVisualDescendants().OfType<AnteprimaMappa>().Single();
+    void Porta() { Avalonia.Controls.ControlExtensions.BringIntoView(Mappa()); Attendi(); }
+    void Trascina(Avalonia.Controls.Window f, AnteprimaMappa m, double x, double y, double dx, double dy, RawInputModifiers tasti = RawInputModifiers.None)
+    {
+        var da = m.TranslatePoint(m.PuntoDi(x, y), f)!.Value; var verso = m.TranslatePoint(m.PuntoDi(x + dx, y + dy), f)!.Value;
+        f.MouseMove(da, tasti); f.MouseDown(da, MouseButton.Left, tasti); f.MouseMove((da + verso) / 2, tasti); f.MouseMove(verso, tasti); f.MouseUp(verso, MouseButton.Left, tasti); Attendi();
+    }
+    Porta();
+    var prima = Forgia.Core.Salvataggio.FileAvventura.Serializza(a);
+    var pianta = Forgia.Core.Mappe.Pianta.Da(a, stanza);
+    var tavolo = pianta.Arredi.First(x => x.Tipo == TipoArredo.Tavolo);
+    Trascina(w, Mappa(), tavolo.X + 0.5, tavolo.Y + 0.5, 0, 0);
+    var grande = w.OwnedWindows.OfType<FinestraMappa>().SingleOrDefault();
+    Verifica(grande != null, "mappa: un clic la apre a schermo intero");
+    Verifica(Forgia.Core.Salvataggio.FileAvventura.Serializza(a) == prima && !w.Documento.PuoAnnullare, "mappa: il clic non cambia l'avventura");
+    if (grande != null)
+    {
+        Attendi();
+        Foto(grande, "20_mappa_intera");
+        var m = grande.Mappa;
+        Trascina(grande, m, tavolo.X + 0.5, tavolo.Y + 0.5, 0, 1);
+        var spostato = stanza.Arredi.FirstOrDefault(x => x.Tipo == TipoArredo.Tavolo);
+        Verifica(spostato?.Y == tavolo.Y + 1 && spostato.X == tavolo.X, "mappa intera: si trascina un arredo");
+        int quanti = stanza.Arredi.Count;
+        Trascina(grande, m, spostato!.X + 0.5, spostato.Y + 0.5, 0, -2, RawInputModifiers.Alt);
+        Verifica(stanza.Arredi.Count == quanti + 1 && spostato.Y == tavolo.Y + 1 && stanza.Arredi[^1].Y == tavolo.Y - 1, "mappa intera: ⌥ + trascina duplica l'arredo");
+        var mostro = Forgia.Core.Mappe.Pianta.Da(a, stanza).Segnalini.First(x => x.Mostro);
+        var altri = Forgia.Core.Mappe.Pianta.Da(a, stanza).Segnalini.Where(x => x != mostro).Select(x => (x.X, x.Y)).ToList();
+        int dx = mostro.X > pianta.Larghezza / 2 ? -3 : 3;
+        Trascina(grande, m, mostro.X + 0.5, mostro.Y + 0.5, dx, 0);
+        var dopo = Forgia.Core.Mappe.Pianta.Da(a, stanza).Segnalini;
+        Verifica(dopo.First(x => x.Elemento == mostro.Elemento).X == mostro.X + dx, "mappa intera: si trascina un nemico");
+        Verifica(dopo.Where(x => x.Elemento != mostro.Elemento).Select(x => (x.X, x.Y)).SequenceEqual(altri), "mappa intera: gli altri segnalini restano fermi");
+        var voci = m.MenuIn(m.PuntoDi(spostato.X + 0.5, spostato.Y + 0.5)).Items.OfType<Avalonia.Controls.MenuItem>().ToList();
+        voci.Single(v => v.Header!.ToString()!.Contains("Duplica")).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Avalonia.Controls.MenuItem.ClickEvent)); Attendi();
+        Verifica(stanza.Arredi.Count == quanti + 2, "mappa intera: «Duplica» dal menu");
+        Foto(grande, "21_mappa_modificata");
+        grande.KeyPress(Key.Z, RawInputModifiers.Control, PhysicalKey.Z, "z"); Attendi();
+        Verifica(m.Stanza.Arredi.Count == quanti + 1 && !ReferenceEquals(m.Stanza, stanza), "mappa intera: annulla e continua sulla stanza ripristinata");
+        grande.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Attendi();
+        Verifica(!w.OwnedWindows.OfType<FinestraMappa>().Any(), "mappa intera: Esc la chiude");
+    }
+    var fa = new FinestraArredo(new Arredo { Tipo = TipoArredo.Personalizzato, Nome = "pianoforte", Sigla = "PF", Tinta = TintaArredo.Scuro, Larghezza = 2, Altezza = 1, Etichetta = "pianoforte" });
+    fa.Show(); Foto(fa, "22_arredo");
+    Verifica(fa.Arredo is { Nome: "pianoforte", Sigla: "PF", Tinta: TintaArredo.Scuro, Larghezza: 2, Altezza: 1, Etichetta: "pianoforte" }, "arredo personalizzato: la finestra conserva i valori");
+    fa.Close();
+    var fs = new FinestraStampa(w.Documento.Avventura, w.Documento.Avventura.Stanze.First(s => s.Nome == "Refettorio"));
+    fs.Show(); Foto(fs, "23_stampa");
+    Verifica(fs.Documento.Pagine.Count > 1, $"anteprima di stampa: {fs.Documento.Pagine.Count} pagine in scala reale");
+    fs.KeyPress(Key.PageDown, RawInputModifiers.None, PhysicalKey.PageDown, null); Foto(fs, "24_stampa_foglio");
+    Verifica(fs.Pagina == 1, "anteprima di stampa: si sfoglia");
+    fs.GetVisualDescendants().OfType<Avalonia.Controls.RadioButton>().Single(r => r.Content is Avalonia.Controls.TextBlock { Text: var t } && t!.StartsWith("Una stanza")).IsChecked = true; Attendi();
+    Verifica(fs.Documento.Pagine.Count == 1 && fs.Pagina == 0, "anteprima di stampa: segue le opzioni");
+    fs.Close();
+}
 Console.WriteLine(errori == 0 ? "ok" : $"{errori} prove non superate");
 return errori == 0 ? 0 : 1;

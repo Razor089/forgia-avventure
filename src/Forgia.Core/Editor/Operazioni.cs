@@ -165,6 +165,7 @@ public class Operazioni
 
     private void Inserisci(object contenitore, Entita e)
     {
+        e.MappaX = e.MappaY = null; // in un'altra stanza (o accanto all'originale) il segnalino cerca un posto suo
         {
             switch (contenitore)
             {
@@ -408,17 +409,101 @@ public class Operazioni
     /// <summary>Aggiunge un arredo alla mappa da tavolo della stanza (gli arredi automatici diventano modificabili).</summary>
     public void AggiungiArredo(Stanza stanza, TipoArredo t, int x = -1, int y = -1)
     {
-        var p = Mappe.Pianta.Da(A, stanza, false);
+        var (l, a) = DimensioniArredo(t);
+        AggiungiArredo(stanza, new Arredo { Tipo = t, Larghezza = l, Altezza = a }, x, y);
+    }
+
+    /// <summary>Aggiunge una copia dell'arredo (per esempio uno personalizzato) nel quadretto indicato, o al centro.</summary>
+    public Arredo AggiungiArredo(Stanza stanza, Arredo modello, int x = -1, int y = -1)
+    {
+        var nuovo = modello.Copia();
         _doc.Modifica(() =>
         {
-            if (stanza.Arredi.Count == 0)
-                foreach (var g in Mappe.Pianta.GeneraArredi(A, stanza)) stanza.Arredi.Add(g);
-            var (l, a) = DimensioniArredo(t);
-            int px = x >= 0 && x < p.Larghezza ? x : (p.Larghezza - l) / 2;
-            int py = y >= 0 && y < p.Altezza ? y : (p.Altezza - a) / 2;
-            stanza.Arredi.Add(new Arredo { Tipo = t, X = Math.Clamp(px, 0, Math.Max(0, p.Larghezza - l)), Y = Math.Clamp(py, 0, Math.Max(0, p.Altezza - a)), Larghezza = l, Altezza = a });
+            FissaArredi(stanza);
+            var p = Mappe.Pianta.Da(A, stanza, false);
+            nuovo.X = x >= 0 && x < p.Larghezza ? x : (p.Larghezza - nuovo.Larghezza) / 2;
+            nuovo.Y = y >= 0 && y < p.Altezza ? y : (p.Altezza - nuovo.Altezza) / 2;
+            stanza.Arredi.Add(nuovo);
+            Mappe.Pianta.TieniDentro(nuovo, p);
         });
+        return nuovo;
     }
+
+    /// <summary>Gli arredi automatici diventano arredi della stanza, modificabili. Da chiamare dentro una modifica già registrata.</summary>
+    public void FissaArredi(Stanza stanza)
+    {
+        if (stanza.Arredi.Count > 0) return;
+        var prima = Mappe.Pianta.Da(A, stanza, false);
+        foreach (var g in Mappe.Pianta.GeneraArredi(A, stanza)) stanza.Arredi.Add(g);
+        if (stanza.Arredi.Count == 0) return;
+        // la stanza automatica si allarga per far posto agli arredi: senza fissarla, ora si restringerebbe lasciandoli fuori
+        var dopo = Mappe.Pianta.Da(A, stanza, false);
+        if (dopo.Larghezza != prima.Larghezza) stanza.LarghezzaMappa = prima.Larghezza;
+        if (dopo.Altezza != prima.Altezza) stanza.AltezzaMappa = prima.Altezza;
+    }
+
+    /// <summary>L'arredo della stanza che corrisponde a quello visto sulla mappa (che può essere ancora automatico).</summary>
+    public Arredo? ArredoModificabile(Stanza stanza, Arredo a)
+    {
+        // a è quello disegnato sulla mappa, che è sempre una copia
+        FissaArredi(stanza);
+        return stanza.Arredi.FirstOrDefault(g => ReferenceEquals(g, a)) ?? stanza.Arredi.LastOrDefault(g => g.Tipo == a.Tipo && g.X == a.X && g.Y == a.Y);
+    }
+
+    /// <summary>Cambia un arredo in un solo passo annullabile, tenendolo dentro la stanza.</summary>
+    public void ModificaArredo(Stanza stanza, Arredo a, Action<Arredo> azione) => _doc.Modifica(() =>
+    {
+        if (ArredoModificabile(stanza, a) is not { } vero) return;
+        azione(vero);
+        Mappe.Pianta.TieniDentro(vero, Mappe.Pianta.Da(A, stanza, false));
+    });
+
+    public void TogliArredo(Stanza stanza, Arredo a) => _doc.Modifica(() =>
+    {
+        if (ArredoModificabile(stanza, a) is { } vero) stanza.Arredi.Remove(vero);
+    });
+
+    /// <summary>Duplica un arredo nel posto libero più vicino.</summary>
+    public Arredo? DuplicaArredo(Stanza stanza, Arredo a)
+    {
+        Arredo? copia = null;
+        _doc.Modifica(() =>
+        {
+            if (ArredoModificabile(stanza, a) is not { } vero) return;
+            var p = Mappe.Pianta.Da(A, stanza, false);
+            bool Libero(int x, int y) => !stanza.Arredi.Any(o => (o.Tipo != TipoArredo.Tappeto || vero.Tipo == TipoArredo.Tappeto)
+                && x < o.X + o.Larghezza && o.X < x + vero.Larghezza && y < o.Y + o.Altezza && o.Y < y + vero.Altezza);
+            var posti = from y in Enumerable.Range(0, Math.Max(1, p.Altezza - vero.Altezza + 1))
+                        from x in Enumerable.Range(0, Math.Max(1, p.Larghezza - vero.Larghezza + 1))
+                        where Libero(x, y)
+                        let dx = x - vero.X let dy = y - vero.Y
+                        // non subito sotto o sopra, se c'è un'etichetta: la coprirebbe
+                        orderby vero.Etichetta.Length > 0 && Math.Abs(dx) < vero.Larghezza && Math.Abs(dy) <= vero.Altezza, dx * dx + dy * dy, dy != 0, dx < 0 || dy < 0
+                        select ((int X, int Y)?)(x, y);
+            var posto = posti.FirstOrDefault() ?? (vero.X + 1, vero.Y + 1); // stanza piena: sopra, un po' spostato
+            copia = vero.Copia();
+            (copia.X, copia.Y) = posto;
+            stanza.Arredi.Add(copia);
+            Mappe.Pianta.TieniDentro(copia, p);
+        });
+        return copia;
+    }
+
+    /// <summary>I segnalini di mostri e oggetti restano nel quadretto in cui si vedono ora. Da chiamare dentro una modifica già registrata.</summary>
+    public void FissaSegnalini(Stanza stanza)
+    {
+        foreach (var s in Mappe.Pianta.Da(A, stanza).Segnalini) { s.Elemento.MappaX = s.X; s.Elemento.MappaY = s.Y; }
+    }
+
+    /// <summary>I segnalini tornano dove li mette Forgia: tutti quelli della stanza, o uno solo.</summary>
+    public void LiberaSegnalini(Stanza stanza, Entita? solo = null) => _doc.Modifica(() =>
+    {
+        foreach (var e in stanza.Contenuto.Where(e => solo == null || e == solo)) e.MappaX = e.MappaY = null;
+    });
+
+    /// <summary>Gli arredi personalizzati già usati nell'avventura, uno per aspetto: si riusano dal menu «Aggiungi arredo».</summary>
+    public List<Arredo> ArrediPersonalizzati() => A.Stanze.SelectMany(s => s.Arredi).Where(a => a.Tipo == TipoArredo.Personalizzato)
+        .DistinctBy(a => (a.Nome, a.Sigla, a.Forma, a.Tinta)).OrderBy(a => a.NomeVisibile, StringComparer.CurrentCultureIgnoreCase).ToList();
 
     public static (int L, int A) DimensioniArredo(TipoArredo t) => t switch
     {
