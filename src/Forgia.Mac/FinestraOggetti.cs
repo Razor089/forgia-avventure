@@ -15,9 +15,6 @@ public sealed class FinestraOggetti : Window
     private readonly Documento _doc;
     private readonly AzioniMac _azioni;
     private readonly ListBox _elenco = new() { Background = Brushes.Transparent };
-    private readonly ComboBox _modello = new() { HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 2) };
-    private readonly TextBox _cerca = new() { Watermark = "Cerca nel catalogo…", Margin = new Thickness(0, 2) };
-    private List<ModelloMagico> _trovati = new();
     private readonly string? _cartella;
     private bool _sincronizza;
 
@@ -32,19 +29,15 @@ public sealed class FinestraOggetti : Window
         Background = Tema.TexCuoio;
         FontFamily = Tema.Testo;
 
-        var proprieta = new PannelloProprieta(_doc, _azioni, this) { NeiMieiOggetti = true };
+        var proprieta = new PannelloProprieta(_doc, _azioni, this) { NeiMieiOggetti = true, SenzaSelezione = "Nessun oggetto: creane uno vuoto o scegline uno dal catalogo, qui a sinistra." };
         proprieta.CartaRichiesta += o => Stampa(o);
         _doc.StrutturaCambiata += Aggiorna;
         _doc.ContenutoCambiato += Aggiorna;
         _doc.SelezioneCambiata += () => { if (_doc.Selezione == null && Stanza.Contenuto.Count > 0) _doc.Selezione = Stanza.Contenuto[0]; Seleziona(); };
         _elenco.SelectionChanged += (_, _) => { if (!_sincronizza && _elenco.SelectedItem is ListBoxItem { Tag: Oggetto m }) _doc.Selezione = m; };
-        _cerca.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) Filtra(); };
-        Filtra();
 
         var nuovo = new Button { Content = "✚  Nuovo oggetto vuoto", HorizontalAlignment = HorizontalAlignment.Stretch };
         nuovo.Click += (_, _) => NuovoOggetto();
-        var copia = new Button { Content = "⧉  Crea una copia da modificare", HorizontalAlignment = HorizontalAlignment.Stretch };
-        copia.Click += (_, _) => DaModello();
         var stampa = new Button { Content = "🖨  Stampa le carte (PDF)…", HorizontalAlignment = HorizontalAlignment.Stretch };
         stampa.Click += (_, _) => Stampa(null);
         var sinistra = new StackPanel
@@ -55,8 +48,8 @@ public sealed class FinestraOggetti : Window
                 new TextBlock { Text = "I tuoi oggetti sono disponibili in tutte le avventure: li trovi nel gruppo «I miei oggetti» della casella degli strumenti e nei menu «Aggiungi».",
                                 TextWrapping = TextWrapping.Wrap, FontStyle = FontStyle.Italic, Foreground = Tema.Nota },
                 nuovo,
-                new TextBlock { Text = "oppure parti da un oggetto magico del catalogo:", Foreground = Tema.Inchiostro, Margin = new Thickness(0, 8, 0, 0) },
-                _cerca, _modello, copia, stampa,
+                new TextBlock { Text = "oppure copiane uno dal catalogo:", Foreground = Tema.Inchiostro, Margin = new Thickness(0, 8, 0, 0) },
+                (Catalogo = new SceltaCatalogo("🔍  Cerca nel catalogo…", Cerca)), stampa,
                 new Border { Height = 1, Background = Tema.Oro, Margin = new Thickness(0, 8) },
             }
         };
@@ -90,20 +83,12 @@ public sealed class FinestraOggetti : Window
         return Tema.Cornice(dp);
     }
 
-    private void Filtra()
-    {
-        _trovati = OggettiMagici.Tutti.Where(m => Operazioni.Corrisponde(m.Nome, (_cerca.Text ?? "").Trim())).ToList();
-        _modello.ItemsSource = _trovati.Select(m => Operazioni.Maiuscola(m.Nome)).ToList();
-        _modello.SelectedIndex = _trovati.Count > 0 ? 0 : -1;
-    }
-
     public void NuovoOggetto() => _azioni.Aggiungi(Stanza, OggettiMagici.NuovoPersonalizzato());
 
-    private void DaModello()
-    {
-        if (_modello.SelectedIndex < 0 || _modello.SelectedIndex >= _trovati.Count) return;
-        _azioni.Aggiungi(Stanza, _trovati[_modello.SelectedIndex].Crea());
-    }
+    public SceltaCatalogo Catalogo { get; private set; } = null!;
+
+    private IReadOnlyList<(string, Action)> Cerca(string testo) => OggettiMagici.Tutti.Where(m => Operazioni.Corrisponde(m.Nome, testo))
+        .Select(m => (Operazioni.Maiuscola(m.Nome), (Action)(() => _azioni.Aggiungi(Stanza, m.Crea())))).ToList();
 
     /// <summary>Apre le carte: solo quella chiesta oppure tutte quelle dell'utente.</summary>
     private async void Stampa(Oggetto? una)
@@ -126,7 +111,7 @@ public sealed class FinestraOggetti : Window
     private void Seleziona()
     {
         _sincronizza = true;
-        _elenco.SelectedItem = (_elenco.ItemsSource as IEnumerable<ListBoxItem>)?.FirstOrDefault(i => ReferenceEquals(i.Tag, _doc.Selezione));
+        _elenco.SelectedItem = (_elenco.ItemsSource as IEnumerable<ListBoxItem>)?.FirstOrDefault(i => i.Tag != null && ReferenceEquals(i.Tag, _doc.Selezione));
         _sincronizza = false;
     }
 }

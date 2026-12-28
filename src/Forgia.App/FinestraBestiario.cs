@@ -17,7 +17,6 @@ public sealed class FinestraBestiario : Window
     private readonly Documento _doc;
     private readonly Azioni _azioni;
     private readonly ListBox _elenco = new() { Background = Brushes.Transparent, BorderThickness = new Thickness(0) };
-    private readonly ComboBox _modello = new() { IsEditable = true, IsTextSearchEnabled = true, Margin = new Thickness(0, 2, 0, 2) };
     private bool _sincronizza;
 
     public FinestraBestiario(BestiarioPersonale bestiario)
@@ -31,21 +30,18 @@ public sealed class FinestraBestiario : Window
         Background = (Brush)FindResource("TexCuoio");
         FontFamily = (FontFamily)FindResource("FontTesto");
 
-        var proprieta = new EditorProprieta(_doc, _azioni);
+        var proprieta = new EditorProprieta(_doc, _azioni) { SenzaSelezione = "Nessun mostro: creane uno vuoto o scegline uno dal manuale, qui a sinistra." };
         _doc.StrutturaCambiata += Aggiorna;
         _doc.ContenutoCambiato += Aggiorna;
         _doc.SelezioneCambiata += () => { if (_doc.Selezione == null && Stanza.Contenuto.Count > 0) _doc.Selezione = Stanza.Contenuto[0]; Seleziona(); };
         _elenco.SelectionChanged += (_, _) => { if (!_sincronizza && _elenco.SelectedItem is ListBoxItem { Tag: Mostro m }) _doc.Selezione = m; };
 
-        foreach (var m in Catalogo.Mostri) _modello.Items.Add(new ComboBoxItem { Content = $"{Azioni.Maiuscola(m.Nome)} (GS {m.GradoSfidaTesto})", Tag = m });
-
         var sinistra = new StackPanel { Margin = new Thickness(8) };
         sinistra.Children.Add(new TextBlock { Text = "I tuoi mostri sono disponibili in tutte le avventure: cercali nella sezione Mostri della casella degli strumenti.",
             TextWrapping = TextWrapping.Wrap, FontStyle = FontStyles.Italic, Foreground = (Brush)FindResource("NotaTesto"), Margin = new Thickness(0, 0, 0, 8) });
         sinistra.Children.Add(Pulsante("✚  Nuovo mostro vuoto", NuovoMostro));
-        sinistra.Children.Add(new TextBlock { Text = "oppure parti da un mostro del manuale:", Margin = new Thickness(0, 10, 0, 0) });
-        sinistra.Children.Add(_modello);
-        sinistra.Children.Add(Pulsante("⧉  Crea una copia da modificare", DaModello));
+        sinistra.Children.Add(new TextBlock { Text = "oppure copiane uno dal manuale:", Margin = new Thickness(0, 10, 0, 0) });
+        sinistra.Children.Add(Manuale = new SceltaCatalogo("🔍  Cerca nel manuale…", Cerca));
         sinistra.Children.Add(new Separator { Margin = new Thickness(0, 10, 0, 6) });
         var scroll = new ScrollViewer { Content = _elenco, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
 
@@ -90,13 +86,13 @@ public sealed class FinestraBestiario : Window
 
     public void NuovoMostro() => _azioni.Aggiungi(Stanza, BestiarioPersonale.NuovoMostro());
 
-    private void DaModello()
+    public SceltaCatalogo Manuale { get; private set; } = null!;
+
+    private IReadOnlyList<(string, Action)> Cerca(string testo) => Catalogo.Mostri.Where(m => m.Corrisponde(testo))
+        .Select(m => ($"{Operazioni.Maiuscola(m.Nome)} (GS {m.GradoSfidaTesto})", (Action)(() => Copia(m)))).ToList();
+
+    private void Copia(ModelloMostro mod)
     {
-        if (_modello.SelectedItem is not ComboBoxItem { Tag: ModelloMostro mod })
-        {
-            mod = Catalogo.Mostri.FirstOrDefault(m => m.Corrisponde(_modello.Text ?? ""))!;
-            if (mod == null) { MessageBox.Show(this, "Scegli un mostro dall'elenco.", "Forgia"); return; }
-        }
         var m = Catalogo.CreaMostro(mod);
         m.Nome = mod.Nome + " personalizzato";
         m.Modello = "personale";
@@ -118,7 +114,7 @@ public sealed class FinestraBestiario : Window
     private void Seleziona()
     {
         _sincronizza = true;
-        _elenco.SelectedItem = _elenco.Items.OfType<ListBoxItem>().FirstOrDefault(i => ReferenceEquals(i.Tag, _doc.Selezione));
+        _elenco.SelectedItem = _elenco.Items.OfType<ListBoxItem>().FirstOrDefault(i => i.Tag != null && ReferenceEquals(i.Tag, _doc.Selezione));
         _sincronizza = false;
     }
 }

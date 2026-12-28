@@ -15,9 +15,6 @@ public sealed class FinestraBestiario : Window
     private readonly Documento _doc;
     private readonly AzioniMac _azioni;
     private readonly ListBox _elenco = new() { Background = Brushes.Transparent };
-    private readonly ComboBox _modello = new() { HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 2) };
-    private readonly TextBox _cerca = new() { Watermark = "Cerca nel manuale…", Margin = new Thickness(0, 2) };
-    private List<ModelloMostro> _trovati = new();
     private bool _sincronizza;
 
     public FinestraBestiario(BestiarioPersonale bestiario)
@@ -31,18 +28,14 @@ public sealed class FinestraBestiario : Window
         Background = Tema.TexCuoio;
         FontFamily = Tema.Testo;
 
-        var proprieta = new PannelloProprieta(_doc, _azioni, this);
+        var proprieta = new PannelloProprieta(_doc, _azioni, this) { SenzaSelezione = "Nessun mostro: creane uno vuoto o scegline uno dal manuale, qui a sinistra." };
         _doc.StrutturaCambiata += Aggiorna;
         _doc.ContenutoCambiato += Aggiorna;
         _doc.SelezioneCambiata += () => { if (_doc.Selezione == null && Stanza.Contenuto.Count > 0) _doc.Selezione = Stanza.Contenuto[0]; Seleziona(); };
         _elenco.SelectionChanged += (_, _) => { if (!_sincronizza && _elenco.SelectedItem is ListBoxItem { Tag: Mostro m }) _doc.Selezione = m; };
-        _cerca.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) Filtra(); };
-        Filtra();
 
         var nuovo = new Button { Content = "✚  Nuovo mostro vuoto", HorizontalAlignment = HorizontalAlignment.Stretch };
         nuovo.Click += (_, _) => NuovoMostro();
-        var copia = new Button { Content = "⧉  Crea una copia da modificare", HorizontalAlignment = HorizontalAlignment.Stretch };
-        copia.Click += (_, _) => DaModello();
         var sinistra = new StackPanel
         {
             Margin = new Thickness(8), Spacing = 4,
@@ -51,8 +44,8 @@ public sealed class FinestraBestiario : Window
                 new TextBlock { Text = "I tuoi mostri sono disponibili in tutte le avventure: cercali nella sezione Mostri della casella degli strumenti.",
                                 TextWrapping = TextWrapping.Wrap, FontStyle = FontStyle.Italic, Foreground = Tema.Nota },
                 nuovo,
-                new TextBlock { Text = "oppure parti da un mostro del manuale:", Foreground = Tema.Inchiostro, Margin = new Thickness(0, 8, 0, 0) },
-                _cerca, _modello, copia,
+                new TextBlock { Text = "oppure copiane uno dal manuale:", Foreground = Tema.Inchiostro, Margin = new Thickness(0, 8, 0, 0) },
+                (Manuale = new SceltaCatalogo("🔍  Cerca nel manuale…", Cerca)),
                 new Border { Height = 1, Background = Tema.Oro, Margin = new Thickness(0, 8) },
             }
         };
@@ -86,19 +79,15 @@ public sealed class FinestraBestiario : Window
         return Tema.Cornice(dp);
     }
 
-    private void Filtra()
-    {
-        _trovati = Catalogo.Mostri.Where(m => m.Corrisponde(_cerca.Text ?? "")).ToList();
-        _modello.ItemsSource = _trovati.Select(m => $"{Operazioni.Maiuscola(m.Nome)} (GS {m.GradoSfidaTesto})").ToList();
-        _modello.SelectedIndex = _trovati.Count > 0 ? 0 : -1;
-    }
-
     public void NuovoMostro() => _azioni.Aggiungi(Stanza, BestiarioPersonale.NuovoMostro());
 
-    private void DaModello()
+    public SceltaCatalogo Manuale { get; private set; } = null!;
+
+    private IReadOnlyList<(string, Action)> Cerca(string testo) => Catalogo.Mostri.Where(m => m.Corrisponde(testo))
+        .Select(m => ($"{Operazioni.Maiuscola(m.Nome)} (GS {m.GradoSfidaTesto})", (Action)(() => Copia(m)))).ToList();
+
+    private void Copia(ModelloMostro mod)
     {
-        if (_modello.SelectedIndex < 0 || _modello.SelectedIndex >= _trovati.Count) return;
-        var mod = _trovati[_modello.SelectedIndex];
         var m = Catalogo.CreaMostro(mod);
         m.Nome = mod.Nome + " personalizzato";
         m.Modello = "personale";
@@ -119,7 +108,7 @@ public sealed class FinestraBestiario : Window
     private void Seleziona()
     {
         _sincronizza = true;
-        _elenco.SelectedItem = (_elenco.ItemsSource as IEnumerable<ListBoxItem>)?.FirstOrDefault(i => ReferenceEquals(i.Tag, _doc.Selezione));
+        _elenco.SelectedItem = (_elenco.ItemsSource as IEnumerable<ListBoxItem>)?.FirstOrDefault(i => i.Tag != null && ReferenceEquals(i.Tag, _doc.Selezione));
         _sincronizza = false;
     }
 }

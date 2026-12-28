@@ -54,6 +54,9 @@ public sealed partial class PannelloProprieta : ScrollViewer
         Avalonia.Threading.Dispatcher.UIThread.Post(() => { _pianificato = false; Mostra(); }, Avalonia.Threading.DispatcherPriority.Background);
     }
 
+    /// <summary>Nelle finestre senza un'avventura: il messaggio da mostrare quando non è selezionato niente.</summary>
+    public string? SenzaSelezione { get; init; }
+
     public void Mostra()
     {
         foreach (var o in _osservati) o.PropertyChanged -= Cambiato;
@@ -69,6 +72,7 @@ public sealed partial class PannelloProprieta : ScrollViewer
             case Collegamento c when classica: MostraCollegamentoClassico(c); break;
             case Cosa c: MostraEntita(c); MostraCosa(c); break;
             case Persona p: MostraEntita(p); MostraPersona(p); break;
+            case null when SenzaSelezione != null: Nota(SenzaSelezione); break;
             case null when classica: MostraAvventuraClassica(_doc.Avventura); break;
             case Stanza s: MostraStanza(s); break;
             case Collegamento c: MostraCollegamento(c); break;
