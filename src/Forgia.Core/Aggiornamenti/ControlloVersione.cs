@@ -3,7 +3,8 @@ using System.Text.Json;
 namespace Forgia.Core.Aggiornamenti;
 
 /// <summary>Una release di Forgia più recente di quella in uso, con l'indirizzo del file da scaricare.</summary>
-public sealed record NuovaVersione(Version Versione, string Indirizzo);
+/// <param name="Sha256">impronta del file pubblicata da GitHub (null se manca)</param>
+public sealed record NuovaVersione(Version Versione, string Indirizzo, string? Sha256 = null, long Byte = 0);
 
 /// <summary>
 /// Cerca su GitHub una release più recente (la usa l'editor per Mac: su Windows ci pensa Velopack).
@@ -34,7 +35,9 @@ public static class ControlloVersione
             if (v <= TreNumeri(migliore?.Versione ?? attuale)) continue;
             foreach (var f in r.GetProperty("assets").EnumerateArray())
                 if (f.GetProperty("name").GetString()!.EndsWith(finaleFile, StringComparison.OrdinalIgnoreCase))
-                    migliore = new NuovaVersione(v, f.GetProperty("browser_download_url").GetString()!);
+                    migliore = new NuovaVersione(v, f.GetProperty("browser_download_url").GetString()!,
+                        f.TryGetProperty("digest", out var d) && d.GetString() is { } s && s.StartsWith("sha256:") ? s[7..] : null,
+                        f.TryGetProperty("size", out var b) ? b.GetInt64() : 0);
         }
         return migliore;
     }

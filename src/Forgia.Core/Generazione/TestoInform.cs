@@ -58,11 +58,12 @@ public static class TestoInform
             var sb = new StringBuilder();
             foreach (var c in testo.ToLowerInvariant() + " ")
             {
-                if (char.IsLetterOrDigit(c)) { sb.Append(c); continue; }
+                // «+1» resta una parola sola: è il nome che il gioco stampa per le armi magiche
+                if (char.IsLetterOrDigit(c) || c == '+' && sb.Length == 0) { sb.Append(c); continue; }
                 if (sb.Length > 0)
                 {
                     var p = sb.ToString(); sb.Clear();
-                    if (!ParoleVuote.Contains(p) && !parole.Contains(p)) parole.Add(p);
+                    if (p != "+" && !ParoleVuote.Contains(p) && !parole.Contains(p)) parole.Add(p);
                 }
             }
         }

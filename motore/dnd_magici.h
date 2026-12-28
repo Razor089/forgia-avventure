@@ -11,6 +11,7 @@
 Constant MGE_CURA = 1;     Constant MGE_TEMP = 2;   Constant MGE_MAGIA = 3;  Constant MGE_DANNO = 4;
 Constant MGE_AREA = 5;     Constant MGE_TESTO = 6;  Constant MGE_DURATA = 7; Constant MGE_VELENO = 8;
 Constant SINTONIE_MAX = 3;
+Constant CL_INCANTATORI = 996;   ! tutte le classi che lanciano incantesimi
 
 Object mg_attivi "effetti in corso";    ! pozioni e simili: i loro bonus durano fino al prossimo riposo
 Global mg_trovati = 0;     ! 0 = da controllare, 1 = nell'avventura non ce ne sono, 2 = ce ne sono
@@ -19,7 +20,7 @@ Global mg_pf_cos = 0;      ! PF massimi dovuti a una Costituzione magica
 Class Magico
   with mg_rar 1, mg_tipo 0, mg_testo 0, mg_sint 0, mg_cl 0, mg_on 0, mg_nudo 0,
        mg_bonus 0, mg_dn 0, mg_dd 6, mg_dt DT_FUOCO, mg_solo 0,
-       mg_ca 0, mg_ts 0, mg_resist 0, mg_prova 0, mg_car 0, mg_val 0, mg_inc 0, mg_vel 0,
+       mg_ca 0, mg_ts 0, mg_resist 0, mg_prova 0, mg_car 0, mg_val 0, mg_inc 0, mg_icd 0, mg_prb 0, mg_vel 0,
        mg_luce 0, mg_nocrit 0, mg_iniz 0,
        mg_eff 0, mg_n 0, mg_d 4, mg_k 0, mg_t DT_FUOCO, mg_cd 0, mg_tsa 0, mg_magia 0, mg_liv 0, mg_frase 0,
        mg_cons 0, mg_azb 0, mg_ric 0, cariche 0, cariche_max 0,
@@ -74,6 +75,8 @@ Class Magico
 [ BonusMagicoCA;  return MagicoSomma(mg_ca); ];
 [ BonusMagicoTS;  return MagicoSomma(mg_ts); ];
 [ BonusMagicoInc; return MagicoSomma(mg_inc); ];
+[ BonusMagicoCD;  return MagicoSomma(mg_icd); ];
+[ BonusMagicoProve; return MagicoSomma(mg_prb); ];
 [ BonusMagicoVel; return MagicoSomma(mg_vel); ];
 [ NienteCritici;  return MagicoSomma(mg_nocrit) > 0; ];
 [ IniziativaMagica; return MagicoSomma(mg_iniz) > 0; ];
@@ -126,6 +129,7 @@ Class Magico
 [ ContaSintonie  o n; objectloop (o in player) if (o ofclass Magico && o.mg_on) n++; return n; ];
 
 [ StampaClassi m  c n;
+    if (m == CL_INCANTATORI) { print "un incantatore"; return; }
     for (c = 1 : c <= 10 : c++) if (m & PowerOfTwo(c)) {
         if (n) print ", ";
         print (PrintClassName) c; n++;
@@ -139,7 +143,7 @@ Class Magico
     if (noun.mg_on) "Sei già in sintonia con ", (the) noun, ".";
     if (in_combat || HostilesHere()) "Serve un'ora di calma: non con dei nemici attorno.";
     if (noun.mg_cl && (noun.mg_cl & PowerOfTwo(p_class)) == 0) {
-        print (The) noun, " resta inerte: risponde solo a queste classi: "; StampaClassi(noun.mg_cl); ".";
+        print (The) noun, " resta inerte. Può entrarci in sintonia solo: "; StampaClassi(noun.mg_cl); ".";
     }
     if (ContaSintonie() >= SINTONIE_MAX)
         "Sei già in sintonia con ", SINTONIE_MAX, " oggetti, il massimo. DESINTONIZZATI DA uno di loro. (SINTONIA per l'elenco.)";

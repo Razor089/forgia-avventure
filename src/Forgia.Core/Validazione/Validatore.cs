@@ -91,6 +91,17 @@ public static class Validatore
         }
         foreach (var o in a.TutteLeEntita().OfType<Oggetto>())
         {
+            if (o.Scheda is { } sm && Oggetto.PuoAvereScheda(o.Tipo))
+            {
+                if (sm.Effetto == EffettoMagico.Incantesimo && Catalogo.SchedeOggetti.Incantesimo(sm.Incantesimo) == null)
+                    Err($"«{o.Nome}» lancia un incantesimo, ma non hai scelto quale (sezione «Quando si usa»).", o.Id);
+                if (sm.Effetto is EffettoMagico.Danno or EffettoMagico.DannoATutti or EffettoMagico.Cura or EffettoMagico.PuntiFeritaTemporanei && sm.Dadi <= 0 && sm.Piu <= 0)
+                    Err($"«{o.Nome}» ha un effetto senza dadi: scrivi quanti ne tira.", o.Id);
+                if (o.Tipo == TipoOggetto.Meraviglioso && sm.Rarita != Rarita.Speciale && string.IsNullOrWhiteSpace(Catalogo.SchedeOggetti.Testo(o)))
+                    Avv($"«{o.Nome}» è magico ma non fa niente: scegli un bonus, un effetto o scrivi il testo della scheda.", o.Id);
+                if (sm.Effetto == EffettoMagico.FinoAlRiposo && !sm.SiConsuma)
+                    Avv($"«{o.Nome}» dà bonus fino al riposo ma non si consuma: il gioco lo fa sparire lo stesso dopo l'uso.", o.Id);
+            }
             if (o.Tipo == TipoOggetto.Fulcro && o.FulcroLegatoId != null && a.TrovaEntita(o.FulcroLegatoId) is not Mostro)
                 Err($"Il mostro legato a «{o.Nome}» non esiste più.", o.Id);
             if (o.ProvaAzione != AzioneProva.Nessuna && o.ProvaPremioId != null && !o.Contenuto.Any(x => x.Id == o.ProvaPremioId))

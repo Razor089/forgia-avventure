@@ -130,6 +130,7 @@ public static class Catalogo
     public static Oggetto CreaOggetto(TipoOggetto tipo) => tipo switch
     {
         TipoOggetto.Arma => CreaArma("spada_lunga"),
+        TipoOggetto.Meraviglioso => OggettiMagici.NuovoPersonalizzato(),
         TipoOggetto.Armatura => CreaArmatura("cuoio"),
         TipoOggetto.Pozione => new() { Tipo = tipo, Nome = "pozione di guarigione", Genere = Genere.Femminile, Sinonimi = "fiala rossa",
             Descrizione = "Una fiala di liquido rosso. Ti fa recuperare 2d4+2 punti ferita (berla è un'azione bonus)." },

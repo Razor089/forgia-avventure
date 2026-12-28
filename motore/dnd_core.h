@@ -48,7 +48,9 @@ Property individual mg_resist; ! resistenze (1<<DT_*)
 Property individual mg_prova;  ! vantaggio alle prove (1<<SK_*)
 Property individual mg_car;    ! caratteristica portata a mg_val (FOR = 1 ... CAR = 6), 0 = nessuna
 Property individual mg_val;    ! punteggio a cui arriva la caratteristica mg_car
-Property individual mg_inc;    ! bonus alla CD e ai tiri per colpire degli incantesimi
+Property individual mg_inc;    ! bonus ai tiri per colpire degli incantesimi
+Property individual mg_icd;    ! bonus alla CD degli incantesimi
+Property individual mg_prb;    ! bonus a tutte le prove
 Property individual mg_vel;    ! velocità in più, in piedi
 Property individual mg_luce;   ! 1: fa luce quando è in uso
 Property individual mg_nocrit; ! 1: i critici contro il PG diventano colpi normali
@@ -389,7 +391,7 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
     }
     ! Viandante fatato: Fascino ultraterreno
     if (p_class == CL_RANGER && p_sub == 4 && p_level >= 3 && sk_abil-->s == CAR) b = b + WisMod1();
-    return b;
+    return b + BonusMagicoProve();
 ];
 
 [ PassivePerception; return 10 + SkillBonus(SK_PERCEZIONE); ];
@@ -415,7 +417,7 @@ Global conc_target = 0; Global poison_t = 0; Global last_room = 0; Global turns_
     return CAR;
 ];
 
-[ SpellDC; if (mg_cd_ora) return mg_cd_ora; return 8 + ProfBonus() + AbilMod(SpellAbility()) + BonusMagicoInc(); ];
+[ SpellDC; if (mg_cd_ora) return mg_cd_ora; return 8 + ProfBonus() + AbilMod(SpellAbility()) + BonusMagicoCD(); ];
 [ SpellAttackBonus  b;
     if (mg_cd_ora) return mg_cd_ora - 8;
     b = ProfBonus() + AbilMod(SpellAbility()) + BonusMagicoInc();

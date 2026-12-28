@@ -16,7 +16,10 @@ sealed class BotAvventura
         [4] = new[] { "attacca" },
         [5] = new[] { "lancia dardo incantato", "lancia dardo di fuoco" },
         [6] = new[] { "attacca" },
-        [7] = new[] { "crea cannone", "attacca" }
+        [7] = new[] { "crea cannone", "attacca" },
+        [8] = new[] { "lancia marchio del cacciatore", "attacca" },
+        [9] = new[] { "lancia sortilegio", "lancia deflagrazione occulta" },
+        [10] = new[] { "attacca" }
     };
     public BotAvventura(byte[] ulx, int seme, int c) { cls = c; t = new InterpreteGlulx(ulx, seme); Out = t.Comando(); Log.Append(Out); }
     static string Tail(string s, int n) => s.Length > n ? s[^n..] : s;
@@ -53,6 +56,7 @@ sealed class BotAvventura
             {
                 if (hp < mx / 2 && used.Add("b" + i / 4)) { Cmd("bevi pozione"); if (!Out.Contains("Non ")) continue; }
                 if (cls == 7 && used.Add("s" + i)) { Cmd("spara"); continue; }
+                if (cls == 10 && used.Add("s" + i)) { Cmd("assalto"); continue; }
                 Cmd("passa"); continue;
             }
             if (hp <= mx * 2 / 5 && used.Count(u => u.StartsWith("pot")) < 4) { used.Add("pot" + i); Cmd("bevi pozione"); if (!Out.Contains("Non ")) continue; }

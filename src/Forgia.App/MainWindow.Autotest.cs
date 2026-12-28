@@ -241,6 +241,32 @@ public partial class MainWindow
                 _doc.Selezione = null; _doc.Selezione = refettorio; await Attendi();
                 Tutti(_proprieta).OfType<AnteprimaMappa>().Single().BringIntoView(); await Attendi();
                 Fotografa(Path.Combine(cartella, prefisso + "m6-pannello.png"));
+
+                // oggetti magici e personalizzati, «I miei oggetti» e carte (in una cartella di prova, mai in quella dell'utente)
+                var miei = Operazioni.Oggetti;
+                Operazioni.Oggetti = new Forgia.Core.Catalogo.OggettiPersonali(Path.Combine(cartella, "oggetti-prova.json"));
+                ClicStrumento("magico:lingua_di_fiamme"); await Attendi();
+                Fotografa(Path.Combine(cartella, prefisso + "o1-spada.png"));
+                if (_doc.Selezione is not Oggetto { Scheda.DannoExtraN: 2 } || Tutti(_proprieta).OfType<AnteprimaCarta>().Count() != 1) { errori++; Log("ERRORE: l'oggetto magico della casella non ha la scheda o la carta"); }
+                ClicStrumento("oggetto:Meraviglioso"); await Attendi();
+                var mioOggetto = (Oggetto)_doc.Selezione!;
+                mioOggetto.Nome = "lanterna di Zarok"; mioOggetto.Scheda!.Rarita = Rarita.Raro;
+                mioOggetto.Scheda.Effetto = EffettoMagico.Incantesimo; mioOggetto.Scheda.Incantesimo = "sp_palla"; mioOggetto.Scheda.Cariche = 3; await Attendi();
+                Tutti(_proprieta).OfType<TextBlock>().Last(t => t.Text.StartsWith("Le cariche tornano")).BringIntoView(); await Attendi();
+                Fotografa(Path.Combine(cartella, prefisso + "o2-effetto.png"));
+                Operazioni.SalvaTraIMieiOggetti(mioOggetto); await Attendi();
+                if (!_vociStrumenti.Any(v => v.Testo.StartsWith("Lanterna di Zarok"))) { errori++; Log("ERRORE: l'oggetto salvato non compare nella casella strumenti"); }
+                var fo = new FinestraOggetti(Operazioni.Oggetti);
+                await Apri(fo, "o3-miei-oggetti.png"); fo.Close();
+                if (Operazioni.Oggetti.Oggetti.Count != 1) { errori++; Log("ERRORE: «I miei oggetti» non conserva l'elenco"); }
+                var fc = new FinestraCarte(_doc.Avventura);
+                await Apri(fc, "o4-carte.png");
+                int fogli = fc.Documento.Pagine.Count;
+                fc.Scegli("Anelli e amuleti", true); await Attendi();
+                if (fogli < 1 || fc.Documento.Pagine.Count < 4) { errori++; Log("ERRORE: le carte non seguono le scelte"); }
+                FotografaFinestra(fc, Path.Combine(cartella, prefisso + "o5-carte-dorsi.png"));
+                fc.Close();
+                Operazioni.Oggetti = miei; CostruisciStrumenti();
             }
             if (!rapido)
             {

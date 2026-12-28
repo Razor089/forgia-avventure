@@ -191,6 +191,7 @@ public sealed partial class EditorProprieta : ScrollViewer
             or nameof(Oggetto.ProvaAzione) or nameof(Oggetto.DaIspirazione) or nameof(Oggetto.CustoditoDaId) or nameof(Mostro.EvocaIds)
             or nameof(Mostro.IncantesimoUsi) or nameof(Mostro.RitirataUsi) or nameof(Stanza.EnigmaUscitaId)
             or nameof(Oggetto.Distruttibile) or nameof(Oggetto.Fragile)
+            or nameof(SchedaMagica.Effetto) or nameof(SchedaMagica.Sintonia) or nameof(SchedaMagica.Caratteristica) or nameof(SchedaMagica.SiConsuma)
             or nameof(Reazione.Azione) or nameof(Reazione.RichiedeId) or nameof(Reazione.DopoId) or nameof(Collegamento.Bloccata)
             or nameof(Cosa.Fissa) or nameof(Cosa.Apribile) or nameof(Cosa.ChiusaAChiave) or nameof(Cosa.Contenitore) or nameof(Cosa.Ripiano)
             or nameof(Cosa.Accendibile) or nameof(Cosa.Luce) or nameof(Cosa.Commestibile))
@@ -428,7 +429,7 @@ public sealed partial class EditorProprieta : ScrollViewer
         riga.Children.Add(Casella("Plurale", e, nameof(e.Plurale), new Thickness(10, 3, 0, 0)));
         riga.Children.Add(Casella("Nome proprio", e, nameof(e.NomeProprio), new Thickness(10, 3, 0, 0)));
         Testo("Altre parole per indicarlo (sinonimi)", e, nameof(e.Sinonimi));
-        if (e is not Oggetto { Tipo: TipoOggetto.Arma or TipoOggetto.Armatura or TipoOggetto.Monete })
+        if (e is not Oggetto { Tipo: TipoOggetto.Arma or TipoOggetto.Armatura or TipoOggetto.Monete } || e is Oggetto { Scheda: not null })
             Testo("Descrizione (quando lo si esamina)", e, nameof(e.Descrizione), righe: 3);
     }
 
@@ -489,6 +490,7 @@ public sealed partial class EditorProprieta : ScrollViewer
                 break;
         }
         FineSezioni();
+        MostraScheda(o);
         if (o.Tipo is not (TipoOggetto.Scenario or TipoOggetto.Monete or TipoOggetto.Forziere or TipoOggetto.PiedeDiPorco))
             Spunta("Prenderlo fa salire di livello (tappa)", o, nameof(o.SaleDiLivello));
         if (Oggetto.PuoEssereDistruttibile(o.Tipo))
