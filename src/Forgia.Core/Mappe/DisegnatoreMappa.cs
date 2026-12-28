@@ -38,6 +38,13 @@ public static class DisegnatoreMappa
         _ => Colore.Hex("E9E1CD"),
     };
 
+    public static Colore ColoreTinta(TintaArredo t) => t switch
+    {
+        TintaArredo.Pietra => PietraC, TintaArredo.Metallo => Metallo, TintaArredo.Oro => Oro, TintaArredo.Rosso => Tessuto,
+        TintaArredo.Verde => Foglia, TintaArredo.Blu => Colore.Hex("2E5A8A"), TintaArredo.Viola => Colore.Hex("6B4A86"),
+        TintaArredo.Scuro => Muro, _ => LegnoChiaro,
+    };
+
     /// <summary>Margine (in quadretti) attorno alla stanza occupato da muri ed etichette delle uscite.</summary>
     public const double Margine = 1.2;
 
@@ -505,6 +512,27 @@ public static class DisegnatoreMappa
                 t.Linea(x + 0.1, y + 0.1, x + l - 0.1, y + h - 0.1, LegnoScuro, 0.03);
                 t.Linea(x + l - 0.1, y + 0.1, x + 0.1, y + h - 0.1, LegnoScuro, 0.03);
                 break;
+            case TipoArredo.Personalizzato:
+                {
+                    var c = ColoreTinta(a.Tinta);
+                    var bordo = c.Scurisci(0.55);
+                    if (a.Forma == FormaArredo.Ovale) t.Ellisse(cx, cy, l / 2 - 0.1, h / 2 - 0.1, c, bordo, 0.045);
+                    else if (a.Forma == FormaArredo.Rombo)
+                        t.Poligono(new[] { new Punto(cx, y + 0.06), new Punto(x + l - 0.06, cy), new Punto(cx, y + h - 0.06), new Punto(x + 0.06, cy) }, c, bordo, 0.045);
+                    else
+                    {
+                        t.Rettangolo(x + 0.1, y + 0.1, l - 0.2, h - 0.2, c, bordo, 0.045);
+                        t.Rettangolo(x + 0.2, y + 0.2, l - 0.4, h - 0.4, null, bordo, 0.015);
+                    }
+                    if (!string.IsNullOrWhiteSpace(a.Sigla))
+                    {
+                        double utile = a.Forma == FormaArredo.Rettangolo ? 0.62 : 0.5;
+                        double dim = Math.Min(Math.Min(l, h) * 0.5, l * utile / Math.Max(0.1, TelaUtil.LarghezzaTesto(a.Sigla, 1, true)));
+                        bool chiaro = c.R * 0.3 + c.G * 0.59 + c.B * 0.11 > 140;
+                        t.Testo(cx, cy + dim * 0.36, a.Sigla, dim, chiaro ? Inchiostro : Bianco, Allinea.Centro, true);
+                    }
+                    break;
+                }
         }
     }
 }

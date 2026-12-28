@@ -348,15 +348,18 @@ public sealed partial class EditorProprieta : ScrollViewer
     private void MostraMappaDaTavolo(Stanza s)
     {
         Sezione("Mappa da tavolo");
-        var anteprima = new AnteprimaMappa(_doc, s) { Margin = new Thickness(0, 4, 0, 2), HorizontalAlignment = HorizontalAlignment.Center };
+        var anteprima = new AnteprimaMappa(_doc, _azioni, s) { Margin = new Thickness(0, 4, 0, 2), HorizontalAlignment = HorizontalAlignment.Center };
         _dove.Children.Add(anteprima);
+        void SchermoIntero() => new FinestraMappa(_doc, _azioni, s, anteprima.Segnalini) { Owner = Window.GetWindow(this) }.ShowDialog();
+        anteprima.Cliccata += SchermoIntero;
+        Pulsante("⛶  Vedi la mappa a schermo intero", SchermoIntero);
         // la mappa cambia con descrizione, uscite e contenuto
         PropertyChangedEventHandler h = (_, e) => { if (e.PropertyName is nameof(Stanza.Descrizione) or nameof(Stanza.Nome) or nameof(Stanza.LarghezzaMappa) or nameof(Stanza.AltezzaMappa) or nameof(Stanza.Ambiente)) anteprima.Aggiorna(); };
         s.PropertyChanged += h;
         _pulizia += () => s.PropertyChanged -= h;
         Nota(s.Arredi.Count == 0
-            ? "Gli arredi sono ricavati dalla descrizione (tavoli, colonne, altari, alberi…). Trascinane uno o aggiungine altri per sistemarli a mano."
-            : "Arredi sistemati a mano: trascinali per spostarli, tasto destro per ruotarli o toglierli.");
+            ? "Gli arredi sono ricavati dalla descrizione (tavoli, colonne, altari, alberi…). Trascinane uno o aggiungine altri per sistemarli a mano; si spostano anche i segnalini dei mostri."
+            : "Arredi sistemati a mano: trascinali per spostarli (con Ctrl li duplichi), tasto destro per ruotarli, duplicarli o toglierli.");
         Numeri(("Larghezza (quadretti)", s, nameof(s.LarghezzaMappa)), ("Profondità (quadretti)", s, nameof(s.AltezzaMappa)));
         Nota("0 = automatica. Un quadretto = 1,5 m.");
         Scelta("Ambiente", s, nameof(s.Ambiente), new[]
@@ -371,15 +374,14 @@ public sealed partial class EditorProprieta : ScrollViewer
         aggiungi.Click += (_, _) =>
         {
             var menu = new ContextMenu { PlacementTarget = aggiungi, Placement = PlacementMode.Bottom };
-            var radice = AnteprimaMappa.VociNuovoArredo(_doc, s);
-            var voci = radice.Items.Cast<object>().ToList();
-            radice.Items.Clear();
-            foreach (var v in voci) menu.Items.Add(v);
+            foreach (var v in AnteprimaMappa.VociNuovoArredo(_azioni, s, Window.GetWindow(this))) menu.Items.Add(v);
             menu.IsOpen = true;
         };
         if (s.Arredi.Count > 0)
             Pulsante("↺  Torna agli arredi automatici", () => _doc.Modifica(() => s.Arredi.Clear()));
-        Pulsante("🖨  Esporta il PDF di questa stanza…", () => MappeRichieste?.Invoke(s));
+        if (s.Contenuto.Any(e => e.MappaX != null))
+            Pulsante("↺  Rimetti i segnalini dove li mette Forgia", () => _azioni.LiberaSegnalini(s));
+        Pulsante("🖨  Anteprima di stampa e PDF…", () => MappeRichieste?.Invoke(s));
     }
 
     /// <summary>Richiesta di esportare le mappe (null = tutte le stanze).</summary>

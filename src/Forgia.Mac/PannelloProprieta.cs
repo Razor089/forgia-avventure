@@ -264,6 +264,9 @@ public sealed partial class PannelloProprieta : ScrollViewer
         Sezione("Mappa da tavolo");
         var anteprima = new AnteprimaMappa(_doc, _azioni, s, _finestra) { Margin = new Thickness(0, 4, 0, 2) };
         _dove.Children.Add(anteprima);
+        void SchermoIntero() => _ = new FinestraMappa(_doc, _azioni, s, _finestra, anteprima.Segnalini).ShowDialog(_finestra);
+        anteprima.Cliccata += SchermoIntero;
+        Pulsante("⛶  Vedi la mappa a schermo intero", SchermoIntero);
         PropertyChangedEventHandler h = (_, e) =>
         {
             if (e.PropertyName is nameof(Stanza.Descrizione) or nameof(Stanza.Nome) or nameof(Stanza.LarghezzaMappa) or nameof(Stanza.AltezzaMappa) or nameof(Stanza.Ambiente))
@@ -272,8 +275,8 @@ public sealed partial class PannelloProprieta : ScrollViewer
         s.PropertyChanged += h;
         _pulizia += () => s.PropertyChanged -= h;
         Nota(s.Arredi.Count == 0
-            ? "Gli arredi sono ricavati dalla descrizione (tavoli, colonne, altari, alberi…) e si aggiornano mentre scrivi. Trascinane uno o aggiungine altri per sistemarli a mano."
-            : "Arredi sistemati a mano: trascinali per spostarli, tasto destro per ruotarli o toglierli.");
+            ? "Gli arredi sono ricavati dalla descrizione (tavoli, colonne, altari, alberi…) e si aggiornano mentre scrivi. Trascinane uno o aggiungine altri per sistemarli a mano; si spostano anche i segnalini dei mostri."
+            : "Arredi sistemati a mano: trascinali per spostarli (con ⌥ li duplichi), tasto destro per ruotarli, duplicarli o toglierli.");
         Numeri(("Larghezza (quadretti)", s, nameof(s.LarghezzaMappa)), ("Profondità (quadretti)", s, nameof(s.AltezzaMappa)));
         Nota("0 = automatica. Un quadretto = 1,5 m.");
         Scelta("Ambiente", s, nameof(s.Ambiente), new[]
@@ -286,14 +289,10 @@ public sealed partial class PannelloProprieta : ScrollViewer
         _dove.Children.Add(segn);
         var arredo = Pulsante("✚  Aggiungi un arredo…", null);
         arredo.Click += (_, _) =>
-        {
-            var radice = AnteprimaMappa.VociNuovoArredo(_azioni, s);
-            var voci = radice.Items.OfType<MenuItem>().ToList();
-            radice.Items.Clear();
-            ApriMenu(arredo, voci);
-        };
+            ApriMenu(arredo, AnteprimaMappa.VociNuovoArredo(_azioni, s, _finestra));
         if (s.Arredi.Count > 0) Pulsante("↺  Torna agli arredi automatici", () => _doc.Modifica(() => s.Arredi.Clear()));
-        Pulsante("🖨  Esporta il PDF di questa stanza…", () => MappeRichieste?.Invoke(s));
+        if (s.Contenuto.Any(e => e.MappaX != null)) Pulsante("↺  Rimetti i segnalini dove li mette Forgia", () => _azioni.LiberaSegnalini(s));
+        Pulsante("🖨  Anteprima di stampa e PDF…", () => MappeRichieste?.Invoke(s));
     }
 
     private void SezioneDettagli(Stanza s)

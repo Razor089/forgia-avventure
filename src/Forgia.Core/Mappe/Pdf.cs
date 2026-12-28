@@ -13,7 +13,10 @@ public sealed class DocumentoPdf
     public const double A4Larghezza = 595.276, A4Altezza = 841.89;
     public const double PuntiPerMm = 72 / 25.4;
 
-    private readonly List<(double L, double A, byte[] Contenuto)> _pagine = new();
+    private readonly List<PaginaPdf> _pagine = new();
+
+    /// <summary>Le pagine già chiuse, per l'anteprima di stampa.</summary>
+    public IReadOnlyList<PaginaPdf> Pagine => _pagine;
 
     public string Titolo { get; set; } = "";
 
@@ -23,7 +26,7 @@ public sealed class DocumentoPdf
         return p;
     }
 
-    internal void Aggiungi(PaginaPdf p) => _pagine.Add((p.Larghezza, p.Altezza, p.Contenuto()));
+    internal void Aggiungi(PaginaPdf p) => _pagine.Add(p);
 
     public int NumeroPagine => _pagine.Count;
 
@@ -45,7 +48,8 @@ public sealed class DocumentoPdf
         Oggetto(5, () => { Scrivi("<< /Producer (Forgia) /Title "); ms.Write(StringaPdf(Titolo)); Scrivi(" >>"); });
         for (int i = 0; i < nPagine; i++)
         {
-            var (l, a, contenuto) = _pagine[i];
+            double l = _pagine[i].Larghezza, a = _pagine[i].Altezza;
+            var contenuto = _pagine[i].Contenuto();
             int np = 6 + i * 2, nc = np + 1;
             Oggetto(np, () => Scrivi(string.Create(CultureInfo.InvariantCulture,
                 $"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {l:0.###} {a:0.###}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents {nc} 0 R >>")));
@@ -96,10 +100,18 @@ public sealed class PaginaPdf
 {
     private readonly DocumentoPdf _doc;
     private readonly MemoryStream _cs = new();
+    // gli stessi comandi scritti nel PDF, da ripetere su un'altra tela
+    private readonly List<Action<ITela>> _disegno = new();
     public double Larghezza { get; }
     public double Altezza { get; }
 
     internal PaginaPdf(DocumentoPdf doc, double l, double a) { _doc = doc; Larghezza = l; Altezza = a; }
+
+    /// <summary>
+    /// Ripete il disegno della pagina su una tela (coordinate in punti): l'anteprima di stampa mostra così
+    /// esattamente ciò che finisce nel PDF.
+    /// </summary>
+    public void Disegna(ITela t) { foreach (var d in _disegno) d(t); }
 
     private static string N(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
     internal void Op(string s) { var b = Encoding.ASCII.GetBytes(s + "\n"); _cs.Write(b, 0, b.Length); }
@@ -113,6 +125,7 @@ public sealed class PaginaPdf
 
     public void Rettangolo(double x, double y, double l, double a, Colore? riempi, Colore? tratto, double spessore)
     {
+        _disegno.Add(t => t.Rettangolo(x, y, l, a, riempi, tratto, spessore));
         Op($"{N(x)} {Y(y + a)} {N(l)} {N(a)} re");
         Dipingi(riempi, tratto, spessore);
     }
@@ -120,6 +133,8 @@ public sealed class PaginaPdf
     public void Percorso(IReadOnlyList<(double X, double Y)> punti, bool chiuso, Colore? riempi, Colore? tratto, double spessore)
     {
         if (punti.Count == 0) return;
+        var copia = punti.Select(p => new Punto(p.X, p.Y)).ToList();
+        _disegno.Add(t => t.Poligono(copia, riempi, tratto, spessore, chiuso));
         Op($"{N(punti[0].X)} {Y(punti[0].Y)} m");
         for (int i = 1; i < punti.Count; i++) Op($"{N(punti[i].X)} {Y(punti[i].Y)} l");
         if (chiuso) Op("h");
@@ -128,6 +143,7 @@ public sealed class PaginaPdf
 
     public void Ellisse(double cx, double cy, double rx, double ry, Colore? riempi, Colore? tratto, double spessore)
     {
+        _disegno.Add(t => t.Ellisse(cx, cy, rx, ry, riempi, tratto, spessore));
         const double k = 0.5522847498;
         double ox = rx * k, oy = ry * k;
         Op($"{N(cx - rx)} {Y(cy)} m");
@@ -141,6 +157,7 @@ public sealed class PaginaPdf
 
     public void Linea(double x1, double y1, double x2, double y2, Colore c, double spessore, bool tratteggiata = false)
     {
+        _disegno.Add(t => t.Linea(x1, y1, x2, y2, c, spessore, tratteggiata));
         Colore(c, false);
         Op($"{N(spessore)} w");
         if (tratteggiata) Op($"[{N(spessore * 4)} {N(spessore * 3)}] 0 d");
@@ -152,6 +169,8 @@ public sealed class PaginaPdf
     {
         double w = TelaUtil.LarghezzaTesto(testo, dimensione, grassetto);
         if (al == Allinea.Centro) x -= w / 2; else if (al == Allinea.Destra) x -= w;
+        double sx = x;
+        _disegno.Add(t => t.Testo(sx, y, testo, dimensione, c, Allinea.Sinistra, grassetto));
         Colore(c, true);
         Op($"BT /{(grassetto ? "F2" : "F1")} {N(dimensione)} Tf {N(x)} {Y(y)} Td");
         OpByte(DocumentoPdf.StringaPdf(testo));
@@ -159,8 +178,12 @@ public sealed class PaginaPdf
     }
 
     /// <summary>Limita il disegno successivo al rettangolo indicato (fino a <see cref="FineRitaglio"/>).</summary>
-    public void Ritaglia(double x, double y, double l, double a) { Op("q"); Op($"{N(x)} {Y(y + a)} {N(l)} {N(a)} re W n"); }
-    public void FineRitaglio() => Op("Q");
+    public void Ritaglia(double x, double y, double l, double a) 
+    {
+        _disegno.Add(t => t.Ritaglia(x, y, l, a));
+        Op("q"); Op($"{N(x)} {Y(y + a)} {N(l)} {N(a)} re W n");
+    }
+    public void FineRitaglio() { _disegno.Add(t => t.FineRitaglio()); Op("Q"); }
 
     private void Dipingi(Colore? riempi, Colore? tratto, double spessore)
     {

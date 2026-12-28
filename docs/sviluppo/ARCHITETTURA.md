@@ -121,6 +121,10 @@ classDiagram
         +TipoArredo Tipo
         +int X, Y, L, A
         +string Etichetta
+        +string Nome, Sigla (Personalizzato)
+        +FormaArredo Forma
+        +TintaArredo Tinta
+        +Copia() Arredo
     }
     class Entita {
         <<abstract>>
@@ -128,6 +132,7 @@ classDiagram
         +string Nome
         +Genere Genere
         +bool Plurale, NomeProprio
+        +int? MappaX, MappaY
         +string Sinonimi
         +Figli() IEnumerable~Entita~
         +ConDiscendenti() IEnumerable~Entita~
@@ -231,6 +236,81 @@ classDiagram
   `python3 scripts/descrizioni.py`, che rigenera `Modello/Descrizioni.g.cs`.
 - `Gemelli` numera i mostri con lo stesso nome nella stessa stanza: lo usano il generatore (proprietà Inform `mnum`)
   e le due interfacce (mappa e albero).
+
+### Mappe da tavolo (`Core/Mappe`)
+
+```mermaid
+classDiagram
+    direction TB
+    class AnteprimaMappa {
+        <<WPF / Avalonia>>
+        mappa da tavolo, pannello o FinestraMappa
+    }
+    class ManoMappa {
+        +Premi(pianta, x, y, copia)
+        +Muovi(x, y) bool
+        +Rilascia() bool
+    }
+    class Pianta {
+        +Arredi, Aperture, Segnalini
+        +Da(avventura, stanza)$ Pianta
+    }
+    class FinestraStampa {
+        <<WPF / Avalonia>>
+        opzioni e pagine del PDF
+    }
+    class EsportatoreMappe {
+        <<static>>
+        +Componi(avventura, stanze, opzioni)$ DocumentoPdf
+    }
+    class Riconoscitore {
+        <<static>>
+        +Arredi(testo)$ voci e quantità
+        +Ambiente(nome, testo)$
+        +Dimensioni(...)$
+    }
+    class Piazzatore {
+        +Metti(arredo, dove, verso) bool
+        +File(voce, quanti)
+    }
+    class DisegnatoreMappa {
+        <<static>>
+        +Disegna(tela, pianta)$
+    }
+    class ITela {
+        <<interface>>
+        WPF, Avalonia, PDF, SVG
+    }
+    class DocumentoPdf {
+        +Pagine : PaginaPdf
+        +Salva() byte[]
+    }
+    class Operazioni {
+        AggiungiArredo, DuplicaArredo
+        FissaArredi, FissaSegnalini
+    }
+    AnteprimaMappa --> ManoMappa
+    AnteprimaMappa ..> Pianta
+    AnteprimaMappa ..> DisegnatoreMappa
+    ManoMappa --> Operazioni
+    Pianta ..> Riconoscitore
+    Pianta ..> Piazzatore
+    DisegnatoreMappa ..> ITela
+    FinestraStampa ..> EsportatoreMappe
+    EsportatoreMappe ..> Pianta
+    EsportatoreMappe ..> DisegnatoreMappa
+    EsportatoreMappe --> DocumentoPdf
+```
+
+- `Riconoscitore`: dal testo a voci (`VoceArredo`: tipo, misure, `Dove`, `Verso`) con quantità; `DaScartare` toglie paragoni, negazioni, materiali e altri luoghi,
+  `SoloQui` le frasi sulle stanze vicine. Le cose senza disegno proprio (`Mio(...)`) diventano `TipoArredo.Personalizzato` con nome.
+- `Piazzatore`: sceglie il posto in base a `Collocazione` e non chiude mai il passaggio tra le uscite (le verifiche lo controllano su tutti gli esempi).
+- `Pianta.Da`: se `Stanza.Arredi` è vuoto gli arredi sono automatici; la prima modifica li fissa (`Operazioni.FissaArredi`), la stanza non cambia misura.
+  `Entita.MappaX/MappaY` è il posto del segnalino scelto a mano (null = automatico): si azzera quando l'elemento cambia stanza.
+- `Editor/ManoMappa`: trascinamento comune alle due interfacce; premere senza muovere non modifica nulla (è il clic che apre `FinestraMappa`).
+- `EsportatoreMappe.Componi` → `DocumentoPdf`; `PaginaPdf.Disegna(ITela)` ripete i comandi registrati e serve a `FinestraStampa`.
+- `TipoArredo.Personalizzato` è della 0.31: le versioni precedenti non aprono i file che lo contengono.
+- Su Mac `FinestraMappa` occupa l'area di lavoro invece di usare `WindowState.FullScreen` (è una finestra di dialogo). Copiare trascinando: Ctrl su Windows, ⌥ su Mac (Ctrl + clic lì è il tasto destro).
 
 ## 3. Editor, generazione e compilazione
 

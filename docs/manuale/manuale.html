@@ -3535,26 +3535,52 @@ muri, porte nel lato giusto, scale per su e giù, arredi e, nella copia del mast
 </figure>
 <h3>Come viene costruita</h3>
 <ul>
-  <li><b>Arredi</b>: Forgia li ricava dalla <b>descrizione</b> e dai nomi degli elementi di scena, riconoscendo circa 35 tipi: tavoli, panche,
-      sedie, letti, brande, librerie, armadi, casse, botti, forzieri, altari, sarcofagi, bare, colonne, statue, troni, camini, falò, bracieri,
-      pozzi, fontane, acqua, tappeti, macerie, ossa, alberi, cespugli, rocce, scale, botole, nicchie, gabbie, rastrelliere, ragnatele, carri, tende.
-      Capisce le quantità: «sei colonne», «file di brande», «un lungo tavolo».</li>
-  <li><b>Ambiente</b>: pietra, legno, grotta o all'aperto, dedotto dalle parole della descrizione (radura, taverna, caverna…).</li>
-  <li><b>Dimensioni</b>: dedotte dal tipo di luogo (corridoio, cella, sala, navata…) e da quanto c'è dentro.</li>
+  <li><b>Arredi</b>: Forgia li ricava dalla <b>descrizione</b> e dai nomi degli elementi di scena. Ne riconosce una settantina: quelli con un disegno
+      proprio (tavoli, panche, sedie, letti, librerie, armadi, casse, botti, altari, sarcofagi, colonne, statue, troni, camini, pozzi, tappeti, macerie,
+      alberi, scale, gabbie, carri, tende…) e altri disegnati come una sagoma con il nome (incudine, leggio, calderone, pianoforte, campana, barca, lapide…).</li>
+  <li><b>Quantità e grandezza</b>: «sei colonne», «file di brande», «un lungo tavolo», «una grande statua».</li>
+  <li><b>Posizione</b>: «al centro», «in un angolo», «contro la parete nord», «in fondo», «accanto alla porta». Se non dici niente, ogni cosa va dove sta di solito:
+      gli armadi contro il muro, i letti con la testata alla parete, le sedie attorno al tavolo. Il passaggio tra le uscite resta sempre libero.</li>
+  <li><b>Ambiente</b>: pietra, legno, grotta o all'aperto, dedotto dal nome della stanza e dalla descrizione (radura, taverna, caverna…).</li>
+  <li><b>Dimensioni</b>: le misure che scrivi («una sala di dodici metri per sei»), altrimenti il tipo di luogo (corridoio, cella, sala, navata…) e quanto c'è dentro.</li>
+</ul>
+<p>Non diventano arredi i paragoni («duro come un letto»), le negazioni («non c'è nessun letto»), i materiali («un tavolo di quercia»)
+e ciò che sta nelle stanze vicine («a ovest torni al cortile»).</p>
+<div class="nota"><b>Per una mappa più fedele</b> scrivi nella descrizione dove stanno le cose: «Contro la parete nord c'è un armadio; al centro, un lungo tavolo con quattro sedie».
+Aiuta anche chi legge a immaginare la stanza.</div>
 </ul>
 <h3>Si aggiorna da sola?</h3>
 <p>Sì. Finché non tocchi gli arredi a mano, la mappa viene ricalcolata <b>ogni volta</b> dalla descrizione: l'anteprima nel pannello Proprietà
 cambia mentre scrivi e il PDF usa sempre lo stato attuale. Non c'è nessun pulsante da premere.</p>
-<p>Appena sposti, aggiungi o togli un arredo, gli arredi diventano <b>tuoi</b>: da quel momento la descrizione non li cambia più
+<p>Appena sposti, aggiungi, duplichi o togli un arredo, gli arredi diventano <b>tuoi</b>: da quel momento la descrizione non li cambia più
 (dimensioni, ambiente, porte e segnalini continuano invece ad aggiornarsi). <b>Torna agli arredi automatici</b> ripristina il calcolo dalla descrizione.</p>
 <h3>Modificare la mappa</h3>
 <ul>
-  <li>Nell'anteprima: <b>trascina</b> un arredo per spostarlo; <b>tasto destro</b> per ruotarlo, ingrandirlo, rimpicciolirlo, scriverci un'etichetta o toglierlo;
-      tasto destro su un quadretto vuoto per aggiungere un arredo lì.</li>
+  <li><b>A schermo intero</b>: un <b>clic</b> sull'anteprima (o <b>⛶ Vedi la mappa a schermo intero</b>) apre la mappa grande, con gli stessi comandi del pannello.
+      <kbd>Ctrl</kbd>+<kbd>Z</kbd> annulla, <kbd>Esc</kbd> chiude.</li>
+  <li><b>Spostare</b>: trascina un arredo, oppure il segnalino di un <b>nemico</b> o di un oggetto. <b>Rimetti i segnalini dove li mette Forgia</b> li riporta
+      tutti al loro posto; il tasto destro su un segnalino ne riporta uno solo. La posizione serve solo alla mappa e non cambia il gioco.</li>
+  <li><b>Duplicare</b> un arredo: trascinalo tenendo premuto <kbd>Ctrl</kbd> (<kbd>⌥</kbd> su Mac), oppure tasto destro → <b>Duplica</b>, che lo mette nel posto libero più vicino.</li>
+  <li><b>Tasto destro</b> su un arredo: ruotarlo, ingrandirlo, rimpicciolirlo, scriverci un'etichetta o toglierlo; su un quadretto vuoto, aggiungere un arredo lì.</li>
   <li><b>Larghezza</b> e <b>profondità</b> in quadretti (0 = automatica) e <b>ambiente</b> si impostano sotto l'anteprima.</li>
 </ul>
+<figure>
+  <img src="img/mappa_intera.png" alt="La mappa a schermo intero" style="width:92%">
+  <figcaption>La mappa a schermo intero: due pianoforti personalizzati, uno duplicato dall'altro, e i segnalini dei nemici da trascinare</figcaption>
+</figure>
+<h3>Arredi personalizzati</h3>
+<p>Se manca ciò che ti serve, <b>✚ Aggiungi un arredo → Personalizzato…</b> ne crea uno tuo: scegli il <b>nome</b>, fino a tre <b>lettere</b> da scriverci sopra, la <b>forma</b>
+(rettangolo, ovale, rombo), il <b>colore</b> e le <b>misure</b> in quadretti; il disegno accanto mostra subito il risultato. Gli arredi che hai inventato
+ricompaiono con una ★ in cima al menu, pronti per le altre stanze; <b>Modifica l'arredo…</b> (tasto destro) li cambia.</p>
+<div class="nota">Un'avventura con arredi personalizzati si apre solo con Forgia 0.31 o successiva.</div>
 <h3>Esportare il PDF</h3>
-<p>Pulsante <b>🖨 Mappe da tavolo</b> nella barra, <b>Avventura → Mappe da tavolo (PDF)</b>, oppure <b>Esporta il PDF di questa stanza</b> nelle proprietà della stanza. Si sceglie:</p>
+<p>Pulsante <b>🖨 Mappe da tavolo</b> nella barra, <b>Avventura → Mappe da tavolo (PDF)</b>, oppure <b>Anteprima di stampa e PDF…</b> nelle proprietà della stanza.
+Si apre l'<b>anteprima di stampa</b>: a destra sfogli le pagine come usciranno dalla stampante (<kbd>Pag↑</kbd> <kbd>Pag↓</kbd> o la rotella; <b>+</b> e <b>−</b> per lo zoom), a sinistra
+scegli le opzioni e l'anteprima si aggiorna. Il file si crea solo con <b>Salva il PDF…</b>.</p>
+<figure>
+  <img src="img/anteprima_stampa.png" alt="Anteprima di stampa" style="width:88%">
+  <figcaption>L'anteprima di stampa: la pagina di montaggio di una stanza in scala reale</figcaption>
+</figure>
 <table>
   <tr><th style="width:30%">Opzione</th><th>Risultato</th></tr>
   <tr><td><b>Scala reale</b></td><td>1 quadretto = 2,54 cm, la scala delle miniature. Ogni stanza ha una <b>pagina di montaggio</b> con la mappa intera
@@ -3961,7 +3987,7 @@ Su Mac si usa <kbd>Cmd</kbd> al posto di <kbd>Ctrl</kbd>; Ripeti è anche <kbd>C
   <tr><td>Gioca non apre niente</td><td>Controlla che la cartella <code>lectrote</code> stia accanto a <code>Forgia.exe</code> (scompatta di nuovo lo zip completo), oppure scegli un altro interprete da <b>Strumenti → Scegli un altro interprete per giocare</b>.</td></tr>
   <tr><td>Nel gioco «Non vedi niente del genere»</td><td>Il giocatore ha usato una parola che non è nel nome: aggiungila ai <b>sinonimi</b>.</td></tr>
   <tr><td>Una stanza è irraggiungibile</td><td>Manca un'uscita, oppure le uscite sono «solo andata» nel verso sbagliato (<b>Inverti il verso</b>).</td></tr>
-  <tr><td>La mappa da tavolo non ha un arredo citato</td><td>La parola non è nel dizionario o non c'era spazio: aggiungilo a mano dall'anteprima.</td></tr>
+  <tr><td>La mappa da tavolo non ha un arredo citato</td><td>La parola non è nel dizionario o non c'era spazio: aggiungilo a mano dall'anteprima, anche con un arredo personalizzato (capitolo 17).</td></tr>
   <tr><td>Il PDF in scala reale non combacia</td><td>È stato stampato con «Adatta alla pagina». Ristampa al 100%.</td></tr>
   <tr><td>Mac: «Forgia è danneggiata» o «non può essere aperta»</td><td>È il blocco di macOS per le app non firmate: vedi «Su Mac» nel capitolo 2 (comando <code>xattr</code>).</td></tr>
   <tr><td>Windows: Forgia si blocca o si chiude ridimensionando la finestra</td><td>È Direct3D (<code>d3d9.dll</code>) che cade nel driver o nel sistema. Dalla versione 0.9.1 Forgia disegna di serie
@@ -4006,6 +4032,12 @@ Le reazioni mostrano solo i campi usati: li descrive <code>ModuloClassico.Campi<
 Se una proprietà fa comparire altri campi, va aggiunta all'elenco di <code>ValoreCambiato</code> (<code>Cambiato</code> su Mac).
 Gli elenchi a scelta con più di 12 voci ricevono una casella di filtro (<code>FiltroElenco</code>): la voce scelta resta sempre nell'elenco, così filtrare
 non cambia il valore. Le caselle di testo lunghe hanno un'altezza massima e scorrono al loro interno.</p>
+<p><b>Mappe da tavolo</b> (<code>Core/Mappe</code>): <code>Riconoscitore</code> legge il testo e restituisce voci con quantità, posizione e verso; <code>Piazzatore</code> trova loro un posto
+senza chiudere il passaggio tra le uscite; <code>Pianta.Da</code> unisce arredi, aperture e segnalini; <code>DisegnatoreMappa</code> disegna su una <code>ITela</code> (WPF, Avalonia, PDF, SVG).
+<code>ManoMappa</code> è il trascinamento, uguale nelle due interfacce, che passano solo le coordinate in quadretti. <code>EsportatoreMappe.Componi</code> crea il <code>DocumentoPdf</code>:
+<code>FinestraStampa</code> ne ridisegna le <code>Pagine</code> ripetendo i comandi registrati, quindi l'anteprima coincide con il file. Una parola nuova si aggiunge
+al vocabolario di <code>Riconoscitore</code> (<code>V</code> per un tipo esistente, <code>Mio</code> per una sagoma con il nome).</p>
+<figure><img src="img/diag_14_mappe.svg" alt="Diagramma delle classi delle mappe da tavolo" style="width:88%"><figcaption>Classi delle mappe da tavolo</figcaption></figure>
 <p>Le ricerche (albero, casella degli strumenti, filtri) usano <code>Operazioni.Corrisponde</code>: minuscole, senza accenti, tutte le parole cercate.
 I menu del tasto destro sono costruiti dalla mappa (<code>MenuStanza</code>, <code>MenuEntita</code>, <code>MenuCollegamento</code>) e riusati dall'albero.
 <b>Gioca da questa stanza</b> solleva l'evento <code>MappaEditor.GiocaDa</code>: la finestra compila <code>Operazioni.CopiaDaStanza</code>, con il livello e le cose scelti in <code>FinestraProva</code> (<code>OpzioniProva</code>), in una cartella

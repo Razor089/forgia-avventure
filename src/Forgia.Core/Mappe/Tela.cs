@@ -23,6 +23,9 @@ public interface ITela
     void Linea(double x1, double y1, double x2, double y2, Colore tratto, double spessore = 0.03, bool tratteggiata = false);
     /// <summary>Testo con la linea di base in (x, y). Dimensione in quadretti.</summary>
     void Testo(double x, double y, string testo, double dimensione, Colore colore, Allinea allinea = Allinea.Sinistra, bool grassetto = false);
+    /// <summary>Limita il disegno al rettangolo fino a <see cref="FineRitaglio"/> (serve all'anteprima dei fogli in scala reale).</summary>
+    void Ritaglia(double x, double y, double l, double a) { }
+    void FineRitaglio() { }
 }
 
 public static class TelaUtil

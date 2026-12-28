@@ -8,7 +8,7 @@ public enum Lato { Nord, Sud, Est, Ovest }
 public sealed record Apertura(Direzione Direzione, Lato? Lato, int Posizione, bool Porta, bool Chiusa, string Destinazione);
 
 /// <summary>Segnalino numerato di un mostro (rosso) o di un oggetto (oro) sulla mappa del master.</summary>
-public sealed record Segnalino(string Sigla, string Descrizione, int X, int Y, bool Mostro);
+public sealed record Segnalino(string Sigla, string Descrizione, int X, int Y, bool Mostro, Entita Elemento);
 
 /// <summary>La pianta di una stanza pronta da disegnare: dimensioni, uscite, arredi e segnalini.</summary>
 public sealed class Pianta
@@ -51,12 +51,18 @@ public sealed class Pianta
         var (lAuto, aAuto) = Riconoscitore.Dimensioni(s.Nome, s.Descrizione, amb, verticali);
         int seme = Seme32(s.Id);
 
-        var auto = s.Arredi.Count == 0 ? ArrediAutomatici(s) : null;
+        var auto = s.Arredi.Count == 0 ? ArrediAutomatici(s, amb, uscite.Select(u => u.Dir).ToList()) : null;
         if (auto != null)
         {
             // stanza abbastanza grande per ciò che contiene
             int area = auto.Sum(x => x.Voce.L * x.Voce.A * x.Quanti) + s.Contenuto.OfType<Mostro>().Count();
             while (lAuto * aAuto < area * 3 && lAuto < 20) { lAuto += 2; aAuto += 1; }
+        }
+        else
+        {
+            // arredi sistemati a mano: la stanza automatica li contiene sempre tutti
+            lAuto = Math.Max(lAuto, s.Arredi.Max(a => a.X + a.Larghezza));
+            aAuto = Math.Max(aAuto, s.Arredi.Max(a => a.Y + a.Altezza));
         }
         int L = s.LarghezzaMappa > 0 ? s.LarghezzaMappa : lAuto;
         int A = s.AltezzaMappa > 0 ? s.AltezzaMappa : aAuto;
@@ -83,10 +89,11 @@ public sealed class Pianta
 
         // Scale per su/giù
         var rnd = new Random(seme);
+        var piazzatore = new Piazzatore(p, occupato, rnd);
         foreach (var ap in p.Aperture.Where(a => a.Lato == null))
         {
             var scala = new Arredo { Tipo = TipoArredo.Scale, Larghezza = 1, Altezza = 2, Etichetta = (ap.Direzione == Direzione.Su ? "su: " : "giù: ") + ap.Destinazione };
-            if (Piazza(scala, Collocazione.Angolo, occupato, rnd)) p.Arredi.Add(scala);
+            piazzatore.Metti(scala, Collocazione.Angolo);
         }
 
         if (auto == null)
@@ -97,12 +104,8 @@ public sealed class Pianta
         {
             foreach (var (voce, quanti) in auto.OrderBy(x => Ordine(x.Voce.Dove)))
             {
-                if (voce.Dove == Collocazione.File) { PiazzaFile(p, voce, quanti, occupato); continue; }
-                for (int i = 0; i < quanti; i++)
-                {
-                    var a = new Arredo { Tipo = voce.Tipo, Larghezza = voce.L, Altezza = voce.A };
-                    if (Piazza(a, voce.Dove, occupato, rnd)) p.Arredi.Add(a);
-                }
+                if (voce.Dove == Collocazione.File) { piazzatore.File(voce, quanti); continue; }
+                for (int i = 0; i < quanti; i++) piazzatore.Metti(voce.Crea(i == 0), voce.Dove, voce.Verso);
             }
         }
 
@@ -111,28 +114,46 @@ public sealed class Pianta
         {
             var ingressi = p.Aperture.Where(a => a.Lato != null).Select(p.Ingresso).ToList();
             int n = 1; char lettera = 'A';
+            foreach (var e in s.Contenuto) if (PostoFisso(e, L, A) is { } f) occupato[f.X, f.Y] = true;
             foreach (var e in s.Contenuto)
             {
                 if (e is Trappola t) { p.Trappole.Add(t.Direzione); continue; }
                 if (e is Oggetto { Tipo: TipoOggetto.Scenario }) continue;
                 if (e is Oggetto { Tipo: TipoOggetto.Forziere } && auto != null) continue; // già disegnato come arredo
                 bool mostro = e is Mostro;
-                var (x, y) = PostoLibero(occupato, ingressi, lontano: mostro, rnd);
+                // ognuno ha il suo caso: spostarne o aggiungerne uno non rimescola gli altri
+                var (x, y) = PostoFisso(e, L, A) ?? PostoLibero(occupato, ingressi, lontano: mostro, new Random(seme ^ Seme32(e.Id)));
                 if (x < 0) continue;
                 occupato[x, y] = true;
                 var sigla = mostro ? (n++).ToString() : (lettera++).ToString();
                 var descr = e is Mostro m ? $"{m.Nome} (PF {m.PuntiFerita}, CA {m.ClasseArmatura}{(m.Comportamento != Comportamento.Ostile ? ", " + m.Comportamento.ToString().ToLowerInvariant() : "")})" : e.Nome;
-                p.Segnalini.Add(new Segnalino(sigla, descr, x, y, mostro));
+                p.Segnalini.Add(new Segnalino(sigla, descr, x, y, mostro, e));
             }
         }
         return p;
     }
 
+    /// <summary>Il quadretto scelto trascinando il segnalino, se c'è.</summary>
+    private static (int X, int Y)? PostoFisso(Entita e, int L, int A) =>
+        e.MappaX is { } x && e.MappaY is { } y ? (Math.Clamp(x, 0, L - 1), Math.Clamp(y, 0, A - 1)) : null;
+
     /// <summary>Arredi ricavati da descrizione, nomi degli elementi di scena e forzieri.</summary>
-    public static List<(VoceArredo Voce, int Quanti)> ArrediAutomatici(Stanza s)
+    public static List<(VoceArredo Voce, int Quanti)> ArrediAutomatici(Stanza s, Ambiente amb, IReadOnlyCollection<Direzione> uscite)
     {
         var testo = s.Descrizione + " . " + string.Join(" . ", s.Contenuto.OfType<Oggetto>().Where(o => o.Tipo == TipoOggetto.Scenario).Select(o => o.Nome));
         var lista = Riconoscitore.Arredi(testo);
+        // le uscite su e giù hanno già la loro scala
+        if (uscite.Any(d => d is Direzione.Su or Direzione.Giu)) lista.RemoveAll(x => x.Voce.Tipo is TipoArredo.Scale or TipoArredo.Botola);
+        for (int i = 0; i < lista.Count; i++)
+        {
+            var (v, q) = lista[i];
+            // al chiuso il fuoco sta in un camino; in un luogo sacro l'altare sta in fondo
+            if (v.Tipo == TipoArredo.Falò && amb is Ambiente.Pietra or Ambiente.Legno && !v.Indicata && Riconoscitore.AlChiuso(s.Nome, s.Descrizione))
+                lista[i] = (new VoceArredo(TipoArredo.Camino, 2, 1, Collocazione.Parete, 1), q);
+            if (v.Tipo == TipoArredo.Altare && !v.Indicata && Riconoscitore.Sacro(s.Nome, s.Descrizione))
+                lista[i] = (v with { Dove = Collocazione.Fondo }, q);
+        }
+        if (lista.Count(x => x.Voce.Tipo == TipoArredo.Camino) is > 1) lista.Remove(lista.Last(x => x.Voce.Tipo == TipoArredo.Camino));
         int forzieri = s.Contenuto.OfType<Oggetto>().Count(o => o.Tipo == TipoOggetto.Forziere);
         if (forzieri > 0)
         {
@@ -151,9 +172,19 @@ public sealed class Pianta
         return p.Arredi.Where(a => !(a.Tipo == TipoArredo.Scale && a.Etichetta.Contains(':'))).ToList();
     }
 
+    /// <summary>Sposta l'arredo quanto basta perché stia dentro la stanza (e lo accorcia se è più grande).</summary>
+    public static void TieniDentro(Arredo a, Pianta p)
+    {
+        a.Larghezza = Math.Min(a.Larghezza, p.Larghezza);
+        a.Altezza = Math.Min(a.Altezza, p.Altezza);
+        a.X = Math.Clamp(a.X, 0, p.Larghezza - a.Larghezza);
+        a.Y = Math.Clamp(a.Y, 0, p.Altezza - a.Altezza);
+    }
+
     private static int Ordine(Collocazione c) => c switch
     {
-        Collocazione.Sotto => 0, Collocazione.Centro => 1, Collocazione.File => 2, Collocazione.Parete => 3, Collocazione.Angolo => 4, _ => 5
+        Collocazione.Sotto => 0, Collocazione.Fondo => 1, Collocazione.Centro => 2, Collocazione.File => 3, Collocazione.Accanto => 4,
+        Collocazione.Ingresso => 5, Collocazione.Angolo => 6, Collocazione.Parete => 7, _ => 8
     };
 
     private static (Lato?, int) PosizioneUscita(Direzione d, int L, int A) => d switch
@@ -169,94 +200,23 @@ public sealed class Pianta
         _ => (null, 0)
     };
 
-    private static void Segna(bool[,] o, int x, int y, int l, int a)
+    internal static bool Vicini(Arredo a, Arredo b) =>
+        a.X <= b.X + b.Larghezza && b.X <= a.X + a.Larghezza && a.Y <= b.Y + b.Altezza && b.Y <= a.Y + a.Altezza;
+
+    internal static void Segna(bool[,] o, int x, int y, int l, int a)
     {
         for (int i = x; i < x + l; i++)
             for (int j = y; j < y + a; j++)
                 if (i >= 0 && j >= 0 && i < o.GetLength(0) && j < o.GetLength(1)) o[i, j] = true;
     }
 
-    private static bool Libero(bool[,] o, int x, int y, int l, int a)
+    internal static bool Libero(bool[,] o, int x, int y, int l, int a)
     {
         if (x < 0 || y < 0 || x + l > o.GetLength(0) || y + a > o.GetLength(1)) return false;
         for (int i = x; i < x + l; i++)
             for (int j = y; j < y + a; j++)
                 if (o[i, j]) return false;
         return true;
-    }
-
-    private static bool Piazza(Arredo a, Collocazione dove, bool[,] occ, Random rnd)
-    {
-        int L = occ.GetLength(0), A = occ.GetLength(1);
-        if (dove == Collocazione.Sotto)
-        {
-            a.Larghezza = Math.Min(a.Larghezza, Math.Max(1, L - 2)); a.Altezza = Math.Min(a.Altezza, Math.Max(1, A - 2));
-            a.X = (L - a.Larghezza) / 2; a.Y = (A - a.Altezza) / 2;
-            return true;
-        }
-        var candidati = new List<(int X, int Y, int L, int A, double Peso)>();
-        void Prova(int x, int y, int l, int al, double peso) { if (Libero(occ, x, y, l, al)) candidati.Add((x, y, l, al, peso)); }
-
-        double cx = L / 2.0, cy = A / 2.0;
-        switch (dove)
-        {
-            case Collocazione.Centro:
-                for (int x = 0; x < L; x++)
-                    for (int y = 0; y < A; y++)
-                    {
-                        // niente arredi centrali attaccati al muro, se la stanza lo permette
-                        bool margine = (x >= 1 && y >= 1 && x + a.Larghezza <= L - 1 && y + a.Altezza <= A - 1) || L < 5 || A < 5;
-                        if (!margine) continue;
-                        double d = Math.Abs(x + a.Larghezza / 2.0 - cx) + Math.Abs(y + a.Altezza / 2.0 - cy);
-                        Prova(x, y, a.Larghezza, a.Altezza, -d);
-                    }
-                break;
-            case Collocazione.Parete:
-                {
-                    int lo = Math.Max(a.Larghezza, a.Altezza), co = Math.Min(a.Larghezza, a.Altezza);
-                    for (int x = 0; x + lo <= L; x++) { Prova(x, 0, lo, co, rnd.NextDouble()); Prova(x, A - co, lo, co, rnd.NextDouble()); }
-                    for (int y = 0; y + lo <= A; y++) { Prova(0, y, co, lo, rnd.NextDouble()); Prova(L - co, y, co, lo, rnd.NextDouble()); }
-                    break;
-                }
-            case Collocazione.Angolo:
-                Prova(0, 0, a.Larghezza, a.Altezza, 4); Prova(L - a.Larghezza, 0, a.Larghezza, a.Altezza, 3);
-                Prova(0, A - a.Altezza, a.Larghezza, a.Altezza, 2); Prova(L - a.Larghezza, A - a.Altezza, a.Larghezza, a.Altezza, 1);
-                if (candidati.Count == 0) goto case Collocazione.Parete;
-                break;
-            default:
-                for (int x = 0; x < L; x++)
-                    for (int y = 0; y < A; y++)
-                        Prova(x, y, a.Larghezza, a.Altezza, rnd.NextDouble());
-                break;
-        }
-        if (candidati.Count == 0) return false;
-        double max = candidati.Max(c => c.Peso);
-        var scelto = dove == Collocazione.Centro ? candidati.First(c => c.Peso == max) : candidati.OrderByDescending(c => c.Peso).First();
-        a.X = scelto.X; a.Y = scelto.Y; a.Larghezza = scelto.L; a.Altezza = scelto.A;
-        Segna(occ, a.X, a.Y, a.Larghezza, a.Altezza);
-        // un quadretto di respiro attorno agli arredi grandi
-        return true;
-    }
-
-    /// <summary>Colonne e simili: in due file simmetriche lungo il lato lungo.</summary>
-    private static void PiazzaFile(Pianta p, VoceArredo voce, int quanti, bool[,] occ)
-    {
-        int L = p.Larghezza, A = p.Altezza;
-        bool orizzontale = L >= A;
-        int lungo = orizzontale ? L : A, corto = orizzontale ? A : L;
-        int perFila = Math.Max(1, (quanti + 1) / 2);
-        int r1 = corto >= 5 ? 1 : 0, r2 = corto - 1 - r1;
-        for (int i = 0; i < perFila; i++)
-        {
-            int pos = (int)Math.Round((i + 1) * lungo / (double)(perFila + 1)) - 1;
-            foreach (var r in quanti - i * 2 >= 2 || i < quanti / 2 ? new[] { r1, r2 } : new[] { r1 })
-            {
-                int x = orizzontale ? pos : r, y = orizzontale ? r : pos;
-                if (!Libero(occ, x, y, 1, 1)) continue;
-                p.Arredi.Add(new Arredo { Tipo = voce.Tipo, X = x, Y = y });
-                Segna(occ, x, y, 1, 1);
-            }
-        }
     }
 
     private static (int, int) PostoLibero(bool[,] occ, List<(int X, int Y)> ingressi, bool lontano, Random rnd)

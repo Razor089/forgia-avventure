@@ -48,6 +48,10 @@ classDiagram
         +TipoArredo Tipo
         +int X, Y, L, A
         +string Etichetta
+        +string Nome, Sigla (Personalizzato)
+        +FormaArredo Forma
+        +TintaArredo Tinta
+        +Copia() Arredo
     }
     class Entita {
         <<abstract>>
@@ -55,6 +59,7 @@ classDiagram
         +string Nome
         +Genere Genere
         +bool Plurale, NomeProprio
+        +int? MappaX, MappaY
         +string Sinonimi
         +Figli() IEnumerable~Entita~
         +ConDiscendenti() IEnumerable~Entita~
